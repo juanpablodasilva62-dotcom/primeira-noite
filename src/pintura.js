@@ -1,5 +1,6 @@
 // Carrega as texturas da pasta arte/ (veja LEIAME.md). O fogo é desenhado aqui.
 import * as T from '../lib/three.js';
+import maoTexto from '../arte/mao.js';
 
 let semente = 7;
 export const rnd = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
@@ -33,6 +34,6 @@ export async function carregarTexturas(progresso) {
   { const [c, g] = tela(128); g.globalCompositeOperation = 'lighter';
     for (const [x, y, rx, ry, a] of [[64, 86, 38, 36, 1], [64, 64, 26, 50, .8], [64, 46, 15, 40, .6]]) { g.save(); g.translate(x, y); g.scale(rx / 40, ry / 40); const r = g.createRadialGradient(0, 0, 0, 0, 0, 40); r.addColorStop(0, `rgba(255,236,170,${a})`); r.addColorStop(.35, `rgba(255,150,45,${a * .7})`); r.addColorStop(1, 'rgba(200,40,0,0)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill(); g.restore(); }
     t.fogo = pronta(c); }
-  const gltf = await new T.GLTFLoader().loadAsync('./arte/mao.glb'); t.mao = gltf.scene;
+  const gltf = await new T.GLTFLoader().parseAsync(Uint8Array.from(atob(maoTexto), (c) => c.charCodeAt(0)).buffer, ''); t.mao = gltf.scene;
   return t;
 }
