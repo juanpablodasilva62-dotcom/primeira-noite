@@ -1,12 +1,12 @@
 // Todo o som é gerado na hora, sem arquivo.
-let ac, mestre, ruido, g = {}, grilo = true;
+let ac, mestre, ruido, g = {}, mudo = true, proximo = 0, mot;
 const no = (tipo, o = {}) => { const n = ac['create' + tipo](); for (const k in o) n[k].value !== undefined ? n[k].value = o[k] : n[k] = o[k]; return n; };
 const liga = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[n.length - 1]; };
 
 export function ligarSom() {
   if (ac) { ac.resume(); return; }
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-  ac = new C(); mestre = no('Gain', { gain: .8 }); mestre.connect(ac.destination);
+  ac = new C(); mestre = no('Gain', { gain: mudo ? 0 : .7 }); mestre.connect(ac.destination);
   ruido = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
   const d = ruido.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const laco = () => { const s = no('BufferSource', { loop: true }); s.buffer = ruido; s.start(0, Math.random() * 2); return s; };
@@ -16,16 +16,14 @@ export function ligarSom() {
   g.tenso = no('Gain', { gain: 0 });
   for (const f of [49, 51.3, 73.6]) { const o = no('Oscillator', { type: 'sine', frequency: f }); o.connect(g.tenso); o.start(); }
   g.tenso.connect(mestre);
-  g.grilo = no('Gain', { gain: 0 }); g.grilo.connect(mestre);
-  for (const [f, r] of [[4300, 17], [3900, 13], [4750, 21]]) {
-    const o = no('Oscillator', { frequency: f }), a = no('Gain', { gain: .5 }), m = no('Oscillator', { type: 'square', frequency: r }), mg = no('Gain', { gain: .5 });
-    liga(m, mg); mg.connect(a.gain); liga(o, a, g.grilo); o.start(); m.start();
-  }
+  g.motor = no('Gain', { gain: 0 }); mot = no('Oscillator', { type: 'triangle', frequency: 46 }); liga(mot, no('BiquadFilter', { type: 'lowpass', frequency: 240 }), g.motor, mestre); mot.start();
 }
+export function volume(on) { mudo = !on; if (ac) mestre.gain.setTargetAtTime(on ? .7 : 0, ac.currentTime, .08); }
 const vai = (n, v, t = .6) => ac && g[n].gain.setTargetAtTime(v, ac.currentTime, t);
 export function clima({ noite, fogo, tensao, silencio }) {
   if (!ac) return;
-  vai('grilo', silencio ? 0 : .012 + noite * .022, silencio ? .15 : 1.5); vai('fogo', fogo * .12); vai('tenso', tensao * .16, 1); vai('vento', .04 + noite * .03, 2);
+  if (!silencio && ac.currentTime > proximo) { proximo = ac.currentTime + 2.5 + Math.random() * (7 - 3 * noite); if (noite > .4) (Math.random() < .55 ? grilo : sapo)(); else passarinho(); }
+  vai('fogo', fogo * .12); vai('tenso', tensao * .16, 1); vai('vento', .04 + noite * .03, 2);
 }
 function sopro(freq, dur, vol, q = 1, tipo = 'bandpass') {
   if (!ac) return; const s = no('BufferSource'), e = no('Gain', { gain: 0 }); s.buffer = ruido; const t = ac.currentTime;
@@ -38,7 +36,18 @@ function nota(f0, f1, dur, vol, quando = 0, tipo = 'triangle') {
   e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(vol, t + .03); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
   liga(o, e, mestre); o.start(t); o.stop(t + dur + .05);
 }
+const lado = () => (Math.random() * 2 - 1) * .8;
+// bichos soltos, um de cada vez, longe e baixinho (nada contínuo)
+function pio(f0, f1, dur, vol, quando, pan, corte = 3000) {
+  const t = ac.currentTime + quando, o = no('Oscillator'), e = no('Gain', { gain: 0 }), p = ac.createStereoPanner ? no('StereoPanner', { pan }) : no('Gain');
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(vol, t + dur * .35); e.gain.linearRampToValueAtTime(0, t + dur);
+  liga(o, no('BiquadFilter', { type: 'lowpass', frequency: corte }), e, p, mestre); o.start(t); o.stop(t + dur + .05);
+}
+function grilo() { const p = lado(), f = 2050 + Math.random() * 350; for (let i = 0; i < 3; i++) pio(f, f * .98, .07, .011, i * .11, p, 2400); }
+function sapo() { const p = lado(), f = 150 + Math.random() * 90; for (let i = 0; i < 2; i++) pio(f, f * 1.35, .16, .05, i * .34, p, 900); }
+function passarinho() { const p = lado(), f = 1500 + Math.random() * 700; for (let i = 0; i < 3; i++) pio(f * (1 + i * .12), f * (1.25 + i * .06), .13, .02, i * .19, p); }
 export const passo = (terra) => { sopro(terra ? 260 : 900, .11, terra ? .22 : .13, .8); sopro(90, .08, .25, 1, 'lowpass'); };
+export function motor(v) { if (!ac) return; vai('motor', v ? .1 + v * .1 : 0, .15); mot.frequency.setTargetAtTime(40 + v * 46, ac.currentTime, .15); }
 export const pulo = () => { sopro(420, .16, .16, .7); };
 export const pegar = () => { nota(520, 780, .16, .12); nota(780, 1170, .24, .1, .11); };
 export const encaixe = () => { sopro(2400, .05, .35, 3); nota(210, 160, .14, .25); nota(1250, 1240, .5, .05, .04, 'sine'); };

@@ -39,28 +39,26 @@ function cobrir(g, S, H, fundo, cores, n, ang, len, larg, alfa = .6) {
     pincelada(g, S, H, rnd() * S, rnd() * H, ang + entre(-.35, .35), entre(len * .5, len * 1.3), entre(larg * .5, larg * 1.3), um(cores), alfa);
 }
 
+// Arte de verdade (gerada fora e acabada aqui): cada linha troca uma textura provisória pelo arquivo.
+// Ex.: terraCheia: './arte/terra-batida-1024.jpg'
+export const ARTE = {};
+
 export function criarTexturas() {
   const t = {};
-  { const [c, g] = tela(512);
-    cobrir(g, 512, 512, '#3f4a26', ['#4d5a2b', '#36421f', '#5f6532', '#59482a', '#2c3a1f', '#6d6a35', '#74532f'], 900, .5, 46, 15);
-    for (let i = 0; i < 160; i++) pincelada(g, 512, 512, rnd() * 512, rnd() * 512, rnd() * 6.3, 14, 7, um(['#a0672f', '#8d7a35', '#6b3f22']), .7);
-    t.mata = tex(c, 34, 34); }
+  { const [c, g] = tela(1024);
+    cobrir(g, 1024, 1024, '#46522a', ['#4d5a2b', '#36421f', '#5f6532', '#59482a', '#2c3a1f', '#6d6a35', '#6a5638'], 2400, .5, 46, 14);
+    for (let i = 0; i < 3800; i++) pincelada(g, 1024, 1024, rnd() * 1024, rnd() * 1024, rnd() * 6.3, entre(8, 20), entre(2, 5), um(['#7f8a3f', '#34441f', '#5d6b30', '#8b7446', '#2b381b', '#94994e']), .6);
+    for (let i = 0; i < 260; i++) pincelada(g, 1024, 1024, rnd() * 1024, rnd() * 1024, rnd() * 6.3, 14, 7, um(['#a0672f', '#8d7a35', '#6b3f22']), .7);
+    t.mata = tex(c, 30, 30); }
   // terra com borda rasgada (serve pra estrada, trilha e terreiro)
-  { const [c, g] = tela(512);
-    cobrir(g, 512, 512, '#9a5a36', ['#a9663d', '#8a4c2d', '#b87848', '#7c4429', '#c08653', '#94583a'], 700, Math.PI / 2, 70, 16);
-    for (let i = 0; i < 60; i++) { g.fillStyle = um(['#caa078', '#6e3d26']); g.globalAlpha = .6; g.beginPath(); g.ellipse(rnd() * 512, rnd() * 512, entre(2, 6), entre(2, 4), 0, 0, 7); g.fill(); }
-    for (const x of [175, 337]) for (let y = 0; y < 512; y += 9) pincelada(g, 512, 512, x + entre(-12, 12), y, Math.PI / 2, 50, 12, '#7b432a', .3);
-    t.terraCheia = tex(c, 5, 5);
-    const [d, k] = tela(512); k.drawImage(c, 0, 0);
-    k.globalCompositeOperation = 'destination-out';
-    for (const lado of [0, 1]) for (let i = 0; i < 260; i++) {
-      const y = rnd() * 512, p = entre(4, 62); k.globalAlpha = entre(.3, .8); k.lineWidth = entre(6, 16); k.lineCap = 'round';
-      for (const oy of [-512, 0, 512]) { k.beginPath(); k.moveTo(lado ? 512 : 0, y + oy); k.lineTo(lado ? 512 - p : p, y + oy + entre(-14, 14)); k.stroke(); }
-    }
-    t.estrada = tex(d);
-    const [e, q] = tela(512); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 420; i++) { const a = rnd() * 6.3, r = entre(222, 262); q.globalAlpha = .7; q.lineWidth = 14; q.lineCap = 'round'; q.beginPath(); q.moveTo(256 + Math.cos(a) * r, 256 + Math.sin(a) * r); q.lineTo(256 + Math.cos(a) * 380, 256 + Math.sin(a) * 380); q.stroke(); }
-    t.terreiro = tex(e); }
+  { const [c, g] = tela(1024);
+    cobrir(g, 1024, 1024, '#a06c4a', ['#ad7852', '#94603f', '#ba875d', '#885638', '#c4946a', '#9c6b4b', '#a77a5a'], 900, Math.PI / 2, 84, 17, .5);
+    for (let i = 0; i < 2600; i++) pincelada(g, 1024, 1024, rnd() * 1024, rnd() * 1024, Math.PI / 2 + entre(-.5, .5), entre(8, 26), entre(2, 5), um(['#c79a72', '#7d4e33', '#b38058', '#8f5f42', '#d3ab84']), .5);
+    g.save(); g.scale(2, 2);
+    for (let i = 0; i < 150; i++) { g.fillStyle = um(['#caa582', '#6e4630', '#b9a08a']); g.globalAlpha = .6; g.beginPath(); g.ellipse(rnd() * 512, rnd() * 512, entre(.8, 3), entre(.7, 2), 0, 0, 7); g.fill(); } g.restore();
+    for (const x of [350, 674]) for (let y = 0; y < 1024; y += 9) pincelada(g, 1024, 1024, x + entre(-24, 24), y, Math.PI / 2, 60, 13, '#80553b', .22);
+    t.terraCheia = tex(c, 4, 4);
+ }
   { const [c, g] = tela(256, 512);
     cobrir(g, 256, 512, '#54402f', ['#6a5140', '#453324', '#7c6450', '#38291e', '#5f5a45', '#8a735a'], 420, Math.PI / 2, 90, 13);
     t.casca = tex(c, 2, 3); }
@@ -121,8 +119,29 @@ export function criarTexturas() {
     }
     return tex(c);
   };
-  t.folhaA = folhas(['#1f3a22', '#274a29', '#345c2e', '#4c7535', '#6f8f3f'], 190, 44, 13);
+  t.folhaA = folhas(['#2a4a2a', '#345a30', '#447037', '#5d8a40', '#86a54c'], 210, 40, 12);
+  t.folhaIpe = folhas(['#a86a12', '#cf8e18', '#eab02a', '#f7cb45', '#ffe27a'], 260, 26, 13);
+  t.folhaC = folhas(['#223f2b', '#2f5636', '#3f6f43', '#5b8c50', '#7ea765'], 120, 70, 20);
   t.folhaB = folhas(['#26401f', '#3b5a27', '#567430', '#7c8f3a', '#a3a548'], 170, 36, 12);
+  { const [c, g] = tela(256); cobrir(g, 256, 256, '#a8774a', ['#b98858', '#96663c', '#c49664', '#8a5a34', '#b08052'], 170, 0, 120, 7, .4); t.mesa = tex(c); } // madeira lisa de mesa
+  { const [c, g] = tela(512); // tábuas do piso das casas
+    for (let i = 0; i < 4; i++) { const x = i * 128; g.fillStyle = um(['#8a5a34', '#7d4f2c', '#96653c', '#84552f']); g.fillRect(x, 0, 128, 512);
+      for (let k = 0; k < 70; k++) pincelada(g, 512, 512, x + 12 + rnd() * 104, rnd() * 512, Math.PI / 2 + entre(-.04, .04), entre(60, 200), entre(4, 9), um(['#a8744a', '#6c4224', '#b88455', '#5d3a20', '#94623a']), .35); }
+    for (let i = 0; i < 4; i++) { g.fillStyle = '#3a2414'; g.fillRect(i * 128 - 2, 0, 4, 512); g.fillStyle = 'rgba(255,220,170,.18)'; g.fillRect(i * 128 + 3, 0, 2, 512); g.fillStyle = '#3a2414'; g.fillRect(i * 128, (i * 197 + 90) % 512, 128, 3); }
+    t.tabua = tex(c, 6, 6); }
+  { const [c, g] = tela(128); g.globalCompositeOperation = 'lighter'; // labareda macia
+    for (const [x, y, rx, ry, a] of [[64, 86, 38, 36, 1], [64, 64, 26, 50, .8], [64, 46, 15, 40, .6]]) { g.save(); g.translate(x, y); g.scale(rx / 40, ry / 40); const r = g.createRadialGradient(0, 0, 0, 0, 0, 40); r.addColorStop(0, `rgba(255,236,170,${a})`); r.addColorStop(.35, `rgba(255,150,45,${a * .7})`); r.addColorStop(1, 'rgba(200,40,0,0)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill(); g.restore(); }
+    t.fogo = tex(c); }
+  { const [c, g] = tela(512); cobrir(g, 512, 512, '#8e2f1e', ['#9c3823', '#822817', '#a8452b', '#752212', '#94331f'], 420, .06, 120, 16, .45); // laca do carrinho
+    g.fillStyle = '#1f1512'; g.fillRect(0, 196, 512, 92); g.fillStyle = '#e0b05a'; g.fillRect(0, 190, 512, 7); g.fillRect(0, 287, 512, 7);
+    for (let x = 0; x < 512; x += 64) { g.strokeStyle = '#efcf96'; g.lineWidth = 7; g.beginPath(); g.moveTo(x, 270); g.lineTo(x + 16, 270); g.lineTo(x + 16, 250); g.lineTo(x + 32, 250); g.lineTo(x + 32, 226); g.lineTo(x + 50, 226); g.stroke(); g.fillStyle = '#c8452a'; g.beginPath(); g.arc(x + 50, 258, 7, 0, 7); g.fill(); }
+    for (let i = 0; i < 120; i++) pincelada(g, 512, 512, rnd() * 512, rnd() * 512, .05, 110, 3, um(['#e07a50', '#4e150b']), .13);
+    t.laca = tex(c); }
+  { const [c, g] = tela(256); const co = ['#efe0bd', '#b83a22', '#efe0bd', '#d99a2b', '#23405a', '#efe0bd', '#b83a22', '#2a1a14']; for (let i = 0; i < 16; i++) { g.fillStyle = co[i % 8]; g.fillRect(0, i * 16, 256, 16); } for (let i = 0; i < 900; i++) pincelada(g, 256, 256, rnd() * 256, rnd() * 256, 0, 10, 2, um(['#fff3d6', '#5a2a1a']), .16); t.rede = tex(c); }
+  { const [c, g] = tela(512); g.fillStyle = '#6f675b'; g.fillRect(0, 0, 512, 512); // piso de pedra encaixada
+    for (let r = 0; r < 5; r++) { const n = 8 + r * 6; for (let i = 0; i < n; i++) { const a0 = i / n * 6.283 + r * .3, a1 = a0 + 6.283 / n * .9, r0 = 40 + r * 44, r1 = r0 + 38; g.fillStyle = r === 2 ? um(['#8c3a24', '#a04a2c', '#74301e']) : um(['#b5a68c', '#a3947c', '#c4b69b', '#938570', '#ad9a7c']); g.beginPath(); g.arc(256, 256, r1, a0, a1); g.arc(256, 256, r0, a1, a0, true); g.fill(); } }
+    for (let i = 0; i < 420; i++) pincelada(g, 512, 512, rnd() * 512, rnd() * 512, rnd() * 6, 24, 5, um(['#e6d9bf', '#5c5347', '#9c8e76']), .22);
+    t.piso = tex(c); }
   { const [c, g] = tela(128, 512); // folha de palmeira e samambaia
     g.strokeStyle = '#8b8a45'; g.lineWidth = 5; g.beginPath(); g.moveTo(64, 512); g.lineTo(64, 6); g.stroke();
     for (let y = 498; y > 8; y -= 9) for (const s of [-1, 1]) {
@@ -131,7 +150,7 @@ export function criarTexturas() {
     }
     t.fronde = tex(c); }
   { const [c, g] = tela(256, 128);
-    for (let i = 0; i < 90; i++) { const x = entre(20, 236); g.strokeStyle = um(['#42602c', '#6d7f38', '#2f4a25', '#93934a', '#557031']); g.lineWidth = entre(3, 6); g.lineCap = 'round'; g.beginPath(); g.moveTo(x, 128); g.quadraticCurveTo(x + entre(-8, 8), 70, x + entre(-28, 28), entre(8, 70)); g.stroke(); }
+    for (let i = 0; i < 80; i++) { const x = 128 + (rnd() + rnd() - 1) * 100; g.strokeStyle = um(['#42602c', '#6d7f38', '#2f4a25', '#93934a', '#557031']); g.lineWidth = entre(2.5, 5); g.lineCap = 'round'; const k = Math.abs(x - 128) / 100; g.beginPath(); g.moveTo(128 + (x - 128) * .55, 128); g.quadraticCurveTo(x, 80 + k * 20, x + (x - 128) * .22 + entre(-10, 10), entre(6, 50) + k * 60); g.stroke(); }
     t.capim = tex(c); }
   { const [c, g] = tela(128, 256); // chama pintada
     for (const [cor, w, h] of [['rgba(214,66,16,.75)', 46, 230], ['rgba(247,132,28,.9)', 34, 180], ['rgba(255,200,80,1)', 21, 122], ['rgba(255,247,205,1)', 11, 70]]) {
@@ -146,6 +165,7 @@ export function criarTexturas() {
     g.strokeStyle = '#a9773c'; g.lineWidth = 4;
     for (let x = 0; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 104); g.lineTo(x + 16, 84); g.lineTo(x + 32, 104); g.stroke(); g.beginPath(); g.moveTo(x, 118); g.lineTo(x + 16, 98); g.lineTo(x + 32, 118); g.stroke(); }
     t.ceramica = tex(c, 2, 1); }
-  for (const n of ['folhaA', 'folhaB', 'fronde', 'capim', 'chama']) t[n].wrapS = t[n].wrapT = T.ClampToEdgeWrapping;
+  for (const n of ['folhaA', 'folhaB', 'folhaC', 'folhaIpe', 'fronde', 'capim', 'chama', 'fogo', 'piso']) t[n].wrapS = t[n].wrapT = T.ClampToEdgeWrapping;
+  for (const [n, url] of Object.entries(ARTE)) { const im = new Image(); im.onload = () => { const c = t[n].image, g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(im, 0, 0, c.width, c.height); t[n].needsUpdate = true; }; im.src = url; }
   return t;
 }
