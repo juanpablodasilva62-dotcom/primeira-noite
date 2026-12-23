@@ -5,7 +5,7 @@ import { fazMao } from './lanterna.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), indo = (a, b, k) => a + (b - a) * Math.min(1, k);
 
 export const RODA = {
-  carro: { motor: 5.6, ponta: 11.8, freio: 9.5, volta: .54, aderencia: 7.6, mato: 4.6, puxada: 2.6, folego: 46 }, // aderencia: quanto ele segura na curva; puxada: idem com o freio de mão; folego: segundos de óleo com o pé no fundo
+  carro: { motor: 5.6, ponta: 11.8, freio: 9.5, giro: 1.7, resposta: 11, aderencia: 15, mato: 8, puxada: 2.8, folego: 46 }, // giro: quanto vira por segundo (radianos); resposta: rapidez com que a direção obedece; aderencia: quanto ele segura na curva; puxada: idem com o freio de mão; folego: segundos de óleo com o pé no fundo
   prancha: { remada: 2.15, ritmo: .95, bonus: 1.75, ponta: 9, curva: 2.5, atrito: .2, vento: .012, pulo: 4.5, queda: 5.2 },  // ritmo: segundos por remada; queda: batida que derruba
 };
 const RUG = (x, z) => .5 * Math.sin(x * 3.1 + z * 1.7) + .5 * Math.sin(z * 5.3 - x * 2.2);
@@ -34,14 +34,14 @@ export function criarVeiculos({ cena, mundo, mats, som, tremer }) {
   function dirigir(dt, g, c, mao) {
     const R = RODA.carro, seca = car.oleo <= 0, terra = naTerra(car.x, car.z), s = Math.sin(car.ry), k = Math.cos(car.ry); if (seca) g = Math.min(0, g);
     let f = -car.vx * s - car.vz * k, l = car.vx * k - car.vz * s; // frente e lado
-    car.st = indo(car.st, c * R.volta / (1 + (f / 7.5) ** 2 * .9), 6.5 * dt);
+    const pode = Math.min(Math.abs(f) * .52, R.giro - Math.abs(f) * .035); // parado não gira; devagar vira fechado; rápido abre um pouco
     const lad = -(altura(car.x - s * 1.2, car.z - k * 1.2) - altura(car.x + s * 1.2, car.z + k * 1.2)) / 2.4 * 9.8;
     let a = lad - f * .16 - Math.sign(f) * Math.min(Math.abs(f), 1) * (terra ? .35 : 1.5) - (terra ? 0 : f * .22);
     if (g > 0) a += f < -.3 ? R.freio * g : R.motor * g * Math.max(0, 1 - f / R.ponta) * 1.25; else if (g < 0) a += f > .4 ? R.freio * g : f > -3 && !seca ? 3 * g : 0;
     if (mao) a -= Math.sign(f) * Math.min(Math.abs(f) / dt * .5, 2.9);
     const f0 = f; f += a * dt; if (Math.abs(f) < .06 && !g) f = 0; car.ax = indo(car.ax, (f - f0) / dt, 8 * dt);
-    const alvoW = f * Math.tan(car.st) / 2.4 * (mao && Math.abs(f) > 2.5 ? 1.95 : 1); car.w = indo(car.w, alvoW, (mao ? 5 : 8) * dt);
-    const cola = mao ? R.puxada : terra ? R.aderencia : R.mato; l -= lim(l * 9 * dt, -cola * dt, cola * dt); // o pneu só segura até certo ponto: passou, ele escorrega
+    const alvoW = c * pode * Math.sign(f) * (mao && Math.abs(f) > 2.5 ? 1.5 : 1); car.w = indo(car.w, alvoW, (mao ? 6 : R.resposta) * dt); car.st = indo(car.st, c * .62 / (1 + Math.abs(f) * .09), 12 * dt); if (!mao) f -= f * Math.abs(c) * .12 * dt;
+    const cola = mao ? R.puxada : terra ? R.aderencia : R.mato; l -= lim(l * 14 * dt, -cola * dt, cola * dt); // o pneu só segura até certo ponto: passou, ele escorrega
     const gira = car.w * dt; car.ry += gira; const vx = -f * s + l * k, vz = -f * k - l * s; car.vx = vx; car.vz = vz; car.x += vx * dt; car.z += vz * dt; car.v = f; car.lado = l;
     if (g > 0) car.oleo -= g * dt / R.folego; car.oleo = Math.max(0, car.oleo - Math.abs(f) * dt / 2600);
     // batida: nariz e traseira, cada um no seu lugar; raspa e segue em vez de parar seco
@@ -76,7 +76,7 @@ export function criarVeiculos({ cena, mundo, mats, som, tremer }) {
   const A = V(), B = V(), CIMA = V(0, 1, 0);
   // devolve quanto girou, e a batida se for forte o bastante pra derrubar
   function remar(dt, t, g, c, noAr) {
-    const R = RODA.prancha, terra = naTerra(pr.x, pr.z), i0 = pr.inc; let queda = 0; pr.inc = indo(pr.inc, c, (noAr ? 2 : 5.5) * dt);
+    const R = RODA.prancha, terra = naTerra(pr.x, pr.z), i0 = pr.inc; let queda = 0; pr.inc = indo(pr.inc, c, (noAr ? 2 : 8) * dt);
     const s = Math.sin(pr.ry), k = Math.cos(pr.ry), ld = (altura(pr.x - s * .7, pr.z - k * .7) - altura(pr.x + s * .7, pr.z + k * .7)) / 1.4;
     if (!noAr) {
       pr.v += (-9.8 * ld - R.atrito * (pr.v > 0 ? 1 : 0) - R.vento * pr.v * pr.v - (terra ? 0 : .9 + pr.v * .7)) * dt;

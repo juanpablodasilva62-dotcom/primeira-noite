@@ -74,11 +74,19 @@ function paredes() {
 const vei = criarVeiculos({ cena, mundo, mats, som, tremer: (v) => { j.choque = Math.min(.16, (j.choque || 0) + v); } }), { car, pr } = vei; vei.zerar();
 const noDedo = (a, b) => document.body.classList.contains('dedo') ? a : b;
 const eixo = () => [lim((tecla.KeyW || 0) - (tecla.KeyS || 0) - dedo.y, -1, 1), lim((tecla.KeyA || 0) - (tecla.KeyD || 0) - dedo.x, -1, 1)];
-function entrarCarro() { if (car.oleo <= 0) { som.nao(); falar('Sem óleo. Amanhã tem mais.', 3); return; } if (j.prancha) descerPrancha(); j.carro = true; vei.guardar(true); j.yaw = car.ry; j.pitch = -.04; som.encaixe(); umaVez('carro', noDedo('Dedo pra frente anda. Pular segura o freio de mão. Usar desce.', 'W anda, S freia, Espaço puxa o freio de mão. E pra descer.'), 5); }
+// o carrinho e a prancha vão pra onde você olha. A e D viram direto, e a vista entra junto na curva. Shift solta a vista.
+const difAng = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+function mirar(c, ry, v, dt) {
+  const solto = tecla.ShiftLeft || tecla.ShiftRight; if (solto) { j.solta = .45; return c; } if (j.solta > 0) { j.solta -= dt; j.yaw += difAng(ry - j.yaw) * Math.min(1, 11 * dt); return c; }
+  const r = difAng(j.yaw - ry); if (Math.abs(c) > .08) { j.yaw += difAng(ry + c * .2 - j.yaw) * Math.min(1, 9 * dt); j.curvou = .3; return c; }
+  if (j.curvou > 0) { j.curvou -= dt; j.yaw += difAng(ry - j.yaw) * Math.min(1, 9 * dt); return 0; }
+  return v > .4 && Math.abs(r) < 1.9 ? lim(r * 2.6, -1, 1) : 0;
+}
+function entrarCarro() { if (car.oleo <= 0) { som.nao(); falar('Sem óleo. Amanhã tem mais.', 3); return; } if (j.prancha) descerPrancha(); j.carro = true; vei.guardar(true); j.yaw = car.ry; j.pitch = -.04; som.encaixe(); umaVez('carro', noDedo('Dedo pra frente anda. Ele vai pra onde você olha. Usar desce.', 'W anda, S freia. Ele vai pra onde você olha; A e D também viram. E pra descer.'), 5);  umaVez('carro2', noDedo('Pular segura o freio de mão.', 'Shift solta a vista pra olhar em volta. Espaço é o freio de mão.'), 4.5); }
 function sairCarro() { j.carro = false; vei.parar(); j.x = car.x - Math.cos(car.ry) * 1.95; j.z = car.z + Math.sin(car.ry) * 1.95; j.y = altura(j.x, j.z); som.encaixe(); }
 function dirigir(dt) {
   const [g, c] = eixo(); if (car.oleo <= 0) umaVez('oleo' + j.dias, noDedo('Acabou o óleo. Dá pra ir de prancha.', 'Acabou o óleo. Dá pra ir de prancha: Q.'), 4);
-  j.yaw += vei.dirigir(dt, g, c, !!(tecla.Space || tecla.mao)); j.x = car.x; j.z = car.z; j.y = altura(j.x, j.z); j.anda = 0;
+  const gira = vei.dirigir(dt, g, mirar(c, car.ry, car.v, dt), !!(tecla.Space || tecla.mao)); if (Math.abs(c) > .08 || tecla.ShiftLeft || tecla.ShiftRight || car.v < .4) j.yaw += gira; j.x = car.x; j.z = car.z; j.y = altura(j.x, j.z); j.anda = 0;
 }
 function subirPrancha() {
   if (j.carro || j.travado || !['dia', 'noite', 'volta'].includes(j.fase)) return; if (mundo.casas.some((c) => Math.hypot(j.x - c.x, j.z - c.z) < 7.2)) { som.nao(); umaVez('dentro', 'Aqui dentro não dá. Sobe na prancha lá fora.', 3); return; }
@@ -88,7 +96,7 @@ function subirPrancha() {
 function descerPrancha() { if (!j.prancha) return; j.prancha = false; vei.descer(); j.vel = Math.min(5, pr.v); som.encaixe(); mostrar('prancha', false); }
 const trocarPrancha = () => j.prancha ? descerPrancha() : subirPrancha();
 function andarPrancha(dt) {
-  const [g, c] = eixo(), [gira, queda] = vei.remar(dt, j.t, g, c, j.alto > 0); j.yaw += gira; j.x = pr.x; j.z = pr.z; j.y += (altura(j.x, j.z) - j.y) * Math.min(1, 20 * dt); j.anda = j.corre = 0;
+  const [g, c] = eixo(), [gira, queda] = vei.remar(dt, j.t, g, mirar(c, pr.ry, pr.v, dt), j.alto > 0); if (Math.abs(c) > .08 || tecla.ShiftLeft || tecla.ShiftRight || pr.v < .4) j.yaw += gira; j.x = pr.x; j.z = pr.z; j.y += (altura(j.x, j.z) - j.y) * Math.min(1, 20 * dt); j.anda = j.corre = 0;
   if (pr.seguidas === 3) umaVez('ritmo', 'Isso. Pegou o ritmo.', 2.5);
   if (queda) { descerPrancha(); j.vel = 0; j.tombo = 1; som.baque(); umaVez('tombo', noDedo('Caiu. Dedo pra trás arrasta o remo e freia.', 'Caiu. S arrasta o remo e freia.'), 3.5); if (j.fase !== 'dia' && !j.apagada) j.chama = Math.max(.02, j.chama - .35); }
 }
@@ -275,7 +283,7 @@ function atualizar(dt) {
   const fx = j.passo * Math.PI / 1.9;
   cam.position.set(j.x + Math.cos(fx) * .022 * j.bal, j.y + 1.66 + (j.alto || 0) - (j.baque || 0) + Math.abs(Math.sin(fx)) * .05 * j.bal, j.z); { // câmera de gente: respira parada, balança andando, abre um pouco correndo
     const ri = j.carro ? Math.min(1, Math.abs(car.v) / 11) : j.prancha ? Math.min(1, pr.v / 9) : 0, tr = j.carro ? .5 : j.prancha ? .35 : 1, ch = j.choque = (j.choque || 0) * Math.exp(-7 * dt), tb = Math.sin(Math.min(1, j.tombo || 0) * Math.PI) , resp = Math.sin(j.t * 1.5) * .0022 + Math.sin(j.t * .63 + 1) * .0026;
-    cam.rotation.set(j.pitch + resp + Math.sin(fx * 2) * .0035 * j.bal + (Math.sin(j.t * 37) + Math.sin(j.t * 23.3)) * .0016 * ri * tr + (j.carro ? car.pit * .75 : 0) + Math.sin(j.t * 51) * ch - tb * .5, j.yaw + Math.sin(j.t * .47) * .0022, Math.cos(fx) * .0045 * j.bal + Math.sin(j.t * 29) * .0012 * ri * tr + (j.carro ? car.rol * .8 : j.prancha ? pr.inc * .1 * Math.min(1, pr.v / 3) : 0) + Math.sin(j.t * 43) * ch + tb * .9); cam.position.y -= tb * 1.05;
+    cam.rotation.set(j.pitch + resp + Math.sin(fx * 2) * .0035 * j.bal + (Math.sin(j.t * 37) + Math.sin(j.t * 23.3)) * .0016 * ri * tr + (j.carro ? car.pit * .75 : 0) + Math.sin(j.t * 51) * ch - tb * .5, j.yaw + Math.sin(j.t * .47) * .0022, Math.cos(fx) * .0045 * j.bal + Math.sin(j.t * 29) * .0012 * ri * tr + (j.carro ? car.rol * .45 : j.prancha ? pr.inc * .1 * Math.min(1, pr.v / 3) : 0) + Math.sin(j.t * 43) * ch + tb * .9); cam.position.y -= tb * 1.05;
     j.abre = (j.abre || 0) + ((j.corre && j.anda ? 5 : 0) + ri * 7 - (j.abre || 0)) * Math.min(1, dt * 4); const fv = (cam.aspect < 1 ? 82 : 68) + j.abre; if (Math.abs(cam.fov - fv) > .05) { cam.fov = fv; cam.updateProjectionMatrix(); }
     j.rapido = ri > .4 ? (ri - .4) * .8 : 0; }
   if (j.carro) { mundo.carro.g.updateMatrixWorld(true); cam.position.copy(mundo.carro.corpo.localToWorld(V(-.28, 1.68, .3))); }
