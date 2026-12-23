@@ -102,10 +102,21 @@ function apagao() {
   if (j.travado) return; j.apagoes++; som.baque();
   escurecer(() => {
     j.escuro = 0; j.chama = 1; j.apagada = false; figuras.limpar(); fila = []; falaAte = 0;
-    if (j.fase === 'dia') { j.hora = 0; j.dias++; emCasa(); Object.assign(car, carIni); porCarro(); falar('Amanheceu. Você tá em casa.', 3.5); falar('Você não lembra de ter voltado.', 4); }
-    else if (j.fase === 'noite') { emCasa(); falar('Você tá em casa. A lanterna tá acesa.', 3.5); falar('Você não lembra de ter voltado.', 4); }
+    if (j.fase === 'dia') { j.hora = 0; j.dias++; emCasa(); Object.assign(car, carIni); porCarro(); falar('Amanheceu. Você tá em casa.', 3.2); falar('Você não lembra de ter voltado.', 3.6); falar('Escureceu com você na estrada. Volta quando o acauã cantar.', 4.5); }
+    else if (j.fase === 'noite') { emCasa(); falar('Você tá em casa. A lanterna tá acesa.', 3.2); falar('Você não lembra de ter voltado.', 3.6); falar('Para de correr antes da chama ficar pequena.', 4.5); }
     else { ir(LUGAR.fogueira.x + 1.5, LUGAR.fogueira.z + 3, curva(-120), -120); plantarVolta(); falar('Você acorda do lado da fogueira. Eles continuam lá.', 4.5); }
   }, 2.2);
+}
+
+// poeira que o sol acende de dia; vaga-lume de noite
+const PO = 150, poPos = new Float32Array(PO * 3), poCor = new Float32Array(PO * 3), poPar = Array.from({ length: PO }, () => [Math.random() * 26, Math.random() * 5, Math.random() * 26, Math.random() * 6.3, .3 + Math.random() * .7]), poGeo = new T.BufferGeometry();
+poGeo.setAttribute('position', new T.BufferAttribute(poPos, 3)); poGeo.setAttribute('color', new T.BufferAttribute(poCor, 3));
+const poeira = new T.Points(poGeo, new T.PointsMaterial({ map: tx.brilho, size: .07, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); poeira.frustumCulled = false; cena.add(poeira);
+function soprar(noite, h) {
+  const m = (v, c) => ((v - c + 13) % 26 + 26) % 26 + c - 13, P = cam.position; poeira.material.size = noite > .5 ? .13 : .05;
+  poPar.forEach(([a, b, c, f, v], i) => { const x = m(a + j.t * .22 * v + Math.sin(j.t * .5 + f) * .6, P.x), z = m(c + Math.cos(j.t * .37 + f) * .8, P.z), y = altura(x, z) + .25 + (b + Math.sin(j.t * .6 + f * 3) * .4 + 5) % 5 * (noite > .5 ? .45 : 1); poPos.set([x, y, z], i * 3);
+    const d = Math.hypot(x - P.x, z - P.z), perto = Math.min(1, d / 2.5) * Math.max(0, 1 - d / 13); if (noite > .5) { const p = i % 4 ? 0 : Math.pow(Math.max(0, Math.sin(j.t * (.9 + v) + f)), 6) * perto * 1.6; poCor.set([p * .75, p, p * .28], i * 3); } else { const k = perto * v * .55 * (1 - noite) * (.4 + .6 * h); poCor.set([k, k * .78, k * .45], i * 3); } });
+  poGeo.attributes.position.needsUpdate = poGeo.attributes.color.needsUpdate = true;
 }
 
 // coisas que dá pra usar
@@ -251,12 +262,16 @@ function atualizar(dt) {
   // câmera
   j.y += (pisoEm(j.x, j.z) - j.y) * Math.min(1, 12 * dt); const bal = j.anda && !j.alto ? 1 : 0; j.bal = (j.bal || 0) + (bal - (j.bal || 0)) * Math.min(1, 8 * dt);
   const fx = j.passo * Math.PI / 1.9;
-  cam.position.set(j.x + Math.cos(fx) * .022 * j.bal, j.y + 1.66 + (j.alto || 0) - (j.baque || 0) + Math.abs(Math.sin(fx)) * .05 * j.bal, j.z); cam.rotation.set(j.pitch, j.yaw, 0);
+  cam.position.set(j.x + Math.cos(fx) * .022 * j.bal, j.y + 1.66 + (j.alto || 0) - (j.baque || 0) + Math.abs(Math.sin(fx)) * .05 * j.bal, j.z); { // câmera de gente: respira parada, balança andando, abre um pouco correndo
+    const ri = j.carro ? Math.min(1, Math.abs(car.v) / 9) : 0, resp = Math.sin(j.t * 1.5) * .0022 + Math.sin(j.t * .63 + 1) * .0026;
+    cam.rotation.set(j.pitch + resp + Math.sin(fx * 2) * .0035 * j.bal + (Math.sin(j.t * 37) + Math.sin(j.t * 23.3)) * .0016 * ri, j.yaw + Math.sin(j.t * .47) * .0022, Math.cos(fx) * .0045 * j.bal + Math.sin(j.t * 29) * .0012 * ri);
+    j.abre = (j.abre || 0) + ((j.corre && j.anda ? 5 : 0) + ri * 7 - (j.abre || 0)) * Math.min(1, dt * 4); const fv = (cam.aspect < 1 ? 82 : 68) + j.abre; if (Math.abs(cam.fov - fv) > .05) { cam.fov = fv; cam.updateProjectionMatrix(); }
+    j.rapido = ri > .35 ? (ri - .35) * 1.4 : 0; }
   if (j.carro) { const s = Math.sin(car.ry), c = Math.cos(car.ry), a = -.28, b = .3; cam.position.set(car.x + a * c + b * s, j.y + 1.68 + Math.sin(j.t * 21) * .004 * Math.min(1, Math.abs(car.v)), car.z - a * s + b * c); }
   if (j.fase === 'titulo') { const a = Math.sin(j.t * .07) * .1; const x = curva(18) - 1.5; cam.position.set(x, altura(x, 18) + 1.75, 18); cam.rotation.set(.03, .33 + a, 0); }
   if (j.fase === 'bancada') { const b = mundo.bancada, p = b.localToWorld(V(-.12, 1.75, 1.2)), q = b.localToWorld(V(-.12, 1.13, 0)), k = camDe * camDe * (3 - 2 * camDe); const de = cam.quaternion.clone(), pos = cam.position.clone(); cam.position.copy(p); cam.lookAt(q); const ate = cam.quaternion.clone(); cam.quaternion.copy(de).slerp(ate, k); cam.position.lerpVectors(pos, p, k); }
   // luz
-  const h = j.fase === 'titulo' ? .93 : j.hora, noite = mundo.luz(h, cam.position), tremor = .9 + .06 * Math.sin(j.t * 17) + .05 * Math.sin(j.t * 9.3); mundo.anima(j.t); { const k = 1 - .78 * noite; for (const m of brilhosos) m.envMapIntensity = m === mats.pele ? k * .3 : m === mundo.mat.cer || m === mats.cer ? k * .35 : k; }
+  const h = j.fase === 'titulo' ? .93 : j.hora, noite = mundo.luz(h, cam.position), tremor = .9 + .06 * Math.sin(j.t * 17) + .05 * Math.sin(j.t * 9.3); mundo.anima(j.t); soprar(noite, Math.min(1, h)); { const k = 1 - .78 * noite; for (const m of brilhosos) m.envMapIntensity = m === mats.pele ? k * .3 : m === mundo.mat.cer || m === mats.cer ? k * .35 : k; }
   const comTocha = j.fase === 'dia' && h > .86 && !(h >= 1.18), comLan = j.fase === 'noite' || j.fase === 'volta';
   mao.tocha.visible = comTocha; mao.suporte.visible = comLan; mao.mira.intensity = comTocha || comLan ? .6 : 0;
   const resto = comTocha ? lim((1 + AJUSTE.tocha / AJUSTE.dia - h) / .06, .12, 1) : 0, f = j.apagada ? 0 : .22 + .78 * j.chama;
@@ -310,8 +325,8 @@ let ultimo = 0, media = 16, quadros = 0;
 function quadro(agora) {
   requestAnimationFrame(quadro); const cru = ultimo ? agora - ultimo : 16; ultimo = agora; if (pausado) return;
   if (cru < 200) { media += (cru - media) * .04; if (++quadros > 100 && media > 29) { if (nivel < 7) baixar(); quadros = 0; } }
-  atualizar(Math.min(.05, cru / 1000)); imagem.desenhar(cena, cam, mundo.noite());
+  atualizar(Math.min(.05, cru / 1000)); imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0);
 }
 atualizar(.016); r.compile(cena, cam); imagem.preparar(cena, cam); $('comecar').disabled = false; $('comecar').textContent = 'Começar';
-if (teste) window.J = { j, tecla, atualizar, ver: () => imagem.desenhar(cena, cam, mundo.noite()), imagem, som, comecar, pular, usar, encaixar, ir, figuras, mundo, cena, baixar, car, entrarCarro, sairCarro, LUGAR, curva, r, fila, cam, alvo };
+if (teste) window.J = { j, tecla, atualizar, ver: () => imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0), imagem, som, comecar, pular, usar, encaixar, ir, figuras, mundo, cena, baixar, car, entrarCarro, sairCarro, LUGAR, curva, r, fila, cam, alvo };
 else requestAnimationFrame(quadro);

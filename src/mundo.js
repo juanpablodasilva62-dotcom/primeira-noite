@@ -4,6 +4,13 @@ import { mergeGeometries } from '../lib/three.js';
 import { rnd, entre, um } from './pintura.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
+// neblina que acende quando você olha na direção do sol (só nos materiais iluminados)
+T.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
+  vec3 corNevoa = fogColor;
+  #ifdef SOLNEVOA
+    corNevoa += directionalLights[0].color * (pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 8.) * .16 + pow(max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.), 2.) * .03);
+  #endif
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, corNevoa, fogFactor);`);
 export const ALDEIA = { x: -24, z: 4 };
 export const curva = (z) => 5 * Math.sin(z * .021) + 2 * Math.sin(z * .053);
 const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
@@ -31,7 +38,7 @@ const distTrilha = (x, z) => {
 
 export function criarMundo(cena, tx) {
   const solidos = [], relogio = { value: 0 };
-  const L = (o) => new T.MeshLambertMaterial(o), R = (n, k, o = {}) => L({ map: tx[n], normalMap: tx[n + 'N'], normalScale: new T.Vector2(k, k), ...o });
+  const L = (o) => { const m = new T.MeshLambertMaterial(o); m.defines = { ...m.defines, SOLNEVOA: '' }; return m; }, R = (n, k, o = {}) => L({ map: tx[n], normalMap: tx[n + 'N'], normalScale: new T.Vector2(k, k), ...o });
   const mat = {
     casca: R('casca', 1.2), cascaB: R('cascaB', 1.2), madeira: R('madeira', 1), palha: R('palha', 1.3, { side: T.DoubleSide }), parede: R('parede', .9), tabua: R('tabua', 1), mesa: R('madeira', .7, { color: 0xd8b48c }), carvao: R('casca', 1.2, { color: 0x4a403a }),
     trama: R('trama', 1), pedra: R('pedra', 1.2), barro: L({ map: tx.barro }), borracha: L({ color: 0x1c1917 }), breu: L({ color: 0x0e0a08 }),
@@ -49,13 +56,17 @@ export function criarMundo(cena, tx) {
         #endif
         transformed.x += sin(uT * 1.3 + fase + position.y * .5) * ${forca.toFixed(3)} * position.y;
         transformed.z += cos(uT * 1.05 + fase) * ${(forca * .7).toFixed(3)} * position.y;`);
+      // luz do sol atravessando a folha
+      s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        { float cl = max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.15, 1.1, .5) * directionalLights[0].color * (cl * cl * cl * .34 + .03); }`);
       // folha não tem avesso escuro
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - 1\.0/, '1.0'));
     };
     return m;
   };
-  const cartao = (map, f, vc) => vento(L({ map, alphaTest: .4, side: T.DoubleSide, vertexColors: !!vc, color: new T.Color(1.55, 1.5, 1.4) }), f);
+  const cartao = (map, f, vc) => vento(L({ map, alphaTest: .4, side: T.DoubleSide, vertexColors: !!vc, color: new T.Color(1.5, 1.32, 1.05) }), f);
 
+  let contato;
   // chão: uma malha só. O mapa pintado (visto de cima) diz onde é terra batida.
   { const N = 2048, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), px = (x) => (x + 150) / 300 * N, pz = (z) => (z + 215) / 300 * N, e = N / 300;
     g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.globalCompositeOperation = 'lighten'; g.lineCap = g.lineJoin = 'round';
@@ -65,6 +76,7 @@ export function criarMundo(cena, tx) {
     for (const t of TRILHAS) risco(new T.CatmullRomCurve3(t.map(([x, z]) => V(x, 0, z))).getPoints(40).map((v) => [v.x, v.z]), 2.1);
     risco([[ALDEIA.x + 8, ALDEIA.z], [curva(1), 1.5]], 6.4); risco([[ALDEIA.x, ALDEIA.z], [ALDEIA.x + .01, ALDEIA.z]], 30);
     const mapa = new T.CanvasTexture(c); mapa.anisotropy = 4;
+    contato = () => { for (const [x, z, q] of [...solidos.map((s) => [s[0], s[1], Math.min(s[2], 1.6) * 2.5 + .35]), ...casas.map((k) => [k.x, k.z, 9.4])]) { const R = q * e, gr = g.createRadialGradient(px(x), pz(z), R * (q > 8 ? .74 : .12), px(x), pz(z), R); gr.addColorStop(0, 'rgb(0,0,235)'); gr.addColorStop(1, 'rgb(0,0,0)'); g.fillStyle = gr; g.fillRect(px(x) - R, pz(z) - R, R * 2, R * 2); } mapa.needsUpdate = true; };
     const p2 = new T.PlaneGeometry(300, 300, 170, 170); p2.rotateX(-Math.PI / 2); p2.translate(0, 0, -65); const p = p2.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, altura(p.getX(i), p.getZ(i))); p2.computeVertexNormals();
     const m = R('mata', 1);
     m.onBeforeCompile = (h) => { h.uniforms.uMapa = { value: mapa }; h.uniforms.uTerra = { value: tx.terraCheia }; h.uniforms.uTerraN = { value: tx.terraCheiaN };
@@ -74,9 +86,10 @@ export function criarMundo(cena, tx) {
         vec3 A = texture2D(map, vMapUv).rgb, A2 = texture2D(map, vMapUv * .31 + .37).rgb; A = mix(A, A2, .35) * 1.9;
         mat2 gira = mat2(.8, .6, -.6, .8);
         vec3 B = mix(texture2D(uTerra, q * .42).rgb, texture2D(uTerra, gira * q * .09).rgb, .5) * (.72 + .55 * texture2D(uTerra, q * .021).r / .6);
-        B *= 1. - mk.g * .2; float gr = (A.g - .22) * 1.1 + (texture2D(uTerra, gira * q * .3).r - .4) * .5;
+        B *= vec3(1.28, 1.02, .86) * (1. - mk.g * .2); float gr = (A.g - .22) * 1.1 + (texture2D(uTerra, gira * q * .3).r - .4) * .5;
         float t = smoothstep(.38, .62, mk.r + gr * .55 * (1. - smoothstep(.75, .98, mk.r)));
-        float borda = t * (1. - t) * 4.; diffuseColor.rgb *= mix(A, B, t) * (1. - borda * .16);`).replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv ).xyz', 'mix(texture2D(normalMap, vNormalMapUv).xyz, texture2D(uTerraN, vMundo.xz * .42).xyz, t)')); };
+        float borda = t * (1. - t) * 4.; diffuseColor.rgb *= mix(A, B, t) * (1. - borda * .16) * (1. - mk.b * .55);`).replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        { vec3 V_ = normalize(vViewPosition), H_ = normalize(V_ + directionalLights[0].direction); float ra = pow(1. - max(dot(normal, V_), 0.), 4.); reflectedLight.directDiffuse += reflectedLight.directDiffuse * (pow(max(dot(normal, H_), 0.), 22.) * 2.2 * ra + ra * max(dot(-V_, directionalLights[0].direction), 0.) * .5) * mix(.35, 1., t); }`).replace('#include <normal_fragment_maps>', T.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv ).xyz', 'mix(texture2D(normalMap, vNormalMapUv).xyz, texture2D(uTerraN, vMundo.xz * .42).xyz, t)')); };
     const n = new T.Mesh(p2, m); n.receiveShadow = true; cena.add(n);
     const r = new T.RingGeometry(0, 3.6, 48, 6); r.rotateX(-Math.PI / 2); r.translate(ALDEIA.x, 0, ALDEIA.z); const b = r.attributes.position; for (let i = 0; i < b.count; i++) b.setY(i, altura(b.getX(i), b.getZ(i)) + .06);
     const o = new T.Mesh(r, R('piso', 1)); o.receiveShadow = true; cena.add(o); }
@@ -199,9 +212,13 @@ export function criarMundo(cena, tx) {
   // mata
   const livre = (x, z, folga) => Math.abs(x - curva(z)) > 5.6 + folga && Math.hypot(x - ALDEIA.x, z - ALDEIA.z) > 25 + folga && distTrilha(x, z) > 1.7 + folga && !(x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 5) && Object.values(LUGAR).every((l) => Math.hypot(x - l.x, z - l.z) > 3 + folga);
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S = V(1, 1, 1), cor = new T.Color();
+  const rasteiros = [];
   const instanciar = (lista, partes, tons) => partes.forEach(([g, m, sombra]) => {
-    const o = new T.InstancedMesh(g, m, lista.length); o.castShadow = sombra; o.receiveShadow = true; o.frustumCulled = false;
-    lista.forEach((p, i) => { M.compose(V(p.x, p.y, p.z), Q.setFromEuler(E.set(p.i || 0, p.r, p.j || 0)), S.set(p.s * (p.l || 1), p.s, p.s * (p.l || 1))); o.setMatrixAt(i, M); if (tons) o.setColorAt(i, cor.set(p.c || (p.c = um(tons)))); }); cena.add(o);
+    if (lista.length > 260 && !lista.bloco) { // divide em trechos da estrada: só desenha o que aparece
+      const bl = new Map(); for (const p of lista) { const k = Math.floor(p.z / 26); if (!bl.has(k)) bl.set(k, Object.assign([], { bloco: true, longe: lista.longe })); bl.get(k).push(p); }
+      for (const b of bl.values()) instanciar(b, [[g, m, sombra]], tons); return; }
+    const o = new T.InstancedMesh(g, m, lista.length); o.castShadow = sombra; o.receiveShadow = true; if (m.userData.vazada) o.customDepthMaterial = m.userData.vazada; o.frustumCulled = !!lista.bloco; if (lista.longe) rasteiros.push([o, lista[0].z, lista.longe]);
+    lista.forEach((p, i) => { M.compose(V(p.x, p.y, p.z), Q.setFromEuler(E.set(p.i || 0, p.r, p.j || 0)), S.set(p.s * (p.l || 1), p.s, p.s * (p.l || 1))); o.setMatrixAt(i, M); if (tons) o.setColorAt(i, cor.set(p.c || (p.c = um(tons)))); }); if (lista.bloco) { o.computeBoundingSphere(); o.boundingSphere.radius += 1; } cena.add(o);
   });
   const pintarCopa = (g, y0, y1) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = .48 + .72 * suave(y0, y1, p.getY(i)); c.set([k * 1.03, k, k * .94], i * 3); } g.setAttribute('color', new T.BufferAttribute(c, 3)); return g; };
   const copa = (n, rx, ry, y, tam) => { const gs = []; for (let i = 0; i < n; i++) { const a = rnd() * 6.3, b = Math.acos(entre(-.55, 1)), r = entre(.6, 1), c = V(Math.sin(b) * Math.cos(a) * rx * r, y + Math.cos(b) * ry * r, Math.sin(b) * Math.sin(a) * rx * r), g = new T.PlaneGeometry(tam * entre(.8, 1.2), tam * entre(.8, 1.2)); g.rotateX(entre(-1, 1)); g.rotateY(rnd() * 6.3); g.rotateZ(entre(-.6, .6)); const nn = g.attributes.normal; for (let k = 0; k < 4; k++) { const v = V(c.x, (c.y - y) * 1.3 + 1.2, c.z).normalize(); nn.setXYZ(k, v.x, v.y, v.z); } g.translate(c.x, c.y, c.z); gs.push(g); } return mergeGeometries(gs); };
@@ -216,7 +233,11 @@ export function criarMundo(cena, tx) {
     }
     return [mergeGeometries(gt), pintarCopa(mergeGeometries(gc), Y - raio * .4, Y + raio * .62)];
   };
-  const plantar = (lista, vars, fazer, folha, tons) => { for (let v = 0; v < vars; v++) { const [gt, gc] = fazer(); instanciar(lista.filter((_, i) => i % vars === v), [[gt, mat.casca, true], [gc, folha, true]], tons); } };
+  // a copa deixa passar luz: sombra com furos, pra estrada ficar manchada de sol
+  const vazada = (m) => { const d = new T.MeshDepthMaterial({ map: m.map, alphaTest: .4, side: T.DoubleSide }); d.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vFuro;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n vec4 pf = vec4(transformed, 1.);\n #ifdef USE_INSTANCING\n pf = instanceMatrix * pf;\n #endif\n vFuro = (modelMatrix * pf).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vFuro;\nvoid main() { vec3 f_ = vFuro * vec3(1.3, 1.1, 1.3); if (sin(f_.x + sin(f_.y * 1.7) * 1.3) + sin(f_.y * 1.31 + f_.z * .6) + sin(f_.z * 1.13 + sin(f_.x * 1.9)) > -.75) discard;'); }; return d; };
+  const plantar = (lista, vars, fazer, folha, tons) => { for (let v = 0; v < vars; v++) { const [gt, gc] = fazer(); folha.userData.vazada ||= vazada(folha); instanciar(lista.filter((_, i) => i % vars === v), [[gt, mat.casca, true], [gc, folha, true]], tons); } };
   const semear = (n, folga, sMin, sMax, larg, sol) => { const l = []; let k = 0; while (l.length < n && k++ < n * 40) { const z = entre(-178, 44), lado = rnd() < .5 ? -1 : 1, x = curva(z) + lado * (5.6 + Math.pow(rnd(), 1.35) * larg); if (!livre(x, z, folga)) continue; if (sol && l.concat(sol.outros || []).some((p) => Math.hypot(p.x - x, p.z - z) < sol.min)) continue; l.push({ x, z, y: altura(x, z), r: rnd() * 6.3, s: entre(sMin, sMax), i: entre(-.05, .05), j: entre(-.05, .05) }); if (sol) solidos.push([x, z, sol.raio]); } return l; };
   const verdes = [0xffffff, 0xd5e6b5, 0xfff0c0, 0xb9d3b0, 0xe9d9a0];
   const grandes = semear(170, 1, .85, 1.35, 62, { min: 4.4, raio: .75 });
@@ -237,7 +258,9 @@ export function criarMundo(cena, tx) {
   instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(12, 3.9, 1.15, 1.35, 7.6), mFronde, true]], verdes);
   instanciar(semear(520, -.7, .7, 1.5, 34), [[coroa(7, 1.15, .42, 1.1, .02, 3), cartao(tx.fronde, .05), false]], verdes);
   const tufo = () => { const gs = []; for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1.05, .55); g.translate(0, .25, 0); g.rotateY(i * 1.05); const n = g.attributes.normal; for (let k = 0; k < 4; k++) n.setXYZ(k, 0, 1, 0); gs.push(g); } return mergeGeometries(gs); };
-  const capins = semear(5200, -1.45, .55, 1.35, 30);
+  const beira = []; for (let i = 0; i < 9500; i++) { const z = entre(-176, 40), l = rnd() < .5 ? -1 : 1, x = curva(z) + l * (4.5 + Math.pow(rnd(), 2.1) * 9); if (Math.hypot(x - ALDEIA.x, z - ALDEIA.z) < 17 || distTrilha(x, z) < 1 || (x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 4)) continue; if (casas.some((k) => Math.hypot(x - k.x, z - k.z) < 6.6)) continue; beira.push({ x, z, y: altura(x, z) - .02, r: rnd() * 6.3, s: entre(.45, 1.05) * (Math.abs(x - curva(z)) < 5.4 ? .6 : 1), i: entre(-.12, .12), j: entre(-.12, .12) }); }
+  beira.longe = 62; instanciar(beira, [[tufo(), cartao(tx.capim, .1), false]], [0xffe2a6, 0xf5d68e, 0xe8dca0, 0xd8d890, 0xffeec8]);
+  const capins = semear(5200, -1.45, .55, 1.35, 30); capins.longe = 85;
   for (let i = 0; i < 260; i++) { const a = rnd() * 6.3, r = entre(15.2, 25), x = ALDEIA.x + Math.cos(a) * r, z = ALDEIA.z + Math.sin(a) * r; if (Math.cos(a) > .93 || CASAS.some((c) => Math.hypot(c.x - x, c.z - z) < 7)) continue; capins.push({ x, z, y: altura(x, z), r: rnd() * 6, s: entre(.7, 1.3) }); }
   instanciar(capins, [[tufo(), cartao(tx.capim, .08), false]], verdes);
   // roça misturada: milho, mandioca e fruta
@@ -268,9 +291,9 @@ export function criarMundo(cena, tx) {
         float k = clamp(pow(max(al + (t-.5)*.13, 0.), .55), 0., 1.);
         vec3 c = mix(base, topo, k);
         float s = max(dot(v, normalize(sol)), 0.);
-        c += brasa * (pow(s, 7.) * .55 + smoothstep(.9988,.9993,s) * 3.2) * (1.-noite) + brasa * pow(max(dot(normalize(vec3(v.x,0,v.z)), normalize(vec3(sol.x,0,sol.z))),0.),3.) * exp(-abs(al)*9.) * .5 * (1.-noite*.85);
+        c += brasa * (pow(s, 9.) * .5 + pow(s, 90.) * 1.6 + smoothstep(.9982,.9992,s) * 26.) * (1.-noite) + brasa * pow(max(dot(normalize(vec3(v.x,0,v.z)), normalize(vec3(sol.x,0,sol.z))),0.),3.) * exp(-abs(al)*9.) * .5 * (1.-noite*.85);
         float nu = smoothstep(.52,.8, n(pl*vec2(.9,1.7)+uT*.006) *.6 + n(pl*vec2(2.6,5.)+3.) *.28 + n(pl*vec2(8.,13.)) *.12) * smoothstep(.02,.2,al);
-        c = mix(c, mix(brasa*.8+base*.5, topo*1.9, noite), nu*.42);
+        c = mix(c, mix(base*.62 + topo*.35 + brasa * pow(s, 3.) * 1.5, topo*1.9, noite), nu * mix(.72, .42, noite));
         vec3 g = v*64.; vec3 gi = floor(g); float e = h(gi.xy + gi.z*17.3); vec3 q = fract(g)-.5;
         c += step(.982,e) * smoothstep(.24,.0,length(q)) * noite * smoothstep(.05,.3,al) * .9;
         gl_FragColor = vec4(c, 1.);
@@ -279,12 +302,12 @@ export function criarMundo(cena, tx) {
       }` }));
   domo.frustumCulled = false; domo.renderOrder = -1; cena.add(domo);
   const hemi = new T.HemisphereLight(0xffffff, 0x4a3a28, 1), sol = new T.DirectionalLight(0xffffff, 2);
-  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); const k = sol.shadow.camera; k.left = k.bottom = -42; k.right = k.top = 42; k.far = 160; sol.shadow.bias = -.0006; sol.shadow.normalBias = .06; sol.shadow.autoUpdate = false;
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); const k = sol.shadow.camera; k.left = k.bottom = -42; k.right = k.top = 42; k.far = 160; sol.shadow.intensity = .9; sol.shadow.bias = -.0006; sol.shadow.normalBias = .06; sol.shadow.autoUpdate = false;
   cena.add(hemi, sol, sol.target); cena.fog = new T.FogExp2(0x888888, .01);
   const fases = [ // hora, topo, base, brasa, sol, forçaSol, hemi, forçaHemi, neblina
-    [0, 0x3f8fbd, 0xeeddb0, 0xffc97c, 0xffe6b4, 3.5, 0xc9dcea, 2.9, .0065],
-    [.6, 0x35689c, 0xf3b86a, 0xffa040, 0xffc37a, 3.4, 0xc4c8e0, 2.6, .008],
-    [.86, 0x26407c, 0xd9854f, 0xf0702c, 0xffa060, 2.2, 0xa4a8d8, 1.95, .011],
+    [0, 0x2f7fc0, 0xe9d6a8, 0xffc97c, 0xffdfaa, 6.4, 0xb4cbe6, 2.25, .0068],
+    [.6, 0x35689c, 0xf3b86a, 0xffa040, 0xffc27e, 5.4, 0xaeb8d6, 1.75, .0092],
+    [.86, 0x26407c, 0xd9854f, 0xf0702c, 0xff9a58, 3.6, 0x9298cc, 1.5, .0125],
     [1, 0x141d52, 0x6d4152, 0xe2521f, 0x9a4a40, .35, 0x5b62a0, .85, .016],
     [1.18, 0x060c2a, 0x1b2c5e, 0x7a2c18, 0x7f9fe8, .6, 0x4a60ac, .95, .0185]];
   const ca = new T.Color(), cb = new T.Color(), mix = (a, b, f, alvo) => alvo.copy(ca.set(a)).lerp(cb.set(b), f);
@@ -296,7 +319,7 @@ export function criarMundo(cena, tx) {
     mix(a[1], b[1], f, ceu.topo.value); mix(a[2], b[2], f, ceu.base.value); mix(a[3], b[3], f, ceu.brasa.value); mix(a[4], b[4], f, sol.color); sol.intensity = n(5); mix(a[6], b[6], f, hemi.color); hemi.intensity = n(7);
     mix(0x8a7c5a, 0x1b2448, Math.min(1, h), hemi.groundColor); cena.fog.density = n(8); cena.fog.color.copy(ceu.base.value).lerp(ceu.topo.value, .22);
     for (const [m, c, q] of serras) { m.position.set(p.x, 0, p.z); m.material.color.copy(c).multiplyScalar(1 - .86 * Math.min(1, h * .95)).lerp(cena.fog.color, q); }
-    const noite = ceu.noite.value = suave(.98, 1.18, h), el = .62 * (1 - h) + .015, dir = V(-.45, 0, -.9).normalize();
+    const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2, 0, -1).normalize(); for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
     ceu.sol.value.set(dir.x * Math.cos(el), Math.sin(el), dir.z * Math.cos(el));
     { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)); }
     const d = (h > 1.02 ? V(.4, .8, .35) : V(dir.x, Math.max(.16, Math.sin(el)), dir.z)).normalize();
@@ -313,6 +336,7 @@ export function criarMundo(cena, tx) {
     for (const f of faiscas) { f.par.forEach(([f0, v, a, q], i) => { const k = (t * v + f0) % 1, w = q * (.12 + k * .5); f.pos[i * 3] = Math.cos(a + k * 3) * w; f.pos[i * 3 + 1] = .6 + k * 3.4; f.pos[i * 3 + 2] = Math.sin(a + k * 3) * w; }); f.at.needsUpdate = true; }
     for (const f of fogos) { f.fogo.visible = f.aceso; f.luz.intensity = f.aceso ? f.base * (.85 + .1 * Math.sin(t * 13) + .08 * Math.sin(t * 7.1)) : 0; }
   }
+  contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { tx, mat, solidos, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, poe };
+  return { tx, mat, solidos, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, poe };
 }
