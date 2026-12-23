@@ -53,9 +53,9 @@ function assarMao(cena) {
   g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals();
   g.rotateX(Math.PI / 2); g.translate(-.004, .007, .047); return g;
 }
-function mao(m) {
+export function fazMao(m, braco = 1) {
   const g = new T.Group(), h = new T.Group(); h.add(new T.Mesh(m.punho, m.pele)); g.add(h);
-  const de = new T.Vector3(.035, -.004, .098), ate = new T.Vector3(.1, -.2, .5), d = ate.clone().sub(de), len = d.length(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), d.clone().normalize());
+  const de = new T.Vector3(.035, -.004, .098), ate = new T.Vector3(.1, -.2, .5).multiplyScalar(braco), d = ate.clone().sub(de), len = d.length(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), d.clone().normalize());
   const br = new T.LatheGeometry([[.046, -len], [.045, -.34], [.04, -.2], [.031, -.06], [.0285, 0], [.0265, .03]].map(([r, y]) => new T.Vector2(r, y)), 22); const a = new T.Mesh(br, m.pele); a.position.copy(de); a.quaternion.copy(q); a.scale.set(1.12, 1, .92); h.add(a);
   for (let i = 0; i < 4; i++) { const t = new T.Mesh(new T.TorusGeometry(.031 + i * .0005, .0058, 8, 34), m.corda); t.position.copy(de).addScaledVector(d, (.03 + i * .0105) / len); t.quaternion.copy(q).multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, i % 2 * .12 - .06, 0))); t.scale.set(1.12, .95, 1); h.add(t); }
   h.rotation.y = .5; return g;
@@ -65,8 +65,8 @@ export function naMao(cam, m) {
   const tocha = new T.Group(); poe(tocha, new T.CylinderGeometry(.014, .018, .42, 8), m.pau); poe(tocha, new T.LatheGeometry([[.017, .13], [.024, .15], [.031, .19], [.033, .23], [.028, .265], [.012, .285], [0, .287]].map(([r, y]) => new T.Vector2(r, y)), 20), m.fibra);
   for (let i = 0; i < 13; i++) { const u = i / 12, q = .021 + .0135 * Math.sin(Math.PI * Math.min(1, u * .9 + .12)), t = poe(tocha, new T.TorusGeometry(q, .0052, 7, 22), i < 5 ? m.corda : m.queimada, 0, .132 + i * .0112); t.rotation.set(Math.PI / 2 + (i % 2 ? .13 : -.13), 0, 0); }
   const ct = new T.Group(); ct.position.y = .33; for (const a of [0, 1.57]) { const f = poe(ct, new T.PlaneGeometry(.13, .25), m.chama); f.rotation.y = a; } const bt = new T.Sprite(m.brilho.clone()); bt.scale.setScalar(.8); ct.add(bt); tocha.add(ct);
-  const mt = mao(m); mt.position.y = -.06; tocha.add(mt); tocha.position.set(.25, -.2, -.5); tocha.rotation.set(-.15, 0, -.12); raiz.add(tocha);
-  const lan = lanterna(m), suporte = new T.Group(); suporte.add(lan.g); const ml = mao(m); ml.position.set(0, -.005, .184); suporte.add(ml); suporte.scale.setScalar(.86); suporte.position.set(.3, -.235, -.66); suporte.rotation.set(.04, 1.2, 0); raiz.add(suporte);
+  const mt = fazMao(m); mt.position.y = -.06; tocha.add(mt); tocha.position.set(.25, -.2, -.5); tocha.rotation.set(-.15, 0, -.12); raiz.add(tocha);
+  const lan = lanterna(m), suporte = new T.Group(); suporte.add(lan.g); const ml = fazMao(m); ml.position.set(0, -.005, .184); suporte.add(ml); suporte.scale.setScalar(.86); suporte.position.set(.3, -.235, -.66); suporte.rotation.set(.04, 1.2, 0); raiz.add(suporte);
   const perto = new T.PointLight(0xffab62, 0, 13, 1.35); perto.position.set(-.1, .15, -1.3); cam.add(perto);
   const mira = new T.PointLight(0xffb880, .25, 2, 1.2); mira.position.set(-.35, .35, -.05); cam.add(mira); // ilumina só a mão
   const foco = new T.SpotLight(0xffb45e, 0, 66, .56, .8, 1.1); foco.position.set(.12, .05, -1.05); foco.target.position.set(-.2, .15, -12); foco.castShadow = true; foco.shadow.mapSize.set(1024, 1024); foco.shadow.camera.near = .6; foco.shadow.bias = -.002; foco.shadow.normalBias = .04; foco.shadow.autoUpdate = false; cam.add(foco, foco.target);

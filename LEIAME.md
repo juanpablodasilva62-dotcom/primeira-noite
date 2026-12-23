@@ -41,3 +41,11 @@ As licenças completas estão em `arte/LICENCAS.txt`.
 ## O que o teste responde
 
 Dá vontade de jogar de novo?
+
+## Carrinho e prancha
+
+A física dos dois mora em `src/veiculos.js`; os números que mudam a sensação estão no quadro `RODA`, no topo do arquivo.
+
+## Mata
+
+`src/mata.js` faz crescer as árvores; `ferramentas/desenhar_ramos.py` desenha as folhas.

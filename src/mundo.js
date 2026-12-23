@@ -17,7 +17,9 @@ export const curva = (z) => 5 * Math.sin(z * .021) + 2 * Math.sin(z * .053);
 const suave = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 export const altura = (x, z) => {
   const longe = suave(5, 26, Math.abs(x - curva(z))) * suave(18, 34, Math.hypot(x - ALDEIA.x, z - ALDEIA.z));
-  return longe * (1.5 + 1.7 * Math.sin(x * .06 + 1) * Math.cos(z * .05) + .5 * Math.sin(x * .17 + z * .13)) + .12 * Math.sin(x * .3) * Math.cos(z * .27);
+  // ladeiras: a estrada sobe e desce depois que sai da aldeia
+  const lad = suave(26, 52, -z) * (1.75 * Math.sin((z + 26) * .072) + .5 * Math.sin(z * .031));
+  return lad + longe * (1.5 + 1.7 * Math.sin(x * .06 + 1) * Math.cos(z * .05) + .5 * Math.sin(x * .17 + z * .13)) + .12 * Math.sin(x * .3) * Math.cos(z * .27);
 };
 // Trilhas que saem da estrada até cada peça
 export const TRILHAS = [
@@ -28,7 +30,7 @@ export const LUGAR = { mica: V(30.6, 0, -44.6), pavio: V(-32.5, 0, -73), espelho
 const CASAS = [66, 128, 190, 250, 312].map((g) => { const a = g * Math.PI / 180; return { x: ALDEIA.x + 16.5 * Math.cos(a), z: ALDEIA.z + 16.5 * Math.sin(a), a }; });
 export const LAR = CASAS[4];
 
-const distTrilha = (x, z) => {
+export const distTrilha = (x, z) => {
   let m = 99;
   for (const t of TRILHAS) for (let i = 1; i < t.length; i++) {
     const [ax, az] = t[i - 1], [bx, bz] = t[i], dx = bx - ax, dz = bz - az, k = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
@@ -164,9 +166,9 @@ export function criarMundo(cena, tx) {
     for (const Z of [.35, 1.18]) { poe(new T.BoxGeometry(1.2, .13, .48), mEsteira, k, 0, .9, Z); const c = poe(new T.BoxGeometry(1.2, .46, .09), mEsteira, k, 0, 1.15, Z + .27); c.rotation.x = .16; }
     const col = poe(new T.CylinderGeometry(.025, .025, .5, 7), mat.madeira, k, -.28, 1.12, -.52); col.rotation.x = -.9; const vol = poe(new T.TorusGeometry(.17, .02, 7, 24), mat.madeira, k, -.28, 1.3, -.3); vol.rotation.x = -.55; poe(new T.BoxGeometry(.32, .022, .022), mat.madeira, vol);
     for (const l of [-1, 1]) { const f = poe(new T.CylinderGeometry(.1, .12, .16, 14), mat.mica, k, l * .5, .82, -1.86); f.rotation.x = Math.PI / 2; f.castShadow = false; poe(new T.TorusGeometry(.12, .022, 6, 20), mat.ouro, k, l * .5, .82, -1.94); }
-    const rodas = []; for (const Z of [-1.2, 1.2]) for (const l of [-1, 1]) { if (velho && Z < 0 && l > 0) continue; const r = new T.Group(); r.position.set(l * .79, .42, Z); k.add(r); const p = poe(new T.TorusGeometry(.33, .095, 10, 26), mat.borracha, r); p.rotation.y = Math.PI / 2; const a = poe(new T.TorusGeometry(.235, .022, 6, 24), mat.ouro, r); a.rotation.y = Math.PI / 2; for (let i = 0; i < 5; i++) { const t = poe(new T.BoxGeometry(.045, .47, .06), mat.madeira, r); t.rotation.x = i / 5 * Math.PI; } const c = poe(new T.CylinderGeometry(.075, .075, .14, 12), mat.ouro, r); c.rotation.z = Math.PI / 2; rodas.push(r); }
+    const rodas = []; for (const Z of [-1.2, 1.2]) for (const l of [-1, 1]) { if (velho && Z < 0 && l > 0) continue; const r = new T.Group(); r.position.set(l * .79, .42, Z); (velho ? k : g).add(r); const p = poe(new T.TorusGeometry(.33, .095, 10, 26), mat.borracha, r); p.rotation.y = Math.PI / 2; const a = poe(new T.TorusGeometry(.235, .022, 6, 24), mat.ouro, r); a.rotation.y = Math.PI / 2; for (let i = 0; i < 5; i++) { const t = poe(new T.BoxGeometry(.045, .47, .06), mat.madeira, r); t.rotation.x = i / 5 * Math.PI; } const c = poe(new T.CylinderGeometry(.075, .075, .14, 12), mat.ouro, r); c.rotation.z = Math.PI / 2; rodas.push(r); }
     rodas.forEach((r) => juntar(r)); juntar(k, new Set([...rodas, vol]));
-    const sol = [x, z, velho ? 1.35 : 1.5]; solidos.push(sol); return { g, rodas, vol, sol, x, z, ry };
+    const sol = [x, z, velho ? 1.35 : 1.5]; solidos.push(sol); return { g, corpo: k, rodas, vol, sol, x, z, ry };
   };
   const carro = carrinho(ALDEIA.x + 16.5, ALDEIA.z + 1.2, -1.45, false);
   carrinho(LUGAR.espelho.x + .9, LUGAR.espelho.z - 3.7, .5, true);
@@ -260,7 +262,7 @@ export function criarMundo(cena, tx) {
   const palm = semear(62, .5, .8, 1.3, 48, { min: 3, raio: .3, outros: todas.concat(embs) });
   instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(17, 3.7, 1.7, 1.5, 7.6), mFronde, true]], verdes);
   instanciar(semear(560, -.8, .7, 1.5, 34), [[coroa(8, 1.1, .46, 1.1, .02, 3), ramo('jeriva', .05, 0, [1.3, 1.4, 1.1]), false]], verdes);
-  const tufo = () => { const gs = []; for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1.25, .62); g.translate(0, .28, 0); g.rotateY(i * 1.05); const n = g.attributes.normal; for (let k = 0; k < 4; k++) n.setXYZ(k, 0, 1, 0); gs.push(g); } return mergeGeometries(gs); };
+  const tufo = () => { const gs = []; for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1.25, .62); g.translate(0, .2, 0); g.rotateY(i * 1.05); const n = g.attributes.normal; for (let k = 0; k < 4; k++) n.setXYZ(k, 0, 1, 0); gs.push(g); } return mergeGeometries(gs); };
   const beira = []; for (let i = 0; i < 9500; i++) { const z = entre(-176, 40), l = rnd() < .5 ? -1 : 1, x = curva(z) + l * (4.5 + Math.pow(rnd(), 2.1) * 9); if (Math.hypot(x - ALDEIA.x, z - ALDEIA.z) < 17 || distTrilha(x, z) < 1 || (x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 4)) continue; if (casas.some((k) => Math.hypot(x - k.x, z - k.z) < 6.6)) continue; beira.push({ x, z, y: altura(x, z) - .02, r: rnd() * 6.3, s: entre(.45, 1.05) * (Math.abs(x - curva(z)) < 5.4 ? .6 : 1), i: entre(-.12, .12), j: entre(-.12, .12) }); }
   beira.longe = 62; instanciar(beira, [[tufo(), ramo('capim', .1, 0, [1.12, 1.12, .98]), false]], [0xfff0cc, 0xf0e0b0, 0xe0e4b8, 0xd4e0ac, 0xf4ecd0]);
   const capins = semear(5200, -1.45, .55, 1.35, 30); capins.longe = 85;
@@ -341,5 +343,5 @@ export function criarMundo(cena, tx) {
   }
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, poe };
+  return { tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
 }

@@ -5,12 +5,12 @@ import { carregarTexturas } from './pintura.js';
 import { criarMateriais, peca, lanterna, naMao } from './lanterna.js';
 import { criarFiguras } from './figuras.js';
 import { criarImagem } from './imagem.js';
+import { criarVeiculos, RODA } from './veiculos.js';
 import * as som from './som.js';
 
 const AJUSTE = {
   dia: 175,            // segundos de sol
   tocha: 30,           // segundos de tocha depois que escurece
-  oleo: 330,           // metros que o carrinho anda por dia
   andar: 3.7, correr: 6.4,
   pulo: 4.7, peso: 13.5,   // força do pulo e da queda (dá uns 80 cm)
   gasta: .17,          // quanto a chama perde por segundo correndo
@@ -70,24 +70,31 @@ function paredes() {
     if (a !== a0 || b !== b0) { const s = Math.sin(c.t), k = Math.cos(c.t), A = a * 1.12, B = b * .92; j.x = c.x + A * k + B * s; j.z = c.z - A * s + B * k; }
   }
 }
-// carrinho
-const car = { ...{ x: mundo.carro.x, z: mundo.carro.z, ry: mundo.carro.ry }, v: 0, oleo: 1 }, carIni = { ...car };
-const porCarro = () => { const g = mundo.carro.g; g.position.set(car.x, altura(car.x, car.z), car.z); g.rotation.y = car.ry; const s = mundo.carro.sol; s[0] = car.x; s[1] = car.z; s[2] = j.carro ? 0 : 1.5; };
-function entrarCarro() { if (car.oleo <= 0) { som.nao(); falar('Sem óleo. Amanhã tem mais.', 3); return; } j.carro = true; j.yaw = car.ry; j.pitch = -.04; som.encaixe(); umaVez('carro', 'W anda, S freia. E pra descer.', 4); }
-function sairCarro() { j.carro = false; car.v = 0; som.motor(0); const l = -1; j.x = car.x + Math.cos(car.ry) * l * 1.95; j.z = car.z - Math.sin(car.ry) * l * 1.95; j.y = altura(j.x, j.z); som.encaixe(); porCarro(); }
+// carrinho e prancha (a física dos dois mora em veiculos.js)
+const vei = criarVeiculos({ cena, mundo, mats, som, tremer: (v) => { j.choque = Math.min(.16, (j.choque || 0) + v); } }), { car, pr } = vei; vei.zerar();
+const noDedo = (a, b) => document.body.classList.contains('dedo') ? a : b;
+const eixo = () => [lim((tecla.KeyW || 0) - (tecla.KeyS || 0) - dedo.y, -1, 1), lim((tecla.KeyA || 0) - (tecla.KeyD || 0) - dedo.x, -1, 1)];
+function entrarCarro() { if (car.oleo <= 0) { som.nao(); falar('Sem óleo. Amanhã tem mais.', 3); return; } if (j.prancha) descerPrancha(); j.carro = true; vei.guardar(true); j.yaw = car.ry; j.pitch = -.04; som.encaixe(); umaVez('carro', noDedo('Dedo pra frente anda. Pular segura o freio de mão. Usar desce.', 'W anda, S freia, Espaço puxa o freio de mão. E pra descer.'), 5); }
+function sairCarro() { j.carro = false; vei.parar(); j.x = car.x - Math.cos(car.ry) * 1.95; j.z = car.z + Math.sin(car.ry) * 1.95; j.y = altura(j.x, j.z); som.encaixe(); }
 function dirigir(dt) {
-  const g = lim((tecla.KeyW || 0) - (tecla.KeyS || 0) - dedo.y, -1, 1), c = lim((tecla.KeyA || 0) - (tecla.KeyD || 0) - dedo.x, -1, 1);
-  if (car.oleo <= 0) { if (!j.avisos['oleo' + j.dias]) umaVez('oleo' + j.dias, 'Acabou o óleo. Daqui é a pé.', 4); car.v *= Math.exp(-1.2 * dt); } else car.v += (g > 0 ? (9.5 - car.v) * .9 * g : g < 0 ? (car.v > .3 ? -13 : (-3 - car.v) * 1.5) : -car.v * .9) * dt;
-  const gira = c * lim(car.v, -4, 5.5) * .27 * dt; car.ry += gira; j.yaw += gira; car.v *= 1 - Math.abs(c) * .25 * dt;
-  car.x += -Math.sin(car.ry) * car.v * dt; car.z += -Math.cos(car.ry) * car.v * dt; car.oleo -= Math.abs(car.v) * dt / AJUSTE.oleo;
-  const bate = (x, z, R) => { const dx = car.x - x, dz = car.z - z, d = Math.hypot(dx, dz) || .01; if (d < R) { car.x = x + dx / d * R; car.z = z + dz / d * R; if (Math.abs(car.v) > 2.5) som.galho(); car.v *= .35; } };
-  for (const s of mundo.solidos) if (s[2]) bate(s[0], s[1], s[2] + 1.05); for (const k of mundo.casas) bate(k.x, k.z, 8.2);
-  car.x = lim(car.x, curva(car.z) - 48, curva(car.z) + 48); car.z = lim(car.z, -160, 32);
-  mundo.carro.rodas.forEach((r) => r.rotation.x -= car.v * dt / .42); mundo.carro.vol.rotation.z = c * .7; j.x = car.x; j.z = car.z; j.y = altura(j.x, j.z); j.anda = 0; porCarro(); som.motor(.25 + Math.abs(car.v) / 9);
+  const [g, c] = eixo(); if (car.oleo <= 0) umaVez('oleo' + j.dias, noDedo('Acabou o óleo. Dá pra ir de prancha.', 'Acabou o óleo. Dá pra ir de prancha: Q.'), 4);
+  j.yaw += vei.dirigir(dt, g, c, !!(tecla.Space || tecla.mao)); j.x = car.x; j.z = car.z; j.y = altura(j.x, j.z); j.anda = 0;
+}
+function subirPrancha() {
+  if (j.carro || j.travado || !['dia', 'noite', 'volta'].includes(j.fase)) return; if (mundo.casas.some((c) => Math.hypot(j.x - c.x, j.z - c.z) < 7.2)) { som.nao(); umaVez('dentro', 'Aqui dentro não dá. Sobe na prancha lá fora.', 3); return; }
+  const s = Math.sin(j.yaw), c = Math.cos(j.yaw); vei.subir(j.x, j.z, j.yaw, j.anda ? (j.vel || 0) * .8 : 0); j.prancha = true; j.anda = 0; j.corre = 0; j.pitch = Math.min(j.pitch, -.16); j.baque = .07; som.encaixe(); mostrar('prancha', true);
+  umaVez('prancha', noDedo('Dedo pra frente rema. Pra trás freia.', 'W rema. Aperta W no fim de cada remada: pegou o ritmo, vai mais longe.'), 5.5); umaVez('prancha2', noDedo('Dedo pros lados joga o corpo. De um lado pro outro dá embalo.', 'A e D jogam o corpo. De um lado pro outro dá embalo.'), 4.5);
+}
+function descerPrancha() { if (!j.prancha) return; j.prancha = false; vei.descer(); j.vel = Math.min(5, pr.v); som.encaixe(); mostrar('prancha', false); }
+const trocarPrancha = () => j.prancha ? descerPrancha() : subirPrancha();
+function andarPrancha(dt) {
+  const [g, c] = eixo(), [gira, queda] = vei.remar(dt, j.t, g, c, j.alto > 0); j.yaw += gira; j.x = pr.x; j.z = pr.z; j.y += (altura(j.x, j.z) - j.y) * Math.min(1, 20 * dt); j.anda = j.corre = 0;
+  if (pr.seguidas === 3) umaVez('ritmo', 'Isso. Pegou o ritmo.', 2.5);
+  if (queda) { descerPrancha(); j.vel = 0; j.tombo = 1; som.baque(); umaVez('tombo', noDedo('Caiu. Dedo pra trás arrasta o remo e freia.', 'Caiu. S arrasta o remo e freia.'), 3.5); if (j.fase !== 'dia' && !j.apagada) j.chama = Math.max(.02, j.chama - .35); }
 }
 const naAldeia = () => Math.hypot(j.x - ALDEIA.x, j.z - ALDEIA.z) < 23;
 
-function ir(x, z, ox, oz) { j.alto = j.sobe = j.baque = 0; j.x = x; j.z = z; j.yaw = Math.atan2(-(ox - x), -(oz - z)); j.pitch = -.03; j.y = pisoEm(x, z); if (j.carro) { j.carro = false; som.motor(0); } }
+function ir(x, z, ox, oz) { j.alto = j.sobe = j.baque = 0; j.x = x; j.z = z; j.yaw = Math.atan2(-(ox - x), -(oz - z)); j.pitch = -.03; j.y = pisoEm(x, z); if (j.carro) { j.carro = false; vei.parar(); } descerPrancha(); j.tombo = 0; }
 const emCasa = () => { const b = mundo.bancada.position; ir(b.x + (ALDEIA.x - LAR.x) * .16, b.z + (ALDEIA.z - LAR.z) * .16, curva(2), 1); };
 
 function novoJogo() {
@@ -95,14 +102,14 @@ function novoJogo() {
   figuras.zerar(); fila = []; falaAte = 0; for (const n in pecas) pecas[n].g.visible = true; mundo.fogos[1].aceso = true; mundo.fogos[0].aceso = true;
   for (const n in soltas) { soltas[n].visible = false; banca.p[n].visible = false; } banca.g.visible = true; banca.chama.visible = false;
   for (const n in pecas) $('p-' + n).classList.remove('tem');
-  Object.assign(car, carIni); j.carro = false; porCarro(); emCasa(); falar('A lanterna tá na bancada, mas faltam três peças.', 4.5); falar('Segue os postes com fita laranja. Volta antes de o sol encostar no mato.', 6); falar('O carrinho tá na saída da aldeia.', 3.5);
+  j.carro = false; vei.zerar(); emCasa(); falar('A lanterna tá na bancada, mas faltam três peças.', 4.5); falar('Segue os postes com fita laranja. Volta antes de o sol encostar no mato.', 6); falar(document.body.classList.contains('dedo') ? 'Sua prancha tá nas costas: botão Prancha. O carrinho tá na saída da aldeia.' : 'Sua prancha tá nas costas: Q. O carrinho tá na saída da aldeia.', 5);
 }
 async function escurecer(meio, s = 1.3) { j.travado = true; mostrar('preto', true); await espera(s); meio(); await espera(.5); mostrar('preto', false); j.travado = false; }
 function apagao() {
   if (j.travado) return; j.apagoes++; som.baque();
   escurecer(() => {
     j.escuro = 0; j.chama = 1; j.apagada = false; figuras.limpar(); fila = []; falaAte = 0;
-    if (j.fase === 'dia') { j.hora = 0; j.dias++; emCasa(); Object.assign(car, carIni); porCarro(); falar('Amanheceu. Você tá em casa.', 3.2); falar('Você não lembra de ter voltado.', 3.6); falar('Escureceu com você na estrada. Volta quando o acauã cantar.', 4.5); }
+    if (j.fase === 'dia') { j.hora = 0; j.dias++; emCasa(); vei.zerar(); falar('Amanheceu. Você tá em casa.', 3.2); falar('Você não lembra de ter voltado.', 3.6); falar('Escureceu com você na estrada. Volta quando o acauã cantar.', 4.5); }
     else if (j.fase === 'noite') { emCasa(); falar('Você tá em casa. A lanterna tá acesa.', 3.2); falar('Você não lembra de ter voltado.', 3.6); falar('Para de correr antes da chama ficar pequena.', 4.5); }
     else { ir(LUGAR.fogueira.x + 1.5, LUGAR.fogueira.z + 3, curva(-120), -120); plantarVolta(); falar('Você acorda do lado da fogueira. Eles continuam lá.', 4.5); }
   }, 2.2);
@@ -129,9 +136,9 @@ const coisas = () => {
     for (const n in pecas) if (!j.tem[n]) l.push([pecas[n].g.position, 2.9, 'pegar ' + NOMES[n], () => pegar(n)]);
     const tudo = Object.keys(j.tem).length === 3;
     l.push([mundo.bancada.position, 2.7, tudo ? 'montar a lanterna' : 'olhar a lanterna', () => tudo ? montar() : (som.nao(), falar('Falta ' + Object.keys(NOMES).filter((n) => !j.tem[n]).map((n) => NOMES[n]).join(', ') + '.', 3))]);
-    if (j.hora > .8) for (const r of mundo.redes) l.push([r.p, 2.7, r.minha ? 'dormir na rede até amanhã' : 'deitar na rede', r.minha ? () => escurecer(() => { j.hora = 0; j.dias++; figuras.limpar(); emCasa(); Object.assign(car, carIni); porCarro(); falar('Outro dia.', 2.5); }) : outraCasa]);
+    if (j.hora > .8) for (const r of mundo.redes) l.push([r.p, 2.7, r.minha ? 'dormir na rede até amanhã' : 'deitar na rede', r.minha ? () => escurecer(() => { j.hora = 0; j.dias++; figuras.limpar(); emCasa(); vei.zerar(); falar('Outro dia.', 2.5); }) : outraCasa]);
   }
-  if (j.fase === 'noite' || j.fase === 'volta') l.push([mundo.carro.g.position, 2.9, 'entrar no carrinho', () => { som.nao(); falar('Sem óleo. O que tinha foi pra lanterna.', 3.5); }]);
+  if (j.fase === 'noite' || j.fase === 'volta') l.push([mundo.carro.g.position, 2.9, 'entrar no carrinho', () => { som.nao(); falar('Sem óleo. O que tinha foi pra lanterna. A prancha não precisa.', 3.5); }]);
   if (j.fase === 'noite') l.push([mundo.fogos[1].g.position, 4.6, 'acender a fogueira', acenderFogueira]);
   if (j.fase === 'volta') for (const r of mundo.redes) l.push([r.p, 2.7, 'deitar na rede', r.minha ? fim : outraCasa]);
   return l;
@@ -149,6 +156,7 @@ function pegar(n) {
 const ORDEM = ['pavio', 'espelho', 'mica'];
 let camDe = null;
 function montar() {
+  descerPrancha();
   j.fase = 'bancada'; fila = []; falaAte = 0; camDe = 0; for (const n in soltas) soltas[n].visible = true; if (document.pointerLockElement) document.exitPointerLock();
   mostrar('montar', true); document.querySelectorAll('#montar button').forEach((b) => b.disabled = false); falar('Encaixa de dentro pra fora.', 60);
 }
@@ -174,6 +182,7 @@ function plantarVolta() { // no caminho de volta eles já estão todos lá
   for (let i = 0; i < 11; i++) { const z = -128 + i * 12.2, lado = i % 2 ? 1 : -1, x = curva(z) + lado * (5.3 + (i * 37 % 10) * .11); figuras.criar(x, altura(x, z), z, curva(z + 30), z + 60, { fixa: true, contada: !conta }); if (conta) j.eram++; }
 }
 function fim() {
+  descerPrancha();
   escurecer(() => {
     j.fase = 'fim'; if (document.pointerLockElement) document.exitPointerLock(); $('hud').hidden = true;
     $('fim-t').textContent = `Eram ${j.eram}. Você viu ${j.viu}.`;
@@ -218,11 +227,13 @@ function moverFiguras(dt) {
   return perto;
 }
 
-function pular() { if (j.carro || j.travado || pausado || !['dia', 'noite', 'volta'].includes(j.fase) || j.alto > 0) return; j.sobe = AJUSTE.pulo; j.alto = .001; som.pulo(); if (j.fase !== 'dia' && !j.apagada) j.chama = Math.max(.02, j.chama - .08); }
+function pular() { if (j.carro) { tecla.mao = 1; return; } if ( j.travado || pausado || !['dia', 'noite', 'volta'].includes(j.fase) || j.alto > 0) return; j.sobe = j.prancha ? RODA.prancha.pulo : AJUSTE.pulo; j.alto = .001; som.pulo(); if (j.fase !== 'dia' && !j.apagada) j.chama = Math.max(.02, j.chama - .08); }
 function andar(dt) {
   if (j.carro) { dirigir(dt); j.yaw += ((tecla.ArrowLeft || 0) - (tecla.ArrowRight || 0)) * 1.9 * dt; return; }
   if (j.alto > 0) { j.sobe -= AJUSTE.peso * dt; j.alto += j.sobe * dt; if (j.alto <= 0) { j.alto = 0; j.baque = .09; som.passo(true); } }
   j.baque = (j.baque || 0) * Math.exp(-11 * dt);
+  if (j.prancha) { andarPrancha(dt); j.yaw += ((tecla.ArrowLeft || 0) - (tecla.ArrowRight || 0)) * 1.9 * dt; return; }
+  if (j.tombo > 0) { j.tombo = Math.max(0, j.tombo - dt * .85); j.anda = 0; return; }
   let mx = (tecla.KeyD || 0) - (tecla.KeyA || 0) + dedo.x, mz = (tecla.KeyS || 0) - (tecla.KeyW || 0) + dedo.y; const m = Math.hypot(mx, mz);
   j.yaw += ((tecla.ArrowLeft || 0) - (tecla.ArrowRight || 0)) * 1.9 * dt; j.pitch = lim(j.pitch + ((tecla.ArrowUp || 0) - (tecla.ArrowDown || 0)) * 1.4 * dt, -1.3, 1.3);
   const corre = m > .1 && (tecla.ShiftLeft || tecla.ShiftRight || tecla.corre) ? 1 : 0; j.corre = corre;
@@ -248,7 +259,7 @@ function atualizar(dt) {
       const fimTocha = 1 + AJUSTE.tocha / AJUSTE.dia; if (j.hora > fimTocha) { if (naAldeia()) j.hora = Math.min(j.hora, 1.18); else { if (j.carro) sairCarro(); apagao(); } }
     } else {
       const aqui = naAldeia() || (mundo.fogos[1].aceso && Math.hypot(j.x - LUGAR.fogueira.x, j.z - LUGAR.fogueira.z) < 9);
-      if (!j.apagada) { j.chama = lim(j.chama + (aqui ? .4 : j.corre ? -AJUSTE.gasta : j.anda ? AJUSTE.volta : AJUSTE.parado) * dt, 0, 1); if (j.chama <= 0) { j.apagada = true; j.reacende = 0; som.apagar(); fila = []; falaAte = 0; falar(document.body.classList.contains('dedo') ? 'Apagou. Segura o botão Acender.' : 'Apagou. Segura F pra reacender.', 4); } }
+      if (!j.apagada) { if (j.prancha && pr.v > 5.2 && !aqui) umaVez('vento', 'O vento da prancha tá comendo a chama. Mais devagar.', 4); j.chama = lim(j.chama + (aqui ? .4 : j.prancha ? (pr.v > 4.2 ? -AJUSTE.gasta * Math.min(1.5, (pr.v - 4.2) / 2.4) : AJUSTE.volta) : j.corre ? -AJUSTE.gasta : j.anda ? AJUSTE.volta : AJUSTE.parado) * dt, 0, 1); if (j.chama <= 0) { j.apagada = true; j.reacende = 0; som.apagar(); fila = []; falaAte = 0; falar(document.body.classList.contains('dedo') ? 'Apagou. Segura o botão Acender.' : 'Apagou. Segura F pra reacender.', 4); } }
       else {
         j.escuro += dt; if (tecla.KeyF) { j.reacende += dt; if (j.reacende > 1.7) { j.apagada = false; j.chama = .45; j.escuro = 0; som.acender(); } } else j.reacende = 0;
         if (j.escuro > AJUSTE.escuro || perto < 2.1) apagao();
@@ -260,14 +271,15 @@ function atualizar(dt) {
     if (voo) { voo.k += dt * 1.6; const o = soltas[voo.n], k = Math.min(1, voo.k), s = k * k * (3 - 2 * k); if (!voo.de) voo.de = o.position.clone(); o.position.lerpVectors(voo.de, banca.g.position, s); o.position.y += Math.sin(s * 3.14) * .28; o.rotation.y = s * 5; if (k === 1) { o.visible = false; o.position.copy(voo.de); banca.p[voo.n].visible = true; som.encaixe(); const u = voo.n; voo = null; if (u === 'mica') montou(); } }
   }
   // câmera
-  j.y += (pisoEm(j.x, j.z) - j.y) * Math.min(1, 12 * dt); const bal = j.anda && !j.alto ? 1 : 0; j.bal = (j.bal || 0) + (bal - (j.bal || 0)) * Math.min(1, 8 * dt);
+  if (!j.prancha) j.y += (pisoEm(j.x, j.z) - j.y) * Math.min(1, 12 * dt); vei.assentar(dt, mundo.claridade()); const bal = j.anda && !j.alto ? 1 : 0; j.bal = (j.bal || 0) + (bal - (j.bal || 0)) * Math.min(1, 8 * dt);
   const fx = j.passo * Math.PI / 1.9;
   cam.position.set(j.x + Math.cos(fx) * .022 * j.bal, j.y + 1.66 + (j.alto || 0) - (j.baque || 0) + Math.abs(Math.sin(fx)) * .05 * j.bal, j.z); { // câmera de gente: respira parada, balança andando, abre um pouco correndo
-    const ri = j.carro ? Math.min(1, Math.abs(car.v) / 9) : 0, resp = Math.sin(j.t * 1.5) * .0022 + Math.sin(j.t * .63 + 1) * .0026;
-    cam.rotation.set(j.pitch + resp + Math.sin(fx * 2) * .0035 * j.bal + (Math.sin(j.t * 37) + Math.sin(j.t * 23.3)) * .0016 * ri, j.yaw + Math.sin(j.t * .47) * .0022, Math.cos(fx) * .0045 * j.bal + Math.sin(j.t * 29) * .0012 * ri);
+    const ri = j.carro ? Math.min(1, Math.abs(car.v) / 11) : j.prancha ? Math.min(1, pr.v / 9) : 0, tr = j.carro ? .5 : j.prancha ? .35 : 1, ch = j.choque = (j.choque || 0) * Math.exp(-7 * dt), tb = Math.sin(Math.min(1, j.tombo || 0) * Math.PI) , resp = Math.sin(j.t * 1.5) * .0022 + Math.sin(j.t * .63 + 1) * .0026;
+    cam.rotation.set(j.pitch + resp + Math.sin(fx * 2) * .0035 * j.bal + (Math.sin(j.t * 37) + Math.sin(j.t * 23.3)) * .0016 * ri * tr + (j.carro ? car.pit * .75 : 0) + Math.sin(j.t * 51) * ch - tb * .5, j.yaw + Math.sin(j.t * .47) * .0022, Math.cos(fx) * .0045 * j.bal + Math.sin(j.t * 29) * .0012 * ri * tr + (j.carro ? car.rol * .8 : j.prancha ? pr.inc * .1 * Math.min(1, pr.v / 3) : 0) + Math.sin(j.t * 43) * ch + tb * .9); cam.position.y -= tb * 1.05;
     j.abre = (j.abre || 0) + ((j.corre && j.anda ? 5 : 0) + ri * 7 - (j.abre || 0)) * Math.min(1, dt * 4); const fv = (cam.aspect < 1 ? 82 : 68) + j.abre; if (Math.abs(cam.fov - fv) > .05) { cam.fov = fv; cam.updateProjectionMatrix(); }
-    j.rapido = ri > .35 ? (ri - .35) * 1.4 : 0; }
-  if (j.carro) { const s = Math.sin(car.ry), c = Math.cos(car.ry), a = -.28, b = .3; cam.position.set(car.x + a * c + b * s, j.y + 1.68 + Math.sin(j.t * 21) * .004 * Math.min(1, Math.abs(car.v)), car.z - a * s + b * c); }
+    j.rapido = ri > .4 ? (ri - .4) * .8 : 0; }
+  if (j.carro) { mundo.carro.g.updateMatrixWorld(true); cam.position.copy(mundo.carro.corpo.localToWorld(V(-.28, 1.68, .3))); }
+  if (j.prancha) { vei.mostrarPrancha(dt, j.y, j.alto || 0); const s = Math.sin(pr.ry), c = Math.cos(pr.ry), a = -pr.inc * .16, b = .12, rem = pr.fase < .42 ? Math.sin(pr.fase / .42 * Math.PI) : 0; cam.position.set(pr.x + a * c + b * s, j.y + 1.7 + (j.alto || 0) - (j.baque || 0) - rem * .07 - Math.abs(pr.inc) * .05 + pr.tremor * .8, pr.z - a * s + b * c); }
   if (j.fase === 'titulo') { const a = Math.sin(j.t * .07) * .1; const x = curva(18) - 1.5; cam.position.set(x, altura(x, 18) + 1.75, 18); cam.rotation.set(.03, .33 + a, 0); }
   if (j.fase === 'bancada') { const b = mundo.bancada, p = b.localToWorld(V(-.12, 1.75, 1.2)), q = b.localToWorld(V(-.12, 1.13, 0)), k = camDe * camDe * (3 - 2 * camDe); const de = cam.quaternion.clone(), pos = cam.position.clone(); cam.position.copy(p); cam.lookAt(q); const ate = cam.quaternion.clone(); cam.quaternion.copy(de).slerp(ate, k); cam.position.lerpVectors(pos, p, k); }
   // luz
@@ -303,15 +315,15 @@ document.addEventListener('pointerlockchange', () => { const on = document.point
 const olhar = (dx, dy, s) => { if (j.travado || j.fase === 'bancada') return; j.yaw -= dx * s; j.pitch = lim(j.pitch - dy * s, -1.35, 1.35); mxr += dx; myr += dy; };
 addEventListener('mousemove', (e) => { if (trava) olhar(lim(e.movementX, -200, 200), lim(e.movementY, -200, 200), .0021); else if (arrasta === 'mouse') olhar(e.movementX, e.movementY, .004); });
 $('c').addEventListener('mousedown', () => { arrasta = 'mouse'; if (!trava && j.fase !== 'titulo' && j.fase !== 'bancada') travar(); }); addEventListener('mouseup', () => arrasta = null);
-addEventListener('keydown', (e) => { if (e.repeat) return; tecla[e.code] = 1; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'KeyE') usar(); if (e.code === 'Space') pular(); if (e.code === 'KeyM') trocarSom(); if (j.fase === 'bancada') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n !== undefined) encaixar(ORDEM[n]); } });
-addEventListener('keyup', (e) => tecla[e.code] = 0); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; });
+addEventListener('keydown', (e) => { if (e.repeat) return; tecla[e.code] = 1; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'KeyE') usar(); if (e.code === 'Space') pular(); if (e.code === 'KeyQ') trocarPrancha(); if (e.code === 'KeyW') pr.toque = j.t; if (e.code === 'KeyM') trocarSom(); if (j.fase === 'bancada') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n !== undefined) encaixar(ORDEM[n]); } });
+addEventListener('keyup', (e) => { tecla[e.code] = 0; if (e.code === 'Space') tecla.mao = 0; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; });
 document.addEventListener('visibilitychange', () => ultimo = 0);
 const toques = {};
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') document.body.classList.add('dedo'); }, true);
 $('c').addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; toques[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, anda: e.clientX < innerWidth * .42 }; });
 addEventListener('pointermove', (e) => { const t = toques[e.pointerId]; if (!t) return; if (t.anda) { dedo.x = lim((e.clientX - t.x0) / 55, -1, 1); dedo.y = lim((e.clientY - t.y0) / 55, -1, 1); } else olhar(e.clientX - t.x, e.clientY - t.y, .0055); t.x = e.clientX; t.y = e.clientY; });
-for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { const t = toques[e.pointerId]; if (t?.anda) dedo.x = dedo.y = 0; delete toques[e.pointerId]; tecla.KeyF = 0; });
-$('usar').onpointerdown = usar; $('pular').onpointerdown = pular; $('acender').onpointerdown = () => tecla.KeyF = 1; $('correr').onpointerdown = () => { tecla.corre = tecla.corre ? 0 : 1; mostrar('correr', !!tecla.corre); };
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { const t = toques[e.pointerId]; if (t?.anda) dedo.x = dedo.y = 0; delete toques[e.pointerId]; tecla.KeyF = tecla.mao = 0; });
+$('usar').onpointerdown = usar; $('pular').onpointerdown = pular; $('prancha').onpointerdown = trocarPrancha; $('acender').onpointerdown = () => tecla.KeyF = 1; $('correr').onpointerdown = () => { tecla.corre = tecla.corre ? 0 : 1; mostrar('correr', !!tecla.corre); };
 document.querySelectorAll('#montar button').forEach((b) => b.onclick = () => encaixar(b.dataset.p));
 const comecar = () => { mostrar('titulo', false); mostrar('fim', false); $('hud').hidden = false; novoJogo(); travar(); $('c').focus(); };
 // o jogo começa mudo, pra dar pra conversar enquanto joga
@@ -328,5 +340,5 @@ function quadro(agora) {
   atualizar(Math.min(.05, cru / 1000)); imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0);
 }
 atualizar(.016); r.compile(cena, cam); imagem.preparar(cena, cam); $('comecar').disabled = false; $('comecar').textContent = 'Começar';
-if (teste) window.J = { j, tecla, atualizar, ver: () => imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0), imagem, som, comecar, pular, usar, encaixar, ir, figuras, mundo, cena, baixar, car, entrarCarro, sairCarro, LUGAR, curva, r, fila, cam, alvo };
+if (teste) window.J = { j, tecla, atualizar, ver: () => imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0), imagem, som, comecar, pular, usar, encaixar, ir, figuras, mundo, cena, baixar, car, pr, vei, subirPrancha, descerPrancha, entrarCarro, sairCarro, LUGAR, curva, r, fila, cam, alvo };
 else requestAnimationFrame(quadro);

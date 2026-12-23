@@ -1,5 +1,5 @@
 // Todo o som é gerado na hora, sem arquivo.
-let ac, mestre, ruido, g = {}, mudo = true, proximo = 0, mot;
+let ac, mestre, ruido, g = {}, mudo = true, proximo = 0, mot, rolo;
 const no = (tipo, o = {}) => { const n = ac['create' + tipo](); for (const k in o) n[k].value !== undefined ? n[k].value = o[k] : n[k] = o[k]; return n; };
 const liga = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[n.length - 1]; };
 
@@ -17,6 +17,7 @@ export function ligarSom() {
   for (const f of [49, 51.3, 73.6]) { const o = no('Oscillator', { type: 'sine', frequency: f }); o.connect(g.tenso); o.start(); }
   g.tenso.connect(mestre);
   g.motor = no('Gain', { gain: 0 }); mot = no('Oscillator', { type: 'triangle', frequency: 46 }); liga(mot, no('BiquadFilter', { type: 'lowpass', frequency: 240 }), g.motor, mestre); mot.start();
+  g.rola = no('Gain', { gain: 0 }); rolo = no('BiquadFilter', { type: 'bandpass', frequency: 300, Q: .7 }); liga(laco(), rolo, g.rola, mestre);
 }
 export function volume(on) { mudo = !on; if (ac) mestre.gain.setTargetAtTime(on ? .7 : 0, ac.currentTime, .08); }
 const vai = (n, v, t = .6) => ac && g[n].gain.setTargetAtTime(v, ac.currentTime, t);
@@ -48,6 +49,9 @@ function sapo() { const p = lado(), f = 150 + Math.random() * 90; for (let i = 0
 function passarinho() { const p = lado(), f = 1500 + Math.random() * 700; for (let i = 0; i < 3; i++) pio(f * (1 + i * .12), f * (1.25 + i * .06), .13, .02, i * .19, p); }
 export const passo = (terra) => { sopro(terra ? 260 : 900, .11, terra ? .22 : .13, .8); sopro(90, .08, .25, 1, 'lowpass'); };
 export function motor(v) { if (!ac) return; vai('motor', v ? .1 + v * .1 : 0, .15); mot.frequency.setTargetAtTime(40 + v * 46, ac.currentTime, .15); }
+export function rola(v) { if (!ac) return; vai('rola', v * .3, .08); rolo.frequency.setTargetAtTime(160 + v * 420, ac.currentTime, .1); }
+export const remada = (certo) => { sopro(320, .2, .22, .8); sopro(120, .08, .3, 1, 'lowpass'); if (certo) nota(390, 585, .14, .07, .02, 'sine'); };
+export const pancada = (v) => { const k = Math.min(1, v / 7); nota(120, 48, .22, .3 * k, 0, 'sine'); sopro(500, .14, .4 * k, .8); };
 export const pulo = () => { sopro(420, .16, .16, .7); };
 export const pegar = () => { nota(520, 780, .16, .12); nota(780, 1170, .24, .1, .11); };
 export const encaixe = () => { sopro(2400, .05, .35, 3); nota(210, 160, .14, .25); nota(1250, 1240, .5, .05, .04, 'sine'); };
