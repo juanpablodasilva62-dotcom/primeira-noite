@@ -9,7 +9,7 @@ export function criarImagem(r) {
   const claro = M('void main(){ vec3 k = vec3(0.); for(int i=0;i<4;i++){ vec2 d = vec2(i%2==0?-1.:1., i<2?-1.:1.) * p; k += min(texture2D(a, u+d).rgb, vec3(8.)); } k *= .25; float l = max(k.r, max(k.g, k.b)); gl_FragColor = vec4(k * smoothstep(.85, 2.2, l), 1.); }', { a: { value: null }, p: { value: new T.Vector2() } });
   const borra = M('void main(){ vec3 k = texture2D(a,u).rgb*.227; k += (texture2D(a,u+p*1.385).rgb + texture2D(a,u-p*1.385).rgb)*.316; k += (texture2D(a,u+p*3.23).rgb + texture2D(a,u-p*3.23).rgb)*.0703; gl_FragColor = vec4(k,1.); }', { a: { value: null }, p: { value: new T.Vector2() } });
   const fim = M(`void main(){ vec3 k = texture2D(a,u).rgb + texture2D(b,u).rgb*.28 + texture2D(c,u).rgb*.42;
-    float l = dot(k, vec3(.3,.55,.15)); k = mix(vec3(l), k, 1.06); k += vec3(.010,.013,.030) * (1.-smoothstep(0.,.35,l)); // sombra puxa pro azul
+    float l = dot(k, vec3(.3,.55,.15)); k = mix(vec3(l), k, 1.0); k += vec3(.004,.006,.013) * (1.-smoothstep(0.,.35,l)); // sombra puxa pro azul
     vec2 d = u-.5; k *= 1. - dot(d,d) * mix(.55, .95, noite); gl_FragColor = vec4(k,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

@@ -16,20 +16,27 @@ W A S D anda, mouse olha, Shift corre, Espaço pula, E pega e usa (e entra no ca
 | --- | --- |
 | `src/jogo.js` | Regras, controles, carrinho e o quadro `AJUSTE` com os números que mudam a sensação |
 | `src/mundo.js` | Relevo, chão, casas por dentro e por fora, carrinho, mata, céu e luz |
-| `src/pintura.js` | Texturas provisórias, feitas por código, e a lista `ARTE` |
+| `src/pintura.js` | Carrega as texturas da pasta `arte/` |
 | `src/imagem.js` | Acabamento da imagem: brilho da luz, cor e borda escura |
 | `src/lanterna.js` | Tocha, lanterna, peças e mão |
 | `src/figuras.js` | As figuras |
 | `src/som.js` | Sons |
 | `lib/three.js` | Biblioteca three.js 0.188.0 (licença MIT ao lado) |
 
-## Trocar as texturas pela arte de verdade
+## Trocar as texturas
 
-As texturas de agora são provisórias. Pra trocar uma, ponha a imagem na pasta `arte/` e acrescente uma linha em `ARTE`, no começo de `src/pintura.js`:
+Ficam em `arte/`. Pra trocar uma, salve a imagem nova com o mesmo nome (ela precisa repetir lado a lado sem emenda). Arquivo que termina em `_n` é o relevo da textura de mesmo nome.
 
-    export const ARTE = { terraCheia: './arte/terra-batida-1024.jpg' };
+## De onde veio a arte (conferir antes de vender)
 
-Nomes que dá pra trocar: `terraCheia` (estrada e terreiro), `mata` (chão da mata), `palha`, `telha`, `parede`, `casca`, `madeira`, `tabua`, `trama`, `laca` (carrinho), `pedra`, `piso`. A imagem precisa repetir lado a lado sem emenda.
+| O quê | Origem | Licença |
+| --- | --- | --- |
+| Cascas de árvore (Bark002, Bark015) | ambientCG | CC0, uso livre |
+| Folhas, grão da terra e grama | projeto EZ-Tree, de Daniel Greenheck | MIT, precisa manter o crédito |
+| Mão | WebXR Input Profiles | MIT, precisa manter o crédito |
+| Palha, madeira, trançado, parede, cerâmica, pedra, rede | geradas pra este jogo | do projeto |
+
+As licenças completas estão em `arte/LICENCAS.txt`.
 
 ## O que o teste responde
 

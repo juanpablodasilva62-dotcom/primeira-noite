@@ -1,6 +1,7 @@
 // Regras do jogo. Os números que mudam a sensação estão todos aqui em cima.
 import * as T from '../lib/three.js';
 import { criarMundo, altura, curva, LUGAR, ALDEIA, LAR } from './mundo.js';
+import { carregarTexturas } from './pintura.js';
 import { criarMateriais, peca, lanterna, naMao } from './lanterna.js';
 import { criarFiguras } from './figuras.js';
 import { criarImagem } from './imagem.js';
@@ -20,15 +21,21 @@ const $ = (i) => document.getElementById(i), V = (x, y, z) => new T.Vector3(x, y
 const teste = location.hash === '#teste';
 
 const r = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: teste });
-r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.22; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
+r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.32; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
 const cena = new T.Scene(), cam = new T.PerspectiveCamera(68, 1, .09, 400); cam.rotation.order = 'YXZ'; cena.add(cam);
 let nitidez = Math.min(devicePixelRatio || 1, 1.25);
 const imagem = criarImagem(r);
 const ajustar = () => { r.setPixelRatio(nitidez); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 82 : 68; cam.updateProjectionMatrix(); imagem.ajustar(); };
 addEventListener('resize', ajustar);
 
-const mundo = criarMundo(cena), mats = criarMateriais(mundo.tx), mao = naMao(cam, mats), figuras = criarFiguras(cena);
+let tx; try { tx = await carregarTexturas((k) => { $('comecar').textContent = `Carregando ${Math.round(k * 100)}%`; }); } catch (e) { $('comecar').textContent = 'Não carregou. Recarrega a página.'; throw e; }
+const mundo = criarMundo(cena, tx), mats = criarMateriais(mundo.tx), mao = naMao(cam, mats), figuras = criarFiguras(cena);
 ajustar(); imagem.testar();
+// reflexo de céu e fogo pros metais e pra cerâmica
+const brilhosos = [mundo.mat.ouro, mundo.mat.cer, mats.cer, mats.cobre, mats.espelho, mats.pele];
+{ const e = new T.Scene(), g = new T.SphereGeometry(10, 24, 16), p = g.attributes.position, c = new Float32Array(p.count * 3), a = new T.Color(); for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; a.set(0x3a2a1c).lerp(new T.Color(y > .15 ? 0xb4b8c4 : 0xffc98a), T.MathUtils.smoothstep(y, -.15, .25)); c.set([a.r, a.g, a.b], i * 3); } g.setAttribute('color', new T.BufferAttribute(c, 3)); e.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+  for (const [x, y, z, w, k] of [[-6, 2, -4, 2.4, 9], [5, 4, 3, 1.5, 6], [0, -3, -6, 3, 2]]) { const q = new T.Mesh(new T.PlaneGeometry(w, w), new T.MeshBasicMaterial({ color: new T.Color(k, k * .7, k * .42), side: T.DoubleSide })); q.position.set(x, y, z); q.lookAt(0, 0, 0); e.add(q); }
+  const pm = new T.PMREMGenerator(r), env = pm.fromScene(e, .02).texture; for (const m of brilhosos) { m.envMap = env; m.needsUpdate = true; } }
 // se o jogo ficar lento, ele mesmo vai baixando a qualidade, um degrau por vez
 let nivel = 0;
 const baixar = () => { nivel++; if (nivel === 1) nitidez = Math.min(nitidez, 1.2); else if (nivel === 2) mundo.sombra(1024); else if (nivel === 3) nitidez = Math.min(nitidez, .95); else if (nivel === 4) imagem.ligada = false; else nitidez = Math.max(.6, nitidez * .82); ajustar(); };
@@ -249,7 +256,7 @@ function atualizar(dt) {
   if (j.fase === 'titulo') { const a = Math.sin(j.t * .07) * .1; const x = curva(18) - 1.5; cam.position.set(x, altura(x, 18) + 1.75, 18); cam.rotation.set(.03, .33 + a, 0); }
   if (j.fase === 'bancada') { const b = mundo.bancada, p = b.localToWorld(V(-.12, 1.75, 1.2)), q = b.localToWorld(V(-.12, 1.13, 0)), k = camDe * camDe * (3 - 2 * camDe); const de = cam.quaternion.clone(), pos = cam.position.clone(); cam.position.copy(p); cam.lookAt(q); const ate = cam.quaternion.clone(); cam.quaternion.copy(de).slerp(ate, k); cam.position.lerpVectors(pos, p, k); }
   // luz
-  const h = j.fase === 'titulo' ? .93 : j.hora, noite = mundo.luz(h, cam.position), tremor = .9 + .06 * Math.sin(j.t * 17) + .05 * Math.sin(j.t * 9.3); mundo.anima(j.t);
+  const h = j.fase === 'titulo' ? .93 : j.hora, noite = mundo.luz(h, cam.position), tremor = .9 + .06 * Math.sin(j.t * 17) + .05 * Math.sin(j.t * 9.3); mundo.anima(j.t); { const k = 1 - .78 * noite; for (const m of brilhosos) m.envMapIntensity = m === mats.pele ? k * .3 : m === mundo.mat.cer || m === mats.cer ? k * .35 : k; }
   const comTocha = j.fase === 'dia' && h > .86 && !(h >= 1.18), comLan = j.fase === 'noite' || j.fase === 'volta';
   mao.tocha.visible = comTocha; mao.suporte.visible = comLan; mao.mira.intensity = comTocha || comLan ? .6 : 0;
   const resto = comTocha ? lim((1 + AJUSTE.tocha / AJUSTE.dia - h) / .06, .12, 1) : 0, f = j.apagada ? 0 : .22 + .78 * j.chama;

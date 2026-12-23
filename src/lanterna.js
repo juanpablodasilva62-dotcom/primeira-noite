@@ -3,15 +3,16 @@ import * as T from '../lib/three.js';
 const semNevoa = (m) => { m.fog = false; return m; };
 export function criarMateriais(tx) {
   return {
-    cer: semNevoa(new T.MeshStandardMaterial({ map: tx.ceramica, roughness: .4 })), cobre: semNevoa(new T.MeshStandardMaterial({ color: 0xd9803f, metalness: .65, roughness: .3, emissive: 0x4a1c08, emissiveIntensity: .55 })),
-    espelho: semNevoa(new T.MeshStandardMaterial({ color: 0xffb47a, metalness: .7, roughness: .16, emissive: 0x8a3c12, emissiveIntensity: .5, side: T.DoubleSide })),
+    cer: semNevoa(new T.MeshStandardMaterial({ map: tx.ceramica, normalMap: tx.ceramicaN, roughness: .42 })), cobre: semNevoa(new T.MeshStandardMaterial({ color: 0xa8623a, metalness: .92, roughness: .34 })),
+    espelho: semNevoa(new T.MeshStandardMaterial({ color: 0xe09a68, metalness: .95, roughness: .14, side: T.DoubleSide })),
     mica: semNevoa(new T.MeshStandardMaterial({ map: tx.mica, transparent: true, opacity: .62, roughness: .25, emissive: 0xc06a18, emissiveIntensity: .25, side: T.DoubleSide, depthWrite: false })),
-    pavio: semNevoa(new T.MeshLambertMaterial({ color: 0xf3e6c8 })), pau: semNevoa(new T.MeshLambertMaterial({ map: tx.madeira })), pele: semNevoa(new T.MeshLambertMaterial({ color: 0x9a5f3d })), pano: semNevoa(new T.MeshLambertMaterial({ map: tx.trama, color: 0xb4633a })),
+    pavio: semNevoa(new T.MeshLambertMaterial({ map: tx.corda, normalMap: tx.cordaN, color: 0xfff3dc })), pau: semNevoa(new T.MeshLambertMaterial({ map: tx.madeira, normalMap: tx.madeiraN })), pele: semNevoa(new T.MeshStandardMaterial({ map: tx.pele, normalMap: tx.peleN, normalScale: new T.Vector2(.35, .35), roughness: .62 })), corda: semNevoa(new T.MeshLambertMaterial({ map: tx.corda, normalMap: tx.cordaN })), punho: assarMao(tx.mao),
+    fibra: semNevoa(new T.MeshLambertMaterial({ map: tx.corda, color: 0x4a3524 })), queimada: semNevoa(new T.MeshLambertMaterial({ map: tx.corda, normalMap: tx.cordaN, color: 0x5a4030, emissive: 0xb03c08, emissiveMap: tx.corda, emissiveIntensity: .55 })),
     resina: semNevoa(new T.MeshStandardMaterial({ color: 0xe08a1e, roughness: .3, emissive: 0xb0480a, emissiveIntensity: .9 })), chama: new T.MeshBasicMaterial({ map: tx.chama, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false }), brilho: new T.SpriteMaterial({ map: tx.brilho, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .6 }),
   };
 }
 const poe = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
-const torno = (l, n = 26, a = 0, b = Math.PI * 2) => new T.LatheGeometry(l.map(([r, y]) => new T.Vector2(r, y)), n, a, b);
+const torno = (l, n = 44, a = 0, b = Math.PI * 2) => new T.LatheGeometry(l.map(([r, y]) => new T.Vector2(r, y)), n, a, b);
 
 export function peca(nome, m) {
   const g = new T.Group();
@@ -38,18 +39,31 @@ export function lanterna(m) {
   const chama = new T.Group(); for (const r of [0, 1.57]) { const f = poe(chama, new T.PlaneGeometry(.055, .1), m.chama, 0, .01); f.rotation.y = r; } const b = new T.Sprite(m.brilho.clone()); b.scale.setScalar(.42); chama.add(b); g.add(chama);
   return { g, p, chama, brilho: b };
 }
-function mao(m) { // punho fechado em volta de um cabo vertical
-  const g = new T.Group(); const cap = (r, l, x, y, z, rx, rz, mm = m.pele) => { const o = poe(g, new T.CapsuleGeometry(r, l, 5, 10), mm, x, y, z); o.rotation.set(rx, 0, rz); return o; };
-  const palma = poe(g, new T.SphereGeometry(.05, 14, 10), m.pele, .028, -.005, .012); palma.scale.set(.75, 1.05, .95);
-  for (let i = 0; i < 4; i++) { const y = .036 - i * .0235; cap(.0125, .034, -.004, y, -.024, 0, Math.PI / 2 - .1); cap(.0118, .024, -.026, y - .001, -.002, Math.PI / 2, 0); }
-  cap(.0135, .042, -.004, .052, .006, .4, 1.1);
-  const b = cap(.036, .3, .1, -.125, .16, -.95, .45); b.scale.set(1, 1, .9);
-  const p = poe(g, new T.CylinderGeometry(.055, .075, .3, 14), m.pano, .155, -.21, .265); p.rotation.set(-.95, 0, .45);
-  return g;
+// Mão de verdade (modelo livre da WebXR), fechada em volta de um cabo vertical que passa na origem.
+function assarMao(cena) {
+  let sk; cena.updateMatrixWorld(true); cena.traverse((o) => { if (o.isSkinnedMesh) sk = o; });
+  const b = {}; for (const x of sk.skeleton.bones) b[x.name] = { x, p: x.getWorldPosition(new T.Vector3()), q: x.getWorldQuaternion(new T.Quaternion()) };
+  const dobra = (nomes, ang) => { nomes = nomes.filter((n) => b[n]); ang.forEach((g, i) => { if (!g || !b[nomes[i]]) return; const o = b[nomes[i]], eixo = new T.Vector3(1, 0, 0).applyQuaternion(o.q), r = new T.Quaternion().setFromAxisAngle(eixo, -g * Math.PI / 180), c = o.p.clone(); for (const n of nomes.slice(i)) { b[n].p.sub(c).applyQuaternion(r).add(c); b[n].q.premultiply(r); } }); };
+  const dedo = (n) => ['metacarpal', 'phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'].map((k) => `${n}-${k}`);
+  dobra(dedo('index-finger'), [0, 66, 84, 50]); dobra(dedo('middle-finger'), [0, 70, 86, 52]); dobra(dedo('ring-finger'), [0, 72, 86, 52]); dobra(dedo('pinky-finger'), [0, 70, 84, 50]);
+  dobra(['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'], [14, 34, 42]);
+  for (const o of Object.values(b)) { const m = new T.Matrix4().compose(o.p, o.q, new T.Vector3(1, 1, 1)); o.x.matrixAutoUpdate = false; o.x.matrix.copy(o.x.parent.matrixWorld.clone().invert().multiply(m)); o.x.matrixWorld.copy(m); }
+  sk.skeleton.update(); const g = sk.geometry.clone(), p = g.attributes.position, v = new T.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); sk.applyBoneTransform(i, v); v.applyMatrix4(sk.matrixWorld); p.setXYZ(i, v.x, v.y, v.z); }
+  g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals();
+  g.rotateX(Math.PI / 2); g.translate(-.004, .007, .047); return g;
+}
+function mao(m) {
+  const g = new T.Group(), h = new T.Group(); h.add(new T.Mesh(m.punho, m.pele)); g.add(h);
+  const de = new T.Vector3(.035, -.004, .098), ate = new T.Vector3(.1, -.2, .5), d = ate.clone().sub(de), len = d.length(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), d.clone().normalize());
+  const br = new T.LatheGeometry([[.046, -len], [.045, -.34], [.04, -.2], [.031, -.06], [.0285, 0], [.0265, .03]].map(([r, y]) => new T.Vector2(r, y)), 22); const a = new T.Mesh(br, m.pele); a.position.copy(de); a.quaternion.copy(q); a.scale.set(1.12, 1, .92); h.add(a);
+  for (let i = 0; i < 4; i++) { const t = new T.Mesh(new T.TorusGeometry(.031 + i * .0005, .0058, 8, 34), m.corda); t.position.copy(de).addScaledVector(d, (.03 + i * .0105) / len); t.quaternion.copy(q).multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, i % 2 * .12 - .06, 0))); t.scale.set(1.12, .95, 1); h.add(t); }
+  h.rotation.y = .5; return g;
 }
 export function naMao(cam, m) {
   const raiz = new T.Group(); cam.add(raiz);
-  const tocha = new T.Group(); poe(tocha, new T.CylinderGeometry(.014, .018, .42, 8), m.pau); const r = poe(tocha, new T.DodecahedronGeometry(.042, 1), m.resina, 0, .22); r.scale.y = 1.25; for (let i = 0; i < 4; i++) poe(tocha, new T.TorusGeometry(.021, .005, 5, 12), m.pavio, 0, .13 + i * .014).rotation.x = Math.PI / 2;
+  const tocha = new T.Group(); poe(tocha, new T.CylinderGeometry(.014, .018, .42, 8), m.pau); poe(tocha, new T.LatheGeometry([[.017, .13], [.024, .15], [.031, .19], [.033, .23], [.028, .265], [.012, .285], [0, .287]].map(([r, y]) => new T.Vector2(r, y)), 20), m.fibra);
+  for (let i = 0; i < 13; i++) { const u = i / 12, q = .021 + .0135 * Math.sin(Math.PI * Math.min(1, u * .9 + .12)), t = poe(tocha, new T.TorusGeometry(q, .0052, 7, 22), i < 5 ? m.corda : m.queimada, 0, .132 + i * .0112); t.rotation.set(Math.PI / 2 + (i % 2 ? .13 : -.13), 0, 0); }
   const ct = new T.Group(); ct.position.y = .33; for (const a of [0, 1.57]) { const f = poe(ct, new T.PlaneGeometry(.13, .25), m.chama); f.rotation.y = a; } const bt = new T.Sprite(m.brilho.clone()); bt.scale.setScalar(.8); ct.add(bt); tocha.add(ct);
   const mt = mao(m); mt.position.y = -.06; tocha.add(mt); tocha.position.set(.25, -.2, -.5); tocha.rotation.set(-.15, 0, -.12); raiz.add(tocha);
   const lan = lanterna(m), suporte = new T.Group(); suporte.add(lan.g); const ml = mao(m); ml.position.set(0, -.005, .184); suporte.add(ml); suporte.scale.setScalar(.86); suporte.position.set(.3, -.235, -.66); suporte.rotation.set(.04, 1.2, 0); raiz.add(suporte);
