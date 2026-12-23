@@ -20,6 +20,7 @@ const AJUSTE = {
 };
 const $ = (i) => document.getElementById(i), V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v));
 const teste = location.hash === '#teste';
+let atalho = location.hash === '#noite'; // link de teste: começa direto de noite, com a lanterna montada. Vale uma vez por visita
 
 // alguns navegadores (o de dentro do Instagram, aparelho antigo) não abrem 3D: avisa em vez de ficar preso no "Preparando"
 let r; try { r = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: teste }); }
@@ -209,11 +210,14 @@ function encaixar(n) {
 let voo = null;
 async function montou() {
   som.acender(); banca.chama.visible = true; j.lig = 1; falar('Acendeu.', 2.5); j.travado = true; await espera(2.4); mostrar('montar', false);
-  escurecer(() => {
-    j.fase = 'noite'; j.hora = 1.18; j.chama = 1; banca.g.visible = false; mundo.fogos[1].aceso = false; figuras.limpar(); emCasa(); fila = []; falaAte = 0;
-    falar('Escureceu.', 2.5); falar('A fogueira do fim da estrada apagou. Alguém tem que acender.', 5); falar('Correr apaga a chama. Parar faz ela crescer.', 5);
-  }, 1.4); travar();
+  escurecer(anoitecer, 1.4); travar();
 }
+function anoitecer() {
+  j.fase = 'noite'; j.hora = 1.18; j.chama = 1; banca.g.visible = false; mundo.fogos[1].aceso = false; figuras.limpar(); emCasa(); fila = []; falaAte = 0;
+    falar('Escureceu.', 2.5); falar('A fogueira do fim da estrada apagou. Alguém tem que acender.', 5); falar('Correr apaga a chama. Parar faz ela crescer.', 5);
+}
+// o link de teste (#noite) pula o dia: peças no bolso, lanterna montada. Tira o #noite do endereço pra ninguém repassar o atalho sem querer
+function pularProEscuro() { atalho = false; try { history.replaceState(null, '', location.pathname + location.search); } catch {} for (const n of ORDEM) { j.tem[n] = j.posta[n] = 1; pecas[n].g.visible = false; $('p-' + n).classList.add('tem'); } anoitecer(); }
 function acenderFogueira() {
   if (j.apagada) { som.nao(); falar('Com a lanterna apagada não dá.', 3); return; }
   som.acender(); mundo.fogos[1].aceso = true; j.fase = 'volta'; fila = []; falaAte = 0; falar('Pegou.', 2.2); falar('Os grilos pararam.', 3.5); falar('Volta pra casa e deita na rede.', 3.8); plantarVolta();
@@ -254,6 +258,7 @@ function semear() {
 }
 function passouPor(f) { if (f.passou || j.fase === 'dia') return; f.passou = 1; if (f.errou || j.apagada) return; j.nem++; j.chama = Math.min(1, j.chama + .1); som.limpo(); }
 function moverFiguras(dt) {
+  j.punido = false;
   const quer = j.fase === 'noite' ? Math.min(5, 3 + Math.floor((prog.noite - 1) / 2)) : j.fase === 'dia' && j.hora > .8 ? (j.dias > 1 ? 2 : 1) : 0;
   if (j.fase !== 'volta' && (j.prox -= dt) < 0) { j.prox = j.fase === 'noite' ? 2.2 : 5; if (figuras.vivas.length < quer) semear(); }
   let perto = 99;
@@ -263,11 +268,11 @@ function moverFiguras(dt) {
     if (f.visto > .7 && !f.contada) { f.contada = true; j.viu++; }
     // não repete o erro de quem você tá vendo: o veado correu, a coruja quis olhar
     if (j.fase !== 'dia') {
-      const correndo = j.corre || (j.prancha && pr.v > 4.2); f.encara = o.c > .992 && o.d < 21 ? f.encara + dt : Math.max(0, f.encara - dt * 1.5);
+      const correndo = j.corre || (j.prancha && pr.v > 4.2); f.encara = o.c > .992 && o.d < 16 ? f.encara + dt : Math.max(0, f.encara - dt * 1.5);
       const erra = f.tipo === 'veado' ? correndo && o.d < 13 : f.tipo === 'coruja' ? f.encara > 1.2 : false; f.erro = lim(f.erro + (erra ? dt * 3 : -dt * 1.2), 0, 1);
       if (erra && f.erro > .5 && !j.apagada && !naAldeia()) {
         if (!f.errou) { f.errou = true; som.arrepio(); if (f.tipo === 'veado') umaVez('veado', 'A chama se encolheu quando você correu perto dele.', 4); else umaVez('coruja', 'A chama se encolheu enquanto você olhava pra ela.', 4); }
-        j.chama = Math.max(.001, j.chama - AJUSTE[f.tipo] * (AJUSTE.gasta / BASE.gasta) * dt); j.medo = 1;
+        j.chama = Math.max(0, j.chama - AJUSTE[f.tipo] * (AJUSTE.gasta / BASE.gasta) * dt); j.medo = 1; j.punido = true;
       }
       f.c.rotation.x = f.tipo === 'veado' ? -.42 * f.erro : 0; f.c.rotation.z = f.tipo === 'coruja' ? .75 * Math.max(f.erro, Math.min(1, f.encara / 1.2) * .45) : 0; // o veado levanta a cabeça, a coruja vai entortando
       if (o.d < 15) f.perto = 1; else if (f.perto && f.fixa && o.d > 17) passouPor(f);
@@ -279,8 +284,8 @@ function moverFiguras(dt) {
       if (j.apagada && o.d > 1.7) { f.g.position.x -= o.dx / o.d * 1.25 * dt; f.g.position.z -= o.dz / o.d * 1.25 * dt; f.g.rotation.y = mira; f.c.rotation.y = 0; }
     } else {
       f.g.rotation.y = mira;
-      if (o.d < 15 && !f.sai) { f.sai = 1; passouPor(f); f.lado = Math.sign(f.g.position.x - curva(f.g.position.z)) || 1; som.galho(); }
-      if (f.sai) { f.g.position.x += f.lado * 2.6 * dt; f.g.position.y = altura(f.g.position.x, f.g.position.z) - .04; f.sai += dt; if (f.sai > 3.6) figuras.tirar(f); }
+      if (o.d < 15 && !f.sai) { f.sai = 1; f.lado = Math.sign(f.g.position.x - curva(f.g.position.z)) || 1; som.galho(); }
+      if (f.sai) { f.g.position.x += f.lado * 2.6 * dt; f.g.position.y = altura(f.g.position.x, f.g.position.z) - .04; f.sai += dt; if (f.sai > 3.6) { passouPor(f); figuras.tirar(f); } }
       else if (j.apagada && o.d > 5) { f.g.position.x -= o.dx / o.d * dt * 1.6; f.g.position.z -= o.dz / o.d * dt * 1.6; }
       else if ((f.visto > .7 && f.fora > .35) || o.d > 85) figuras.tirar(f);
     }
@@ -323,7 +328,7 @@ function atualizar(dt) {
       const fimTocha = 1 + AJUSTE.tocha / AJUSTE.dia; if (j.hora > fimTocha) { if (naAldeia()) j.hora = Math.min(j.hora, 1.18); else { if (j.carro) sairCarro(); apagao(); } }
     } else {
       const aqui = naAldeia() || (mundo.fogos[1].aceso && Math.hypot(j.x - LUGAR.fogueira.x, j.z - LUGAR.fogueira.z) < 9);
-      if (!j.apagada) { if (j.prancha && pr.v > 5.2 && !aqui) umaVez('vento', noDedo('O vento tá comendo a chama. Segura Pular: agachado, você protege ela.', 'O vento tá comendo a chama. Segura Espaço: agachado, você protege ela.'), 4.5); j.chama = lim(j.chama + (aqui ? .4 : j.prancha ? (pr.v > 4.2 ? -AJUSTE.gasta * Math.min(1.5, (pr.v - 4.2) / 2.4) * (1 - .65 * j.baixa) : AJUSTE.volta) : j.corre ? -AJUSTE.gasta : j.anda ? AJUSTE.volta : AJUSTE.parado) * dt, 0, 1); if (j.chama <= 0) { j.apagada = true; j.reacende = 0; som.apagar(); fila = []; falaAte = 0; falar(document.body.classList.contains('dedo') ? 'Apagou. Segura o botão Acender.' : 'Apagou. Segura F pra reacender.', 4); } }
+      if (!j.apagada) { if (j.prancha && pr.v > 5.2 && !aqui) umaVez('vento', noDedo('O vento tá comendo a chama. Segura Pular: agachado, você protege ela.', 'O vento tá comendo a chama. Segura Espaço: agachado, você protege ela.'), 4.5); /* enquanto uma figura te pega, a chama não se recupera, nem com você parado */ { const muda = (aqui ? .4 : j.prancha ? (pr.v > 4.2 ? -AJUSTE.gasta * Math.min(1.5, (pr.v - 4.2) / 2.4) * (1 - .65 * j.baixa) : AJUSTE.volta) : j.corre ? -AJUSTE.gasta : j.anda ? AJUSTE.volta : AJUSTE.parado); j.chama = lim(j.chama + (j.punido && muda > 0 && !aqui ? 0 : muda) * dt, 0, 1); } if (j.chama <= 0) { j.apagada = true; j.reacende = 0; som.apagar(); fila = []; falaAte = 0; falar(document.body.classList.contains('dedo') ? 'Apagou. Segura o botão Acender.' : 'Apagou. Segura F pra reacender.', 4); } }
       else {
         j.escuro += dt; if (tecla.KeyF) { j.reacende += dt; if (j.reacende > 1.7) { j.apagada = false; j.chama = .45; j.escuro = 0; som.acender(); } } else j.reacende = 0;
         if (j.escuro > AJUSTE.escuro || perto < 2.1) apagao();
@@ -347,7 +352,7 @@ function atualizar(dt) {
   if (j.fase === 'titulo') { const a = Math.sin(j.t * .07) * .1; const x = curva(18) - 1.5; cam.position.set(x, altura(x, 18) + 1.75, 18); cam.rotation.set(.03, .33 + a, 0); }
   if (j.fase === 'bancada') { const b = mundo.bancada, p = b.localToWorld(V(-.12, 1.75, 1.2)), q = b.localToWorld(V(-.12, 1.13, 0)), k = camDe * camDe * (3 - 2 * camDe); const de = cam.quaternion.clone(), pos = cam.position.clone(); cam.position.copy(p); cam.lookAt(q); const ate = cam.quaternion.clone(); cam.quaternion.copy(de).slerp(ate, k); cam.position.lerpVectors(pos, p, k); }
   // luz
-  const h = j.fase === 'titulo' ? .93 : j.hora, noite = mundo.luz(h, cam.position), medo = j.medo = (j.medo || 0) * Math.exp(-3 * dt), tremor = (.9 + .06 * Math.sin(j.t * 17) + .05 * Math.sin(j.t * 9.3)) * (1 - medo * (.28 + .2 * Math.sin(j.t * 41))); mundo.anima(j.t); soprar(noite, Math.min(1, h)); { const k = 1 - .78 * noite; for (const m of brilhosos) m.envMapIntensity = m === mats.pele ? k * .3 : m === mundo.mat.cer || m === mats.cer ? k * .35 : k; }
+  const h = j.fase === 'titulo' ? .93 : j.hora, noite = mundo.luz(h, cam.position), medo = j.medo = (j.medo || 0) * Math.exp(-3 * dt), tremor = (.9 + .06 * Math.sin(j.t * 17) + .05 * Math.sin(j.t * 9.3)) * (1 - medo * (.34 + .05 * Math.sin(j.t * 11))); mundo.anima(j.t); soprar(noite, Math.min(1, h)); { const k = 1 - .78 * noite; for (const m of brilhosos) m.envMapIntensity = m === mats.pele ? k * .3 : m === mundo.mat.cer || m === mats.cer ? k * .35 : k; }
   const comTocha = j.fase === 'dia' && h > .86 && !(h >= 1.18), comLan = j.fase === 'noite' || j.fase === 'volta';
   mao.tocha.visible = comTocha; mao.suporte.visible = comLan; mao.mira.intensity = comTocha || comLan ? .6 : 0;
   const resto = comTocha ? lim((1 + AJUSTE.tocha / AJUSTE.dia - h) / .06, .12, 1) : 0, f = j.apagada ? 0 : .22 + .78 * j.chama;
@@ -389,7 +394,7 @@ addEventListener('pointermove', (e) => { const t = toques[e.pointerId]; if (!t) 
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { const t = toques[e.pointerId]; if (t?.anda) dedo.x = dedo.y = 0; delete toques[e.pointerId]; tecla.KeyF = tecla.mao = 0; });
 $('usar').onpointerdown = usar; $('pular').onpointerdown = pular; for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) $('pular').addEventListener(ev, soltar); $('prancha').onpointerdown = trocarPrancha; $('acender').onpointerdown = () => tecla.KeyF = 1; $('correr').onpointerdown = () => { tecla.corre = tecla.corre ? 0 : 1; mostrar('correr', !!tecla.corre); };
 document.querySelectorAll('#montar button').forEach((b) => b.onclick = () => encaixar(b.dataset.p));
-const comecar = () => { mostrar('titulo', false); mostrar('fim', false); $('hud').hidden = false; novoJogo(); travar(); $('c').focus(); };
+const comecar = () => { mostrar('titulo', false); mostrar('fim', false); $('hud').hidden = false; novoJogo(); if (atalho) pularProEscuro(); travar(); $('c').focus(); };
 // o jogo começa mudo, pra dar pra conversar enquanto joga
 let comSom = false;
 const trocarSom = () => { comSom = !comSom; if (comSom) som.ligarSom(); som.volume(comSom); document.querySelectorAll('.som').forEach((b) => { b.textContent = comSom ? 'Som: ligado' : 'Som: desligado'; b.setAttribute('aria-pressed', comSom); }); };
@@ -405,6 +410,6 @@ function quadro(agora) {
   medir(cru);
   atualizar(Math.min(.05, cru / 1000)); imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0);
 }
-atualizar(.016); r.compile(cena, cam); imagem.preparar(cena, cam); { const n = busca('primeira-noite-nivel'); aplicar(typeof n === 'number' ? n - 1 : matchMedia('(pointer:coarse)').matches ? 1 : 0); } $('comecar').disabled = false; $('comecar').textContent = prog.noite > 1 ? `Continuar: noite ${prog.noite}` : 'Começar'; $('zerar').hidden = prog.noite < 2;
-if (teste) window.J = { j, tecla, atualizar, ver: () => imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0), imagem, som, comecar, pular, soltar, usar, encaixar, ir, figuras, mundo, cena, aplicar, medir, medidor, nivel: () => nivel, prog, escolher, fim, altura, AJUSTE, RODA, car, pr, vei, subirPrancha, descerPrancha, entrarCarro, sairCarro, LUGAR, curva, r, fila, cam, alvo };
+atualizar(.016); r.compile(cena, cam); imagem.preparar(cena, cam); { const n = busca('primeira-noite-nivel'); aplicar(typeof n === 'number' ? n - 1 : matchMedia('(pointer:coarse)').matches ? 1 : 0); } $('comecar').disabled = false; $('comecar').textContent = atalho ? 'Testar a noite' : prog.noite > 1 ? `Continuar: noite ${prog.noite}` : 'Começar'; $('zerar').hidden = prog.noite < 2;
+if (teste) window.J = { j, tecla, atualizar, ver: () => imagem.desenhar(cena, cam, mundo.noite(), mundo.sol, j.rapido || 0), imagem, som, comecar, pular, soltar, usar, encaixar, ir, figuras, mundo, cena, aplicar, medir, medidor, nivel: () => nivel, prog, escolher, fim, altura, AJUSTE, RODA, noiteJa: pularProEscuro, car, pr, vei, subirPrancha, descerPrancha, entrarCarro, sairCarro, LUGAR, curva, r, fila, cam, alvo };
 else requestAnimationFrame(quadro);

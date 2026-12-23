@@ -60,4 +60,8 @@ O jogo mede a fluidez e desce a qualidade sozinho (quadro `NIVEIS` em `src/jogo.
 
 ## As figuras da noite
 
-Cada cabeça pede um comportamento (dentro de `moverFiguras`, em `src/jogo.js`): perto do veado, não correr; a coruja, não encarar. Quem erra perde chama, quem acerta ganha um pouco. As forças ficam em `AJUSTE.veado` e `AJUSTE.coruja`. Onça e anta têm modelo pronto, mas ainda não aparecem (lista `NOITE` em `src/figuras.js`).
+Cada cabeça pede um comportamento (dentro de `moverFiguras`, em `src/jogo.js`): perto do veado, não correr; a coruja, não encarar. Quem erra perde chama até apagar (enquanto a figura te pega, a chama não se recupera), quem acerta ganha um pouco. A coruja só conta a menos de 16 m, de onde dá pra ver a cara dela. As forças ficam em `AJUSTE.veado` e `AJUSTE.coruja`. Onça e anta têm modelo pronto, mas ainda não aparecem (lista `NOITE` em `src/figuras.js`).
+
+## Testar só a noite
+
+Acrescente `#noite` ao endereço da página. O jogo começa de noite, com as peças no bolso e a lanterna montada (função `pularProEscuro`, em `src/jogo.js`). O atalho vale uma vez por visita e some do endereço depois de usado.
