@@ -57,3 +57,7 @@ Cada noite atravessada dá uma melhoria (quadro `GANHOS` em `src/jogo.js`) e ape
 ## Desempenho
 
 O jogo mede a fluidez e desce a qualidade sozinho (quadro `NIVEIS` em `src/jogo.js`).
+
+## As figuras da noite
+
+Cada cabeça pede um comportamento (dentro de `moverFiguras`, em `src/jogo.js`): perto do veado, não correr; a coruja, não encarar. Quem erra perde chama, quem acerta ganha um pouco. As forças ficam em `AJUSTE.veado` e `AJUSTE.coruja`. Onça e anta têm modelo pronto, mas ainda não aparecem (lista `NOITE` em `src/figuras.js`).
