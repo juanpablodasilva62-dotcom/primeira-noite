@@ -27,7 +27,7 @@ h1{font:800 clamp(44px,8vw,84px)/.95 Alegreya,Georgia,serif;margin:0 0 8px;text-
 #pausa,#fim{align-items:center;justify-content:center;text-align:center;background:#060a22cc}#fim{background:#060a22e8}#fim h1{font-size:clamp(34px,6vw,60px)}#fim p{margin-inline:auto;font-size:21px}
 #montar{align-items:flex-end;justify-content:center;pointer-events:none}#montar div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto}#montar button:disabled{opacity:.3}
 #toque{display:none}.dedo #hud:not([hidden])~#toque{display:block}#toque button{position:fixed;right:18px;width:74px;height:74px;border-radius:50%;padding:0;font-size:16px;background:#fff1d833;color:#fff1d8;border:2px solid #fff1d899}
-#usar{bottom:26px}#correr{bottom:112px}#acender{bottom:26px;right:104px!important}#correr.on{background:#f2a044b0!important}
+#usar{bottom:26px}#correr{bottom:112px}#acender{bottom:26px;right:104px!important}#pular{bottom:112px;right:104px!important}#correr.on{background:#f2a044b0!important}
 .dedo .so-tecla,body:not(.dedo) .so-dedo{display:none}
 @media(max-width:600px){#fala{bottom:30%;font-size:21px}}
 @media(max-height:480px){h1{font-size:40px}#fala{font-size:19px;bottom:22%}.teclas{font-size:15px;gap:3px 12px}p{margin-bottom:8px}}
@@ -45,12 +45,12 @@ h1{font:800 clamp(44px,8vw,84px)/.95 Alegreya,Georgia,serif;margin:0 0 8px;text-
     <svg id="p-espelho" viewBox="0 0 42 42"><circle cx="21" cy="21" r="16" fill="#d9773a"/><circle cx="21" cy="21" r="11.5" fill="#ffc08a"/><path d="M14 24l9-10M19 28l9-10" stroke="#fff3df" stroke-width="2.5" stroke-linecap="round"/></svg>
   </div>
 </div>
-<div id="toque"><button id="correr">Correr</button><button id="acender">Acender</button><button id="usar">Usar</button></div>
+<div id="toque"><button id="correr">Correr</button><button id="pular">Pular</button><button id="acender">Acender</button><button id="usar">Usar</button></div>
 <div id="montar" class="tela"><div><button data-p="pavio"><span class="so-tecla">1 · </span>Pavio</button><button data-p="espelho"><span class="so-tecla">2 · </span>Espelho</button><button data-p="mica"><span class="so-tecla">3 · </span>Janela de mica</button></div></div>
 <div id="preto"></div>
 <div id="titulo" class="tela on"><div>
   <div><h1>Primeira noite</h1><p>Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos. Melhor com fone.</p><button id="comecar" disabled>Preparando…</button></div>
-  <dl class="teclas so-tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr</dd><dt><kbd>E</kbd></dt><dd>pegar, usar</dd><dt><kbd>F</kbd></dt><dd>segurar pra reacender</dd></dl>
+  <dl class="teclas so-tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr</dd><dt><kbd>Espaço</kbd></dt><dd>pular</dd><dt><kbd>E</kbd></dt><dd>pegar, usar</dd><dt><kbd>F</kbd></dt><dd>segurar pra reacender</dd></dl>
   <p class="so-dedo">Dedo na esquerda anda. Dedo na direita olha.</p>
 </div></div>
 <div id="pausa" class="tela"><div><h1>Parado</h1><p>O sol também parou.</p><button id="seguir">Continuar</button></div></div>

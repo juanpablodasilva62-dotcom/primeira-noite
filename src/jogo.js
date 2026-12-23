@@ -9,6 +9,7 @@ const AJUSTE = {
   dia: 175,            // segundos de sol
   tocha: 30,           // segundos de tocha depois que escurece
   andar: 3.7, correr: 6.4,
+  pulo: 4.7, peso: 13.5,   // força do pulo e da queda (dá uns 80 cm)
   gasta: .17,          // quanto a chama perde por segundo correndo
   volta: .07, parado: .28, // quanto ela recupera andando e parado
   escuro: 11,          // segundos no escuro até o apagão
@@ -46,7 +47,7 @@ const umaVez = (k, txt, s) => { if (!j.avisos[k]) { j.avisos[k] = 1; falar(txt, 
 const espera = (s) => new Promise((ok) => teste ? ok() : setTimeout(ok, s * 1000));
 const naAldeia = () => Math.hypot(j.x - ALDEIA.x, j.z - ALDEIA.z) < 23;
 
-function ir(x, z, ox, oz) { j.x = x; j.z = z; j.yaw = Math.atan2(-(ox - x), -(oz - z)); j.pitch = -.03; j.y = altura(x, z); }
+function ir(x, z, ox, oz) { j.alto = j.sobe = j.baque = 0; j.x = x; j.z = z; j.yaw = Math.atan2(-(ox - x), -(oz - z)); j.pitch = -.03; j.y = altura(x, z); }
 const emCasa = () => { const b = mundo.bancada.position; ir(b.x + (ALDEIA.x - LAR.x) * .16, b.z + (ALDEIA.z - LAR.z) * .16, curva(2), 1); };
 
 function novoJogo() {
@@ -162,7 +163,10 @@ function moverFiguras(dt) {
   return perto;
 }
 
+function pular() { if (j.travado || pausado || !['dia', 'noite', 'volta'].includes(j.fase) || j.alto > 0) return; j.sobe = AJUSTE.pulo; j.alto = .001; som.pulo(); if (j.fase !== 'dia' && !j.apagada) j.chama = Math.max(.02, j.chama - .08); }
 function andar(dt) {
+  if (j.alto > 0) { j.sobe -= AJUSTE.peso * dt; j.alto += j.sobe * dt; if (j.alto <= 0) { j.alto = 0; j.baque = .09; som.passo(true); } }
+  j.baque = (j.baque || 0) * Math.exp(-11 * dt);
   let mx = (tecla.KeyD || 0) - (tecla.KeyA || 0) + dedo.x, mz = (tecla.KeyS || 0) - (tecla.KeyW || 0) + dedo.y; const m = Math.hypot(mx, mz);
   j.yaw += ((tecla.ArrowLeft || 0) - (tecla.ArrowRight || 0)) * 1.9 * dt; j.pitch = lim(j.pitch + ((tecla.ArrowUp || 0) - (tecla.ArrowDown || 0)) * 1.4 * dt, -1.3, 1.3);
   const corre = m > .1 && (tecla.ShiftLeft || tecla.ShiftRight || tecla.corre) ? 1 : 0; j.corre = corre;
@@ -171,7 +175,7 @@ function andar(dt) {
   const s = Math.sin(j.yaw), c = Math.cos(j.yaw), v = j.vel * dt; j.x += (mx * c + mz * s) * v; j.z += (-mx * s + mz * c) * v;
   for (const [x, z, q] of mundo.solidos) { const dx = j.x - x, dz = j.z - z, R = q + .32, d2 = dx * dx + dz * dz; if (d2 < R * R) { const d = Math.sqrt(d2) || .01; j.x = x + dx / d * R; j.z = z + dz / d * R; } }
   const lx = lim(j.x, curva(j.z) - 52, curva(j.z) + 52), lz = lim(j.z, -164, 34); if (lx !== j.x || lz !== j.z) { j.x = lx; j.z = lz; umaVez('beira', 'Daqui pra dentro o mato fecha. Sem luz boa, não dá.', 3.5); }
-  const antes = j.passo; j.passo += v * Math.min(1, m); if (Math.floor(antes / 1.9) !== Math.floor(j.passo / 1.9)) som.passo(Math.abs(j.x - curva(j.z)) < 4.8 || naAldeia());
+  const antes = j.passo; j.passo += v * Math.min(1, m); if (!j.alto && Math.floor(antes / 1.9) !== Math.floor(j.passo / 1.9)) som.passo(Math.abs(j.x - curva(j.z)) < 4.8 || naAldeia());
 }
 
 let mxr = 0, myr = 0, tocou = null;
@@ -199,9 +203,9 @@ function atualizar(dt) {
     if (voo) { voo.k += dt * 1.6; const o = soltas[voo.n], k = Math.min(1, voo.k), s = k * k * (3 - 2 * k); if (!voo.de) voo.de = o.position.clone(); o.position.lerpVectors(voo.de, banca.g.position, s); o.position.y += Math.sin(s * 3.14) * .28; o.rotation.y = s * 5; if (k === 1) { o.visible = false; o.position.copy(voo.de); banca.p[voo.n].visible = true; som.encaixe(); const u = voo.n; voo = null; if (u === 'mica') montou(); } }
   }
   // câmera
-  j.y += (altura(j.x, j.z) - j.y) * Math.min(1, 12 * dt); const bal = j.anda ? 1 : 0; j.bal = (j.bal || 0) + (bal - (j.bal || 0)) * Math.min(1, 8 * dt);
+  j.y += (altura(j.x, j.z) - j.y) * Math.min(1, 12 * dt); const bal = j.anda && !j.alto ? 1 : 0; j.bal = (j.bal || 0) + (bal - (j.bal || 0)) * Math.min(1, 8 * dt);
   const fx = j.passo * Math.PI / 1.9;
-  cam.position.set(j.x + Math.cos(fx) * .022 * j.bal, j.y + 1.66 + Math.abs(Math.sin(fx)) * .05 * j.bal, j.z); cam.rotation.set(j.pitch, j.yaw, 0);
+  cam.position.set(j.x + Math.cos(fx) * .022 * j.bal, j.y + 1.66 + (j.alto || 0) - (j.baque || 0) + Math.abs(Math.sin(fx)) * .05 * j.bal, j.z); cam.rotation.set(j.pitch, j.yaw, 0);
   if (j.fase === 'titulo') { const a = Math.sin(j.t * .07) * .1; const x = curva(18) - 1.5; cam.position.set(x, altura(x, 18) + 1.75, 18); cam.rotation.set(.03, .33 + a, 0); }
   if (j.fase === 'bancada') { const b = mundo.bancada, p = b.localToWorld(V(-.12, 1.75, 1.2)), q = b.localToWorld(V(-.12, 1.13, 0)), k = camDe * camDe * (3 - 2 * camDe); const de = cam.quaternion.clone(), pos = cam.position.clone(); cam.position.copy(p); cam.lookAt(q); const ate = cam.quaternion.clone(); cam.quaternion.copy(de).slerp(ate, k); cam.position.lerpVectors(pos, p, k); }
   // luz
@@ -235,7 +239,7 @@ document.addEventListener('pointerlockchange', () => { const on = document.point
 const olhar = (dx, dy, s) => { if (j.travado || j.fase === 'bancada') return; j.yaw -= dx * s; j.pitch = lim(j.pitch - dy * s, -1.35, 1.35); mxr += dx; myr += dy; };
 addEventListener('mousemove', (e) => { if (trava) olhar(lim(e.movementX, -200, 200), lim(e.movementY, -200, 200), .0021); else if (arrasta === 'mouse') olhar(e.movementX, e.movementY, .004); });
 $('c').addEventListener('mousedown', () => { arrasta = 'mouse'; if (!trava && j.fase !== 'titulo' && j.fase !== 'bancada') travar(); }); addEventListener('mouseup', () => arrasta = null);
-addEventListener('keydown', (e) => { if (e.repeat) return; tecla[e.code] = 1; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'KeyE') usar(); if (j.fase === 'bancada') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n !== undefined) encaixar(ORDEM[n]); } });
+addEventListener('keydown', (e) => { if (e.repeat) return; tecla[e.code] = 1; if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.code === 'KeyE') usar(); if (e.code === 'Space') pular(); if (j.fase === 'bancada') { const n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n !== undefined) encaixar(ORDEM[n]); } });
 addEventListener('keyup', (e) => tecla[e.code] = 0); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; });
 document.addEventListener('visibilitychange', () => ultimo = 0);
 const toques = {};
@@ -243,7 +247,7 @@ addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') document
 $('c').addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; toques[e.pointerId] = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, anda: e.clientX < innerWidth * .42 }; });
 addEventListener('pointermove', (e) => { const t = toques[e.pointerId]; if (!t) return; if (t.anda) { dedo.x = lim((e.clientX - t.x0) / 55, -1, 1); dedo.y = lim((e.clientY - t.y0) / 55, -1, 1); } else olhar(e.clientX - t.x, e.clientY - t.y, .0055); t.x = e.clientX; t.y = e.clientY; });
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { const t = toques[e.pointerId]; if (t?.anda) dedo.x = dedo.y = 0; delete toques[e.pointerId]; tecla.KeyF = 0; });
-$('usar').onpointerdown = usar; $('acender').onpointerdown = () => tecla.KeyF = 1; $('correr').onpointerdown = () => { tecla.corre = tecla.corre ? 0 : 1; mostrar('correr', !!tecla.corre); };
+$('usar').onpointerdown = usar; $('pular').onpointerdown = pular; $('acender').onpointerdown = () => tecla.KeyF = 1; $('correr').onpointerdown = () => { tecla.corre = tecla.corre ? 0 : 1; mostrar('correr', !!tecla.corre); };
 document.querySelectorAll('#montar button').forEach((b) => b.onclick = () => encaixar(b.dataset.p));
 const comecar = () => { som.ligarSom(); mostrar('titulo', false); mostrar('fim', false); $('hud').hidden = false; novoJogo(); travar(); $('c').focus(); };
 $('comecar').onclick = comecar; $('denovo').onclick = comecar; $('seguir').onclick = () => { pausado = false; mostrar('pausa', false); travar(); };
@@ -256,5 +260,5 @@ function quadro(agora) {
   atualizar(Math.min(.05, cru / 1000)); r.render(cena, cam);
 }
 atualizar(.016); r.compile(cena, cam); $('comecar').disabled = false; $('comecar').textContent = 'Começar';
-if (teste) window.J = { j, tecla, atualizar, ver: () => { mundo.luz; r.render(cena, cam); }, comecar, usar, encaixar, ir, figuras, mundo, LUGAR, curva, r, fila, cam, alvo };
+if (teste) window.J = { j, tecla, atualizar, ver: () => { mundo.luz; r.render(cena, cam); }, comecar, pular, usar, encaixar, ir, figuras, mundo, LUGAR, curva, r, fila, cam, alvo };
 else requestAnimationFrame(quadro);

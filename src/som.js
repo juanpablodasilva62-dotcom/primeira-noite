@@ -39,6 +39,7 @@ function nota(f0, f1, dur, vol, quando = 0, tipo = 'triangle') {
   liga(o, e, mestre); o.start(t); o.stop(t + dur + .05);
 }
 export const passo = (terra) => { sopro(terra ? 260 : 900, .11, terra ? .22 : .13, .8); sopro(90, .08, .25, 1, 'lowpass'); };
+export const pulo = () => { sopro(420, .16, .16, .7); };
 export const pegar = () => { nota(520, 780, .16, .12); nota(780, 1170, .24, .1, .11); };
 export const encaixe = () => { sopro(2400, .05, .35, 3); nota(210, 160, .14, .25); nota(1250, 1240, .5, .05, .04, 'sine'); };
 export const nao = () => { nota(190, 150, .16, .16); };
