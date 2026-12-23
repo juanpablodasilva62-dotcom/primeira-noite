@@ -14,7 +14,9 @@ const FOTOS = {
   corda: ['corda.jpg', 8, 1], pele: ['pele.jpg', 2, 2], rede: ['rede.jpg', 2, 1], piso: ['piso.jpg', 1, 1],
 };
 const RELEVO = ['terraCheia', 'mata', 'palha', 'parede', 'madeira', 'tabua', 'trama', 'ceramica', 'pedra', 'casca', 'cascaB', 'corda', 'pele', 'piso'];
-const RECORTES = { folhaA: 'folha_a.png', folhaB: 'folha_b.png', folhaIpe: 'folha_ipe.png', larga: 'folha_larga.png', fronde: 'fronde.png', capim: 'capim.png', franja: 'franja.png' };
+const RECORTES = { larga: 'folha_larga.png', fronde: 'fronde.png', franja: 'franja.png' };
+// desenhados folha por folha em ferramentas/desenhar_ramos.py; cada um tem cor e relevo
+const RAMOS = { ramoA: 'ramo_a', ramoB: 'ramo_b', ramoC: 'ramo_c', ramoIpe: 'ramo_ipe', embauba: 'embauba', guaimbe: 'guaimbe', jeriva: 'jeriva', grimpa: 'grimpa', capim: 'capim2' };
 
 const tela = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const pronta = (img) => { const t = new T.CanvasTexture(img); t.colorSpace = T.SRGBColorSpace; return t; };
@@ -24,8 +26,9 @@ export async function carregarTexturas(progresso) {
   const pega = (nome, arq, rx, ry, cor) => fila.push(ld.loadAsync('./arte/' + arq).then((x) => { if (cor) x.colorSpace = T.SRGBColorSpace; x.wrapS = x.wrapT = T.RepeatWrapping; x.repeat.set(rx, ry); x.anisotropy = 8; t[nome] = x; progresso(++feitas / fila.length); }));
   for (const [n, [a, x, y]] of Object.entries(FOTOS)) { pega(n, a, x, y, true); if (RELEVO.includes(n)) pega(n + 'N', a.replace('.jpg', '_n.jpg'), x, y, false); }
   for (const [n, a] of Object.entries(RECORTES)) pega(n, a, 1, 1, true);
+  for (const [n, a] of Object.entries(RAMOS)) { pega(n, a + '.webp', 1, 1, true); pega(n + 'N', a + '_n.webp', 1, 1, false); }
   await Promise.all(fila);
-  for (const n of ['folhaA', 'folhaB', 'folhaIpe', 'larga', 'fronde', 'capim', 'piso', 'pisoN']) t[n].wrapS = t[n].wrapT = T.ClampToEdgeWrapping;
+  for (const n of ['larga', 'fronde', 'piso', 'pisoN', ...Object.keys(RAMOS).flatMap((k) => [k, k + 'N'])]) t[n].wrapS = t[n].wrapT = T.ClampToEdgeWrapping;
   t.franja.wrapT = T.ClampToEdgeWrapping;
   { const [c, g] = tela(128, 256);
     for (const [cor, w, h] of [['rgba(214,66,16,.55)', 40, 230], ['rgba(247,132,28,.8)', 29, 185], ['rgba(255,200,80,1)', 18, 130], ['rgba(255,247,205,1)', 10, 76]]) { g.filter = 'blur(3px)'; g.fillStyle = cor; g.beginPath(); g.moveTo(64, 250); g.bezierCurveTo(64 - w * 1.5, 250 - h * .25, 64 - w * .5, 250 - h * .55, 69, 250 - h); g.bezierCurveTo(64 + w * .5, 250 - h * .6, 64 + w * 1.5, 250 - h * .25, 64, 250); g.fill(); }

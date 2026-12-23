@@ -2,6 +2,7 @@
 import * as T from '../lib/three.js';
 import { mergeGeometries } from '../lib/three.js';
 import { rnd, entre, um } from './pintura.js';
+import { copada, embaubeira, araucaria, arbusto, roseta, florHeliconia, criarTroca } from './mata.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 // neblina que acende quando você olha na direção do sol (só nos materiais iluminados)
@@ -58,13 +59,14 @@ export function criarMundo(cena, tx) {
         transformed.z += cos(uT * 1.05 + fase) * ${(forca * .7).toFixed(3)} * position.y;`);
       // luz do sol atravessando a folha
       s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        { float cl = max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.15, 1.1, .5) * directionalLights[0].color * (cl * cl * cl * .34 + .03); }`);
+        { float cl = max(dot(normalize(-vViewPosition), directionalLights[0].direction), 0.); reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.15, 1.1, .5) * directionalLights[0].color * (cl * cl * cl * .24 + .02); }`);
       // folha não tem avesso escuro
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', T.ShaderChunk.normal_fragment_begin.replace(/gl_FrontFacing \? 1\.0 : - 1\.0/, '1.0'));
     };
     return m;
   };
   const cartao = (map, f, vc) => vento(L({ map, alphaTest: .4, side: T.DoubleSide, vertexColors: !!vc, color: new T.Color(1.5, 1.32, 1.05) }), f);
+  const ramo = (n, f, vc = 1, cor = [1.12, 1.16, 1.12]) => { const m = vento(L({ map: tx[n], normalMap: tx[n + 'N'], normalScale: new T.Vector2(.8, .8), alphaTest: .42, alphaToCoverage: true, side: T.DoubleSide, vertexColors: !!vc, color: new T.Color(...cor) }), f); m.userData.ramo = true; return m; };
 
   let contato;
   // chão: uma malha só. O mapa pintado (visto de cima) diz onde é terra batida.
@@ -212,7 +214,7 @@ export function criarMundo(cena, tx) {
   // mata
   const livre = (x, z, folga) => Math.abs(x - curva(z)) > 5.6 + folga && Math.hypot(x - ALDEIA.x, z - ALDEIA.z) > 25 + folga && distTrilha(x, z) > 1.7 + folga && !(x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 5) && Object.values(LUGAR).every((l) => Math.hypot(x - l.x, z - l.z) > 3 + folga);
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S = V(1, 1, 1), cor = new T.Color();
-  const rasteiros = [];
+  const rasteiros = [], troca = criarTroca(cena);
   const instanciar = (lista, partes, tons) => partes.forEach(([g, m, sombra]) => {
     if (lista.length > 260 && !lista.bloco) { // divide em trechos da estrada: só desenha o que aparece
       const bl = new Map(); for (const p of lista) { const k = Math.floor(p.z / 26); if (!bl.has(k)) bl.set(k, Object.assign([], { bloco: true, longe: lista.longe })); bl.get(k).push(p); }
@@ -220,67 +222,68 @@ export function criarMundo(cena, tx) {
     const o = new T.InstancedMesh(g, m, lista.length); o.castShadow = sombra; o.receiveShadow = true; if (m.userData.vazada) o.customDepthMaterial = m.userData.vazada; o.frustumCulled = !!lista.bloco; if (lista.longe) rasteiros.push([o, lista[0].z, lista.longe]);
     lista.forEach((p, i) => { M.compose(V(p.x, p.y, p.z), Q.setFromEuler(E.set(p.i || 0, p.r, p.j || 0)), S.set(p.s * (p.l || 1), p.s, p.s * (p.l || 1))); o.setMatrixAt(i, M); if (tons) o.setColorAt(i, cor.set(p.c || (p.c = um(tons)))); }); if (lista.bloco) { o.computeBoundingSphere(); o.boundingSphere.radius += 1; } cena.add(o);
   });
-  const pintarCopa = (g, y0, y1) => { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = .48 + .72 * suave(y0, y1, p.getY(i)); c.set([k * 1.03, k, k * .94], i * 3); } g.setAttribute('color', new T.BufferAttribute(c, 3)); return g; };
-  const copa = (n, rx, ry, y, tam) => { const gs = []; for (let i = 0; i < n; i++) { const a = rnd() * 6.3, b = Math.acos(entre(-.55, 1)), r = entre(.6, 1), c = V(Math.sin(b) * Math.cos(a) * rx * r, y + Math.cos(b) * ry * r, Math.sin(b) * Math.sin(a) * rx * r), g = new T.PlaneGeometry(tam * entre(.8, 1.2), tam * entre(.8, 1.2)); g.rotateX(entre(-1, 1)); g.rotateY(rnd() * 6.3); g.rotateZ(entre(-.6, .6)); const nn = g.attributes.normal; for (let k = 0; k < 4; k++) { const v = V(c.x, (c.y - y) * 1.3 + 1.2, c.z).normalize(); nn.setXYZ(k, v.x, v.y, v.z); } g.translate(c.x, c.y, c.z); gs.push(g); } return mergeGeometries(gs); };
   const tronco = (h, r) => { const g = new T.CylinderGeometry(r * .5, r, h, 13, 9), p = g.attributes.position; g.translate(0, h / 2 - .3, 0); for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + Math.max(0, 1.4 - y) * .5 * (1 + .7 * Math.cos(a * 4)); p.setX(i, p.getX(i) * k + Math.sin(y * .5) * .12); p.setZ(i, p.getZ(i) * k + Math.cos(y * .4) * .1); } g.computeVertexNormals(); return g; };
-  // árvore: tronco, um galho pra cada tufo de folha, e a copa em tufos de alturas diferentes
-  const arvore = (h, r, tufos, n, raio, tam) => {
-    const gt = [tronco(h, r)], gc = [], Y = h + .3, cima = V(0, 1, 0), q = new T.Quaternion();
-    for (let i = 0; i < tufos; i++) {
-      const a = i / tufos * 6.283 + entre(-.4, .4), d = i ? raio * entre(.55, 1) : 0, c = V(Math.cos(a) * d, Y + (i ? entre(-1, 1.2) * raio / 5 : raio * .34), Math.sin(a) * d);
-      const g = copa(n, raio * entre(.42, .6), raio * entre(.26, .38), 0, tam); g.translate(c.x, c.y, c.z); gc.push(g);
-      if (i) { const yb = h * entre(.5, .76), de = V(Math.sin(yb * .5) * .12, yb, Math.cos(yb * .4) * .1), dir = c.clone().sub(de); dir.y -= raio * .1; const len = dir.length(), b = new T.CylinderGeometry(r * .1, r * .34, len, 6, 2); b.translate(0, len / 2, 0); b.applyQuaternion(q.setFromUnitVectors(cima, dir.normalize())); b.translate(de.x, de.y, de.z); gt.push(b); }
-    }
-    return [mergeGeometries(gt), pintarCopa(mergeGeometries(gc), Y - raio * .4, Y + raio * .62)];
-  };
   // a copa deixa passar luz: sombra com furos, pra estrada ficar manchada de sol
   const vazada = (m) => { const d = new T.MeshDepthMaterial({ map: m.map, alphaTest: .4, side: T.DoubleSide }); d.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vFuro;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n vec4 pf = vec4(transformed, 1.);\n #ifdef USE_INSTANCING\n pf = instanceMatrix * pf;\n #endif\n vFuro = (modelMatrix * pf).xyz;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vFuro;\nvoid main() { vec3 f_ = vFuro * vec3(1.3, 1.1, 1.3); if (sin(f_.x + sin(f_.y * 1.7) * 1.3) + sin(f_.y * 1.31 + f_.z * .6) + sin(f_.z * 1.13 + sin(f_.x * 1.9)) > -.75) discard;'); }; return d; };
-  const plantar = (lista, vars, fazer, folha, tons) => { for (let v = 0; v < vars; v++) { const [gt, gc] = fazer(); folha.userData.vazada ||= vazada(folha); instanciar(lista.filter((_, i) => i % vars === v), [[gt, mat.casca, true], [gc, folha, true]], tons); } };
   const semear = (n, folga, sMin, sMax, larg, sol) => { const l = []; let k = 0; while (l.length < n && k++ < n * 40) { const z = entre(-178, 44), lado = rnd() < .5 ? -1 : 1, x = curva(z) + lado * (5.6 + Math.pow(rnd(), 1.35) * larg); if (!livre(x, z, folga)) continue; if (sol && l.concat(sol.outros || []).some((p) => Math.hypot(p.x - x, p.z - z) < sol.min)) continue; l.push({ x, z, y: altura(x, z), r: rnd() * 6.3, s: entre(sMin, sMax), i: entre(-.05, .05), j: entre(-.05, .05) }); if (sol) solidos.push([x, z, sol.raio]); } return l; };
-  const verdes = [0xffffff, 0xd5e6b5, 0xfff0c0, 0xb9d3b0, 0xe9d9a0];
-  const grandes = semear(170, 1, .85, 1.35, 62, { min: 4.4, raio: .75 });
-  plantar(grandes, 3, () => arvore(10.5, .52, 8, 15, 5, 2.9), cartao(tx.folhaA, .006, 1), verdes);
-  const medias = semear(210, .2, .7, 1.3, 60, { min: 2.6, raio: .35, outros: grandes });
-  plantar(medias, 3, () => arvore(5.2, .2, 5, 10, 2.3, 1.9), cartao(tx.folhaB, .012, 1), verdes);
-  // ipês em flor, com pétala no chão
-  const ipes = semear(15, .3, .95, 1.35, 13, { min: 3.4, raio: .4, outros: grandes.concat(medias) });
-  plantar(ipes, 2, () => arvore(7, .24, 6, 12, 2.9, 1.9), cartao(tx.folhaIpe, .009, 1), [0xffffff, 0xffe9b8, 0xfff4d0]);
-  { const l = []; for (const p of ipes) for (let i = 0; i < 46; i++) { const a = rnd() * 6.3, r = Math.sqrt(rnd()) * 3.6, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; l.push({ x, z, y: altura(x, z) + .09, r: rnd() * 6, s: entre(.6, 1.3) }); } const g = new T.CircleGeometry(.07, 5); g.rotateX(-Math.PI / 2); instanciar(l, [[g, L({ color: 0xf6c23a, side: T.DoubleSide }), false]]); }
-  // mata baixa: arbusto e folha larga fechando os vãos
-  instanciar(semear(430, -.5, .7, 1.7, 46), [[pintarCopa(copa(15, .95, .7, .75, 1.05), -.1, 1.5), cartao(tx.folhaB, .03, 1), true]], verdes);
+  const verdes = [0xffffff, 0xe2ecc8, 0xfff2cc, 0xcfe0c4, 0xefe2b4];
   const fronde = (comp, larg, queda, ang, sy = 7) => { const g = new T.PlaneGeometry(larg, comp, 2, sy); g.translate(0, comp / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / comp, a = ang - t * queda; p.setXYZ(i, p.getX(i), Math.sin(a) * comp * t - Math.abs(p.getX(i)) * .35, Math.cos(a) * comp * t); g.attributes.normal.setXYZ(i, p.getX(i) * .6, .9, .35 * t); } return g; };
   const coroa = (n, comp, larg, queda, y, sy) => { const gs = []; for (let i = 0; i < n; i++) { const g = fronde(comp * entre(.85, 1.1), larg, queda, entre(.55, 1.15), sy); g.rotateY(i / n * 6.28 + entre(-.2, .2)); g.translate(0, y, 0); gs.push(g); } return mergeGeometries(gs); };
-  { const m = cartao(tx.larga, .03); instanciar(semear(520, -.9, .75, 1.6, 26), [[coroa(10, 1.15, .46, 1.05, .03, 5), m, true]], verdes); instanciar(semear(70, -.2, 1.9, 2.9, 24), [[coroa(9, 1.2, .42, .95, .12, 6), m, true]], verdes); }
-  const mFronde = cartao(tx.fronde, .012);
-  const palm = semear(70, .5, .8, 1.3, 48, { min: 3, raio: .3, outros: grandes.concat(medias) });
-  instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(12, 3.9, 1.15, 1.35, 7.6), mFronde, true]], verdes);
-  instanciar(semear(520, -.7, .7, 1.5, 34), [[coroa(7, 1.15, .42, 1.1, .02, 3), cartao(tx.fronde, .05), false]], verdes);
-  const tufo = () => { const gs = []; for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1.05, .55); g.translate(0, .25, 0); g.rotateY(i * 1.05); const n = g.attributes.normal; for (let k = 0; k < 4; k++) n.setXYZ(k, 0, 1, 0); gs.push(g); } return mergeGeometries(gs); };
+  const floresta = (lista, vars, fazer, folha, casca, tons, dist) => { folha.userData.vazada ||= vazada(folha); for (let v = 0; v < vars; v++) troca.por(lista.filter((_, i) => i % vars === v), fazer(), [casca, folha], tons, dist, um); };
+  const fA = ramo('ramoA', .004), fB = ramo('ramoB', .008), fC = ramo('ramoC', .006), claro = R('casca', .8, { color: 0xe8e2d4 });
+  // árvore grande: jequitibá e companhia
+  const grandes = semear(120, 1, .85, 1.3, 62, { min: 4.6, raio: .75 });
+  floresta(grandes, 4, () => copada({ alt: entre(13, 16), livre: entre(.4, .52), r: .5, copa: entre(4.6, 5.8), galhos: 9, ramos: 5, pontas: 3, tam: 2.3 }), fA, mat.casca, verdes, 30);
+  // angico: copa aberta, folha miudinha que deixa passar luz
+  const angicos = semear(56, .8, .9, 1.25, 58, { min: 4.2, raio: .5, outros: grandes });
+  floresta(angicos, 3, () => copada({ alt: entre(11, 13), livre: .5, r: .3, copa: entre(4.4, 5.4), galhos: 8, ramos: 4, pontas: 3, tam: 2.4, achata: .4, sobe: .75, raiz: .4 }), fC, claro, verdes, 28);
+  const medias = semear(170, .2, .75, 1.3, 60, { min: 2.6, raio: .35, outros: grandes.concat(angicos) });
+  floresta(medias, 3, () => copada({ alt: entre(6.5, 8), livre: .34, r: .17, copa: entre(2.2, 2.8), galhos: 7, ramos: 4, pontas: 2, tam: 1.7, raiz: .3 }), fB, mat.casca, verdes, 22);
+  const todas = grandes.concat(angicos, medias);
+  // embaúba na beira da estrada, araucária furando a mata
+  const embs = semear(34, .1, .75, 1.15, 16, { min: 3.2, raio: .25, outros: todas });
+  floresta(embs, 3, embaubeira, ramo('embauba', .006, 1, [1.5, 1.42, 1.25]), R('cascaB', .5, { color: 0xfff6e4 }), [0xffffff, 0xeaf2d8, 0xfff4d8], 26);
+  const arau = semear(20, 5, .9, 1.15, 30, { min: 9, raio: .5, outros: todas });
+  floresta(arau, 2, araucaria, ramo('grimpa', .002, 1, [1.5, 1.45, 1.3]), mat.casca, [0xffffff, 0xdfe8d8], 24);
+  // ipês em flor, com pétala no chão
+  const ipes = semear(15, .3, .95, 1.35, 13, { min: 3.4, raio: .4, outros: todas.concat(embs) });
+  floresta(ipes, 2, () => copada({ alt: 9, livre: .38, r: .24, copa: 3.1, galhos: 8, ramos: 4, pontas: 3, tam: 1.55, raiz: .3 }), ramo('ramoIpe', .006, 1, [1.25, 1.2, 1.1]), claro, [0xffffff, 0xfff0d0, 0xfff8e0], 34);
+  { const l = []; for (const p of ipes) for (let i = 0; i < 46; i++) { const a = rnd() * 6.3, r = Math.sqrt(rnd()) * 3.6, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; l.push({ x, z, y: altura(x, z) + .09, r: rnd() * 6, s: entre(.6, 1.3) }); } const g = new T.CircleGeometry(.07, 5); g.rotateX(-Math.PI / 2); instanciar(l, [[g, L({ color: 0xf6c23a, side: T.DoubleSide }), false]]); }
+  // mata baixa: arbusto, guaimbê, helicônia e samambaia fechando os vãos
+  const bA = ramo('ramoA', .02), bB = ramo('ramoB', .025);
+  instanciar(semear(260, -.4, .8, 1.7, 46), [[arbusto(13, 1.25), bB, true]], verdes); instanciar(semear(200, -.2, .8, 1.6, 46), [[arbusto(12, 1.35), bA, true]], verdes);
+  { const [t, f] = roseta(13, .75, .78), l = semear(330, -.95, .7, 1.45, 24); instanciar(l, [[t, L({ color: 0x5d7a34 }), false], [f, ramo('guaimbe', .02, 1, [1.4, 1.35, 1.2]), true]], verdes); }
+  { const m = cartao(tx.larga, .03), l = semear(120, -.5, .9, 1.5, 9); instanciar(l, [[(() => { const gs = []; for (let i = 0; i < 9; i++) { const g = fronde(1.5 * entre(.8, 1.1), .42, .75, entre(1.1, 1.42), 5); g.rotateY(i * 2.4); gs.push(g); } return mergeGeometries(gs); })(), m, true]], verdes); instanciar(l.filter((_, i) => i % 5 < 3), [[florHeliconia(), L({ color: 0xd8301c, emissive: 0x2a0602 }), false]]); instanciar(semear(190, -.9, .75, 1.5, 26), [[coroa(10, 1.15, .46, 1.05, .03, 5), m, true]], verdes); }
+  const mFronde = ramo('jeriva', .01, 0, [1.35, 1.28, 1.15]);
+  const palm = semear(62, .5, .8, 1.3, 48, { min: 3, raio: .3, outros: todas.concat(embs) });
+  instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(17, 3.7, 1.7, 1.5, 7.6), mFronde, true]], verdes);
+  instanciar(semear(560, -.8, .7, 1.5, 34), [[coroa(8, 1.1, .46, 1.1, .02, 3), ramo('jeriva', .05, 0, [1.3, 1.4, 1.1]), false]], verdes);
+  const tufo = () => { const gs = []; for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1.25, .62); g.translate(0, .28, 0); g.rotateY(i * 1.05); const n = g.attributes.normal; for (let k = 0; k < 4; k++) n.setXYZ(k, 0, 1, 0); gs.push(g); } return mergeGeometries(gs); };
   const beira = []; for (let i = 0; i < 9500; i++) { const z = entre(-176, 40), l = rnd() < .5 ? -1 : 1, x = curva(z) + l * (4.5 + Math.pow(rnd(), 2.1) * 9); if (Math.hypot(x - ALDEIA.x, z - ALDEIA.z) < 17 || distTrilha(x, z) < 1 || (x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 4)) continue; if (casas.some((k) => Math.hypot(x - k.x, z - k.z) < 6.6)) continue; beira.push({ x, z, y: altura(x, z) - .02, r: rnd() * 6.3, s: entre(.45, 1.05) * (Math.abs(x - curva(z)) < 5.4 ? .6 : 1), i: entre(-.12, .12), j: entre(-.12, .12) }); }
-  beira.longe = 62; instanciar(beira, [[tufo(), cartao(tx.capim, .1), false]], [0xffe2a6, 0xf5d68e, 0xe8dca0, 0xd8d890, 0xffeec8]);
+  beira.longe = 62; instanciar(beira, [[tufo(), ramo('capim', .1, 0, [1.12, 1.12, .98]), false]], [0xfff0cc, 0xf0e0b0, 0xe0e4b8, 0xd4e0ac, 0xf4ecd0]);
   const capins = semear(5200, -1.45, .55, 1.35, 30); capins.longe = 85;
   for (let i = 0; i < 260; i++) { const a = rnd() * 6.3, r = entre(15.2, 25), x = ALDEIA.x + Math.cos(a) * r, z = ALDEIA.z + Math.sin(a) * r; if (Math.cos(a) > .93 || CASAS.some((c) => Math.hypot(c.x - x, c.z - z) < 7)) continue; capins.push({ x, z, y: altura(x, z), r: rnd() * 6, s: entre(.7, 1.3) }); }
-  instanciar(capins, [[tufo(), cartao(tx.capim, .08), false]], verdes);
+  instanciar(capins, [[tufo(), ramo('capim', .08, 0, [1.05, 1.12, .95]), false]], verdes);
   // roça misturada: milho, mandioca e fruta
   const roca = (n, r0, r1, sMin, sMax) => { const l = []; let k = 0; while (l.length < n && k++ < 4000) { const a = entre(.9, 5.6), r = entre(r0, r1), x = ALDEIA.x + Math.cos(a) * r, z = ALDEIA.z + Math.sin(a) * r; if (CASAS.some((c) => Math.hypot(c.x - x, c.z - z) < 7.6) || Math.hypot(x - bancada.position.x, z - bancada.position.z) < 3 || Math.abs(x - curva(z)) < 7) continue; l.push({ x, z, y: altura(x, z), r: rnd() * 6.3, s: entre(sMin, sMax) }); } return l; };
   { const p = []; for (let i = 0; i < 4; i++) { const g = fronde(.95, .3, 1.5, 1); g.rotateY(i * 1.57); g.translate(0, .5 + i * .32, 0); p.push(g); } const h = new T.CylinderGeometry(.03, .045, 2.1, 5); h.translate(0, 1, 0);
     instanciar(roca(150, 17, 25, .8, 1.25), [[h, L({ color: 0x7d8a3a }), false], [mergeGeometries(p), cartao(tx.fronde, .03), true]], [0xffffff, 0xf4e58a, 0xdff0a0]);
-    instanciar(roca(70, 17, 25, .7, 1.1), [[copa(8, .55, .35, 1.25, .95), cartao(tx.folhaB, .04), true], [h.clone().scale(1, .6, 1), mat.casca, false]], verdes);
-    const fruta = roca(9, 21, 26, .75, 1); fruta.forEach((f) => solidos.push([f.x, f.z, .4])); plantar(fruta, 1, () => arvore(4, .22, 4, 9, 2, 1.7), cartao(tx.folhaB, .012, 1), [0xfff0b0, 0xe5f0b0]); }
+    instanciar(roca(70, 17, 25, .7, 1.1), [[arbusto(9, 1.1).translate(0, .75, 0), ramo('ramoB', .04, 0), true], [h.clone().scale(1, .6, 1), mat.casca, false]], verdes);
+    const fruta = roca(9, 21, 26, .75, 1); fruta.forEach((f) => solidos.push([f.x, f.z, .4])); floresta(fruta, 1, () => copada({ alt: 5.6, livre: .3, r: .2, copa: 2.3, galhos: 7, ramos: 4, pontas: 3, tam: 1.3, raiz: .3 }), fB, mat.casca, [0xfff0b0, 0xe5f0b0], 26); }
   // pedra da mica
   { const g = new T.Group(), p = LUGAR.mica; g.position.set(p.x + 1.3, altura(p.x + 1.3, p.z), p.z - .6); cena.add(g); for (const [x, y, z, r] of [[0, .5, 0, 1.25], [1, .3, -.9, .9], [-.5, .2, -1.1, .8], [.6, 1.2, -.3, .7]]) { const o = poe(pedraGeo(r, r * 7), mat.pedra, g, x, y, z); o.rotation.y = rnd() * 6; } const mLasca = L({ map: tx.mica, emissive: 0x4a2a06 }); for (let i = 0; i < 7; i++) { const o = poe(new T.BoxGeometry(.32, .3, .025), mat.mica, g, -.85 + rnd() * .5, .35 + rnd() * .7, .55 + rnd() * .3); o.rotation.set(rnd(), rnd() * 2, rnd()); o.material = mLasca; } solidos.push([p.x + 1.5, p.z - .7, 1.45]); }
   // algodoal
   { const l = []; for (let i = 0; i < 26; i++) { const a = rnd() * 6.3, r = entre(1.3, 4), x = LUGAR.pavio.x - 1.6 + Math.cos(a) * r, z = LUGAR.pavio.z + Math.sin(a) * r; if (distTrilha(x, z) < 1) continue; l.push({ x, z, y: altura(x, z), r: rnd() * 6, s: entre(.8, 1.25) }); }
     const b = []; for (let i = 0; i < 9; i++) { const g = new T.IcosahedronGeometry(.05, 1); const a = rnd() * 6.3; g.translate(Math.cos(a) * entre(.2, .55), entre(.7, 1.45), Math.sin(a) * entre(.2, .55)); b.push(g); }
-    instanciar(l, [[copa(9, .5, .45, 1, .8), cartao(tx.folhaB, .03), true], [mergeGeometries(b), L({ color: 0xefe6d2, emissive: 0x2a251c }), false]]); }
-
-  // serra ao longe
-  for (const [r, h, c, f] of [[168, 13, 0x5f7a86, 1], [150, 7.5, 0x4a6457, 2.3]]) { const p = [], ix = []; for (let i = 0; i <= 120; i++) { const a = i / 120 * 6.283, y = h * (.55 + .3 * Math.sin(a * 5 * f + 1) + .2 * Math.sin(a * 11 * f) + .1 * Math.sin(a * 23)); p.push(Math.cos(a) * r, -6, Math.sin(a) * r, Math.cos(a) * r, y, Math.sin(a) * r); if (i) ix.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, fog: false })); m.frustumCulled = false; m.renderOrder = -.5; m.material.depthWrite = false; serras.push([m, new T.Color(c), r > 160 ? .62 : .42]); cena.add(m); }
+    instanciar(l, [[arbusto(12, .95).translate(0, .3, 0), ramo('ramoB', .03, 0), true], [mergeGeometries(b), L({ color: 0xefe6d2, emissive: 0x2a251c }), false]]); }
 
   // céu pintado
   const ceu = { topo: { value: new T.Color() }, base: { value: new T.Color() }, sol: { value: V(0, 1, 0) }, brasa: { value: new T.Color() }, noite: { value: 0 }, uT: relogio };
+  // serra ao longe
+  for (const [r, h, c, f] of [[168, 14, 0x5f7a86, 1], [150, 7.5, 0x4a6457, 2]]) { const p = [], ix = []; for (let i = 0; i <= 120; i++) { const a = i / 120 * 6.283, y = h * (.55 + .3 * Math.sin(a * 5 * f + 1) + .2 * Math.sin(a * 11 * f) + .1 * Math.sin(a * 23)); p.push(Math.cos(a) * r, -6, Math.sin(a) * r, Math.cos(a) * r, y, Math.sin(a) * r); if (i) ix.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, fog: false })); m.material.onBeforeCompile = (s) => { s.uniforms.uSol = ceu.sol; s.uniforms.uBrasa = ceu.brasa; s.uniforms.uNoite = ceu.noite; s.vertexShader = 'varying vec3 vD;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vD = position;'); s.fragmentShader = 'varying vec3 vD; uniform vec3 uSol, uBrasa; uniform float uNoite;\n' + s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n { float q = max(dot(normalize(vD), uSol), 0.), hz = max(dot(normalize(vec3(vD.x, 0., vD.z)), normalize(vec3(uSol.x, 0., uSol.z))), 0.); gl_FragColor.rgb += uBrasa * (pow(q, 9.) * .5 + pow(hz, 3.) * .42) * (1. - uNoite); }'); }; m.frustumCulled = false; m.renderOrder = -.5; m.material.depthWrite = false; serras.push([m, new T.Color(c), r > 160 ? .62 : .42]); cena.add(m); }
+
   const domo = new T.Mesh(new T.SphereGeometry(190, 32, 20), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: ceu,
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `varying vec3 d; uniform vec3 topo, base, sol, brasa; uniform float noite, uT;
@@ -319,7 +322,7 @@ export function criarMundo(cena, tx) {
     mix(a[1], b[1], f, ceu.topo.value); mix(a[2], b[2], f, ceu.base.value); mix(a[3], b[3], f, ceu.brasa.value); mix(a[4], b[4], f, sol.color); sol.intensity = n(5); mix(a[6], b[6], f, hemi.color); hemi.intensity = n(7);
     mix(0x8a7c5a, 0x1b2448, Math.min(1, h), hemi.groundColor); cena.fog.density = n(8); cena.fog.color.copy(ceu.base.value).lerp(ceu.topo.value, .22);
     for (const [m, c, q] of serras) { m.position.set(p.x, 0, p.z); m.material.color.copy(c).multiplyScalar(1 - .86 * Math.min(1, h * .95)).lerp(cena.fog.color, q); }
-    const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2, 0, -1).normalize(); for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
+    troca.atualiza(p); const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2, 0, -1).normalize(); for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
     ceu.sol.value.set(dir.x * Math.cos(el), Math.sin(el), dir.z * Math.cos(el));
     { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)); }
     const d = (h > 1.02 ? V(.4, .8, .35) : V(dir.x, Math.max(.16, Math.sin(el)), dir.z)).normalize();
@@ -338,5 +341,5 @@ export function criarMundo(cena, tx) {
   }
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { tx, mat, solidos, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, poe };
+  return { tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, poe };
 }

@@ -47,7 +47,7 @@ export function criarImagem(r) {
       bl(m1[0], m1[1], 1, 0); bl(m1[1], m1[0], 0, 1); bl(m1[0], m2[1], 2, 0); bl(m2[1], m2[0], 0, 1); bl(m2[0], m2[1], 1.6, 0); bl(m2[1], m2[0], 0, 1.6);
       let f = 0; if (sol && noite < .9) { olho.set(0, 0, -1).transformDirection(camJogo.matrixWorld); const frente = olho.dot(alvo.copy(sol).normalize()); if (frente > .12) { alvo.multiplyScalar(100).add(camJogo.position).project(camJogo); raio.uniforms.s.value.set(alvo.x * .5 + .5, alvo.y * .5 + .5); const fora = Math.max(Math.abs(alvo.x), Math.abs(alvo.y)); f = Math.min(1, (frente - .12) * 2.4) * Math.max(0, 1 - Math.max(0, fora - 1) * .9) * (1 - noite); } }
       if (f > .01) { raio.uniforms.a.value = cheia.texture; passa(raio, m3); bl(m3, m1[1], 1, 0); bl(m1[1], m3, 0, 1); bl(m3, m1[1], 2, 0); bl(m1[1], m3, 0, 2); }
-      fim.uniforms.forca.value = f * 1.15; fim.uniforms.rapido.value = rapido; fim.uniforms.tempo.value = (performance.now() * .06) % 97;
+      fim.uniforms.forca.value = f * .34; fim.uniforms.rapido.value = rapido; fim.uniforms.tempo.value = (performance.now() * .06) % 97;
       fim.uniforms.noite.value = noite; passa(fim, null); r.shadowMap.autoUpdate = sm;
     },
   };

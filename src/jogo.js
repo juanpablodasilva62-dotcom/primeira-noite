@@ -38,7 +38,7 @@ const brilhosos = [mundo.mat.ouro, mundo.mat.cer, mats.cer, mats.cobre, mats.esp
   const pm = new T.PMREMGenerator(r), env = pm.fromScene(e, .02).texture; for (const m of brilhosos) { m.envMap = env; m.needsUpdate = true; } }
 // se o jogo ficar lento, ele mesmo vai baixando a qualidade, um degrau por vez
 let nivel = 0;
-const baixar = () => { nivel++; if (nivel === 1) nitidez = Math.min(nitidez, 1.2); else if (nivel === 2) mundo.sombra(1024); else if (nivel === 3) nitidez = Math.min(nitidez, .95); else if (nivel === 4) imagem.ligada = false; else nitidez = Math.max(.6, nitidez * .82); ajustar(); };
+const baixar = () => { nivel++; if (nivel === 1) nitidez = Math.min(nitidez, 1.2); else if (nivel === 2) { mundo.sombra(1024); mundo.alcance(.6); } else if (nivel === 3) nitidez = Math.min(nitidez, .95); else if (nivel === 4) imagem.ligada = false; else nitidez = Math.max(.6, nitidez * .82); ajustar(); };
 
 // peças no mundo
 const NOMES = { mica: 'folhas de mica', pavio: 'corda de algodão', espelho: 'espelho de cobre' }, pecas = {};

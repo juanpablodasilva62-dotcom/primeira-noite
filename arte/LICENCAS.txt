@@ -1,4 +1,7 @@
-EZ-Tree (folhas, terra, grama)
+Ramos, folhas, flores e capim (.webp): desenhados por código em ferramentas/desenhar_ramos.py, feitos pra este jogo.
+
+
+EZ-Tree (terra e chão da mata)
 
 MIT License
 
