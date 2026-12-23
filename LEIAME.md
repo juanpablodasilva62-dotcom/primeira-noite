@@ -62,6 +62,14 @@ O jogo mede a fluidez e desce a qualidade sozinho (quadro `NIVEIS` em `src/jogo.
 
 Cada cabeça pede um comportamento (dentro de `moverFiguras`, em `src/jogo.js`): perto do veado, não correr; a coruja, não encarar. Quem erra perde chama até apagar (enquanto a figura te pega, a chama não se recupera), quem acerta ganha um pouco. A coruja só conta a menos de 16 m, de onde dá pra ver a cara dela. As forças ficam em `AJUSTE.veado` e `AJUSTE.coruja`. Onça e anta têm modelo pronto, mas ainda não aparecem (lista `NOITE` em `src/figuras.js`).
 
+## O primeiro vizinho
+
+Uma das casas da aldeia fica apagada de noite e tem um poste de fita vermelha na frente. Na beira da estrada, sempre no mesmo canto, um veado tem a mesma fita no braço (função `porVizinho`, em `src/jogo.js`).
+
+Com a lanterna acesa, segurar F (no toque, o botão vira Rosto) levanta a lanterna até o seu rosto e a estrada escurece. A menos de 9 m, de frente pra ele e sem correr, ele te reconhece em pouco mais de um segundo e meio (função `levar`). Daí em diante ele anda atrás de você: sai de lado se você volta pra cima dele, espera se ficar mais de 30 m pra trás e, quando chega na aldeia com você, entra na casa dele. A casa acende (`mundo.vizinho`, em `src/mundo.js`) e, no fim da noite, tem um presente na bancada (função `presente`), sem gastar a escolha da noite.
+
+Correr perto dele continua encolhendo a chama. Se você acordar em casa ou na fogueira sem lembrar de ter voltado, ele volta pro canto dele. O que já aconteceu fica em `prog.voltou`; o botão "Voltar pra noite 1" apaga.
+
 ## Testar só a noite
 
 Acrescente `#noite` ao endereço da página. O jogo começa de noite, com as peças no bolso e a lanterna montada (função `pularProEscuro`, em `src/jogo.js`). O atalho vale uma vez por visita e some do endereço depois de usado.

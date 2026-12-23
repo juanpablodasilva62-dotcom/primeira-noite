@@ -120,8 +120,10 @@ export function criarMundo(cena, tx) {
   const mFranja = L({ map: tx.franja, alphaTest: .4, side: T.DoubleSide }), gFranja = (r) => { const g = new T.CylinderGeometry(r, r + .16, .5, 48, 1, true), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * Math.round(r * 2.4)); return g.translate(0, -.2, 0); };
   const casas = [], mDentro = R('parede', .9, { side: T.BackSide, color: 0xffe9cc, emissive: 0xff9448, emissiveMap: tx.parede, emissiveIntensity: 0 }), mRede = L({ map: tx.rede, side: T.DoubleSide }), mEsteira = L({ map: tx.trama }), mCesto = L({ map: tx.trama, color: 0xffe0b0 });
   const mMicaDentro = mat.mica.clone(); mMicaDentro.side = T.BackSide; mMicaDentro.color = mat.mica.color;
+  // a casa de quem ficou na estrada tem material próprio: de noite fica apagada até a pessoa voltar (quem acende é o jogo)
+  const micaV = mat.mica.clone(), micaDentroV = mMicaDentro.clone(), dentroV = R('parede', .9, { side: T.BackSide, color: 0xffe9cc, emissive: 0xff9448, emissiveMap: tx.parede, emissiveIntensity: 0 }), viz = { acesa: false, k: 0, t: null }; micaDentroV.color = micaV.color;
   // dentro da casa: esteios, redes, esteiras, prateleira, potes e uma luz no meio
-  const mobiliar = (f, k) => {
+  const mobiliar = (f, k, mi) => {
     for (const [x, z] of [[-2.1, -1.9], [2.1, -1.9], [-2.1, 1.7], [2.1, 1.7]]) { poe(new T.CylinderGeometry(.11, .14, 5, 9), mat.madeira, f, x, 2.6, z); for (const y of [1.1, 2.6]) poe(new T.CylinderGeometry(.15, .15, .08, 10), mat.ouro, f, x, y, z); }
     for (const z of [-1.9, 1.7]) poe(new T.BoxGeometry(4.6, .16, .16), mat.madeira, f, 0, 3.05, z);
     for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .22, v = poe(new T.CylinderGeometry(.055, .08, 4.1, 6), mat.madeira, f, Math.cos(a) * 3.7, 4.38, Math.sin(a) * 3.7); v.castShadow = false; v.rotation.order = 'YXZ'; v.rotation.set(0, -a, .84); }
@@ -134,23 +136,24 @@ export function criarMundo(cena, tx) {
     for (const y of [.75, 1.35, 1.95]) { const p = poe(new T.BoxGeometry(2.9, .07, .42), mat.madeira, f, 0, y, -4.05); p.castShadow = false; for (let i = 0; i < 6; i++) { const x = -1.2 + i * .48, q = (i * 7 + k * 3 + y * 20 | 0) % 4; if (q === 0) poe(gPote, mat.cer, f, x, y + .035, -4.05).scale.setScalar(.5); else if (q === 1) poe(gPote, mat.barro, f, x, y + .035, -4.05).scale.setScalar(.62); else if (q === 2) poe(new T.CylinderGeometry(.17, .13, .24, 12), mCesto, f, x, y + .16, -4.05); } }
     for (const x of [-1.42, 1.42]) poe(new T.BoxGeometry(.08, 2, .4), mat.madeira, f, x, 1.2, -4.05);
     for (const [x, z, e] of [[-3.3, 2.4, 1.15], [-3.75, 1.75, .8], [3.5, 2.2, 1]]) poe(gPote, e < 1 ? mat.barro : mat.cer, f, x, .22, z).scale.setScalar(e);
-    poe(new T.CylinderGeometry(.012, .012, 1.9, 5), mat.madeira, f, 0, 4.1, .1); poe(new T.CylinderGeometry(.24, .17, .42, 14), mat.mica, f, 0, 2.95, .1).castShadow = false; poe(new T.ConeGeometry(.34, .22, 14), mat.cer, f, 0, 3.27, .1); poe(new T.TorusGeometry(.2, .02, 6, 24), mat.ouro, f, 0, 2.74, .1).rotation.x = Math.PI / 2;
+    poe(new T.CylinderGeometry(.012, .012, 1.9, 5), mat.madeira, f, 0, 4.1, .1); poe(new T.CylinderGeometry(.24, .17, .42, 14), mi, f, 0, 2.95, .1).castShadow = false; poe(new T.ConeGeometry(.34, .22, 14), mat.cer, f, 0, 3.27, .1); poe(new T.TorusGeometry(.2, .02, 6, 24), mat.ouro, f, 0, 2.74, .1).rotation.x = Math.PI / 2;
   };
   for (const c of CASAS) {
     const h = new T.Group(); h.position.set(c.x, altura(c.x, c.z), c.z); h.rotation.y = -c.a - Math.PI / 2; cena.add(h); // +z local aponta pro terreiro
     const f = new T.Group(); f.scale.set(1.12, 1, .92); h.add(f);
-    poe(gPar, mat.parede, f, 0, 1.65); poe(gVerga, mat.parede, f, 0, 2.94); const di = poe(gPar, mDentro, f, 0, 1.65); di.scale.set(.975, 1, .975); di.castShadow = false; poe(gVerga, mDentro, f, 0, 2.94).scale.set(.975, 1, .975);
-    casas.push({ x: c.x, z: c.z, t: -c.a - Math.PI / 2 }); mobiliar(f, casas.length); poe(gPal, mat.palha, f); for (const [q, y] of [[7.02, 2.5], [6.72, 2.72], [6.3, 2.95]]) poe(gFranja(q), mFranja, f, 0, y); poe(gFranja(3.02), mFranja, f, 0, 6.66); poe(gFor, mat.madeira, f).castShadow = false; poe(gLan, mat.mica, f, 0, 6.36).castShadow = false; poe(gTopo, mat.palha, f); poe(gDeck, mat.tabua, f);
+    const ehViz = c === CASAS[0], mMi = ehViz ? micaV : mat.mica, mDe = ehViz ? dentroV : mDentro, mMd = ehViz ? micaDentroV : mMicaDentro;
+    poe(gPar, mat.parede, f, 0, 1.65); poe(gVerga, mat.parede, f, 0, 2.94); const di = poe(gPar, mDe, f, 0, 1.65); di.scale.set(.975, 1, .975); di.castShadow = false; poe(gVerga, mDe, f, 0, 2.94).scale.set(.975, 1, .975);
+    casas.push({ x: c.x, z: c.z, t: -c.a - Math.PI / 2 }); mobiliar(f, casas.length, mMi); poe(gPal, mat.palha, f); for (const [q, y] of [[7.02, 2.5], [6.72, 2.72], [6.3, 2.95]]) poe(gFranja(q), mFranja, f, 0, y); poe(gFranja(3.02), mFranja, f, 0, 6.66); poe(gFor, mat.madeira, f).castShadow = false; poe(gLan, mMi, f, 0, 6.36).castShadow = false; poe(gTopo, mat.palha, f); poe(gDeck, mat.tabua, f);
     for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; poe(new T.BoxGeometry(.12, .8, .12), mat.madeira, f, Math.cos(a) * 2.36, 6.36, Math.sin(a) * 2.36).rotation.y = -a; }
     for (const [r, y, e] of [[2.42, 6.03, .03], [2.42, 6.68, .03]]) { const a = poe(new T.TorusGeometry(r, e, 6, 60), mat.ouro, f, 0, y); a.rotation.x = Math.PI / 2; }
     poe(new T.ConeGeometry(.12, .8, 8), mat.ouro, f, 0, 9.5);
-    for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < .06) continue; const e = poe(new T.CylinderGeometry(.13, .17, 2.75, 7), mat.madeira, f, Math.cos(a) * 6.25, 1.3, Math.sin(a) * 6.25); { const t = -c.a - Math.PI / 2, lx = Math.cos(a) * 7, lz = Math.sin(a) * 5.75; solidos.push([c.x + lx * Math.cos(t) + lz * Math.sin(t), c.z - lx * Math.sin(t) + lz * Math.cos(t), .16]); } e.rotation.set(Math.sin(a) * -.05, 0, Math.cos(a) * .05); for (const y of [.55, 2.2]) poe(new T.CylinderGeometry(.19, .19, .09, 10), mat.ouro, f, Math.cos(a) * 6.25, y, Math.sin(a) * 6.25); if (i % 3 === 1) { const l = poe(new T.CylinderGeometry(.13, .1, .3, 10), mat.mica, f, Math.cos(a) * 5.75, 2.1, Math.sin(a) * 5.75); l.castShadow = false; poe(new T.ConeGeometry(.19, .16, 10), mat.cer, f, Math.cos(a) * 5.75, 2.32, Math.sin(a) * 5.75); } }
+    for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < .06) continue; const e = poe(new T.CylinderGeometry(.13, .17, 2.75, 7), mat.madeira, f, Math.cos(a) * 6.25, 1.3, Math.sin(a) * 6.25); { const t = -c.a - Math.PI / 2, lx = Math.cos(a) * 7, lz = Math.sin(a) * 5.75; solidos.push([c.x + lx * Math.cos(t) + lz * Math.sin(t), c.z - lx * Math.sin(t) + lz * Math.cos(t), .16]); } e.rotation.set(Math.sin(a) * -.05, 0, Math.cos(a) * .05); for (const y of [.55, 2.2]) poe(new T.CylinderGeometry(.19, .19, .09, 10), mat.ouro, f, Math.cos(a) * 6.25, y, Math.sin(a) * 6.25); if (i % 3 === 1) { const l = poe(new T.CylinderGeometry(.13, .1, .3, 10), mMi, f, Math.cos(a) * 5.75, 2.1, Math.sin(a) * 5.75); l.castShadow = false; poe(new T.ConeGeometry(.19, .16, 10), mat.cer, f, Math.cos(a) * 5.75, 2.32, Math.sin(a) * 5.75); } }
     { const s = Math.sin(-c.a - Math.PI / 2), k = Math.cos(-c.a - Math.PI / 2); [[1.5, 5.15, 1], [1.95, 5.05, .7], [-1.6, 5.1, .85]].forEach(([u, w, e], i) => pote(c.x + u * k + w * s, altura(c.x, c.z) + .2, c.z - u * s + w * k, e, i % 2 ? mat.barro : mat.cer)); }
     // porta e janelas altas de mica
     const furo = (ang, w, alt, m, y) => { const g = new T.CylinderGeometry(5, 5, alt, 10, 1, true, ang - w / 2, w); const o = poe(g, m, f, 0, y); o.castShadow = false; return o; };
     const arco = (ang, w, alt, y) => { for (const s of [-1, 1]) { const b = poe(new T.BoxGeometry(.16, alt + .16, .2), mat.madeira, f, Math.sin(ang + s * w / 2) * 5, y, Math.cos(ang + s * w / 2) * 5); b.rotation.y = ang + s * w / 2; } const g = new T.TorusGeometry(5.03, .05, 5, 10, w); const t = poe(g, mat.ouro, f, 0, y + alt / 2 + .05); t.rotation.set(Math.PI / 2, 0, Math.PI / 2 - ang - w / 2); };
     arco(0, .36, 2.3, 1.36);
-    for (const a of [-1.05, -.62, .62, 1.05, 2.4, -2.4]) { furo(a, .17, 1.35, mat.mica, 1.7); arco(a, .17, 1.35, 1.7); const d = furo(a, .17, 1.35, mMicaDentro, 1.7); d.scale.set(.93, 1, .93); }
+    for (const a of [-1.05, -.62, .62, 1.05, 2.4, -2.4]) { furo(a, .17, 1.35, mMi, 1.7); arco(a, .17, 1.35, 1.7); const d = furo(a, .17, 1.35, mMd, 1.7); d.scale.set(.93, 1, .93); }
   }
   // carrinho: casco laqueado, arcos de madeira, teto trançado, dois bancos (frente = -z)
   const laca = R('trama', 1), lacaV = R('trama', 1, { color: 0x7d7364 });
@@ -210,7 +213,8 @@ export function criarMundo(cena, tx) {
 
   // fitas laranja: marcam a entrada e o rumo de cada trilha
   const mFita = L({ color: 0xe0641c, side: T.DoubleSide, emissive: 0x5a1c04 });
-  const marco = (x, z) => { const p = poe(new T.CylinderGeometry(.07, .1, 2, 7), mat.madeira, cena, x, altura(x, z) + .95, z); p.rotation.z = entre(-.05, .05); const a = poe(new T.CylinderGeometry(.115, .115, .22, 9, 1, true), mFita, cena, x, altura(x, z) + 1.6, z); a.rotation.z = p.rotation.z; for (const s of [0, 1]) { const g = new T.PlaneGeometry(.12, .62, 1, 4); g.translate(0, -.31, 0); const f = poe(g, vento(mFita.clone(), -.35), cena, x + .1, altura(x, z) + 1.58, z + s * .12); f.rotation.y = 1.2 + s; } solidos.push([x, z, .25]); };
+  // (o torto sorteado é o padrão; quem passa o valor não mexe no sorteio da mata)
+  const marco = (x, z, m = mFita, torto = entre(-.05, .05)) => { const p = poe(new T.CylinderGeometry(.07, .1, 2, 7), mat.madeira, cena, x, altura(x, z) + .95, z); p.rotation.z = torto; const a = poe(new T.CylinderGeometry(.115, .115, .22, 9, 1, true), m, cena, x, altura(x, z) + 1.6, z); a.rotation.z = p.rotation.z; for (const s of [0, 1]) { const g = new T.PlaneGeometry(.12, .62, 1, 4); g.translate(0, -.31, 0); const f = poe(g, vento(m.clone(), -.35), cena, x + .1, altura(x, z) + 1.58, z + s * .12); f.rotation.y = 1.2 + s; } solidos.push([x, z, .25]); };
   marco(curva(-34) + 5.3, -31.6); marco(curva(-34) + 5.6, -39.6); marco(19.5, -40.4); marco(curva(-66) - 5.3, -63.6); marco(curva(-66) - 5.4, -69.4); marco(-21.5, -71); marco(curva(-104) + 5.4, -104);
 
   // mata
@@ -326,22 +330,26 @@ export function criarMundo(cena, tx) {
     for (const [m, c, q] of serras) { m.position.set(p.x, 0, p.z); m.material.color.copy(c).multiplyScalar(1 - .86 * Math.min(1, h * .95)).lerp(cena.fog.color, q); }
     troca.atualiza(p); const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2, 0, -1).normalize(); for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
     ceu.sol.value.set(dir.x * Math.cos(el), Math.sin(el), dir.z * Math.cos(el));
-    { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)); }
+    { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)) * (m === casas[0] ? 1 - (1 - viz.k) * suave(.62, 1, h) : 1); }
     const d = (h > 1.02 ? V(.4, .8, .35) : V(dir.x, Math.max(.16, Math.sin(el)), dir.z)).normalize();
     // a sombra anda de ponto em ponto do mapa, pra não tremer quando você anda
     const rx = V(0, 1, 0).cross(d).normalize(), ry = d.clone().cross(rx), pt = 84 / sol.shadow.mapSize.x;
     const al = rx.clone().multiplyScalar(Math.round(p.dot(rx) / pt) * pt).addScaledVector(ry, Math.round(p.dot(ry) / pt) * pt).addScaledVector(d, p.dot(d));
-    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h); mat.mica.color.setScalar(.75 + 1.9 * a); mDentro.emissiveIntensity = .05 + .3 * a; for (const m of halos) m.opacity = .75 * a; }
+    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h); mat.mica.color.setScalar(.75 + 1.9 * a); mDentro.emissiveIntensity = .05 + .3 * a; for (const m of halos) m.opacity = .75 * a; const b = a * viz.k; micaV.color.setScalar((.75 + 1.9 * b) * (1 - .9 * (a - b))); dentroV.emissiveIntensity = .05 + .3 * b; }
     if (tique++ % 3 === 0) sol.shadow.needsUpdate = true;
     return noite;
   }
   function anima(t) {
-    relogio.value = t;
+    relogio.value = t; { const dt = Math.min(.1, Math.max(0, t - (viz.t ?? t))); viz.t = t; viz.k += ((viz.acesa ? 1 : 0) - viz.k) * Math.min(1, dt * 1.4); }
     for (const sp of chamas) { const u = sp.userData, k = (t * .85 * u.v + u.f) % 1, e = (1 - k) * 1.05 + .22; sp.position.set(u.x * (1 - k * .7) + Math.sin(t * 3.1 + u.f * 9) * .06 * k, .5 + k * 1.75, u.z * (1 - k * .7)); sp.scale.set(e * 1.25, e * 1.75, 1); sp.material.opacity = Math.min(1, k * 7) * Math.pow(1 - k, .8); }
     for (const f of faiscas) { f.par.forEach(([f0, v, a, q], i) => { const k = (t * v + f0) % 1, w = q * (.12 + k * .5); f.pos[i * 3] = Math.cos(a + k * 3) * w; f.pos[i * 3 + 1] = .6 + k * 3.4; f.pos[i * 3 + 2] = Math.sin(a + k * 3) * w; }); f.at.needsUpdate = true; }
     for (const f of fogos) { f.fogo.visible = f.aceso; f.luz.intensity = f.aceso ? f.base * (.85 + .1 * Math.sin(t * 13) + .08 * Math.sin(t * 7.1)) : 0; }
   }
+  // fita vermelha na frente da casa apagada: a mesma do braço de quem ficou na estrada. Fica aqui no fim pra não mexer no sorteio da mata
+  const cv = casas[0], vx = (ALDEIA.x - cv.x) / 16.5, vz = (ALDEIA.z - cv.z) / 16.5;
+  marco(cv.x + vx * 7.8 + vz * 1.7, cv.z + vz * 7.8 - vx * 1.7, L({ color: 0xc4281c, side: T.DoubleSide, emissive: 0x4f0e08 }), .03);
+  const vizinho = { casa: cv, fora: V(cv.x + vx * 8.3, 0, cv.z + vz * 8.3), dentro: V(cv.x + vx * 3.2, 0, cv.z + vz * 3.2), acender: (sim, ja) => { viz.acesa = !!sim; if (ja) viz.k = sim ? 1 : 0; }, luz: () => viz.k };
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
+  return { vizinho, tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
 }
