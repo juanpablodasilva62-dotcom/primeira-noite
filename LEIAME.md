@@ -49,3 +49,11 @@ A física dos dois mora em `src/veiculos.js`; os números que mudam a sensação
 ## Mata
 
 `src/mata.js` faz crescer as árvores; `ferramentas/desenhar_ramos.py` desenha as folhas.
+
+## Noites e melhorias
+
+Cada noite atravessada dá uma melhoria (quadro `GANHOS` em `src/jogo.js`) e aperta a próxima (função `preparaNoite`). O progresso fica guardado só no navegador de quem joga.
+
+## Desempenho
+
+O jogo mede a fluidez e desce a qualidade sozinho (quadro `NIVEIS` em `src/jogo.js`).

@@ -5,6 +5,8 @@
 <title>Primeira noite</title>
 <meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável de dez minutos. A pessoa sai da aldeia de dia, acha três peças na mata, monta uma lanterna e atravessa a primeira noite na estrada. Visual pintado, laranja do fogo contra o azul da noite. Suspense, exploração e montagem.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="description" content="Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos.">
+<meta property="og:type" content="website"><meta property="og:title" content="Primeira noite"><meta property="og:description" content="Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos."><meta property="og:url" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/"><meta property="og:image" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Alegreya:wght@800&display=swap">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1030;color:#fff1d8;font:500 18px/1.4 'Alegreya Sans',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
@@ -15,7 +17,7 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:#fff1d8;color:
 #hud>*{position:fixed;pointer-events:none;text-shadow:0 1px 5px #0009}
 @media(max-width:600px){#arco{margin-top:56px}}#arco{top:10px;left:50%;width:210px;margin-left:-105px;filter:drop-shadow(0 1px 3px #0008)}
 #pecas{left:18px;bottom:16px;display:flex;gap:12px}#pecas svg{width:42px;height:42px;opacity:.3;filter:drop-shadow(0 1px 3px #000a);transition:opacity .4s,transform .4s}#pecas svg.tem{opacity:1;transform:scale(1.12)}
-#mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d8b0}
+#mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d8b0;transition:transform .12s,background .12s}#mira.rema{transform:scale(3);background:#f2a044}
 #acao{left:50%;top:57%;transform:translateX(-50%);white-space:nowrap;opacity:0}#acao.on{opacity:1}
 #fala{left:0;right:0;bottom:13%;margin:auto;max-width:680px;padding:0 20px;text-align:center;font-size:23px;line-height:1.25;opacity:0;transition:opacity .5s;text-wrap:balance}#fala.on{opacity:1}
 #preto{position:fixed;inset:0;background:#04050f;opacity:0;pointer-events:none;transition:opacity .9s}#preto.on{opacity:1}
@@ -24,7 +26,7 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:#fff1d8;color:
 #titulo>div{width:100%;max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-end;justify-content:space-between}
 h1{font:800 clamp(44px,8vw,84px)/.95 Alegreya,Georgia,serif;margin:0 0 8px;text-wrap:balance}p{margin:0 0 14px;max-width:34em}
 .teclas{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:center;font-size:17px;margin:0}.teclas dt{white-space:nowrap}.teclas dd{margin:0}
-#pausa,#fim{align-items:center;justify-content:center;text-align:center;background:#060a22cc}#fim{background:#060a22e8}#fim h1{font-size:clamp(34px,6vw,60px)}#fim p{margin-inline:auto;font-size:21px}
+#pausa,#fim{align-items:center;justify-content:center;text-align:center;background:#060a22cc}#fim{background:#060a22e8}#ganhos{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px 0 4px}#ganhos button{width:220px;padding:14px 16px;text-align:left}#ganhos b,#ganhos span{display:block}#ganhos span{font-weight:500;font-size:16px;line-height:1.3;margin-top:4px}[hidden]{display:none!important}#fim{align-items:safe center}#fim h1{font-size:clamp(34px,6vw,60px)}#fim p{margin-inline:auto;font-size:21px}
 #montar{align-items:flex-end;justify-content:center;pointer-events:none}#montar div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto}#montar button:disabled{opacity:.3}
 .claro{background:#0b103088;color:#fff1d8;border:2px solid #fff1d899}.claro:hover{background:#0b1030cc}.canto{position:fixed;right:14px;top:12px;font-size:15px;min-height:44px;padding:6px 14px;display:none}#hud:not([hidden])~.canto{display:block}
 #toque{display:none}.dedo #hud:not([hidden])~#toque{display:block}#toque button{position:fixed;right:18px;width:74px;height:74px;border-radius:50%;padding:0;font-size:16px;background:#fff1d833;color:#fff1d8;border:2px solid #fff1d899}
@@ -51,12 +53,12 @@ h1{font:800 clamp(44px,8vw,84px)/.95 Alegreya,Georgia,serif;margin:0 0 8px;text-
 <div id="montar" class="tela"><div><button data-p="pavio"><span class="so-tecla">1 · </span>Pavio</button><button data-p="espelho"><span class="so-tecla">2 · </span>Espelho</button><button data-p="mica"><span class="so-tecla">3 · </span>Janela de mica</button></div></div>
 <div id="preto"></div>
 <div id="titulo" class="tela on"><div>
-  <div><h1>Primeira noite</h1><p>Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos. </p><button id="comecar" disabled>Preparando…</button> <button class="som claro" aria-pressed="false">Som: desligado</button></div>
-  <dl class="teclas so-tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr</dd><dt><kbd>Espaço</kbd></dt><dd>pular; no carrinho, freio de mão</dd><dt>Dirigindo</dt><dd>vai pra onde você olha; Shift solta a vista</dd><dt><kbd>Q</kbd></dt><dd>sobe e desce da prancha</dd><dt><kbd>E</kbd></dt><dd>pegar, usar</dd><dt><kbd>M</kbd></dt><dd>liga e desliga o som</dd><dt><kbd>F</kbd></dt><dd>segurar pra reacender</dd></dl>
+  <div><h1>Primeira noite</h1><p id="resumo">Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos. </p><button id="comecar" disabled>Preparando…</button> <button id="zerar" class="claro" hidden>Voltar pra noite 1</button> <button class="som claro" aria-pressed="false">Som: desligado</button></div>
+  <dl class="teclas so-tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr</dd><dt><kbd>Espaço</kbd></dt><dd>pular; na prancha, segura pra agachar; no carrinho, freio de mão</dd><dt>Dirigindo</dt><dd>vai pra onde você olha; Shift solta a vista</dd><dt><kbd>Q</kbd></dt><dd>sobe e desce da prancha</dd><dt><kbd>E</kbd></dt><dd>pegar, usar</dd><dt><kbd>M</kbd></dt><dd>liga e desliga o som</dd><dt><kbd>F</kbd></dt><dd>segurar pra reacender</dd></dl>
   <p class="so-dedo">Dedo na esquerda anda. Dedo na direita olha.</p>
 </div></div>
 <div id="pausa" class="tela"><div><h1>Parado</h1><p>O sol também parou.</p><button id="seguir">Continuar</button> <button class="som claro" aria-pressed="false">Som: desligado</button></div></div>
-<div id="fim" class="tela"><div><h1 id="fim-t"></h1><p id="fim-p"></p><button id="denovo">Jogar de novo</button></div></div>
+<div id="fim" class="tela"><div><p id="fim-n"></p><h1 id="fim-t"></h1><p id="fim-p"></p><p id="fim-g"></p><div id="ganhos"></div><button id="denovo">Próxima noite</button></div></div>
 <script type="module" src="./src/jogo.js"></script>
 </body>
 </html>

@@ -24,6 +24,7 @@ export function criarImagem(r) {
   const passa = (m, para) => { q.material = m; r.setRenderTarget(para); r.render(cena, cam); }, t = new T.Vector2(), olho = new T.Vector3(), alvo = new T.Vector3();
   return {
     ligada: true,
+    leve(sim) { if (this.boa === undefined) this.boa = cheia.samples; const n = sim ? 0 : this.boa; if (cheia.samples !== n) { cheia.samples = n; cheia.dispose(); } },
     ajustar() { r.getDrawingBufferSize(t); const w = t.x, h = t.y; cheia.setSize(w, h); m3.setSize(w >> 2, h >> 2); for (const x of m1) x.setSize(w >> 2, h >> 2); for (const x of m2) x.setSize(w >> 4, h >> 4); },
     // confere se o aparelho aguenta esse acabamento; se não, cai pro desenho direto
     testar() {

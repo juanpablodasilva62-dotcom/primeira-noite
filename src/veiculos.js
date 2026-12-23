@@ -6,7 +6,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Ma
 
 export const RODA = {
   carro: { motor: 5.6, ponta: 11.8, freio: 9.5, giro: 1.7, resposta: 11, aderencia: 15, mato: 8, puxada: 2.8, folego: 46 }, // giro: quanto vira por segundo (radianos); resposta: rapidez com que a direção obedece; aderencia: quanto ele segura na curva; puxada: idem com o freio de mão; folego: segundos de óleo com o pé no fundo
-  prancha: { remada: 2.15, ritmo: .95, bonus: 1.75, ponta: 9, curva: 2.5, atrito: .2, vento: .012, pulo: 4.5, queda: 5.2 },  // ritmo: segundos por remada; queda: batida que derruba
+  prancha: { remada: 2.15, ritmo: .95, bonus: 1.75, ponta: 9, embalo: 3.2, curva: 2.5, atrito: .2, vento: .012, pulo: [4, 5.9], queda: 6.8 },  // ritmo: segundos por remada; embalo: quanto a ponta sobe quando você acerta em sequência; pulo: toque rápido e agachado até o fim; queda: batida que derruba
 };
 const RUG = (x, z) => .5 * Math.sin(x * 3.1 + z * 1.7) + .5 * Math.sin(z * 5.3 - x * 2.2);
 export const naTerra = (x, z) => Math.abs(x - curva(z)) < 4.9 || Math.hypot(x - ALDEIA.x, z - ALDEIA.z) < 17 || distTrilha(x, z) < 1.5 || (x > ALDEIA.x && x < 2 && Math.abs(z - ALDEIA.z + (x - ALDEIA.x) * .1) < 3.2);
@@ -70,34 +70,39 @@ export function criarVeiculos({ cena, mundo, mats, som, tremer }) {
     for (const Z of [-.52, .62]) { const e = new T.Mesh(new T.CylinderGeometry(.024, .024, .4, 8), mat.madeira); e.rotation.z = Math.PI / 2; e.position.set(0, .1, Z); tab.add(e); const cal = new T.Mesh(new T.BoxGeometry(.12, .1, .14), mat.madeira); cal.position.set(0, .15, Z); tab.add(cal); for (const l of [-1, 1]) { const r = new T.Group(); r.position.set(l * .21, .1, Z); const pn = new T.Mesh(new T.CylinderGeometry(.1, .1, .065, 20), mat.borracha), cb = new T.Mesh(new T.CylinderGeometry(.05, .05, .072, 14), mat.ouro); pn.rotation.z = cb.rotation.z = Math.PI / 2; pn.castShadow = true; for (let i = 0; i < 4; i++) { const a = new T.Mesh(new T.BoxGeometry(.075, .02, .02), mat.madeira); a.position.set(0, Math.cos(i * 1.57) * .072, Math.sin(i * 1.57) * .072); r.add(a); } r.add(pn, cb); tab.add(r); rodinhas.push(r); } } }
   // remo e mão esquerda
   const F = new T.Group(), remo = new T.Group(); cena.add(F); F.visible = false; F.add(remo); { const v = new T.Mesh(new T.CylinderGeometry(.015, .02, 1.95, 9), mats.pau || mat.madeira); v.position.y = -.58; v.castShadow = true; const b = new T.Mesh(new T.SphereGeometry(.046, 14, 10), mat.borracha); b.position.y = -1.55; b.scale.y = 1.35; b.castShadow = true; remo.add(v, b); for (let i = 0; i < 12; i++) { const a = new T.Mesh(new T.TorusGeometry(.0175, .0055, 6, 16), mats.corda); a.rotation.x = Math.PI / 2; a.position.y = .1 - i * .0105 - (i > 5 ? .1 : 0); remo.add(a); } const m = fazMao(mats, 2.1); m.scale.x = -1; remo.add(m); }
-  const pr = { x: 0, z: 0, ry: 0, v: 0, inc: 0, fase: 1, forte: 1, toque: -9, seguidas: 0, pit: 0, mao: V(-.4, 1.35, -.7), ponta: V(-.6, .4, -1.2), tremor: 0 };
-  function subir(x, z, ry, v) { Object.assign(pr, { x, z, ry, v, inc: 0, fase: 1, seguidas: 0 }); P.visible = F.visible = true; }
+  const pr = { x: 0, z: 0, ry: 0, v: 0, inc: 0, fase: 1, forte: 1, toque: -9, seguidas: 0, pit: 0, mao: V(-.4, 1.35, -.7), ponta: V(-.6, .4, -1.2), tremor: 0, embalo: 0, baixo: 0, janela: false, ladeira: 0, cedo: false };
+  function subir(x, z, ry, v) { Object.assign(pr, { x, z, ry, v, inc: 0, fase: 1, seguidas: 0, embalo: 0, baixo: 0, janela: false }); P.visible = F.visible = true; }
   const descer = () => { P.visible = F.visible = false; som.rola(0); };
   const A = V(), B = V(), CIMA = V(0, 1, 0);
   // devolve quanto girou, e a batida se for forte o bastante pra derrubar
   function remar(dt, t, g, c, noAr) {
     const R = RODA.prancha, terra = naTerra(pr.x, pr.z), i0 = pr.inc; let queda = 0; pr.inc = indo(pr.inc, c, (noAr ? 2 : 8) * dt);
     const s = Math.sin(pr.ry), k = Math.cos(pr.ry), ld = (altura(pr.x - s * .7, pr.z - k * .7) - altura(pr.x + s * .7, pr.z + k * .7)) / 1.4;
+    const topo = R.ponta + R.embalo * pr.embalo; pr.ladeira = ld; pr.embalo = lim(pr.embalo - (terra ? .03 : .3) * dt, 0, 1); // o embalo sobe com remada no ritmo, curva e pouso limpo, e some devagar
     if (!noAr) {
-      pr.v += (-9.8 * ld - R.atrito * (pr.v > 0 ? 1 : 0) - R.vento * pr.v * pr.v - (terra ? 0 : .9 + pr.v * .7)) * dt;
-      if (terra && pr.v > 1.6 && pr.v < R.ponta) pr.v += Math.abs(pr.inc - i0) * .34; // jogar o corpo de um lado pro outro dá embalo
-      if (g > .2 && pr.fase >= 1) { const certo = t - pr.toque < .3 && pr.v > 1; pr.forte = certo ? R.bonus : 1; pr.seguidas = certo ? pr.seguidas + 1 : 0; pr.toque = -9; pr.fase = 0; som.remada(certo); }
+      pr.v += (-9.8 * ld * (ld < 0 ? 1 + .4 * pr.baixo : 1) - R.atrito * (pr.v > 0 ? 1 : 0) - R.vento * (1 - .45 * pr.baixo) * pr.v * pr.v - (terra ? 0 : .9 + pr.v * .7)) * dt;
+      if (terra && pr.v > 1.6 && pr.v < topo) { pr.v += Math.abs(pr.inc - i0) * .34; pr.embalo = Math.min(1, pr.embalo + Math.abs(pr.inc - i0) * .035); } // jogar o corpo de um lado pro outro dá embalo
+      if (g > .2 && pr.fase >= 1 && pr.baixo < .4) { const certo = t - pr.toque < .36 && pr.v > 1 && !pr.cedo; pr.cedo = false; pr.forte = certo ? R.bonus : 1; pr.seguidas = certo ? pr.seguidas + 1 : 0; if (certo) pr.embalo = Math.min(1, pr.embalo + .2); pr.toque = -9; pr.fase = 0; som.remada(certo); }
       if (g < -.2) { pr.v = Math.max(0, pr.v - 5.5 * dt); if (pr.v > .8 && Math.random() < dt * 30) levanta(pr.x - .5 * k + .5 * s, pr.z + .5 * s + .5 * k, 0, 0, .35); }
     }
-    if (pr.fase < 1) { const f0 = pr.fase; pr.fase = Math.min(1, pr.fase + dt / R.ritmo); const q = Math.max(0, Math.min(.42, pr.fase) - Math.min(.42, f0)) / .42; if (!noAr) pr.v += q * R.remada * pr.forte * Math.max(0, 1 - pr.v / R.ponta) * (terra ? 1 : .7); }
+    if (pr.fase < .2 && pr.forte === 1 && t - pr.toque < .16 && pr.v > 1 && !pr.cedo) { pr.forte = R.bonus; pr.seguidas++; pr.toque = -9; pr.embalo = Math.min(1, pr.embalo + .2); som.remada(true); } // um tiquinho atrasado também vale
+    if (pr.fase < 1) { const f0 = pr.fase; pr.fase = Math.min(1, pr.fase + dt / R.ritmo); const q = Math.max(0, Math.min(.42, pr.fase) - Math.min(.42, f0)) / .42; if (!noAr) pr.v += q * R.remada * pr.forte * Math.max(0, 1 - pr.v / topo) * (terra ? 1 : .7); }
+    pr.janela = g > .2 && !noAr && pr.v > 1 && pr.fase > 1 - .3 / R.ritmo && pr.fase < 1;
     if (pr.v < 0) pr.v = 0;
     const w = pr.inc * (pr.v < .5 ? .9 : R.curva / (1 + pr.v * .17)) * (noAr ? .5 : 1), gira = w * dt; pr.ry += gira; pr.x -= Math.sin(pr.ry) * pr.v * dt; pr.z -= Math.cos(pr.ry) * pr.v * dt;
-    const bate = (x, z, r) => { const dx = pr.x - x, dz = pr.z - z, d = Math.hypot(dx, dz) || .01; if (d >= r) return; const nx = dx / d, nz = dz / d, vn = -(-Math.sin(pr.ry) * nx - Math.cos(pr.ry) * nz) * pr.v; pr.x = x + nx * r; pr.z = z + nz * r; if (vn > .5) { if (vn > R.queda) queda = vn; else if (vn > 1.5) som.pancada(vn * .6); pr.v *= Math.max(.1, 1 - vn / (pr.v + .01)); } };
+    const bate = (x, z, r) => { const dx = pr.x - x, dz = pr.z - z, d = Math.hypot(dx, dz) || .01; if (d >= r) return; const nx = dx / d, nz = dz / d, vn = -(-Math.sin(pr.ry) * nx - Math.cos(pr.ry) * nz) * pr.v; pr.x = x + nx * r; pr.z = z + nz * r; if (vn > .5) { if (vn > R.queda) queda = vn; else if (vn > 1.5) som.pancada(vn * .6); if (vn > 1.5) pr.embalo = 0; pr.v *= Math.max(.1, 1 - vn / (pr.v + .01)); } };
     for (const o of mundo.solidos) if (o[2] && !(noAr && o[2] < .4)) bate(o[0], o[1], o[2] + .34); for (const o of mundo.casas) bate(o.x, o.z, 7.3);
     pr.x = lim(pr.x, curva(pr.z) - 48, curva(pr.z) + 48); pr.z = lim(pr.z, -160, 32);
     pr.pit = indo(pr.pit, Math.atan(ld), 12 * dt); pr.tremor = noAr ? 0 : (terra ? .004 : .02) * Math.min(1, pr.v / 5) * RUG(pr.x * 2, pr.z * 2); som.rola(noAr ? 0 : Math.min(1, pr.v / 9) * (terra ? .55 : .9));
     rodinhas.forEach((r) => r.rotation.x -= pr.v * dt / .1); return [gira, queda];
   }
+  // caiu reto e com altura: ganha embalo; caiu torto: só perde um pouco de velocidade
+  function pousou(ar) { if (ar < .5) return 0; if (Math.abs(pr.inc) > .5) { pr.v *= .85; return -1; } pr.embalo = Math.min(1, pr.embalo + .22); pr.v += (pr.ladeira < -.02 ? 1.3 : .6) * Math.max(0, 1 - pr.v / (RODA.prancha.ponta + RODA.prancha.embalo)); return 1; }
   function mostrarPrancha(dt, y, alto) {
     P.position.set(pr.x, y + alto + pr.tremor, pr.z); P.rotation.order = 'YXZ'; P.rotation.set(pr.pit + (alto > 0 ? .12 : 0), pr.ry, 0); tab.rotation.z = pr.inc * .17; F.position.set(pr.x, y + alto * .8, pr.z); F.rotation.y = pr.ry;
     const f = pr.fase; if (f < .42) { const u = f / .42, e = u * u * (3 - 2 * u); A.set(-.40, 1.40 - .16 * e, -.78 + .42 * e); B.set(-.64, .02, -.80 + 1.7 * e); } else if (f < 1) { const u = (f - .42) / .58, e = u * u * (3 - 2 * u); A.set(-.40, 1.24 + .16 * e + .05 * Math.sin(e * 3.14), -.36 - .42 * e); B.set(-.70, .02 + .55 * Math.sin(e * 3.14), .90 - 1.7 * e); } else { A.set(-.39, 1.33, -.74); B.set(-.52, .42, -1.55); }
     const q = f < 1 ? 26 : 7; pr.mao.lerp(A, Math.min(1, q * dt)); pr.ponta.lerp(B, Math.min(1, q * dt)); remo.position.copy(pr.mao); remo.quaternion.setFromUnitVectors(CIMA, A.subVectors(pr.mao, pr.ponta).normalize());
   }
-  return { car, casa, dirigir, pousar, guardar, assentar, pr, subir, descer, remar, mostrarPrancha, levanta,
+  return { car, casa, dirigir, pousar, guardar, assentar, pr, subir, descer, remar, pousou, mostrarPrancha, levanta,
     zerar() { Object.assign(car, casa, { vx: 0, vz: 0, v: 0, lado: 0, w: 0, st: 0, oleo: 1, ax: 0 }); C.vol.rotation.z = 0; visor.scale.y = 1; pousar(true); guardar(false); }, parar() { Object.assign(car, { vx: 0, vz: 0, v: 0, w: 0, ax: 0 }); pousar(true); guardar(false); som.motor(0); som.rola(0); } };
 }

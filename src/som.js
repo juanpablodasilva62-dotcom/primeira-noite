@@ -51,6 +51,7 @@ export const passo = (terra) => { sopro(terra ? 260 : 900, .11, terra ? .22 : .1
 export function motor(v) { if (!ac) return; vai('motor', v ? .1 + v * .1 : 0, .15); mot.frequency.setTargetAtTime(40 + v * 46, ac.currentTime, .15); }
 export function rola(v) { if (!ac) return; vai('rola', v * .3, .08); rolo.frequency.setTargetAtTime(160 + v * 420, ac.currentTime, .1); }
 export const remada = (certo) => { sopro(320, .2, .22, .8); sopro(120, .08, .3, 1, 'lowpass'); if (certo) nota(390, 585, .14, .07, .02, 'sine'); };
+export const limpo = () => { sopro(300, .12, .3, .8); nota(440, 660, .16, .08, .02, 'sine'); };
 export const pancada = (v) => { const k = Math.min(1, v / 7); nota(120, 48, .22, .3 * k, 0, 'sine'); sopro(500, .14, .4 * k, .8); };
 export const pulo = () => { sopro(420, .16, .16, .7); };
 export const pegar = () => { nota(520, 780, .16, .12); nota(780, 1170, .24, .1, .11); };
