@@ -5,7 +5,7 @@ import { carregarTexturas } from './pintura.js';
 import { criarMateriais, fazMao } from './mao.js';
 import { criarImagem } from './imagem.js';
 import { arbusto, roseta } from './mata.js';
-import { criarCacadores } from './cacador.js';
+import { criarCacadores, carregarCorpos, corposOuNada } from './cacador.js';
 import { criarGente } from './gente.js';
 import { criarVeiculos } from './veiculos.js';
 import * as som from './som.js';
@@ -22,9 +22,21 @@ const N = {
   alcance: 10, recarga: 8,       // alcance do branco e quanto demora pra soprar de novo
   moita: 1.5, fecha: .16,        // raio da moita e quanto tempo parado até a folha fechar
 };
+// a parada: o caçador trava no meio do passo e vira a máscara. Só na volta, e só saindo da ronda
+const TRAVA = {
+  de: 7, ate: 15,                // segundos entre uma parada sorteada e outra
+  espera: 5,                     // depois de travar, o mínimo até poder travar de novo (sorteada ou por barulho)
+  angulo: 1.15,                  // quanto a visão vira junto com a cabeça: 66 graus
+  // daqui pra baixo é o relógio do movimento no modelo. Mudar aqui sem mudar o modelo separa a visão do corpo
+  dura: 3.6, freia: .3,          // duração inteira; segundos até parar
+  vira: .8, virou: 1,            // a cabeça começa a virar e chega no lado
+  desvira: 2.8, voltou: 3.45,    // começa a voltar e chega na frente
+  anda: 3.38,                    // o passo recomeça
+};
 const $ = (i) => document.getElementById(i), V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 const giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), suave = (k) => k * k * (3 - 2 * k);
-const teste = location.hash === '#teste', guarda = (k, v) => { try { localStorage.setItem(k, v); } catch {} }, busca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+// #fluidez mostra os quadros por segundo com o corpo novo, e #fluidez-antes com o boneco antigo: mesma qualidade nos dois, pra comparar no mesmo aparelho
+const mede = location.hash.startsWith('#fluidez'), antigo = location.hash === '#fluidez-antes', teste = location.hash.startsWith('#teste'), guarda = (k, v) => { try { localStorage.setItem(k, v); } catch {} }, busca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 
 let r; try { r = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: teste }); }
 catch (e) { $('jogar').hidden = true; $('resumo').textContent = 'Esse aparelho não conseguiu abrir o 3D do jogo. Me manda um print desta tela.'; throw e; }
@@ -32,6 +44,7 @@ r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.62; r.shadowM
 const cena = new T.Scene(), cam = new T.PerspectiveCamera(70, 1, .09, 400); cam.rotation.order = 'YXZ'; cena.add(cam);
 let nitidez = Math.min(devicePixelRatio || 1, 1.25); const imagem = criarImagem(r);
 const ajustar = () => { r.setPixelRatio(nitidez); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 84 : 70; cam.updateProjectionMatrix(); imagem.ajustar(); arrumaFolhas(); };
+const vemCorpo = antigo || location.hash === '#teste-boneco' ? Promise.resolve(null) : carregarCorpos(3); vemCorpo.catch(() => {});
 let tx; try { tx = await carregarTexturas((k) => { $('jogar').textContent = `Carregando ${Math.round(k * 100)}%`; }); } catch (e) { $('jogar').textContent = 'Não carregou. Recarrega a página.'; throw e; }
 $('jogar').textContent = 'Plantando a mata…'; await new Promise((ok) => setTimeout(ok, 40));
 const mundo = criarMundo(cena, tx), mats = criarMateriais(tx); mundo.fogos[1].aceso = false; mundo.fogos[1].luz.visible = false;
@@ -107,7 +120,7 @@ const nevoa = Array.from({ length: 44 }, () => { const s = new T.Sprite(new T.Sp
 function cinza(x, z, raio) { const m = CINZA.value[manchas++ % CINZA.value.length]; m.set(x, z, .5, 1); m.alvo = raio; QUANTAS.value = Math.min(manchas, CINZA.value.length); }
 
 // ---------- caçadores ----------
-tx.suave = nevoaT; const cacs = criarCacadores(cena, 3, tx);
+tx.suave = nevoaT; const cacs = criarCacadores(cena, 3, tx, await corposOuNada(vemCorpo));
 const luzes = [0, 1].map(() => { const l = new T.SpotLight(0xffb45e, 0, 20, .5, .7, 1.15); cena.add(l, l.target); return l; });
 const POSTO = [[...naEstrada(-13, 5.7)], [...naEstrada(-30, -5.6)], [16, -39.4]].map(([x, z]) => longeDeTudo(x, z, .5));
 const RONDA = [[[1, 2.5], [6.5, -7], naEstrada(-13, 2), naEstrada(-23, -2), naEstrada(-9, -2.5)], [[-5, -29], [3.5, -35.6], [12, -38.6], [20, -43.4], [8, -37], [-3, -33]], [[16, -35], [10, -25], [6, -15], [13, -11], [17.5, -25]]].map((l) => l.map(([x, z]) => longeDeTudo(x, z, .6)));
@@ -192,16 +205,29 @@ function empurra(p, raio, casaR) {
 function paredes() { for (const c of mundo.casas) { let [a, b] = naCasa(P.x, P.z, c); const d = Math.hypot(a, b); if (d > 5.4 || d < .1 || (b > 0 && Math.abs(a) < .7)) continue; a *= 5.4 / d; b *= 5.4 / d; const s = Math.sin(c.t), k = Math.cos(c.t), A = a * 1.12, B = b * .92; P.x = c.x + A * k + B * s; P.z = c.z - A * s + B * k; } }
 
 function tapado(o) { const x = P.x - o.x, z = P.z - o.z, l = x * x + z * z; for (const [a, b, q] of mundo.solidos) { const t = ((a - o.x) * x + (b - o.z) * z) / l; if (t > .06 && t < .94 && Math.hypot(o.x + x * t - a, o.z + z * t - b) < q * .75) return true; } return false; }
-function ve(k, d) { const o = k.o.position; if (P.esc || P.graca > 0) return 0; if (d < 1.1) return 3; const ouve = (P.corre || P.alto > 0) && d < N.ouvir ? .7 : 0; if (d > N.visao) return 0; return Math.abs(giro(k.ang, Math.atan2(P.x - o.x, P.z - o.z))) < N.angulo && !tapado(o) ? (d < 5 ? 3 : 1.6 - d / N.visao) : ouve; }
+// o que ele enxerga (a visão acompanha a cabeça) e o que ele ouve
+function enxerga(k, d) { const o = k.o.position; if (P.esc || P.graca > 0) return 0; if (d < 1.1) return 3; if (d > N.visao) return 0; return Math.abs(giro(k.ang + (k.cabeca || 0), Math.atan2(P.x - o.x, P.z - o.z))) < N.angulo && !tapado(o) ? (d < 5 ? 3 : 1.6 - d / N.visao) : 0; }
+const ouve = (d) => !P.esc && !(P.graca > 0) && (P.corre || P.alto > 0) && d < N.ouvir;
 function vai(k, a, vel, dt) {
   const o = k.o.position, x = a.x - o.x, z = a.z - o.z, d = Math.hypot(x, z); let al = Math.atan2(x, z); if (k.desvia > 0) { k.desvia -= dt; al += k.ladoD * 1.15; }
   k.ang += giro(k.ang, al) * Math.min(1, dt * (vel > 2 ? 8 : 3.2)); const v = Math.min(d / dt, vel * Math.max(.15, Math.cos(giro(k.ang, al)))), q = { x: o.x + Math.sin(k.ang) * v * dt, z: o.z + Math.cos(k.ang) * v * dt, ang: k.ang };
   const b = empurra(q, .34, 7.4); if (b && !(k.desvia > 0)) { k.desvia = .35; k.ladoD = b; } o.x = q.x; o.z = q.z; k.vel = v; return d;
 }
 const atras = (k) => Math.atan2(P.x - k.o.position.x, P.z - k.o.position.z);
+// ---------- a parada ----------
+// ele ainda espera até .9 s pro pé cair na posição certa: por isso o sorteio acaba um pouco antes
+const sorteio = () => TRAVA.de + Math.random() * Math.max(0, TRAVA.ate - TRAVA.de - .9);
+function comecaTrava(k, lado, vel) { Object.assign(k, { est: 'trava', tt: 0, lado, v0: vel, livre: j.t + TRAVA.dura + TRAVA.espera, sorte: sorteio() }); }
+function trava(k, dt) {
+  const o = k.o.position, t = k.tt += dt, C = TRAVA;
+  k.vel = t < C.freia ? k.v0 * (1 - t / C.freia) : t > C.anda ? N.ronda * Math.min(1, (t - C.anda) / (C.dura - C.anda)) : 0;
+  if (k.vel) { const q = { x: o.x + Math.sin(k.ang) * k.vel * dt, z: o.z + Math.cos(k.ang) * k.vel * dt, ang: k.ang }; empurra(q, .34, 7.4); o.x = q.x; o.z = q.z; }
+  const u = lim((t - C.vira) / (C.virou - C.vira), 0, 1); k.cabeca = k.lado * C.angulo * (t < C.desvira ? 1 - (1 - u) * (1 - u) : 1 - suave(lim((t - C.desvira) / (C.voltou - C.desvira), 0, 1)));
+  if (t >= C.dura) { k.est = 'ronda'; k.fimTrava = 1; }
+}
 function fareja(k, d) { som.fareja(d, lim(Math.sin(rumoDe(k.o.position)), -.95, .95)); }
 function pensa(k, dt, i) {
-  const o = k.o.position, d = dist(o, P); k.vel = 0; k.abaixa = 0;
+  const o = k.o.position, d = dist(o, P), antes = k.vel; k.vel = 0; k.abaixa = 0; if (k.est !== 'trava') k.cabeca = (k.cabeca || 0) * Math.exp(-14 * dt);
   if (k.est === 'preso') { k.preso -= dt; if (k.preso <= 0) { k.est = 'ouve'; k.visto = o.clone(); k.e = 0; } }
   else if (j.fase !== 'volta') {
     k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * (j.fase === 'vira' ? 6 : k.est === 'cheira' ? 5 : 1.6));
@@ -210,27 +236,27 @@ function pensa(k, dt, i) {
     if (d < .95 && d > .01) { P.x += (P.x - o.x) / d * (.95 - d); P.z += (P.z - o.z) / d * (.95 - d); }
   }
   else {
-    const q = ve(k, d);
+    const v = enxerga(k, d), q = v || (ouve(d) ? .7 : 0); if (k.est === 'trava' && v) k.sus = 1; if (k.est === 'ronda' || k.est === 'fareja') k.sorte -= dt;
     if (k.est !== 'corre') { if (q && k.sus > .3 && !j.avisoLuz) { j.avisoLuz = 1; dica('Ele te percebeu. Sai da frente dele ou some numa moita.', 3); } k.sus = lim(k.sus + (q ? q * dt / (N.perceber + j.pegos * .25) : -dt * .6), 0, 1); if (k.sus >= 1) { k.est = 'corre'; k.e = 0; som.viu(); dica(j.rec > 0 ? 'Ele te viu! Corre e some.' : noDedo('Ele te viu! Aperta Soprar pra prender ele.', 'Ele te viu! Clica pra soprar e prender ele.'), 3); } }
     if (k.est === 'corre') { if (q) { k.visto = V(P.x, 0, P.z); k.e = 0; } else k.e += dt; const f = vai(k, k.visto, N.corre, dt); if (d < N.pega && !P.esc || P.esc && d < 2.3 && k.e < .35) return pego(k), d; if (!q && (f < .6 || k.e > 3.2)) { k.est = 'procura'; k.e = 0; k.f = 0; k.sus = .3; } }
+    else if (k.est === 'trava') trava(k, dt);
     else if (k.est === 'ouve') { k.e += dt; if (vai(k, k.visto, 3, dt) < 1 || k.e > 9) { k.est = 'procura'; k.e = 0; k.f = 0; } }
     else if (k.est === 'procura') { k.e += dt; k.ang += Math.sin(k.e * 2.1) * dt * 1.7; k.abaixa = k.e < 1.7 ? 1 : 0; if (!k.f && k.e > .2) { k.f = 1; fareja(k, d); } if (k.e > 3.6) { k.est = 'ronda'; k.e = 0; } }
     // passou perto de você na moita: chega, para na frente do vão e fareja
     else if (k.est === 'fareja') { k.e += dt; if (!P.esc) k.est = 'ronda'; else if (d > 1.9 && k.e < 2.4) vai(k, P, 1.1, dt); else { if (!k.f) { k.f = 1; k.e = 2.4; fareja(k, d); dica('Ele tá farejando. Não mexe.', 2.4); } k.abaixa = 1; k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 3); if (k.e > 5) { k.est = 'ronda'; k.calma = 11; k.e = 0; k.i++; } } }
-    else { k.calma = (k.calma || 0) - dt; const l = RONDA[i]; k.e += dt; if (vai(k, l[k.i % l.length], N.ronda, dt) < .8 || k.e > 16) { k.i++; k.e = 0; } if (P.esc && d < 5 && k.calma <= 0) { k.est = 'fareja'; k.e = 0; k.f = 0; } }
+    else { k.calma = (k.calma || 0) - dt; const l = RONDA[i]; k.e += dt; if (vai(k, l[k.i % l.length], N.ronda, dt) < .8 || k.e > 16) { k.i++; k.e = 0; } if (P.esc && d < 5 && k.calma <= 0) { k.est = 'fareja'; k.e = 0; k.f = 0; }
+      // barulho: trava na hora, pro teu lado. Sorteada: lado no dado, sem consultar onde você tá. Se já tá te vendo, não trava
+      if (k.est === 'ronda' && !v && j.t > k.livre) { if (ouve(d)) comecaTrava(k, giro(k.ang, atras(k)) > 0 ? 1 : -1, antes); else if (k.sorte <= 0 && k.naPassada()) comecaTrava(k, Math.random() < .5 ? 1 : -1, antes); } }
   }
   return d;
 }
 function corpo(k, dt, d, i) {
-  const o = k.o.position, solto = k.est !== 'preso'; o.y = pisoEm(o.x, o.z); k.fase += k.vel * dt * 2.5; const an = k.an = mix(k.an || 0, Math.min(1, k.vel / 1.3), Math.min(1, dt * 8)), co = k.vel > 2.6 ? .8 : .44;
-  k.pernas.forEach(([c, q], n) => { const f = k.fase + n * Math.PI; c.rotation.x = -Math.sin(f) * co * an; q.rotation.x = Math.max(0, Math.cos(f)) * co * 1.5 * an; }); k.outro.rotation.x = Math.sin(k.fase) * co * an * .8;
-  const m = Math.min(1, dt * 5); k.dobra = mix(k.dobra || 0, k.est === 'corre' ? .24 : k.abaixa ? .52 : 0, m); k.b.rotation.x = k.dobra; k.bra.rotation.x = -k.dobra; k.b.position.y = Math.abs(Math.sin(k.fase)) * .04 * an - (k.abaixa ? .06 : 0);
-  k.cab.rotation.x = (k.abaixa ? Math.sin(j.t * 15) * .06 - .3 : k.est === 'corre' ? -.2 : 0); k.cab.rotation.z = k.est === 'olha' ? Math.sin(j.t * .7 + i) * .16 : k.abaixa ? Math.sin(j.t * 1.7) * .22 : 0; k.o.rotation.y = k.ang; k.vin.visible = !solto; if (!solto) { k.nasce = Math.min(1, (k.nasce || 0) + dt * 2.6); const q = suave(lim((k.nasce - .3) / .7, 0, 1)), s = k.preso < .5 ? k.preso * 2 : 1; k.vin.scale.set(1.5 - .5 * q, Math.max(.02, q * s), 1.5 - .5 * q); k.b.rotation.z = Math.sin(j.t * 19) * .05 * q; } else k.b.rotation.z *= .8;
+  const o = k.o.position, solto = k.est !== 'preso'; o.y = pisoEm(o.x, o.z); k.mexe(dt, j.t, i); k.vin.visible = !solto; if (!solto) { k.nasce = Math.min(1, (k.nasce || 0) + dt * 2.6); const q = suave(lim((k.nasce - .3) / .7, 0, 1)), s = k.preso < .5 ? k.preso * 2 : 1; k.vin.scale.set(1.5 - .5 * q, Math.max(.02, q * s), 1.5 - .5 * q); k.b.rotation.z = Math.sin(j.t * 19) * .05 * q; } else k.b.rotation.z *= .8;
   // na ida o lampião fica baixo; depois do branco, acende
   k.forca = mix(k.forca || 0, !solto ? .2 : ['volta', 'vira', 'pego'].includes(j.fase) || k.est === 'cheira' ? 1 : .22, Math.min(1, dt * 3)); const cor = k.est === 'corre' ? 0xff5a34 : k.sus > .15 || k.est === 'ouve' ? 0xff9a3c : 0xffc873; k.facho.material.color.set(cor); k.facho.material.opacity = .13 * k.forca * lim((d - 3.5) / 6, 0, 1); k.facho.visible = k.forca > .3; k.halo.material.color.set(cor); k.halo.material.opacity = .2 + .4 * k.forca; k.halo.scale.setScalar((.5 + .9 * k.forca) * (.4 + Math.min(2, d * .085))); k.cor = cor;
   if (k.vel > .2) { k.ps = (k.ps ?? 0) - dt * k.vel; if (k.ps < 0) { k.ps = k.vel > 2.6 ? 1.35 : .85; passoDele(k, d, i); } }
 }
-function acende() { const l = [...cacs].sort((a, b) => dist(a.o.position, P) - dist(b.o.position, P)); luzes.forEach((s, i) => { const k = l[i], a = k.ang, o = k.o.position; s.position.set(o.x + Math.sin(a) * .75 + Math.cos(a) * .32, o.y + 1.1, o.z + Math.cos(a) * .75 - Math.sin(a) * .32); s.target.position.set(o.x + Math.sin(a) * 8, o.y + .1, o.z + Math.cos(a) * 8); s.color.set(k.cor || 0xffb45e); s.intensity = k.forca > .3 ? 55 * k.forca * (.94 + .06 * Math.sin(j.t * 13 + i)) : 0; }); }
+function acende() { const l = [...cacs].sort((a, b) => dist(a.o.position, P) - dist(b.o.position, P)); luzes.forEach((s, i) => { const k = l[i], a = k.ang, h = a + (k.cabeca || 0), o = k.o.position, x = o.x + Math.cos(a) * k.luz.x + Math.sin(a) * k.luz.z, z = o.z - Math.sin(a) * k.luz.x + Math.cos(a) * k.luz.z; s.position.set(x + Math.sin(h) * .5, o.y + 1.1, z + Math.cos(h) * .5); s.target.position.set(o.x + Math.sin(h) * 8, o.y + .1, o.z + Math.cos(h) * 8); s.color.set(k.cor || 0xffb45e); s.intensity = k.forca > .3 ? 55 * k.forca * (.94 + .06 * Math.sin(j.t * 13 + i)) : 0; }); }
 
 // a força da terra vindo pra você enquanto ele puxa: pontinhos brancos sobem do chão em volta e entram na respiração
 const AR = 130, arP = new Float32Array(AR * 3), arD = Array.from({ length: AR }, () => [Math.random() * 6.283, 1.2 + Math.random() * 4.6, Math.random()]), arG = new T.BufferGeometry(); arG.setAttribute('position', new T.BufferAttribute(arP, 3));
@@ -240,7 +266,7 @@ function ponhaAr() { arM.visible = j.puxa > 0; if (!arM.visible) return; const u
 function crescer(m, u) { if (m.u === u && m.g === m.geometry) return; m.u = u; const ix = m.geometry.index; if (m.g !== m.geometry) { m.g = m.geometry; m.cheio = ix.array.slice(); } const t = m.tudo, n = Math.floor(t * u / 30) * 30; for (let f = 0; f < 3; f++) for (let i = 0; i < t; i++) ix.array[f * t + i] = i < n ? m.cheio[f * t + i] : 0; ix.needsUpdate = true; }
 
 // ---------- partida ----------
-function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, POSTO[i].z); Object.assign(k, { est: 'olha', cheirou: 0, e: 0, sus: 0, preso: 0, i: 0, visto: null, calma: 0, f: 0, ang: atras(k) }); }); }
+function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, POSTO[i].z); Object.assign(k, { est: 'olha', cheirou: 0, e: 0, sus: 0, preso: 0, i: 0, visto: null, calma: 0, f: 0, cabeca: 0, ang: atras(k) }); }); }
 function zera() {
   manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; Object.assign(j, { fase: 'ida', t: 0, tf: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, lembra: null });
   Object.assign(P, { esc: false, parado: 0, trava: 0, vel: 0, pitch: -.02, baixo: 0, alto: 0, corre: 0, sentado: 0 }); planta.visible = plHalo.visible = true; mao.visible = false; for (const s of nevoa) { s.k = 0; s.visible = false; }
@@ -270,7 +296,7 @@ function pego(k) { if (j.fase !== 'volta') return; j.puxa = 0; j.fase = 'pego'; 
 function comecaVolta(prim) {
   j.fase = 'volta'; j.rec = prim ? 3 : 0; P.trava = 0; P.parado = -1; P.graca = prim ? 0 : 5; botao(true); planta.visible = plHalo.visible = false; mao.visible = true;
   if (!prim) { const m = j.ultima || FOLHA, p = j.ultima ? m : V(FOLHA.x - 1.5, 0, FOLHA.z); P.x = p.x; P.z = p.z; P.y = pisoEm(P.x, P.z); P.pitch = 0; P.parado = 0; P.yaw = Math.atan2(-(CASA.x - P.x), -(CASA.z - P.z)); }
-  cacs.forEach((k, i) => { const l = RONDA[i]; let q = prim ? [Math.floor(Math.random() * 3), 0, 1 + Math.floor(Math.random() * 2)][i] : 0; if (!prim) { const bons = l.map((p, n) => n).filter((n) => dist(l[n], P) > 19); l.forEach((p, n) => { if (dist(p, P) > dist(l[q], P)) q = n; }); if (bons.length) q = bons[Math.floor(Math.random() * bons.length)]; } k.o.position.set(l[q].x, 0, l[q].z); Object.assign(k, { est: 'ronda', i: q + 1, sus: 0, preso: 0, visto: null, e: 0, calma: 4 }); });
+  cacs.forEach((k, i) => { const l = RONDA[i]; let q = prim ? [Math.floor(Math.random() * 3), 0, 1 + Math.floor(Math.random() * 2)][i] : 0; if (!prim) { const bons = l.map((p, n) => n).filter((n) => dist(l[n], P) > 19); l.forEach((p, n) => { if (dist(p, P) > dist(l[q], P)) q = n; }); if (bons.length) q = bons[Math.floor(Math.random() * bons.length)]; } k.o.position.set(l[q].x, 0, l[q].z); Object.assign(k, { est: 'ronda', i: q + 1, sus: 0, preso: 0, visto: null, e: 0, calma: 4, cabeca: 0, livre: 0, sorte: sorteio() }); });
   dica(prim ? noDedo('Volta pra casa. Andando eles não te ouvem. Solta o dedo numa moita dourada e você some.', 'Volta pra casa. Andando eles não te ouvem. Para numa moita dourada e você some.') : 'Você acorda na última moita. A folha ainda tá na sua mão.', 6.5);
 }
 function acabar() { j.fase = 'fim'; botao(false); dica(''); som.chegou(); $('preto').classList.add('on'); setTimeout(() => { if (document.pointerLockElement) document.exitPointerLock(); $('hud').hidden = $('mov').hidden = true; const b = j.brancos - 1; $('fp').textContent = b ? 'A folha chegou. Mas o chão ficou cinza no caminho.' : 'A folha chegou. Ninguém viu por onde você passou.'; const v = (n) => `${n} ${n === 1 ? 'vez' : 'vezes'}`; $('fn').textContent = `Fuga em ${Math.round(j.fuga)} segundos. Se escondeu ${v(j.escondeu)}, soprou branco ${v(b)}, foi pego ${v(j.pegos)}.`; $('fim').hidden = false; $('preto').classList.remove('on'); }, teste ? 0 : 1100); }
@@ -347,7 +373,7 @@ addEventListener('keydown', (e) => { if (/^(Arrow|Space)/.test(e.code) && e.targ
 addEventListener('keyup', (e) => { tecla[e.code] = 0; }); addEventListener('blur', () => { for (const k in tecla) tecla[k] = 0; });
 let mudo = busca('primeira-noite-mudo') === '1'; const somT = () => { $('som').textContent = mudo ? 'Sem som' : 'Som ligado'; }; somT(); const liga = () => { som.ligarSom(); som.volume(!mudo); };
 $('som').onclick = () => { mudo = !mudo; guarda('primeira-noite-mudo', mudo ? '1' : '0'); liga(); somT(); $('som').blur(); };
-$('jogar').onclick = $('denovo').onclick = (e) => { e.currentTarget.blur(); comecar(); }; $('sofuga').onclick = (e) => { e.currentTarget.blur(); nova(); }; $('seguir').onclick = (e) => { e.currentTarget.blur(); pausar(false); };
+$('jogar').onclick = $('denovo').onclick = (e) => { e.currentTarget.blur(); if (mede) nova(); else comecar(); }; $('sofuga').onclick = (e) => { e.currentTarget.blur(); nova(); }; $('seguir').onclick = (e) => { e.currentTarget.blur(); pausar(false); };
 document.addEventListener('visibilitychange', () => { ultimo = 0; if (document.hidden) som.dorme(); else som.acorda(); });
 if (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches) document.body.classList.add('dedo');
 
@@ -358,9 +384,11 @@ function aplicar(n) { nivel = lim(n, 0, NIVEIS.length - 1); const [ni, so, al, l
 const md = { pula: 90, q: [], antes: 0, base: 0, emVao: 0, chega: false };
 function medir(ms) { const m = md; if (m.chega || ms > 200) return; if (m.pula > 0) { m.pula--; return; } m.q.push(ms); if (m.q.length < 45) return; const p = m.q.sort((a, b) => a - b)[33]; m.q = []; if (m.antes) { if (p > m.antes * .92) { if (++m.emVao >= 2) { aplicar(m.base); m.chega = true; guarda('primeira-noite-nivel', nivel); return; } } else m.emVao = 0; m.antes = 0; } if (p > 23 && nivel < NIVEIS.length - 1) { if (!m.emVao) m.base = nivel; m.antes = p; aplicar(nivel + (p > 45 && !m.emVao ? 2 : 1)); m.pula = 30; guarda('primeira-noite-nivel', nivel); } }
 let ultimo = 0; function quadro(agora) { requestAnimationFrame(quadro); const cru = ultimo ? agora - ultimo : 16; ultimo = agora; if (pausado) return; medir(cru); atualizar(Math.min(.05, cru / 1000)); ver(); }
+// painel do #fluidez: qualidade travada no nível 1 e um número por segundo
+if (mede) { md.chega = true; const c = document.createElement('div'); c.style.cssText = 'position:fixed;left:16px;top:44px;font-weight:700;pointer-events:none;text-shadow:0 1px 4px #000'; document.body.append(c); let n = 0, de = 0, soma = 0, segs = 0; const conta = (t) => { requestAnimationFrame(conta); if (pausado || j.fase === 'inicio' || document.hidden) { de = 0; return; } if (!de) { de = t; n = 0; return; } n++; if (t - de >= 1000) { const f = n * 1000 / (t - de); segs++; if (segs > 3) soma += f; c.textContent = `${cacs[0].modelo ? 'corpo novo' : 'boneco antigo'}: ${f.toFixed(0)} por segundo, média ${segs > 3 ? (soma / (segs - 3)).toFixed(1) : '...'}`; de = t; n = 0; } }; requestAnimationFrame(conta); }
 const ver = () => imagem.desenhar(cena, cam, 1, mundo.sol, 0);
-{ const n = busca('primeira-noite-nivel'); aplicar(n !== null ? +n - 1 : matchMedia('(any-pointer:coarse)').matches ? 1 : 0); }
+{ const n = mede ? 2 : busca('primeira-noite-nivel'); aplicar(n !== null ? +n - 1 : matchMedia('(any-pointer:coarse)').matches ? 1 : 0); }
 P.x = curva(6); P.z = 6; poePosto(); cacs[0].o.position.set(curva(-5) + 3.4, 0, -5); cacs[0].ang = atras(cacs[0]); atualizar(.016); r.compile(cena, cam);
 $('jogar').disabled = false; $('jogar').textContent = 'Jogar';
-if (teste) window.J = { imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, CASA, tecla, atualizar, ver, nova, comecar, falar, gente, POVO, soprar, comecaVolta, r, cam, mundo, aplicar, dist };
+if (teste) window.J = { imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, CASA, tecla, atualizar, ver, nova, comecar, falar, gente, POVO, soprar, comecaVolta, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
 else requestAnimationFrame(quadro);

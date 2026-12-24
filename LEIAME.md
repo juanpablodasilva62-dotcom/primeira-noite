@@ -20,7 +20,8 @@ W A S D anda, mouse olha, Shift corre, Espaço pula, clique ou E fala e sopra, M
 | --- | --- |
 | `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números que mudam a sensação |
 | `src/gente.js` | Vó Randu, Ferreiro, Acauã e Menina-quati: figuras provisórias |
-| `src/cacador.js` | O corpo do caçador (o jeito dele pensar fica em `pensa`, em `src/jogo.js`) |
+| `src/cacador.js` | O corpo do caçador: o modelo 3D, os movimentos e o boneco antigo de reserva (o jeito dele pensar fica em `pensa`, em `src/jogo.js`) |
+| `arte/cacador-vigilia-andando.glb` | O modelo 3D do caçador, com os seis movimentos |
 | `src/mundo.js` | Relevo, chão, casas por dentro e por fora, carrinho, mata, céu, luz e terra cinza |
 | `src/mata.js` | Faz crescer as árvores |
 | `src/veiculos.js` | Carrinho e prancha |
@@ -41,6 +42,7 @@ Ficam em `arte/`. Pra trocar uma, salve a imagem nova com o mesmo nome (ela prec
 | Cascas de árvore (Bark002, Bark015) | ambientCG | CC0, uso livre |
 | Folhas, grão da terra e grama | projeto EZ-Tree, de Daniel Greenheck | MIT, precisa manter o crédito |
 | Mão | WebXR Input Profiles | MIT, precisa manter o crédito |
+| Caçador (`cacador-vigilia-andando.glb`) | o nome do material dentro do arquivo indica Tripo | conferir o plano da conta que gerou |
 | Palha, madeira, trançado, parede, cerâmica, pedra, rede | geradas pra este jogo | do projeto |
 
 As licenças completas estão em `arte/LICENCAS.txt`.
@@ -57,6 +59,19 @@ As falas ficam no quadro `FALAS`, em `src/jogo.js`. A avó manda perguntar na vi
 
 Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem é pego acorda na última moita.
 
+## O caçador
+
+**A parada.** Na volta, quando tá rondando, ele trava no meio do passo, vira a máscara pra um lado e depois segue. Isso acontece de dois jeitos:
+
+- Por barulho: você corre ou pula perto e ele não tá te vendo. Vira pro teu lado.
+- Sorteada: de 7 a 15 segundos entre uma e outra, lado no dado. Não consulta onde você tá, e não começa se ele já tá te vendo.
+
+Com a cabeça virada, a visão, o facho e a luz viram junto. Se ele te vê ali, corre na hora. Na moita você continua invisível. Os números ficam no quadro `TRAVA`, em `src/jogo.js`.
+
+**O corpo.** Os números ficam no quadro `CORPO`, em `src/cacador.js`: tamanho, brilho no escuro, tempo de troca entre movimentos e a velocidade em que o pé não patina. Se mudar o tamanho, muda essa velocidade na mesma proporção.
+
+**Trocar o modelo.** Salve com o mesmo nome. Ele precisa olhar pro +X, ter altura 1, o osso `R_Hand` (segura o lampião) e os movimentos `andar`, `correr`, `encarar`, `farejar`, `travar-esquerda` e `travar-direita`. Se faltar algo ou o arquivo não carregar, o jogo usa o boneco antigo e segue.
+
 ## Carrinho e prancha
 
 Existem, mas nesta noite não rodam (função `parados`, em `src/veiculos.js`): são mais rápidos que o caçador. O carrinho tá sem óleo e a prancha fica encostada na parede de casa. A física dos dois continua no arquivo, com os números no quadro `RODA`.
@@ -68,3 +83,5 @@ Existem, mas nesta noite não rodam (função `parados`, em `src/veiculos.js`): 
 ## Desempenho
 
 O jogo mede a fluidez e desce a qualidade sozinho (quadro `NIVEIS` em `src/jogo.js`).
+
+Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#fluidez-antes` no fim do link e recarrega. O jogo abre direto na fuga, com a qualidade travada igual nos dois, e mostra os quadros por segundo no canto.
