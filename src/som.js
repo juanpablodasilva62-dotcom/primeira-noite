@@ -86,3 +86,8 @@ export const acorda = () => ac?.resume(), dorme = () => ac?.suspend();
 export const puxa = (dur) => { soproEm(500, 2100, dur * 1.15, .42, 0, 0, 1.4); soproEm(900, 3400, dur, .16, 0, dur * .1, 3); [0, .3, .55, .74, .88].forEach((t) => nota(84, 50, .1, .22 + t * .3, t * dur, 'sine')); };
 export const solta = () => { soproEm(2300, 420, 1.3, .7, 0, 0, .9); soproEm(260, 70, .9, .8); };
 export const raiz = (d) => { const v = .6 / (1 + d * .12); [0, .06, .13, .19, .27].forEach((t) => soproEm(1300 + Math.random() * 900, 500, .07, v, 0, t, 3)); nota(130, 60, .3, v * .5, .05); };
+// ---------- casa e vila ----------
+export const martelo = (d) => { const v = .3 / (1 + d * .16); nota(1850, 1790, .22, v * .35, 0, 'sine'); nota(2760, 2700, .12, v * .2, 0, 'sine'); soproEm(2600, 1200, .05, v, 0, 0, 2); };
+// respiração da avó: puxa chiando e solta
+export const folego = (v) => { soproEm(620, 980, .75, .07 * v, 0, 0, 3); soproEm(820, 360, .95, .06 * v, 0, .85, 2); };
+export const engasgo = () => { [0, .22, .4].forEach((t) => soproEm(700, 1250, .14, .16, 0, t, 3)); soproEm(500, 220, .5, .08, 0, .6, 2); };

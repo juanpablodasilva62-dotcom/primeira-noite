@@ -2,7 +2,7 @@
 
 Jogo em primeira pessoa. A avó piorou e o remédio acabou: Potaba entra na mata de noite, pega a folha e volta pra casa sem ser pego. O nome é provisório.
 
-A noite tá sendo montada um passo por vez neste ramo (`primeira-noite-historia`). Pronto: a fuga. Falta: a saída de casa com a avó, a estrada, o remédio e o rádio.
+A noite tá sendo montada um passo por vez neste ramo (`primeira-noite-historia`). Pronto: a casa, a vila de tarde, a saída e a fuga. Falta: o remédio, a bronca e o rádio.
 
 A versão anterior (três peças, lanterna, veado, coruja, vizinho da fita vermelha e melhorias) tá inteira no ramo `versao-lanterna`. O vizinho volta numa noite futura: o código dele tá lá, em `src/jogo.js` (funções `porVizinho` e `levar`), `src/figuras.js` e `src/mundo.js` (`mundo.vizinho`).
 
@@ -12,13 +12,14 @@ Precisa de um servidor (abrir o arquivo direto não funciona). No GitHub: Settin
 
 ## Teclas
 
-W A S D anda, mouse olha, Shift corre, Espaço pula, clique ou E sopra, M liga e desliga o som, P pausa. No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular e Soprar.
+W A S D anda, mouse olha, Shift corre, Espaço pula, clique ou E fala e sopra, M liga e desliga o som, P pausa. No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular e Soprar.
 
 ## Onde fica cada coisa
 
 | Arquivo | O que tem |
 | --- | --- |
 | `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números que mudam a sensação |
+| `src/gente.js` | Vó Randu, Ferreiro, Acauã e Menina-quati: figuras provisórias |
 | `src/cacador.js` | O corpo do caçador (o jeito dele pensar fica em `pensa`, em `src/jogo.js`) |
 | `src/mundo.js` | Relevo, chão, casas por dentro e por fora, carrinho, mata, céu, luz e terra cinza |
 | `src/mata.js` | Faz crescer as árvores |
@@ -47,6 +48,10 @@ As licenças completas estão em `arte/LICENCAS.txt`.
 ## O que o teste responde
 
 Dá vontade de jogar de novo?
+
+## A casa e a vila
+
+As falas ficam no quadro `FALAS`, em `src/jogo.js`. A avó manda perguntar na vila, só o Ferreiro é obrigatório, e a noite cai quando Potaba volta pra casa. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
 
 ## A fuga
 

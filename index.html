@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Primeira noite</title>
-<meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável. De noite, a pessoa sai da aldeia, pega a folha do remédio na mata e volta fugindo de três caçadores de máscara de veado com lampião. Parar numa moita esconde: a folhagem fecha e sobra um vão pra espiar. Correr, pular e soprar, que prende os caçadores. Jogo de fugir e se esconder, em português.">
+<meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável. De noite, a pessoa sai da aldeia, pega a folha do remédio na mata e volta fugindo de três caçadores de máscara de bicho com lampião. Parar numa moita esconde: a folhagem fecha e sobra um vão pra espiar. Correr, pular e soprar, que prende os caçadores. Jogo de fugir e se esconder, em português.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="description" content="A avó piorou e o remédio acabou. Entra na mata de noite, pega a folha e volta pra casa sem ser pego. Teste jogável.">
 <meta property="og:type" content="website"><meta property="og:title" content="Primeira noite"><meta property="og:description" content="A avó piorou e o remédio acabou. Entra na mata de noite, pega a folha e volta pra casa sem ser pego. Teste jogável."><meta property="og:url" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/"><meta property="og:image" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
@@ -32,6 +32,7 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 #meta{left:16px;top:14px;font-weight:700;font-size:19px;text-shadow:0 1px 6px #000c}
 #rumo{width:26px;height:26px;margin:-13px;left:0;top:0;filter:drop-shadow(0 1px 3px #000a)}
 #dica{left:50%;bottom:17%;translate:-50% 0;width:max-content;max-width:min(calc(100% - 32px),620px);text-align:center;font-weight:700;font-size:23px;line-height:1.25;text-shadow:0 1px 3px #000,0 0 14px #000;text-wrap:balance}
+#dica b{color:var(--breu)}
 #carga{left:50%;bottom:26px;translate:-50% 0;font-weight:700;font-size:17px;text-shadow:0 1px 5px #000}#carga.off{opacity:.55}
 #pau{width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid #fff1d850}#pau i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff1d8a0}
 #sopra{position:fixed;right:max(24px,3vw);bottom:34px;width:108px;height:108px;border-radius:50%;padding:0;background:#eef6ff;color:#12232b;font-size:20px;touch-action:none}#sopra:disabled{background:#33484acc;color:#b9c8c6;opacity:1}
@@ -62,12 +63,12 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
 <button id="som" class="claro canto">Som ligado</button>
 <div id="preto"></div>
 <div class="tela" id="inicio"><div>
-  <section><h1>Primeira noite</h1><p id="resumo">A avó piorou e o remédio acabou. A folha nasce no fim da trilha, dentro da mata. Pega e volta pra casa.</p><button id="jogar" disabled>Carregando…</button></section>
-  <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr (eles ouvem)</dd><dt><kbd>Espaço</kbd></dt><dd>pular</dd><dt>Clique ou <kbd>E</kbd></dt><dd>soprar: prende quem tá perto</dd><dt>Parar na moita</dt><dd>sumir</dd></dl>
-  <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Soprar</dt><dd>prende quem tá perto</dd><dt>Soltar na moita</dt><dd>sumir</dd></dl>
+  <section><h1>Primeira noite</h1><p id="resumo">O remédio da avó acabou. Pergunta pela folha na vila antes de escurecer.</p><button id="jogar" disabled>Carregando…</button></section>
+  <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr (eles ouvem)</dd><dt><kbd>Espaço</kbd></dt><dd>pular</dd><dt>Clique ou <kbd>E</kbd></dt><dd>falar, soprar</dd><dt>Parar na moita</dt><dd>sumir</dd></dl>
+  <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Botão branco</dt><dd>falar, soprar</dd><dt>Soltar na moita</dt><dd>sumir</dd></dl>
 </div></div>
 <div class="tela" id="pausa" hidden><div><section><h2>Parado</h2><p>Eles também pararam.</p><button id="seguir">Continuar</button></section></div></div>
-<div class="tela" id="fim" hidden><div><section><h2>Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button></section></div></div>
+<div class="tela" id="fim" hidden><div><section><h2>Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button> <button id="sofuga" class="claro">Só a fuga</button></section></div></div>
 <script type="module" src="./src/jogo.js"></script>
 </body>
 </html>
