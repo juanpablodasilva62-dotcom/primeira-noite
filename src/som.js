@@ -64,3 +64,25 @@ export const galho = () => { sopro(1800, .05, .3, 2); sopro(700, .09, .25, 2); }
 export const baque = () => { nota(70, 34, 1.6, .5, 0, 'sine'); sopro(200, 1.2, .2, .5, 'lowpass'); };
 // o acauã canta quando o dia está acabando
 export function acaua() { for (let i = 0; i < 5; i++) { const t = i * .92, v = .05 + i * .012; nota(820, 1180, .16, v, t, 'sine'); nota(1230, 1420, .2, v, t + .19, 'sine'); nota(1280, 760, .36, v, t + .42, 'sine'); } }
+
+// ---------- sons da fuga ----------
+// sopro com lado: pan vai de -1 (esquerda) a 1 (direita)
+function soproEm(f0, f1, dur, vol, pan = 0, atraso = 0, q = 1) {
+  if (!ac || vol < .003) return; const t = ac.currentTime + atraso, s = no('BufferSource', { loop: true }), f = no('BiquadFilter', { type: 'bandpass', Q: q }), e = no('Gain', { gain: 0 }), p = ac.createStereoPanner ? no('StereoPanner', { pan }) : no('Gain'); s.buffer = ruido;
+  f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur); e.gain.setValueAtTime(.0001, t); e.gain.linearRampToValueAtTime(vol, t + dur * .15); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  liga(s, f, e, p, mestre); s.start(t, Math.random() * 2); s.stop(t + dur + .05);
+}
+export const passoDele = (d, pan, corre) => { const v = (corre ? .75 : .5) / (1 + d * .28); soproEm(340, 90, .16, v, pan); soproEm(1500, 700, .09, v * .35, pan, .03, 2); if (d < 14) nota(74, 40, .12, v * .6, 0, 'sine'); };
+export const fareja = (d, pan) => { const v = .75 / (1 + d * .3); [0, .27, .56].forEach((t, i) => soproEm(900, 1550 + i * 120, .22, v, pan, t, 2)); soproEm(520, 260, .7, v * .6, pan, .95); };
+export const coracao = (v) => { nota(66, 42, .13, .1 + v * .4, 0, 'sine'); nota(58, 38, .12, .06 + v * .26, .2, 'sine'); };
+export const branco = () => { soproEm(700, 3200, 1, .6); nota(92, 36, .7, .6, 0, 'sine'); nota(1240, 880, 1.2, .05, 0, 'sine'); };
+export const folhagem = () => { soproEm(2400, 900, .5, .3); soproEm(1700, 600, .35, .22, 0, .12); };
+export const viu = () => { nota(110, 250, .4, .28, 0, 'sawtooth'); };
+export const pegou = () => { nota(72, 30, 1, .7, 0, 'sawtooth'); soproEm(300, 2000, .6, .5); };
+export const alarme = () => { nota(62, 40, 1.1, .7, 0, 'sine'); nota(93, 88, 1.6, .16, .1); };
+export const chegou = () => { nota(196, 294, .9, .16, 0, 'sine'); nota(147, 196, 1.4, .14, .1, 'sine'); };
+export const acorda = () => ac?.resume(), dorme = () => ac?.suspend();
+// puxa o ar: chiado que sobe, com a runa batendo junto. Solta: sopro de boca, com a terra rachando embaixo
+export const puxa = (dur) => { soproEm(500, 2100, dur * 1.15, .42, 0, 0, 1.4); soproEm(900, 3400, dur, .16, 0, dur * .1, 3); [0, .3, .55, .74, .88].forEach((t) => nota(84, 50, .1, .22 + t * .3, t * dur, 'sine')); };
+export const solta = () => { soproEm(2300, 420, 1.3, .7, 0, 0, .9); soproEm(260, 70, .9, .8); };
+export const raiz = (d) => { const v = .6 / (1 + d * .12); [0, .06, .13, .19, .27].forEach((t) => soproEm(1300 + Math.random() * 900, 500, .07, v, 0, t, 3)); nota(130, 60, .3, v * .5, .05); };

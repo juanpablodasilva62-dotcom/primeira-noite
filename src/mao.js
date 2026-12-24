@@ -1,0 +1,30 @@
+// A mão de Potaba e os materiais que ela, o remo e a prancha usam.
+import * as T from '../lib/three.js';
+const semNevoa = (m) => { m.fog = false; return m; };
+export function criarMateriais(tx) {
+  return {
+    pau: semNevoa(new T.MeshLambertMaterial({ map: tx.madeira, normalMap: tx.madeiraN })), corda: semNevoa(new T.MeshLambertMaterial({ map: tx.corda, normalMap: tx.cordaN })),
+    pele: semNevoa(new T.MeshStandardMaterial({ map: tx.pele, normalMap: tx.peleN, normalScale: new T.Vector2(.35, .35), roughness: .62 })), punho: assarMao(tx.mao),
+  };
+}
+// Mão de verdade (modelo livre da WebXR), fechada em volta de um cabo vertical que passa na origem.
+function assarMao(cena) {
+  let sk; cena.updateMatrixWorld(true); cena.traverse((o) => { if (o.isSkinnedMesh) sk = o; });
+  const b = {}; for (const x of sk.skeleton.bones) b[x.name] = { x, p: x.getWorldPosition(new T.Vector3()), q: x.getWorldQuaternion(new T.Quaternion()) };
+  const dobra = (nomes, ang) => { nomes = nomes.filter((n) => b[n]); ang.forEach((g, i) => { if (!g || !b[nomes[i]]) return; const o = b[nomes[i]], eixo = new T.Vector3(1, 0, 0).applyQuaternion(o.q), r = new T.Quaternion().setFromAxisAngle(eixo, -g * Math.PI / 180), c = o.p.clone(); for (const n of nomes.slice(i)) { b[n].p.sub(c).applyQuaternion(r).add(c); b[n].q.premultiply(r); } }); };
+  const dedo = (n) => ['metacarpal', 'phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'].map((k) => `${n}-${k}`);
+  dobra(dedo('index-finger'), [0, 66, 84, 50]); dobra(dedo('middle-finger'), [0, 70, 86, 52]); dobra(dedo('ring-finger'), [0, 72, 86, 52]); dobra(dedo('pinky-finger'), [0, 70, 84, 50]);
+  dobra(['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'], [14, 34, 42]);
+  for (const o of Object.values(b)) { const m = new T.Matrix4().compose(o.p, o.q, new T.Vector3(1, 1, 1)); o.x.matrixAutoUpdate = false; o.x.matrix.copy(o.x.parent.matrixWorld.clone().invert().multiply(m)); o.x.matrixWorld.copy(m); }
+  sk.skeleton.update(); const g = sk.geometry.clone(), p = g.attributes.position, v = new T.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); sk.applyBoneTransform(i, v); v.applyMatrix4(sk.matrixWorld); p.setXYZ(i, v.x, v.y, v.z); }
+  g.deleteAttribute('skinIndex'); g.deleteAttribute('skinWeight'); g.computeVertexNormals();
+  g.rotateX(Math.PI / 2); g.translate(-.004, .007, .047); return g;
+}
+export function fazMao(m, braco = 1) {
+  const g = new T.Group(), h = new T.Group(); h.add(new T.Mesh(m.punho, m.pele)); g.add(h);
+  const de = new T.Vector3(.035, -.004, .098), ate = new T.Vector3(.1, -.2, .5).multiplyScalar(braco), d = ate.clone().sub(de), len = d.length(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), d.clone().normalize());
+  const br = new T.LatheGeometry([[.046, -len], [.045, -.34], [.04, -.2], [.031, -.06], [.0285, 0], [.0265, .03]].map(([r, y]) => new T.Vector2(r, y)), 22); const a = new T.Mesh(br, m.pele); a.position.copy(de); a.quaternion.copy(q); a.scale.set(1.12, 1, .92); h.add(a);
+  for (let i = 0; i < 4; i++) { const t = new T.Mesh(new T.TorusGeometry(.031 + i * .0005, .0058, 8, 34), m.corda); t.position.copy(de).addScaledVector(d, (.03 + i * .0105) / len); t.quaternion.copy(q).multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, i % 2 * .12 - .06, 0))); t.scale.set(1.12, .95, 1); h.add(t); }
+  h.rotation.y = .5; return g;
+}

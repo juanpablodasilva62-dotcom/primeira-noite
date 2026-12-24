@@ -3,63 +3,71 @@
 <head>
 <meta charset="utf-8">
 <title>Primeira noite</title>
-<meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável de dez minutos. A pessoa sai da aldeia de dia, acha três peças na mata, monta uma lanterna e atravessa a primeira noite na estrada. Visual pintado, laranja do fogo contra o azul da noite. Suspense, exploração e montagem.">
+<meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável. De noite, a pessoa sai da aldeia, pega a folha do remédio na mata e volta fugindo de três caçadores de máscara de veado com lampião. Parar numa moita esconde: a folhagem fecha e sobra um vão pra espiar. Correr, pular e soprar, que prende os caçadores. Jogo de fugir e se esconder, em português.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<meta name="description" content="Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos.">
-<meta property="og:type" content="website"><meta property="og:title" content="Primeira noite"><meta property="og:description" content="Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos."><meta property="og:url" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/"><meta property="og:image" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="A avó piorou e o remédio acabou. Entra na mata de noite, pega a folha e volta pra casa sem ser pego. Teste jogável.">
+<meta property="og:type" content="website"><meta property="og:title" content="Primeira noite"><meta property="og:description" content="A avó piorou e o remédio acabou. Entra na mata de noite, pega a folha e volta pra casa sem ser pego. Teste jogável."><meta property="og:url" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/"><meta property="og:image" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Alegreya:wght@800&display=swap">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0b1030;color:#fff1d8;font:500 18px/1.4 'Alegreya Sans',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+:root{color-scheme:dark;--osso:#fff1d8;--breu:#f2a044}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#070b1c;color:var(--osso);font:500 18px/1.4 'Alegreya Sans',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
-button{font:700 19px 'Alegreya Sans',system-ui,sans-serif;color:#2a1206;background:#f2a044;border:0;border-radius:6px;min-height:48px;padding:8px 26px;cursor:pointer}
-button:hover{background:#ffbe6b}button:focus-visible{outline:3px solid #fff1d8;outline-offset:3px}
-kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:#fff1d8;color:#33170a;border-radius:4px;padding:1px 8px;display:inline-block;min-width:26px;text-align:center}
-#hud>*{position:fixed;pointer-events:none;text-shadow:0 1px 5px #0009}
-@media(max-width:600px){#arco{margin-top:56px}}#arco{top:10px;left:50%;width:210px;margin-left:-105px;filter:drop-shadow(0 1px 3px #0008)}
-#pecas{left:18px;bottom:16px;display:flex;gap:12px}#pecas svg{width:42px;height:42px;opacity:.3;filter:drop-shadow(0 1px 3px #000a);transition:opacity .4s,transform .4s}#pecas svg.tem{opacity:1;transform:scale(1.12)}
-#mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d8b0;transition:transform .12s,background .12s}#mira.rema{transform:scale(3);background:#f2a044}
-#acao{left:50%;top:57%;transform:translateX(-50%);white-space:nowrap;opacity:0}#acao.on{opacity:1}
-#fala{left:0;right:0;bottom:13%;margin:auto;max-width:680px;padding:0 20px;text-align:center;font-size:23px;line-height:1.25;opacity:0;transition:opacity .5s;text-wrap:balance}#fala.on{opacity:1}
-#rosto{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 60% 56%,#ffb46a00 32%,#ff8c3266 100%)}
-#preto{position:fixed;inset:0;background:#04050f;opacity:0;pointer-events:none;transition:opacity .9s}#preto.on{opacity:1}
-.tela{position:fixed;inset:0;display:none;overflow:auto;padding:24px}.tela.on{display:flex}
-#titulo{align-items:flex-end;background:linear-gradient(0deg,#070b24e6,#070b2440 55%,#070b2400)}
-#titulo>div{width:100%;max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-end;justify-content:space-between}
-h1{font:800 clamp(44px,8vw,84px)/.95 Alegreya,Georgia,serif;margin:0 0 8px;text-wrap:balance}p{margin:0 0 14px;max-width:34em}
-.teclas{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;align-items:center;font-size:17px;margin:0}.teclas dt{white-space:nowrap}.teclas dd{margin:0}
-#pausa,#fim{align-items:center;justify-content:center;text-align:center;background:#060a22cc}#fim{background:#060a22e8}#ganhos{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px 0 4px}#ganhos button{width:220px;padding:14px 16px;text-align:left}#ganhos b,#ganhos span{display:block}#ganhos span{font-weight:500;font-size:16px;line-height:1.3;margin-top:4px}[hidden]{display:none!important}#fim{align-items:safe center}#fim h1{font-size:clamp(34px,6vw,60px)}#fim p{margin-inline:auto;font-size:21px}#fim p:empty{display:none}
-#montar{align-items:flex-end;justify-content:center;pointer-events:none}#montar div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;pointer-events:auto}#montar button:disabled{opacity:.3}
-.claro{background:#0b103088;color:#fff1d8;border:2px solid #fff1d899}.claro:hover{background:#0b1030cc}.canto{position:fixed;right:14px;top:12px;font-size:15px;min-height:44px;padding:6px 14px;display:none}#hud:not([hidden])~.canto{display:block}
-#toque{display:none}.dedo #hud:not([hidden])~#toque{display:block}#toque button{position:fixed;right:18px;width:74px;height:74px;border-radius:50%;padding:0;font-size:16px;background:#fff1d833;color:#fff1d8;border:2px solid #fff1d899}
-#usar{bottom:26px}#correr{bottom:112px}#acender{bottom:26px;right:104px!important}#pular{bottom:112px;right:104px!important}#prancha{bottom:198px}#prancha.on{background:#f2a044b0!important}#correr.on{background:#f2a044b0!important}
-.dedo .so-tecla,body:not(.dedo) .so-dedo{display:none}
-@media(max-width:600px){#fala{bottom:30%;font-size:21px}}
-@media(max-height:480px){h1{font-size:40px}#fala{font-size:19px;bottom:22%}.teclas{font-size:15px;gap:3px 12px}p{margin-bottom:8px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+h1,h2{font:800 clamp(42px,8vw,80px)/.98 Alegreya,Georgia,serif;margin:0 0 10px;text-wrap:balance}h2{font-size:clamp(36px,6vw,60px)}
+p{margin:0 0 14px;max-width:34em}
+button{font:700 19px 'Alegreya Sans',system-ui,sans-serif;color:#2a1206;background:var(--breu);border:0;border-radius:6px;min-height:50px;padding:8px 26px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--osso);outline-offset:3px}button:disabled{opacity:.6}
+.claro{background:#0b1030a0;color:var(--osso);border:2px solid #fff1d899}
+kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);color:#33170a;border-radius:4px;padding:1px 8px;display:inline-block;min-width:26px;text-align:center}
+[hidden]{display:none!important}
+#medo,#clarao,#preto,#ar,#bafo{position:fixed;inset:0;pointer-events:none}
+#medo{background:radial-gradient(ellipse at 50% 50%,#0000 40%,#010308 100%);opacity:.3}
+#ar{opacity:0;background:radial-gradient(ellipse at 50% 52%,#0000 30%,#dcebff2e 47%,#0a1424e8 74%,#02050c 100%);will-change:transform,opacity}
+#bafo{opacity:0;background:radial-gradient(closest-side at 50% 58%,#eaf4ff00 0,#eaf4ffb0 38%,#eaf4ff40 62%,#eaf4ff00 100%);will-change:transform,opacity}
+#clarao{background:#eaf4ff;opacity:0}#preto{background:#02030a;opacity:0;transition:opacity .5s}#preto.on{opacity:1}
+.lado{position:fixed;width:34vmin;height:70vmin;margin:-35vmin -17vmin;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#ffb04ac0,#f2902a50 45%,#0000)}
+.lado.mau{background:radial-gradient(closest-side,#ff5a34d0,#e03a1c55 45%,#0000)}
+#hud>*{position:fixed;pointer-events:none}
+#mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d890}
+#meta{left:16px;top:14px;font-weight:700;font-size:19px;text-shadow:0 1px 6px #000c}
+#rumo{width:26px;height:26px;margin:-13px;left:0;top:0;filter:drop-shadow(0 1px 3px #000a)}
+#dica{left:50%;bottom:17%;translate:-50% 0;width:max-content;max-width:min(calc(100% - 32px),620px);text-align:center;font-weight:700;font-size:23px;line-height:1.25;text-shadow:0 1px 3px #000,0 0 14px #000;text-wrap:balance}
+#carga{left:50%;bottom:26px;translate:-50% 0;font-weight:700;font-size:17px;text-shadow:0 1px 5px #000}#carga.off{opacity:.55}
+#pau{width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid #fff1d850}#pau i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff1d8a0}
+#sopra{position:fixed;right:max(24px,3vw);bottom:34px;width:108px;height:108px;border-radius:50%;padding:0;background:#eef6ff;color:#12232b;font-size:20px;touch-action:none}#sopra:disabled{background:#33484acc;color:#b9c8c6;opacity:1}
+#mov button{position:fixed;width:74px;height:74px;border-radius:50%;padding:0;font-size:16px;background:#fff1d826;color:var(--osso);border:2px solid #fff1d899;touch-action:none}#correr{right:calc(max(24px,3vw) + 122px);bottom:34px}#pular{right:calc(max(24px,3vw) + 17px);bottom:156px}#correr.on{background:#f2a044b0!important}
+.canto{position:fixed;right:14px;top:12px;font-size:16px;min-height:44px;padding:6px 14px}
+.tela{position:fixed;inset:0;overflow:auto;display:flex;padding:28px max(28px,calc(50vw - 540px));align-items:flex-end;background:linear-gradient(0deg,#050819f2,#050819a0 45%,#05081900 85%)}
+.tela>div{width:100%;margin-top:auto;display:flex;flex-wrap:wrap;gap:20px 56px;align-items:flex-end;justify-content:space-between}
+.tela section{flex:1 1 320px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;margin:0;flex:0 1 380px}dt{white-space:nowrap}dd{margin:0}
+.dedo .tecla,body:not(.dedo) .toque{display:none!important}
+@media(max-width:600px){#dica{bottom:max(33%,244px);font-size:21px}#meta{font-size:17px}}
+@media(max-height:480px){h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:18px}dl{font-size:15px;gap:4px 12px}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Jogo em primeira pessoa"></canvas>
+<div id="medo"></div><div id="ar"></div><div id="bafo"></div><div id="clarao"></div>
+<div class="lado"></div><div class="lado"></div><div class="lado"></div>
 <div id="hud" hidden>
-  <svg id="arco" viewBox="0 0 210 62" aria-hidden="true"><path d="M15 50Q105-18 195 50" fill="none" stroke="#fff1d8" stroke-opacity=".5" stroke-width="2" stroke-dasharray=".5 7" stroke-linecap="round"/><path d="M6 52H204" stroke="#fff1d8" stroke-opacity=".8" stroke-width="2.5" stroke-linecap="round"/><g id="astro"><circle r="13" fill="#ffb648" opacity=".28"/><circle r="7" fill="#ffc25a"/></g></svg>
-  <div id="mira"></div><div id="acao"></div><div id="fala" aria-live="polite"></div>
-  <div id="pecas">
-    <svg id="p-mica" viewBox="0 0 42 42"><path d="M8 13l17-7 11 9-4 17-17 5-9-9z" fill="#f0a83c"/><path d="M8 13l13 5 15-3M21 18l-6 19M13 11l14 5 5 16" stroke="#7a3f0c" stroke-width="2" fill="none"/></svg>
-    <svg id="p-pavio" viewBox="0 0 42 42"><g fill="none" stroke="#f7e8c6" stroke-width="4.5"><ellipse cx="20" cy="27" rx="13" ry="7"/><ellipse cx="20" cy="20" rx="13" ry="7"/><path d="M31 16q7-5 4-12" stroke-linecap="round"/></g></svg>
-    <svg id="p-espelho" viewBox="0 0 42 42"><circle cx="21" cy="21" r="16" fill="#d9773a"/><circle cx="21" cy="21" r="11.5" fill="#ffc08a"/><path d="M14 24l9-10M19 28l9-10" stroke="#fff3df" stroke-width="2.5" stroke-linecap="round"/></svg>
-  </div>
+  <div id="mira"></div><div id="meta"></div>
+  <svg id="rumo" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L10 0L0 10L-10 0Z" fill="#f2a044" stroke="#2a1206" stroke-width="2"/></svg>
+  <div id="dica" role="status"></div>
+  <div id="carga" class="tecla" hidden><kbd>Clique</kbd> <span></span></div>
+  <div id="pau" hidden><i></i></div>
 </div>
-<button class="som claro canto" aria-pressed="false">Som: desligado</button>
-<div id="toque"><button id="correr">Correr</button><button id="pular">Pular</button><button id="prancha">Prancha</button><button id="acender">Acender</button><button id="usar">Usar</button></div>
-<div id="montar" class="tela"><div><button data-p="pavio"><span class="so-tecla">1 · </span>Pavio</button><button data-p="espelho"><span class="so-tecla">2 · </span>Espelho</button><button data-p="mica"><span class="so-tecla">3 · </span>Janela de mica</button></div></div>
-<div id="rosto"></div><div id="preto"></div>
-<div id="titulo" class="tela on"><div>
-  <div><h1>Primeira noite</h1><p id="resumo">Sai de dia, acha as três peças da lanterna e volta antes de escurecer. Teste jogável, de cinco a dez minutos. </p><button id="comecar" disabled>Preparando…</button> <button id="zerar" class="claro" hidden>Voltar pra noite 1</button> <button class="som claro" aria-pressed="false">Som: desligado</button></div>
-  <dl class="teclas so-tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr</dd><dt><kbd>Espaço</kbd></dt><dd>pular; na prancha, segura pra agachar; no carrinho, freio de mão</dd><dt>Dirigindo</dt><dd>vai pra onde você olha; Shift solta a vista</dd><dt><kbd>Q</kbd></dt><dd>sobe e desce da prancha</dd><dt><kbd>E</kbd></dt><dd>pegar, usar</dd><dt><kbd>M</kbd></dt><dd>liga e desliga o som</dd><dt><kbd>F</kbd></dt><dd>segurar: reacende a lanterna; com ela acesa, mostra o seu rosto</dd></dl>
-  <p class="so-dedo">Dedo na esquerda anda. Dedo na direita olha.</p>
+<button id="sopra" class="toque" hidden>Soprar</button>
+<div id="mov" class="toque" hidden><button id="correr">Correr</button><button id="pular">Pular</button></div>
+<button id="som" class="claro canto">Som ligado</button>
+<div id="preto"></div>
+<div class="tela" id="inicio"><div>
+  <section><h1>Primeira noite</h1><p id="resumo">A avó piorou e o remédio acabou. A folha nasce no fim da trilha, dentro da mata. Pega e volta pra casa.</p><button id="jogar" disabled>Carregando…</button></section>
+  <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr (eles ouvem)</dd><dt><kbd>Espaço</kbd></dt><dd>pular</dd><dt>Clique ou <kbd>E</kbd></dt><dd>soprar: prende quem tá perto</dd><dt>Parar na moita</dt><dd>sumir</dd></dl>
+  <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Soprar</dt><dd>prende quem tá perto</dd><dt>Soltar na moita</dt><dd>sumir</dd></dl>
 </div></div>
-<div id="pausa" class="tela"><div><h1>Parado</h1><p>O sol também parou.</p><button id="seguir">Continuar</button> <button class="som claro" aria-pressed="false">Som: desligado</button></div></div>
-<div id="fim" class="tela"><div><p id="fim-n"></p><h1 id="fim-t"></h1><p id="fim-p"></p><p id="fim-v"></p><p id="fim-g"></p><div id="ganhos"></div><button id="denovo">Próxima noite</button></div></div>
+<div class="tela" id="pausa" hidden><div><section><h2>Parado</h2><p>Eles também pararam.</p><button id="seguir">Continuar</button></section></div></div>
+<div class="tela" id="fim" hidden><div><section><h2>Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button></section></div></div>
 <script type="module" src="./src/jogo.js"></script>
 </body>
 </html>
