@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <title>Primeira noite</title>
 <meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável. De noite, a pessoa sai da aldeia, pega a folha do remédio na mata e volta fugindo de três caçadores de máscara de bicho com lampião. Parar numa moita esconde: a folhagem fecha e sobra um vão pra espiar. Correr, pular e soprar, que prende os caçadores. Jogo de fugir e se esconder, em português.">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="./manifest.json"><link rel="icon" href="./arte/icone-192.png"><link rel="apple-touch-icon" href="./arte/icone-192.png"><meta name="theme-color" content="#070b1c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Primeira noite"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="A avó piorou e o remédio acabou. Entra na mata de noite, pega a folha e volta pra casa sem ser pego. Teste jogável.">
 <meta property="og:type" content="website"><meta property="og:title" content="Primeira noite"><meta property="og:description" content="A avó piorou e o remédio acabou. Entra na mata de noite, pega a folha e volta pra casa sem ser pego. Teste jogável."><meta property="og:url" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/"><meta property="og:image" content="https://juanpablodasilva62-dotcom.github.io/primeira-noite/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Alegreya:wght@800&display=swap">
 <style>
-:root{color-scheme:dark;--osso:#fff1d8;--breu:#f2a044}
+:root{color-scheme:dark;--e:env(safe-area-inset-left,0px);--d:env(safe-area-inset-right,0px);--c:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--osso:#fff1d8;--breu:#f2a044}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#070b1c;color:var(--osso);font:500 18px/1.4 'Alegreya Sans',system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
@@ -29,22 +30,23 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 .lado.mau{background:radial-gradient(closest-side,#ff5a34d0,#e03a1c55 45%,#0000)}
 #hud>*{position:fixed;pointer-events:none}
 #mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d890}
-#meta{left:16px;top:14px;font-weight:700;font-size:19px;text-shadow:0 1px 6px #000c}
+#meta{left:calc(16px + var(--e));top:calc(14px + var(--c));font-weight:700;font-size:19px;text-shadow:0 1px 6px #000c}
 #rumo{width:26px;height:26px;margin:-13px;left:0;top:0;filter:drop-shadow(0 1px 3px #000a)}
 #dica{left:50%;bottom:17%;translate:-50% 0;width:max-content;max-width:min(calc(100% - 32px),620px);text-align:center;font-weight:700;font-size:23px;line-height:1.25;text-shadow:0 1px 3px #000,0 0 14px #000;text-wrap:balance}
 #dica b{color:var(--breu)}
-#carga{left:50%;bottom:26px;translate:-50% 0;font-weight:700;font-size:17px;text-shadow:0 1px 5px #000}#carga.off{opacity:.55}
+#carga{left:50%;bottom:calc(26px + var(--b));translate:-50% 0;font-weight:700;font-size:17px;text-shadow:0 1px 5px #000}#carga.off{opacity:.55}
 #pau{width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid #fff1d850}#pau i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff1d8a0}
-#sopra{position:fixed;right:max(24px,3vw);bottom:34px;width:108px;height:108px;border-radius:50%;padding:0;background:#eef6ff;color:#12232b;font-size:20px;touch-action:none}#sopra:disabled{background:#33484acc;color:#b9c8c6;opacity:1}
-#mov button{position:fixed;width:74px;height:74px;border-radius:50%;padding:0;font-size:16px;background:#fff1d826;color:var(--osso);border:2px solid #fff1d899;touch-action:none}#correr{right:calc(max(24px,3vw) + 122px);bottom:34px}#pular{right:calc(max(24px,3vw) + 17px);bottom:156px}#correr.on{background:#f2a044b0!important}
-.canto{position:fixed;right:14px;top:12px;font-size:16px;min-height:44px;padding:6px 14px}
-.tela{position:fixed;inset:0;overflow:auto;display:flex;padding:28px max(28px,calc(50vw - 540px));align-items:flex-end;background:linear-gradient(0deg,#050819f2,#050819a0 45%,#05081900 85%)}
+#sopra{position:fixed;right:calc(max(24px,3vw) + var(--d));bottom:calc(34px + var(--b));width:108px;height:108px;border-radius:50%;padding:0;background:#eef6ff;color:#12232b;font-size:20px;touch-action:none}#sopra:disabled{background:#33484acc;color:#b9c8c6;opacity:1}
+#mov button{position:fixed;width:74px;height:74px;border-radius:50%;padding:0;font-size:16px;background:#fff1d826;color:var(--osso);border:2px solid #fff1d899;touch-action:none}#correr{right:calc(max(24px,3vw) + 122px + var(--d));bottom:calc(34px + var(--b))}#pular{right:calc(max(24px,3vw) + 17px + var(--d));bottom:calc(156px + var(--b))}#correr.on{background:#f2a044b0!important}
+.cantos{position:fixed;right:calc(14px + var(--d));top:calc(12px + var(--c));display:flex;flex-direction:row-reverse;gap:10px;z-index:1}.canto{font-size:16px;min-height:44px;padding:6px 14px}
+.tela{position:fixed;inset:0;overflow:auto;display:flex;padding:28px calc(max(28px,calc(50vw - 540px)) + var(--d)) calc(28px + var(--b)) calc(max(28px,calc(50vw - 540px)) + var(--e));align-items:flex-end;background:linear-gradient(0deg,#050819f2,#050819a0 45%,#05081900 85%)}
 .tela>div{width:100%;margin-top:auto;display:flex;flex-wrap:wrap;gap:20px 56px;align-items:flex-end;justify-content:space-between}
 .tela section{flex:1 1 320px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;margin:0;flex:0 1 380px}dt{white-space:nowrap}dd{margin:0}
 .dedo .tecla,body:not(.dedo) .toque{display:none!important}
+@media(max-width:480px){.canto{font-size:15px;padding:6px 11px}#meta{max-width:calc(100% - 32px);top:calc(64px + var(--c))}}
 @media(max-width:600px){#dica{bottom:max(33%,244px);font-size:21px}#meta{font-size:17px}}
-@media(max-height:480px){h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:18px}dl{font-size:15px;gap:4px 12px}}
+@media(max-height:480px){.dedo #dica{max-width:max(240px,calc(100% - 460px))}h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:calc(18px + var(--b))}dl{font-size:15px;gap:4px 12px}}
 </style>
 </head>
 <body>
@@ -60,7 +62,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
 </div>
 <button id="sopra" class="toque" hidden>Soprar</button>
 <div id="mov" class="toque" hidden><button id="correr">Correr</button><button id="pular">Pular</button></div>
-<button id="som" class="claro canto">Som ligado</button>
+<div class="cantos"><button id="som" class="claro canto">Som ligado</button><button id="cheia" class="claro canto" hidden>Tela cheia</button></div>
 <div id="preto"></div>
 <div class="tela" id="inicio"><div>
   <section><h1>Primeira noite</h1><p id="resumo">O remédio da avó acabou. Pergunta pela folha na vila antes de escurecer.</p><button id="jogar" disabled>Carregando…</button></section>

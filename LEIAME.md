@@ -10,6 +10,8 @@ A versão anterior (três peças, lanterna, veado, coruja, vizinho da fita verme
 
 Precisa de um servidor (abrir o arquivo direto não funciona). No GitHub: Settings > Pages > Branch > Save. O link aparece ali.
 
+No celular ele abre em tela cheia ao tocar em Jogar. Pra pôr na tela do celular, abre o link do GitHub Pages no Chrome, menu (três pontinhos), "Adicionar à tela inicial". Nome, ícone e tela cheia vêm de `manifest.json`; o ícone tá em `arte/icone-512.png` e `arte/icone-192.png`.
+
 ## Teclas
 
 W A S D anda, mouse olha, Shift corre, Espaço pula, clique ou E fala e sopra, M liga e desliga o som, P pausa. No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular e Soprar.
