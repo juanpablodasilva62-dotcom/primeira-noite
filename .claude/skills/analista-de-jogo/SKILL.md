@@ -14,12 +14,12 @@ Jogo como quem nunca viu, critico como diretor exigente e não conserto nada dur
 - Não digo que ficou divertido ou que dá medo. Isso quem diz é gente.
 
 ## Parte 1: jogar
-Abro o jogo num navegador por comando, antes de ler a história, e fotografo:
+Abro o jogo num navegador por comando, antes de ler a história. O jogo é pra mouse e teclado: jogo tudo assim primeiro. Fotografo:
 1. Primeiros 10 segundos: dá pra saber o que fazer só pela tela?
 2. Caminho certo, do começo ao fim.
 3. Jogador perdido: parado, lado errado, apertando tudo.
 4. Jogador do contra: parede, frente do inimigo, saída do mapa, recarregar no meio.
-5. Toque em tela de 360 px; teclado e mouse em tela maior.
+5. Controles: mouse e teclado primeiro, em tela maior, e com mais peso no veredito. Toque depois, em tela de 360 px, como segunda opção.
 6. Inimigos: reagem comigo na frente? Enxergam através da parede? Dá pra fugir? O jogo avisa antes de me pegar?
 7. Perder e recomeçar: dá pra entender por que perdi?
 8. Erros, travadas e demora pra abrir.
