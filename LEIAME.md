@@ -93,6 +93,12 @@ As duas escolhas mudam as falas e a tela final, e mais nada por enquanto: o efei
 
 Pra ver só essa parte, põe `#remedio` no fim do link e recarrega. `#remedio-cinza` abre como se você tivesse soprado na fuga.
 
+## Andar sem travar
+
+- **Paredes e móveis:** quadro `PAREDE`, em `src/jogo.js`. Quem tá dentro da casa fica dentro, quem tá fora fica fora, e o vão da porta passa. Quem encosta do lado da porta escorrega pra ela.
+- **Marca laranja:** dentro de casa, ela aponta pra porta.
+- **Aparelho lento:** o relógio do jogo segue o de verdade. A qualidade desce sozinha até o aparelho dar conta. O quadro `NIVEIS` tem os oito degraus. A sombra é a parte mais cara, então cada degrau refaz a sombra com menos frequência.
+
 ## As vozes
 
 São provisórias, feitas por computador. Cada fala é um mp3 em `vozes/`, com o nome da cena e o número: `casa-1.mp3`, `ferreiro-2-1.mp3`.

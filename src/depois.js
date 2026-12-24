@@ -109,8 +109,6 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     } else { luz.position.copy(radio.position); luz.position.y += .5; luz.color.set(0xffb866); luz.distance = 5; luz.intensity = quartzo.emissiveIntensity * 2.2; }
   }
   function apaga() { j.aceso = 0; som.chiado(0); }
-  // dentro de casa, com a vó recém-curada, ninguém sai
-  function cerca() { if (!['radio', 'conta'].includes(j.fase)) return; const [a, b] = naCasa(P.x, P.z, LARC), d = Math.hypot(a, b), R = 4.6; let A = a, B = b; if (d > R) { A = a / d * R; B = b / d * R; } if (B < -3.1) B = -3.1; if (B < -1.3 && Math.abs(A) > 1.6) { if (-1.3 - B < Math.abs(A) - 1.6) B = -1.3; else A = 1.6 * Math.sign(A); } { const q = Math.hypot(A, B - .1); if (q < .95 && q > .01) { A = A / q * .95; B = .1 + (B - .1) / q * .95; } } for (const x of [-2.1, 2.1]) for (const z of [-1.9, 1.7]) { const q = Math.hypot(A - x, B - z); if (q < .5 && q > .01) { A = x + (A - x) / q * .5; B = z + (B - z) / q * .5; } } if (A !== a || B !== b) { const p = noChao(LARC, A, B); P.x = p.x; P.z = p.z; } }
 
   const olha = (de, ate, alvo) => { cam.de.copy(de); cam.ate.copy(ate); cam.alvo.copy(alvo); };
   function rondando() { const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, k = cacs[0]; k.o.position.set(LAR.x + ux * 13 - uz * 5, 0, LAR.z + uz * 13 + ux * 5); k.ang = Math.atan2(uz, -ux); Object.assign(k, { est: 'ronda', sus: 0, cabeca: 0 }); const a = V(LAR.x + ux * 4.2, 0, LAR.z + uz * 4.2); a.y = altura(LAR.x, LAR.z) + 1.7; const b = V(LAR.x + ux * 13, a.y - .5, LAR.z + uz * 13); olha(a, a.clone().addScaledVector(V(ux, 0, uz), .7), b); }
@@ -119,8 +117,8 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   function camera(c) { const T_ = j.cena === 1 ? TEMPO.rondando : TEMPO.cinza, u = lim(j.tf / T_, 0, 1); c.position.lerpVectors(cam.de, cam.ate, u); c.lookAt(cam.alvo); }
   const hora = () => ['manha', 'fim'].includes(j.fase) ? j.cena === 1 ? 1 : mix(.98, .84, lim(j.tf / TEMPO.cinza, 0, 1)) : 1.18;
   const mostraCaca = () => j.fase === 'manha' && j.cena === 1;
-  const META = { remedio: 'Ferve o remédio', radio: 'Chega perto do rádio', conta: 'Conta pra vó' };
+  const META = { remedio: 'Ferve o remédio', bebe: 'Fica com a vó', quieto: 'Fica com a vó', radio: 'Chega perto do rádio', conta: 'Conta pra vó' };
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
   function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado rondando a casa.' : ''].filter(Boolean).join(' '); }
-  return { chegar, zera, passo, cerca, camera, hora, mostraCaca, META, marca, resumo, RADIO, radio, fogo };
+  return { chegar, zera, passo, camera, hora, mostraCaca, META, marca, resumo, RADIO, radio, fogo };
 }

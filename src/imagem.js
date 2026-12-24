@@ -23,9 +23,12 @@ export function criarImagem(r) {
   }`, { a: { value: cheia.texture }, b: { value: m1[0].texture }, c: { value: m2[0].texture }, noite: { value: 0 }, ra: { value: m3.texture }, forca: { value: 0 }, rapido: { value: 0 }, tempo: { value: 0 } });
   const passa = (m, para) => { q.material = m; r.setRenderTarget(para); r.render(cena, cam); }, t = new T.Vector2(), olho = new T.Vector3(), alvo = new T.Vector3();
   return {
-    ligada: true,
+    ligada: true, so: false,
+    // aparelho no limite: sem brilho em volta da luz, mas pelo mesmo caminho, pra não recompilar nada no meio do jogo
+    simples(sim) { if (sim === this.so) return; this.so = sim; if (sim) this.limpa(); },
+    limpa() { for (const x of [m1[0], m2[0], m3]) { r.setRenderTarget(x); r.clear(); } r.setRenderTarget(null); },
     leve(sim) { if (this.boa === undefined) this.boa = cheia.samples; const n = sim ? 0 : this.boa; if (cheia.samples !== n) { cheia.samples = n; cheia.dispose(); } },
-    ajustar() { r.getDrawingBufferSize(t); const w = t.x, h = t.y; cheia.setSize(w, h); m3.setSize(w >> 2, h >> 2); for (const x of m1) x.setSize(w >> 2, h >> 2); for (const x of m2) x.setSize(w >> 4, h >> 4); },
+    ajustar() { r.getDrawingBufferSize(t); const w = t.x, h = t.y; cheia.setSize(w, h); m3.setSize(w >> 2, h >> 2); for (const x of m1) x.setSize(w >> 2, h >> 2); for (const x of m2) x.setSize(w >> 4, h >> 4); if (this.so) this.limpa(); },
     // confere se o aparelho aguenta esse acabamento; se não, cai pro desenho direto
     testar() {
       const gl = r.getContext(), px = new Uint8Array(4);
@@ -43,6 +46,7 @@ export function criarImagem(r) {
       if (!this.ligada) { r.setRenderTarget(null); r.render(cenaJogo, camJogo); return; }
       r.setRenderTarget(cheia); r.render(cenaJogo, camJogo);
       const sm = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
+      if (this.so) { fim.uniforms.forca.value = 0; fim.uniforms.rapido.value = rapido; fim.uniforms.noite.value = noite; passa(fim, null); r.shadowMap.autoUpdate = sm; return; }
       claro.uniforms.a.value = cheia.texture; claro.uniforms.p.value.set(1 / cheia.width, 1 / cheia.height); passa(claro, m1[0]);
       const bl = (de, para, x, y) => { borra.uniforms.a.value = de.texture; borra.uniforms.p.value.set(x / de.width, y / de.height); passa(borra, para); };
       bl(m1[0], m1[1], 1, 0); bl(m1[1], m1[0], 0, 1); bl(m1[0], m2[1], 2, 0); bl(m2[1], m2[0], 0, 1); bl(m2[0], m2[1], 1.6, 0); bl(m2[1], m2[0], 0, 1.6);

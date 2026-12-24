@@ -75,7 +75,7 @@ export function florHeliconia() { const gs = []; for (let k = 0; k < 2; k++) { c
 
 // troca a versão de perto pela de longe conforme você anda
 export function criarTroca(cena) {
-  const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), cor = new T.Color(), itens = [], ult = V(1e9, 0, 0); let raio = 1;
+  const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), cor = new T.Color(), itens = [], ult = V(1e9, 0, 0); let raio = 1, fundo = 150;
   return {
     itens,
     por(lista, planta, mats, tons, dist, um) {
@@ -83,10 +83,10 @@ export function criarTroca(cena) {
       const faz = (gs) => gs.map((g, i) => { const o = new T.InstancedMesh(g, mats[i], lista.length); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.setColorAt(0, cor.set(0xffffff)); if (mats[i].userData.vazada) o.customDepthMaterial = mats[i].userData.vazada; cena.add(o); return o; });
       itens.push({ lista, perto: faz(planta.perto), longe: faz(planta.longe), dist });
     },
-    alcance(k) { raio = k; ult.x = 1e9; },
+    alcance(k, f = 150) { raio = k; fundo = f; ult.x = 1e9; },
     atualiza(p) {
       if (Math.hypot(p.x - ult.x, p.z - ult.z) < 2.5) return false; ult.copy(p);
-      for (const t of itens) { let a = 0, b = 0; for (const q of t.lista) { const d = Math.hypot(q.x - p.x, q.z - p.z), k = d < t.dist * raio * (q.dentro ? 1.12 : 1); q.dentro = k; const g = k ? t.perto : t.longe, i = k ? a++ : b++; if (d > 150) { k ? a-- : b--; continue; } g[0].setMatrixAt(i, q.m); g[1].setMatrixAt(i, q.m); g[1].setColorAt(i, q.c); g[0].setColorAt(i, cor.setRGB(1, 1, 1)); }
+      for (const t of itens) { let a = 0, b = 0; for (const q of t.lista) { const d = Math.hypot(q.x - p.x, q.z - p.z), k = d < t.dist * raio * (q.dentro ? 1.12 : 1); q.dentro = k; const g = k ? t.perto : t.longe, i = k ? a++ : b++; if (d > fundo) { k ? a-- : b--; continue; } g[0].setMatrixAt(i, q.m); g[1].setMatrixAt(i, q.m); g[1].setColorAt(i, q.c); g[0].setColorAt(i, cor.setRGB(1, 1, 1)); }
         for (const [g, n] of [[t.perto, a], [t.longe, b]]) for (const o of g) { o.count = n; o.visible = n > 0; o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; } }
       return true;
     },
