@@ -91,3 +91,21 @@ export const martelo = (d) => { const v = .3 / (1 + d * .16); nota(1850, 1790, .
 // respiração da avó: puxa chiando e solta
 export const folego = (v) => { soproEm(620, 980, .75, .07 * v, 0, 0, 3); soproEm(820, 360, .95, .06 * v, 0, .85, 2); };
 export const engasgo = () => { [0, .22, .4].forEach((t) => soproEm(700, 1250, .14, .16, 0, t, 3)); soproEm(500, 220, .5, .08, 0, .6, 2); };
+// ---------- vozes ----------
+export const decodifica = (dados) => ac ? new Promise((ok, erro) => { const p = ac.decodeAudioData(dados, ok, erro); p?.catch?.(() => {}); }) : Promise.reject();
+export function tocaVoz(buffer, { radio, volume = 1 }) {
+  if (!ac) return null; const s = no('BufferSource'), v = no('Gain', { gain: volume }), p = ac.createStereoPanner ? no('StereoPanner', { pan: 0 }) : no('Gain'); s.buffer = buffer;
+  // pelo rádio, a voz sai fina e um pouco rasgada
+  if (radio) { const w = no('WaveShaper'), c = new Float32Array(257); for (let i = 0; i < 257; i++) c[i] = Math.tanh((i / 128 - 1) * 2.6); w.curve = c; liga(s, no('BiquadFilter', { type: 'highpass', frequency: 420, Q: .8 }), w, no('BiquadFilter', { type: 'lowpass', frequency: 2700, Q: .8 }), no('Gain', { gain: .5 }), v, p, mestre); } else liga(s, v, p, mestre);
+  s.start(); return { para() { try { v.gain.setTargetAtTime(0, ac.currentTime, .03); s.stop(ac.currentTime + .15); } catch {} }, lugar(k, l) { v.gain.setTargetAtTime(volume * k, ac.currentTime, .08); if (p.pan) p.pan.setTargetAtTime(l, ac.currentTime, .08); } };
+}
+// ---------- de volta em casa ----------
+let chia = null;
+export function chiado(v) { if (!ac) return; if (!chia) { chia = no('Gain', { gain: 0 }); const s = no('BufferSource', { loop: true }), lf = no('Oscillator', { frequency: 3.1 }), lg = no('Gain', { gain: 350 }), f = no('BiquadFilter', { type: 'bandpass', frequency: 1900, Q: 1.1 }); s.buffer = ruido; liga(lf, lg); lg.connect(f.frequency); lf.start(); liga(s, f, chia, mestre); s.start(); } chia.gain.setTargetAtTime(v, ac.currentTime, .12); }
+export const assopra = () => { soproEm(520, 760, .5, .26, 0, 0, .8); soproEm(1900, 1300, .45, .08); };
+export const chama = () => { soproEm(300, 1500, .5, .4); };
+export const borbulha = (v) => { nota(170 + Math.random() * 130, 330 + Math.random() * 160, .07, .05 * v, 0, 'sine'); };
+export const gole = () => { [0, .55, 1.15].forEach((t) => { nota(210, 120, .12, .13, t, 'sine'); soproEm(700, 300, .1, .06, 0, t); }); };
+export const alivio = () => { soproEm(520, 900, 1.1, .1, 0, 0, 2.4); soproEm(900, 260, 1.9, .13, 0, 1.15, 1.6); };
+export const estalo = () => { soproEm(2600, 900, .04, .4, 0, 0, 2); nota(320, 200, .05, .16); };
+export const aperto = () => { nota(98, 96, 2.4, .16, 0, 'sine'); nota(65, 64, 2.8, .2, .1, 'sine'); };

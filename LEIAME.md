@@ -2,7 +2,7 @@
 
 Jogo em primeira pessoa. A avó piorou e o remédio acabou: Potaba entra na mata de noite, pega a folha e volta pra casa sem ser pego. O nome é provisório.
 
-A noite tá sendo montada um passo por vez neste ramo (`primeira-noite-historia`). Pronto: a casa, a vila de tarde, a saída e a fuga. Falta: o remédio, a bronca e o rádio.
+A noite tá sendo montada um passo por vez neste ramo (`primeira-noite-historia`). Pronto, do começo ao fim: a casa, a vila de tarde, a saída, a fuga, o remédio, a bronca, o rádio, a conversa e o amanhecer. As noites seguintes ainda não têm cena escrita.
 
 A versão anterior (três peças, lanterna, veado, coruja, vizinho da fita vermelha e melhorias) tá inteira no ramo `versao-lanterna`. O vizinho volta numa noite futura: o código dele tá lá, em `src/jogo.js` (funções `porVizinho` e `levar`), `src/figuras.js` e `src/mundo.js` (`mundo.vizinho`).
 
@@ -14,13 +14,17 @@ No celular ele abre em tela cheia ao tocar em Jogar. Pra pôr na tela do celular
 
 ## Teclas
 
-W A S D anda, mouse olha, Shift corre, Espaço pula, clique ou E fala e sopra, M liga e desliga o som, P pausa. No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular e Soprar.
+W A S D anda, mouse olha, Shift corre, Espaço pula, clique ou E fala e sopra (na brasa, segura), 1 e 2 escolhem, M liga e desliga o som, P pausa. No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular e Soprar.
 
 ## Onde fica cada coisa
 
 | Arquivo | O que tem |
 | --- | --- |
 | `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números que mudam a sensação |
+| `src/falas.js` | Todas as falas do jogo |
+| `src/voz.js` | Toca a voz de cada fala; o quadro `FALA` tem volume, distância e pausa |
+| `vozes/` | Um mp3 por fala, e `lista.json`, que diz qual arquivo é de qual fala |
+| `src/depois.js` | De volta em casa: remédio, bronca, rádio, conversa e amanhecer |
 | `src/gente.js` | Vó Randu, Ferreiro, Acauã e Menina-quati: figuras provisórias |
 | `src/cacador.js` | O corpo do caçador: o modelo 3D, os movimentos e o boneco antigo de reserva (o jeito dele pensar fica em `pensa`, em `src/jogo.js`) |
 | `arte/cacador-vigilia-andando.glb` | O modelo 3D do caçador, com os seis movimentos |
@@ -45,6 +49,7 @@ Ficam em `arte/`. Pra trocar uma, salve a imagem nova com o mesmo nome (ela prec
 | Folhas, grão da terra e grama | projeto EZ-Tree, de Daniel Greenheck | MIT, precisa manter o crédito |
 | Mão | WebXR Input Profiles | MIT, precisa manter o crédito |
 | Caçador (`cacador-vigilia-andando.glb`) | o nome do material dentro do arquivo indica Tripo | conferir o plano da conta que gerou |
+| Vozes (`vozes/`) | geradas com Piper, vozes `cadu` e `faber`, português do Brasil | CC0, uso livre |
 | Palha, madeira, trançado, parede, cerâmica, pedra, rede | geradas pra este jogo | do projeto |
 
 As licenças completas estão em `arte/LICENCAS.txt`.
@@ -55,7 +60,7 @@ Dá vontade de jogar de novo?
 
 ## A casa e a vila
 
-As falas ficam no quadro `FALAS`, em `src/jogo.js`. A avó manda perguntar na vila, só o Ferreiro é obrigatório, e a noite cai quando Potaba volta pra casa. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
+As falas ficam em `src/falas.js`. A avó manda perguntar na vila, só o Ferreiro é obrigatório, e a noite cai quando Potaba volta pra casa. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
 
 ## A fuga
 
@@ -73,6 +78,28 @@ Com a cabeça virada, a visão, o facho e a luz viram junto. Se ele te vê ali, 
 **O corpo.** Os números ficam no quadro `CORPO`, em `src/cacador.js`: tamanho, brilho no escuro, tempo de troca entre movimentos e a velocidade em que o pé não patina. Se mudar o tamanho, muda essa velocidade na mesma proporção.
 
 **Trocar o modelo.** Salve com o mesmo nome. Ele precisa olhar pro +X, ter altura 1, o osso `R_Hand` (segura o lampião) e os movimentos `andar`, `correr`, `encarar`, `farejar`, `travar-esquerda` e `travar-direita`. Se faltar algo ou o arquivo não carregar, o jogo usa o boneco antigo e segue.
+
+## De volta em casa
+
+Tudo em `src/depois.js`. Aqui ninguém perde.
+
+1. **O remédio.** Segura pra soprar a brasa, solta antes da chama subir. O calor precisa ficar na faixa laranja até a água ferver. Os números ficam no quadro `BRASA`. Antes, uma escolha: usar a folha inteira ou guardar um pedaço.
+2. **A bronca.** Ela bebe, melhora e briga.
+3. **O rádio.** A casa escurece, o rádio acende sozinho e fala quando você chega perto. Escolha: responder ou desligar. Na legenda ele é só "Voz".
+4. **A conversa.** A primeira pergunta da avó muda com a escolha do rádio. Quem soprou na fuga conta que fez de novo.
+5. **O amanhecer.** Quem soprou na fuga vê um mascarado rondando a aldeia. A última imagem é sempre o chão sem cor.
+
+As duas escolhas mudam as falas e a tela final, e mais nada por enquanto: o efeito delas é pra noite seguinte.
+
+Pra ver só essa parte, põe `#remedio` no fim do link e recarrega. `#remedio-cinza` abre como se você tivesse soprado na fuga.
+
+## As vozes
+
+São provisórias, feitas por computador. Cada fala é um mp3 em `vozes/`, com o nome da cena e o número: `casa-1.mp3`, `ferreiro-2-1.mp3`.
+
+- **Trocar por voz de gente:** salva o mp3 novo com o mesmo nome.
+- **Mudar um texto:** a voz antiga daquela fala para de tocar sozinha e fica só a legenda. Pra gravar de novo, roda `ferramentas/gravar_vozes.py` (as instruções estão no começo dele). O quadro `ELENCO`, ali, tem a voz, a velocidade e o tom de cada personagem.
+- **Sem voz:** se um arquivo não carregar, o jogo segue com a legenda.
 
 ## Carrinho e prancha
 

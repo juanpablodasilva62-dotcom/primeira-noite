@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Primeira noite</title>
-<meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável. De noite, a pessoa sai da aldeia, pega a folha do remédio na mata e volta fugindo de três caçadores de máscara de bicho com lampião. Parar numa moita esconde: a folhagem fecha e sobra um vão pra espiar. Correr, pular e soprar, que prende os caçadores. Jogo de fugir e se esconder, em português.">
+<meta name="claude:search" content="Jogo 3D em primeira pessoa, teste jogável. De noite, a pessoa sai da aldeia, pega a folha do remédio na mata volta fugindo de três caçadores de máscara de bicho com lampião, ferve o remédio e ouve um rádio que acende sozinho. Tem vozes. Parar numa moita esconde: a folhagem fecha e sobra um vão pra espiar. Correr, pular e soprar, que prende os caçadores. Jogo de fugir e se esconder, em português.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./arte/icone-192.png"><link rel="apple-touch-icon" href="./arte/icone-192.png"><meta name="theme-color" content="#070b1c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Primeira noite"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="A avó piorou e o remédio acabou. Entra na mata de noite, pega a folha e volta pra casa sem ser pego. Teste jogável.">
@@ -38,15 +38,19 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 #pau{width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid #fff1d850}#pau i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#fff1d8a0}
 #sopra{position:fixed;right:calc(max(24px,3vw) + var(--d));bottom:calc(34px + var(--b));width:108px;height:108px;border-radius:50%;padding:0;background:#eef6ff;color:#12232b;font-size:20px;touch-action:none}#sopra:disabled{background:#33484acc;color:#b9c8c6;opacity:1}
 #mov button{position:fixed;width:74px;height:74px;border-radius:50%;padding:0;font-size:16px;background:#fff1d826;color:var(--osso);border:2px solid #fff1d899;touch-action:none}#correr{right:calc(max(24px,3vw) + 122px + var(--d));bottom:calc(34px + var(--b))}#pular{right:calc(max(24px,3vw) + 17px + var(--d));bottom:calc(156px + var(--b))}#correr.on{background:#f2a044b0!important}
-.cantos{position:fixed;right:calc(14px + var(--d));top:calc(12px + var(--c));display:flex;flex-direction:row-reverse;gap:10px;z-index:1}.canto{font-size:16px;min-height:44px;padding:6px 14px}
+#fogo{left:50%;top:calc(58px + var(--c));translate:-50% 0;width:min(300px,56vw);text-align:center;font-weight:700;font-size:16px;text-shadow:0 1px 4px #000}
+.barra{position:relative;height:18px;border-radius:9px;background:#0b1030b0;border:2px solid #fff1d899;overflow:hidden}.barra.fina{height:10px;margin-top:8px}.barra i{position:absolute;top:0;bottom:0}
+#faixa{background:#f2a04470}#fogo.boa #faixa{background:#f2a044}#calor{width:6px;margin-left:-3px;background:var(--osso)}#agua{left:0;width:0;background:#9fc6dc}
+#escolha{position:fixed;left:50%;bottom:calc(8% + var(--b));translate:-50% 0;width:min(620px,calc(100% - 32px));display:flex;gap:14px;justify-content:center;z-index:1}#escolha button{flex:1 1 0;max-width:290px;min-height:64px;padding:10px 16px}#escolha small{display:block;font-weight:500;font-size:16px;line-height:1.2}
+.escolhe #dica{bottom:calc(8% + 116px + var(--b))}.cantos{position:fixed;right:calc(14px + var(--d));top:calc(12px + var(--c));display:flex;flex-direction:row-reverse;gap:10px;z-index:1}.canto{font-size:16px;min-height:44px;padding:6px 14px}
 .tela{position:fixed;inset:0;overflow:auto;display:flex;padding:28px calc(max(28px,calc(50vw - 540px)) + var(--d)) calc(28px + var(--b)) calc(max(28px,calc(50vw - 540px)) + var(--e));align-items:flex-end;background:linear-gradient(0deg,#050819f2,#050819a0 45%,#05081900 85%)}
 .tela>div{width:100%;margin-top:auto;display:flex;flex-wrap:wrap;gap:20px 56px;align-items:flex-end;justify-content:space-between}
 .tela section{flex:1 1 320px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;margin:0;flex:0 1 380px}dt{white-space:nowrap}dd{margin:0}
 .dedo .tecla,body:not(.dedo) .toque{display:none!important}
-@media(max-width:480px){.canto{font-size:15px;padding:6px 11px}#meta{max-width:calc(100% - 32px);top:calc(64px + var(--c))}}
+@media(max-width:480px){#fogo{top:calc(100px + var(--c))}.canto{font-size:15px;padding:6px 11px}#meta{max-width:calc(100% - 32px);top:calc(64px + var(--c))}}
 @media(max-width:600px){#dica{bottom:max(33%,244px);font-size:21px}#meta{font-size:17px}}
-@media(max-height:480px){.dedo #dica{max-width:max(240px,calc(100% - 460px))}h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:calc(18px + var(--b))}dl{font-size:15px;gap:4px 12px}}
+@media(max-height:480px){.escolhe #dica{bottom:calc(8% + 80px + var(--b))!important}.dedo #dica{max-width:max(240px,calc(100% - 460px))}h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:calc(18px + var(--b))}dl{font-size:15px;gap:4px 12px}}
 </style>
 </head>
 <body>
@@ -58,9 +62,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
   <svg id="rumo" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L10 0L0 10L-10 0Z" fill="#f2a044" stroke="#2a1206" stroke-width="2"/></svg>
   <div id="dica" role="status"></div>
   <div id="carga" class="tecla" hidden><kbd>Clique</kbd> <span></span></div>
+  <div id="fogo" hidden><div class="barra"><i id="faixa"></i><i id="calor"></i></div><div class="barra fina"><i id="agua"></i></div><span>água</span></div>
   <div id="pau" hidden><i></i></div>
 </div>
 <button id="sopra" class="toque" hidden>Soprar</button>
+<div id="escolha" hidden></div>
 <div id="mov" class="toque" hidden><button id="correr">Correr</button><button id="pular">Pular</button></div>
 <div class="cantos"><button id="som" class="claro canto">Som ligado</button><button id="cheia" class="claro canto" hidden>Tela cheia</button></div>
 <div id="preto"></div>
@@ -70,7 +76,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
   <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Botão branco</dt><dd>falar, soprar</dd><dt>Soltar na moita</dt><dd>sumir</dd></dl>
 </div></div>
 <div class="tela" id="pausa" hidden><div><section><h2>Parado</h2><p>Eles também pararam.</p><button id="seguir">Continuar</button></section></div></div>
-<div class="tela" id="fim" hidden><div><section><h2>Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button> <button id="sofuga" class="claro">Só a fuga</button></section></div></div>
+<div class="tela" id="fim" hidden><div><section><h2 id="ft">Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button> <button id="sofuga" class="claro">Só a fuga</button></section></div></div>
 <script type="module" src="./src/jogo.js"></script>
 </body>
 </html>

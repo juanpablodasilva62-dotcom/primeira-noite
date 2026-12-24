@@ -143,7 +143,7 @@ export function criarMundo(cena, tx) {
     poe(gPote, mat.cer, f, .12, .67, .02).scale.setScalar(.45); poe(new T.SphereGeometry(.17, 14, 8, 0, 6.3, 1.57, 1.57), mat.barro, f, -.25, .84, .2);
     for (const [a, r] of [[.4, 1.15], [2.2, 1.15], [4, 1.15]]) poe(new T.CylinderGeometry(.24, .28, .26, 14), mCesto, f, Math.cos(a) * r, .36, .1 + Math.sin(a) * r);
     // prateleira no fundo
-    for (const y of [.75, 1.35, 1.95]) { const p = poe(new T.BoxGeometry(2.9, .07, .42), mat.madeira, f, 0, y, -4.05); p.castShadow = false; for (let i = 0; i < 6; i++) { const x = -1.2 + i * .48, q = (i * 7 + k * 3 + y * 20 | 0) % 4; if (q === 0) poe(gPote, mat.cer, f, x, y + .035, -4.05).scale.setScalar(.5); else if (q === 1) poe(gPote, mat.barro, f, x, y + .035, -4.05).scale.setScalar(.62); else if (q === 2) poe(new T.CylinderGeometry(.17, .13, .24, 12), mCesto, f, x, y + .16, -4.05); } }
+    for (const y of [.75, 1.35, 1.95]) { const p = poe(new T.BoxGeometry(2.9, .07, .42), mat.madeira, f, 0, y, -4.05); p.castShadow = false; for (let i = 0; i < 6; i++) { if (k === 5 && y === 1.35 && (i === 2 || i === 3)) continue; /* lugar do rádio */ const x = -1.2 + i * .48, q = (i * 7 + k * 3 + y * 20 | 0) % 4; if (q === 0) poe(gPote, mat.cer, f, x, y + .035, -4.05).scale.setScalar(.5); else if (q === 1) poe(gPote, mat.barro, f, x, y + .035, -4.05).scale.setScalar(.62); else if (q === 2) poe(new T.CylinderGeometry(.17, .13, .24, 12), mCesto, f, x, y + .16, -4.05); } }
     for (const x of [-1.42, 1.42]) poe(new T.BoxGeometry(.08, 2, .4), mat.madeira, f, x, 1.2, -4.05);
     for (const [x, z, e] of [[-3.3, 2.4, 1.15], [-3.75, 1.75, .8], [3.5, 2.2, 1]]) poe(gPote, e < 1 ? mat.barro : mat.cer, f, x, .22, z).scale.setScalar(e);
     poe(new T.CylinderGeometry(.012, .012, 1.9, 5), mat.madeira, f, 0, 4.1, .1); poe(new T.CylinderGeometry(.24, .17, .42, 14), mi, f, 0, 2.95, .1).castShadow = false; poe(new T.ConeGeometry(.34, .22, 14), mat.cer, f, 0, 3.27, .1); poe(new T.TorusGeometry(.2, .02, 6, 24), mat.ouro, f, 0, 2.74, .1).rotation.x = Math.PI / 2;
@@ -331,7 +331,7 @@ export function criarMundo(cena, tx) {
     [1.18, 0x060c2a, 0x1b2c5e, 0x7a2c18, 0x7f9fe8, .6, 0x4a60ac, .95, .0185]];
   const ca = new T.Color(), cb = new T.Color(), mix = (a, b, f, alvo) => alvo.copy(ca.set(a)).lerp(cb.set(b), f);
   const luzCasa = new T.PointLight(0xffab5c, 0, 9, 1.3); cena.add(luzCasa);
-  let tique = 0;
+  let tique = 0, pen = 0; // pen: quanto as casas estão apagadas por dentro, de 0 a 1
   function luz(h, p) {
     h = Math.min(1.18, h); let i = 0; while (i < fases.length - 2 && h > fases[i + 1][0]) i++;
     const a = fases[i], b = fases[i + 1], f = (h - a[0]) / (b[0] - a[0]), n = (q) => a[q] + (b[q] - a[q]) * f;
@@ -340,12 +340,12 @@ export function criarMundo(cena, tx) {
     for (const [m, c, q] of serras) { m.position.set(p.x, 0, p.z); m.material.color.copy(c).multiplyScalar(1 - .86 * Math.min(1, h * .95)).lerp(cena.fog.color, q); }
     troca.atualiza(p); const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2, 0, -1).normalize(); for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
     ceu.sol.value.set(dir.x * Math.cos(el), Math.sin(el), dir.z * Math.cos(el));
-    { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)); }
+    { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)) * (1 - pen * .82); }
     const d = (h > 1.02 ? V(.4, .8, .35) : V(dir.x, Math.max(.16, Math.sin(el)), dir.z)).normalize();
     // a sombra anda de ponto em ponto do mapa, pra não tremer quando você anda
     const rx = V(0, 1, 0).cross(d).normalize(), ry = d.clone().cross(rx), pt = 84 / sol.shadow.mapSize.x;
     const al = rx.clone().multiplyScalar(Math.round(p.dot(rx) / pt) * pt).addScaledVector(ry, Math.round(p.dot(ry) / pt) * pt).addScaledVector(d, p.dot(d));
-    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h); mat.mica.color.setScalar(.75 + 1.9 * a); mDentro.emissiveIntensity = .05 + .3 * a; for (const m of halos) m.opacity = .3 * a; }
+    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h); mat.mica.color.setScalar((.75 + 1.9 * a) * (1 - pen * .88)); mDentro.emissiveIntensity = (.05 + .3 * a) * (1 - pen * .85); for (const m of halos) m.opacity = .3 * a; }
     if (tique++ % 3 === 0) sol.shadow.needsUpdate = true;
     return noite;
   }
@@ -357,5 +357,5 @@ export function criarMundo(cena, tx) {
   }
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { ramo, tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
+  return { ramo, tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, penumbra: (v) => { pen = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
 }
