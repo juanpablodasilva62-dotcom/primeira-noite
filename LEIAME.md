@@ -43,7 +43,7 @@ Mouse e teclado primeiro. Cada tecla aparece na tela na hora em que serve.
 
 Ctrl não é usado em nada. O botão direito não abre o menu do navegador e a rodinha não rola a página.
 
-No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (vira a ferramenta da vez), Bater, Trocar e Usar. A luta foi feita pra mouse e teclado; no toque ela existe mas não foi testada em aparelho.
+No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (vira a ferramenta da vez), Bater, Trocar e Usar. A luta foi feita pra mouse e teclado; no toque ela existe e os botões foram testados num tablet imitado pelo navegador, mas não em aparelho de verdade.
 
 ## Onde fica cada coisa
 
@@ -180,7 +180,7 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 **Não testado:**
 
 - Em tablet ou celular de verdade. O peso foi medido num computador sem placa de vídeo (números no `DECISOES.md`), não num Android.
-- A luta no toque, com dedo. Os botões existem; ninguém jogou neles.
+- A luta no toque, com dedo. Os botões foram testados num tablet imitado pelo navegador; ninguém jogou neles num aparelho.
 - Com gente jogando. O robô sabe onde a marca tá e desvia na hora certa; a dificuldade pra uma pessoa não foi medida. Os números do quadro `LUTA` são um primeiro palpite.
 - O som, de ouvido. Os sons novos tocam sem erro, mas ninguém escutou se ficaram bons.
 

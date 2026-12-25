@@ -1,6 +1,6 @@
 # Decisões
 
-**Etapa agora: 4 de 5** — luta, três mascarados, o Acendedor, mica, pinhão, pouso e nome novo no jogo; acabamento e entrega.
+**Etapa agora: 5 de 5** — tudo no jogo e na `main`; só teste e conserto.
 
 Tudo aqui que fala do mundo (quem é quem, o que cada coisa quer dizer) é **ideia da IA, sem o sim do Juan**. Onde for regra de jogo, tá dito como regra.
 
@@ -54,7 +54,7 @@ Tudo aqui que fala do mundo (quem é quem, o que cada coisa quer dizer) é **ide
   - Sopro: o que já existia, agora no botão direito.
   - **Mica**: uma lasca da pedra onde a folha nasce. No aviso do golpe, de frente, devolve a luz do lampião e cega o mascarado por uns segundos.
   - **Pinhão**: catado no pouso. Jogado longe, faz barulho e os mascarados vão ver.
-- **O pouso**: brasa que alguém deixou, pote d'água e pinhão. "Lampião de fora não fica aceso ali": mascarado comum não entra nem enxerga quem tá dentro. Quem acendeu a brasa, eu não disse.
+- **O pouso**: uma clareira com brasa que alguém deixou, pote d'água e pinhão. Pra clareira existir eu só escondi o mato rasteiro daquele pedaço (capim e samambaia); árvore, relevo e caminho do mapa não mudaram. "Lampião de fora não fica aceso ali": mascarado comum não entra nem enxerga quem tá dentro. Quem acendeu a brasa, eu não disse.
 - **Nomes**: Trançado, Batedor, Lança-breu e Acendedor são nomes de ofício em português, do jeito que a vila falaria. Não inventei palavra de língua nenhuma pra eles.
 - O que a skill manda nunca revelar continua sem aparecer em texto, imagem ou fala.
 
@@ -63,7 +63,7 @@ Tudo aqui que fala do mundo (quem é quem, o que cada coisa quer dizer) é **ide
 - Mouse: botão esquerdo bate (na casa e na vila, continua falando), botão direito usa a ferramenta da vez (sopro, mica ou pinhão), rodinha troca. O menu do botão direito tá bloqueado e a rodinha não rola a página (testado com evento de mouse de verdade).
 - Teclado: WASD e setas, Shift, Espaço, E. **Ctrl não é usado em nada.**
 - Cada tecla aparece quando serve: a tela inicial só mostra andar, olhar e falar. Correr e pular aparecem ao sair de casa; o botão direito, na folha; o bordão, quando eles começam a caçar; o desvio, no primeiro aviso de golpe; o E da moringa, na primeira pancada; a rodinha, no primeiro aviso com a mica no bolso; o pinhão, no pouso.
-- Toque: ganhou os botões Bater, Trocar e Usar, e o Pular com o dedo pro lado desvia. **Não testei em tela de toque de verdade**; a tela inicial avisa que a luta foi feita pra mouse e teclado.
+- Toque: ganhou os botões Bater, Trocar e Usar, e o Pular com o dedo pro lado desvia. Testei num tablet imitado pelo navegador (1280x800, toque): os botões aparecem sem se atropelar e cada um faz o que diz. **Não testei em aparelho de verdade, com dedo**; a tela inicial avisa que a luta foi feita pra mouse e teclado.
 
 ## Os números
 
@@ -144,7 +144,15 @@ Com um robô que joga por teclas de verdade (anda, corre, pula, desvia, bate, be
 - Mica, pinhão, catar no pouso, descansar, beber, desviar e pular, com tecla e botão de mouse de verdade. Rodinha não rola a página; botão direito não abre menu.
 - Perseguição com árvore, casa e parede no meio: 54 corridas, os mascarados não ficaram presos (o pior caso foi um Trançado que levou 3 segundos pra contornar a casa).
 - Nenhum mascarado comum entra no pouso.
+- Cair: a tela escura já diz o que te pegou ("O bote do Batedor te pegou."), e ao acordar na moita vem a frase inteira, com a saída. A moita não apaga esse texto.
+- Mouse travado (o navegador prende o ponteiro) e mouse solto (quando ele não deixa prender): os dois caminhos passam pelos mesmos botões; testei o clique, o botão direito e a rodinha nos dois.
+- A página de verdade, sem o modo de teste: abre com o nome novo, o botão Jogar prende o mouse, o clique segue a conversa, nenhum arquivo falha ao carregar.
 
 ## O que não testei, o que cortei e o que ficou travado
 
-Ver o fim do `LEIAME.md`.
+O que não testei e o que cortei tá no fim do `LEIAME.md`.
+
+**Travado, sem a sua aprovação na tela:**
+
+- Não consegui abrir o Wikcionário nem o site de tupi da USP (a rede daqui não deixa). O nome foi conferido pela cópia digital do dicionário do Navarro num repositório público do GitHub, lido direto do arquivo.
+- Nenhuma ferramenta que gasta crédito foi usada: nada de modelo, imagem, voz ou som gerado fora do código.
