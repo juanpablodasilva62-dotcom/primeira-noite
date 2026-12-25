@@ -20,7 +20,7 @@ export const LUTA = {
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
   mica: { alcance: 9, abertura: .75, de: 0, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
   pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
-  pouso: { catar: 3.2, raio: 5.5 },                        // dentro dele nenhum mascarado entra nem te vê
+  pouso: { catar: 3.2, raio: 5.5, clareira: 4 },                        // dentro dele nenhum mascarado entra nem te vê
   devagar: .4,                                 // o primeiro aviso da noite passa em câmera lenta
   // ---------- os mascarados: a "vida" é a chama do lampião ----------
   batedor: { nome: 'Batedor', tam: 1, chama: 40, raio: .45, vel: 1, alcance: 4.3,
@@ -63,13 +63,19 @@ export function criarLuta(c) {
   const pinhaoNoChao = V(POUSO.x + 1.7, POUSO.y, POUSO.z - 1.1);
   { const g = new T.Group(); g.position.copy(POUSO); cena.add(g); const junta = (l, m) => { const o = new T.Mesh(T.mergeGeometries(l), m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
     const pedras = [], brasas = [], pin = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, p = new T.DodecahedronGeometry(.2 + (i % 3) * .04); p.scale(1, .7, 1); p.rotateY(i); p.translate(Math.cos(a) * .62, .1, Math.sin(a) * .62); pedras.push(p); }
-    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .1 * Math.sqrt(i), p = new T.DodecahedronGeometry(.085); p.translate(Math.cos(a) * r, .1 + (i % 3) * .02, Math.sin(a) * r); brasas.push(p); }
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .1 * Math.sqrt(i), p = new T.DodecahedronGeometry(.06); p.translate(Math.cos(a) * r, .08 + (i % 3) * .02, Math.sin(a) * r); brasas.push(p); }
     for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .12 * Math.sqrt(i), p = new T.SphereGeometry(.05, 6, 5); p.scale(.6, .6, 1.5); p.rotateY(i * 1.7); p.translate(1.7 + Math.cos(a) * r, .04, -1.1 + Math.sin(a) * r); pin.push(p); }
-    junta(pedras, mundo.mat.pedra); junta(brasas, new T.MeshStandardMaterial({ color: 0x2a1610, roughness: 1, emissive: 0xff5a1c, emissiveIntensity: 1.6 })).castShadow = false; junta(pin, new T.MeshStandardMaterial({ color: 0x7a4a26, roughness: .8, emissive: 0x2a1608 }));
+    junta(pedras, mundo.mat.pedra); junta(brasas, new T.MeshStandardMaterial({ color: 0x2a1610, roughness: 1, emissive: 0xff4a14, emissiveIntensity: .85 })).castShadow = false; junta(pin, new T.MeshStandardMaterial({ color: 0x7a4a26, roughness: .8, emissive: 0x2a1608 }));
     // o pote d'água de quem cuida do lugar
     const pote = new T.Mesh(new T.LatheGeometry([[0, 0], [.16, .01], [.25, .16], [.27, .3], [.2, .44], [.15, .5], [.18, .55]].map(([x, y]) => new T.Vector2(x, y)), 18), Object.assign(mundo.mat.cer.clone(), { side: T.DoubleSide })); pote.position.set(-1.3, 0, .6); pote.castShadow = true; g.add(pote);
-    const h = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xff8a3a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .75 })); h.position.y = .5; h.scale.setScalar(2.6); g.add(h); POUSO.halo = h;
+    const h = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xff8a3a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .4 })); h.position.y = .35; h.scale.setScalar(1.9); g.add(h); POUSO.halo = h;
+    // o clarão da brasa no chão (um disco só; nenhuma luz de verdade a mais)
+    const gc = new T.PlaneGeometry(7, 7, 10, 10).rotateX(-Math.PI / 2), pc = gc.attributes.position; for (let i = 0; i < pc.count; i++) pc.setY(i, altura(POUSO.x + pc.getX(i), POUSO.z + pc.getZ(i)) - POUSO.y + .07); // deita no relevo, como as marcas
+    const chao = new T.Mesh(gc, new T.MeshBasicMaterial({ map: tx.brilho, color: 0xff7a30, transparent: true, opacity: .22, blending: T.AdditiveBlending, depthWrite: false, fog: false })); g.add(chao);
     mundo.solidos.push([POUSO.x, POUSO.z, .7]); }
+  // abre a clareira do pouso: some com o mato rasteiro dali (capim, samambaia, folha grande), sem mexer nas árvores nem no desenho do mapa
+  { const m = new T.Matrix4(), R = B.pouso.clareira; cena.traverse((o) => { if (!o.isInstancedMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const alt = o.geometry.boundingBox.max.y; let mudou = false;
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[12] - POUSO.x, e[14] - POUSO.z) < R && alt * Math.hypot(e[4], e[5], e[6]) < 2.4) { m.makeScale(0, 0, 0); o.setMatrixAt(i, m); mudou = true; } } if (mudou) o.instanceMatrix.needsUpdate = true; }); }
   const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou a frente de casa com o Acendedor acordado)
 
   // ---------- o bordão na mão esquerda: madeira com ponteira de cobre ----------
@@ -117,7 +123,7 @@ export function criarLuta(c) {
   function ferir(q, k, causa) {
     if (!naVolta()) return 'nada'; if (L.desvT >= 0 && L.desvT < B.desvio.livre) { ensina('passou', 'Passou raspando. Agora bate.', 2.5); return 'desviou'; } if (L.folgaT > 0) return 'folga';
     const o = k.o.position, d = dist(o, P) || 1; L.vida -= q; L.folgaT = B.folga; L.dor = 1; L.bebeT = -1; L.descT = -1; L.ex = (P.x - o.x) / d; L.ez = (P.z - o.z) / d; L.emp = 6; j.susto = .7; sair(); som.dano(); c.ladoDe(o, 0, 1, true); try { navigator.vibrate?.(60); } catch {}
-    if (L.vida <= 0) { L.vida = 0; L.causa = causa; M.limpar(); c.pego(k); } else if (L.goles > 0) ensina('beber', noDedo('Doeu. Toca em Usar e bebe da moringa.', 'Doeu. E bebe da moringa.'), 3.5);
+    if (L.vida <= 0) { L.vida = 0; L.causa = causa; M.limpar(); c.pego(k); dica(causa[0]); document.body.classList.add('caiu'); } // no escuro da queda, a tela já diz o que te pegou else if (L.goles > 0) ensina('beber', noDedo('Doeu. Toca em Usar e bebe da moringa.', 'Doeu. E bebe da moringa.'), 3.5);
     return 'acertou';
   }
   const calmo = () => !alvos.some((k) => !k.apagado && k.o.visible && dist(k.o.position, P) < B.perigoPerto && (k.sus > .3 || !SOSSEGADO.has(k.est) && k.est !== 'posto'));
@@ -238,7 +244,7 @@ export function criarLuta(c) {
     if (clarao.visible) { clarao.k -= dt * 4; clarao.material.opacity = Math.max(0, clarao.k); clarao.scale.setScalar(.25 + (1 - clarao.k) * 1.1); if (clarao.k <= 0) clarao.visible = false; }
     if (naVolta() && !L.ensinou.pouso && dist(P, POUSO) < 17) { L.ensinou.pouso = 1; lembrar('pouso', 'Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.'); }
     if (naVolta() && noPouso()) ensina('noPouso', 'No pouso ninguém te vê. ' + noDedo('Usar descansa; tem pinhão no chão.', 'E descansa; tem pinhão no chão, do lado da brasa.'), 5);
-    POUSO.halo.material.opacity = .6 + .15 * Math.sin(j.t * 7) * Math.sin(j.t * 2.3);
+    POUSO.halo.material.opacity = .34 + .1 * Math.sin(j.t * 7) * Math.sin(j.t * 2.3);
     desenha(dt);
   }
   // o bordão e o que aparece na tela
@@ -262,14 +268,14 @@ export function criarLuta(c) {
     const t = L.tem[L.sel], mais = L.tem.length > 1 && naVolta() ? noDedo('', ' · rodinha troca') : ''; if (t === 'sopro' || !naVolta()) { const s = Math.ceil(j.rec); return { t: s ? String(s) : 'Soprar', off: !!s, d: (s ? `sopro volta em ${s}` : j.fase === 'folha' ? 'soprar' : 'soprar e prender quem tá perto') + mais }; }
     if (t === 'mica') return { t: 'Mica', off: false, d: 'mica: cega quem tá avisando' + mais }; return { t: `Pinhão ${L.pinhoes}`, off: !L.pinhoes, d: `pinhão (${L.pinhoes}): joga longe e eles vão ouvir` + mais };
   }
-  function zera() { M.limpar(); Object.assign(L, { vida: B.vida, folego: B.folego, espera: 0, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, lento: 0, causa: null, emp: 0, combo: 0, fila: false }); j.apagou = 0; voo = null; semente.visible = false; for (const k of cacs) acender(k); }
+  function zera() { M.limpar(); Object.assign(L, { lerAte: 0, vida: B.vida, folego: B.folego, espera: 0, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, lento: 0, causa: null, emp: 0, combo: 0, fila: false }); j.apagou = 0; voo = null; semente.visible = false; for (const k of cacs) acender(k); }
   // começa (ou recomeça, depois de cair) a volta: tudo cheio, lampiões acesos
   function volta(prim) {
     M.limpar(); Object.assign(L, { vida: B.vida, folego: B.folego, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false }); if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; for (const k of cacs) acender(k);
     if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0; lembrar('bordao', noDedo('Agora eles caçam. O botão Bater usa o bordão.', 'Agora eles caçam. Botão esquerdo bate com o bordão; botão direito sopra.')); }
-    else if (L.causa) { dica(`${L.causa[0]} ${L.causa[1]}`, 8); L.causa = null; return true; }
+    else if (L.causa) { dica(`${L.causa[0]} ${L.causa[1]}`, 8); L.causa = null; L.lerAte = j.t + 8; return true; } // a moita não apaga esse texto: é ele que diz por que você caiu
     return false;
   }
-  return { L, M, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo,
+  return { lendo: () => j.t < (L.lerAte || 0), L, M, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo,
     preso: () => L.desvT >= 0, freio: () => L.bateT >= 0 ? B.bate.lento : L.bebeT >= 0 ? B.moringa.lento : 1, tempo: () => L.lento > 0 ? B.devagar : 1, causaAgora: () => L.causa };
 }
