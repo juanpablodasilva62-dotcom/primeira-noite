@@ -33,6 +33,17 @@ export const LUTA = {
   breu: { nome: 'Lança-breu', tam: .88, chama: 36, raio: .42, vel: .9, alcance: 12, longe: 7.5, perto: 4.2,
     golpe: { marca: 'bola', preparo: .95, mira: .9, dura: .12, recupera: 1.4, dano: 20, bola: 8.5, raio: .7, volta: 17, danoVolta: 40 },
     causa: ['A bola de breu te pegou.', 'Sai da faixa, ou bate na bola quando ela chegar: ela volta pra ele.'] },
+  // ---------- o chefão: duas chamas (vidro inteiro, depois vidro quebrado) ----------
+  chefe: { nome: 'O Acendedor', tam: 1.55, raio: .95, chamas: [200, 240], vel: [2.4, 3.3],
+    acorda: 11, larga: 27, arena: 13,          // de quão perto ele acorda; de quão longe ele desiste e volta pra porta; o chão onde os outros não entram
+    pausa: [[.6, 1.1], [.3, .7]],              // respiro entre um golpe e outro, em cada fase
+    pressa: .88,                               // na fase 2 o aviso dura isso do tempo normal
+    preso: 2,                                  // o sopro segura ele só isso: a raiz arrebenta
+    varrida: { marca: 'leque', preparo: 1, mira: .75, dura: .16, raio: 4.4, meia: 1.15, recupera: 1.25, dano: 28, oque: 'A varrida', saida: 'O leque é na frente dele: desvia pra trás, ou passa pras costas.' },
+    batida: { marca: 'circulo', preparo: 1.2, mira: 0, dura: .16, raio: 3.4, recupera: 1.7, dano: 34, oque: 'A batida do lampião', saida: 'Quando ele ergue o lampião, sai do círculo. Depois volta e bate.' },
+    bote: { marca: 'faixa', preparo: .95, mira: .65, dura: .45, salto: 8.5, meia: 1.25, recupera: 1.5, dano: 30, segundo: .6, oque: 'O bote', saida: 'Ele vem em linha reta: sai pro lado. Com o vidro quebrado, ele dá dois seguidos.' },
+    anel: { marca: 'onda', preparo: 1.15, mira: 0, de: 1.6, velocidade: 8, ate: 15, larg: .55, pulo: .3, recupera: 1.5, dano: 26, oque: 'O anel de fogo', saida: 'O anel corre pelo chão: pula por cima dele.' },
+    breu: { marca: 'bola', preparo: .85, mira: .9, intervalo: .6, vezes: 3, alcance: 13, raio: .7, bola: 9, volta: 17, danoVolta: 26, recupera: 1.2, dano: 20, oque: 'A bola de breu', saida: 'São três. Sai da faixa, ou bate nelas: elas voltam pra ele.' } },
 };
 const QUEM = ['trancado', 'batedor', 'breu'];   // o tipo de cada um dos três, na ordem dos postos
 const NA_LUTA = new Set(['avisa', 'golpe', 'recupera', 'tonto', 'apagado']), SOSSEGADO = new Set(['ronda', 'trava', 'procura', 'fareja', 'ouve', 'olha', 'cheira']);
@@ -59,7 +70,7 @@ export function criarLuta(c) {
     const pote = new T.Mesh(new T.LatheGeometry([[0, 0], [.16, .01], [.25, .16], [.27, .3], [.2, .44], [.15, .5], [.18, .55]].map(([x, y]) => new T.Vector2(x, y)), 18), Object.assign(mundo.mat.cer.clone(), { side: T.DoubleSide })); pote.position.set(-1.3, 0, .6); pote.castShadow = true; g.add(pote);
     const h = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xff8a3a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .75 })); h.position.y = .5; h.scale.setScalar(2.6); g.add(h); POUSO.halo = h;
     mundo.solidos.push([POUSO.x, POUSO.z, .7]); }
-  const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && noPouso();
+  const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou a frente de casa com o Acendedor acordado)
 
   // ---------- o bordão na mão esquerda: madeira com ponteira de cobre ----------
   const bordao = new T.Group(); { const m = mundo.mat.madeira.clone(); m.emissive = new T.Color(0x24160a); const cabo = new T.Mesh(new T.CylinderGeometry(.011, .015, 1.05, 7).translate(0, .32, 0), m), cb = new T.MeshStandardMaterial({ color: 0xb98345, metalness: .45, roughness: .45, emissive: 0x2e1806 }), ponta = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.016, .013, .1, 8).translate(0, .82, 0), new T.CylinderGeometry(.0165, .0165, .02, 8).translate(0, .62, 0)]), cb); bordao.add(cabo, ponta); bordao.rotation.order = 'YXZ'; bordao.visible = false; cam.add(bordao); }
@@ -96,7 +107,7 @@ export function criarLuta(c) {
     som.acerto(L.lance, r === 'apagou'); M.faisca(r === 'apagou' ? 16 : 7, o.x, o.y + 1.1 * k.tam, o.z, r === 'apagou' ? 4 : 2.6); j.susto = Math.max(j.susto || 0, L.lance === 2 ? .3 : .16);
   }
   // rebater: a bola de breu que chega durante o golpe volta pro dono
-  function rebater() { for (const b of M.bolas) if (b.viva && !b.volta && Math.hypot(b.x - P.x, b.z - P.z) < B.bate.rebateAlcance && Math.abs(rumoDe(b)) < 1.2) { const o = b.dono.o.position, d = Math.hypot(o.x - b.x, o.z - b.z) || 1, v = b.dono.tipo.golpe?.volta || 17; b.volta = true; b.vx = (o.x - b.x) / d * v; b.vz = (o.z - b.z) / d * v; b.t = 0; b.h.material.color.set(0xfff1c4); som.rebate(); M.faisca(6, b.x, altura(b.x, b.z) + b.y, b.z, 2); ensina('rebateu', 'Voltou pra ele!', 2); } }
+  function rebater() { for (const b of M.bolas) if (b.viva && !b.volta && Math.hypot(b.x - P.x, b.z - P.z) < B.bate.rebateAlcance && Math.abs(rumoDe(b)) < 1.2) { const o = b.dono.o.position, d = Math.hypot(o.x - b.x, o.z - b.z) || 1, v = b.voltaV || b.dono.tipo.golpe?.volta || 17; b.volta = true; b.vx = (o.x - b.x) / d * v; b.vz = (o.z - b.z) / d * v; b.t = 0; b.h.material.color.set(0xfff1c4); som.rebate(); M.faisca(6, b.x, altura(b.x, b.z) + b.y, b.z, 2); ensina('rebateu', 'Voltou pra ele!', 2); } }
   function desviar(mx, mz) {
     if (!naVolta() || L.desvT >= 0 || L.bebeT >= 0 || P.trava > 0 || P.alto > 0) return false; if (L.folego < 5) { som.nao(); return true; }
     const m = Math.hypot(mx, mz) || 1, s = Math.sin(P.yaw), k = Math.cos(P.yaw); mx /= m; mz /= m; L.ddx = mx * k + mz * s; L.ddz = -mx * s + mz * k;

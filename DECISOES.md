@@ -1,6 +1,6 @@
 # Decisões
 
-**Etapa agora: 1 de 5 — li os dois jogos e a skill; plano fechado.** (início 21:10 UTC de 25/12/2026, prazo 23:10)
+**Etapa agora: 3 de 5** — os 3 mascarados, o Acendedor, a mica, o pinhão e o pouso estão no jogo; falta testar a noite inteira dos dois jeitos.
 
 ## De onde parti
 
