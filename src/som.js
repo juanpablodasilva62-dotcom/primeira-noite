@@ -109,3 +109,22 @@ export const gole = () => { [0, .55, 1.15].forEach((t) => { nota(210, 120, .12, 
 export const alivio = () => { soproEm(520, 900, 1.1, .1, 0, 0, 2.4); soproEm(900, 260, 1.9, .13, 0, 1.15, 1.6); };
 export const estalo = () => { soproEm(2600, 900, .04, .4, 0, 0, 2); nota(320, 200, .05, .16); };
 export const aperto = () => { nota(98, 96, 2.4, .16, 0, 'sine'); nota(65, 64, 2.8, .2, .1, 'sine'); };
+// ---------- a luta ----------
+export const golpe = (n) => { sopro(n === 2 ? 520 : 760, n === 2 ? .2 : .14, .2, .7); };
+// madeira no cobre: o lampião canta
+export const acerto = (n, apagou) => { sopro(1400, .06, .3, 2); nota(n === 2 ? 620 : 830, n === 2 ? 600 : 810, .32, .12, 0, 'sine'); nota(1660, 1640, .22, .05, 0, 'sine'); nota(170, 110, .1, .2); if (apagou) nota(320, 90, .5, .1, .05, 'sine'); };
+export const guarda = () => { sopro(300, .12, .4, 1); nota(140, 100, .12, .2); };
+export const aviso = (dur, pan = 0) => { if (!ac) return; pio(240, 620, dur, .09, 0, pan, 1800); pio(243, 628, dur, .05, 0, pan, 1800); };
+export const soltaGolpe = (tipo) => { sopro(tipo === 'faixa' ? 600 : 300, .22, .3, .7); if (tipo === 'bola') nota(500, 240, .25, .1); };
+export const dano = () => { nota(130, 45, .28, .4, 0, 'sine'); sopro(380, .16, .4, .8); };
+export const desvio = () => { sopro(950, .2, .18, .6); };
+export const apagou = () => { sopro(2600, .5, .14, .8, 'highpass'); nota(392, 196, .7, .1, 0, 'sine'); };
+export const descanso = () => { nota(294, 294, .5, .06, 0, 'sine'); nota(440, 440, .7, .05, .25, 'sine'); };
+export const rebate = () => { sopro(1800, .05, .35, 3); nota(990, 1320, .16, .12, 0, 'sine'); };
+export const toc = (d, pan = 0) => { if (!ac) return; const v = Math.min(1, 6 / (d + 3)); pio(900, 500, .05, .2 * v, 0, pan, 2600); pio(700, 420, .05, .12 * v, .09, pan, 2600); };
+export const mica = (certo) => { nota(1760, 2640, .12, .07, 0, 'sine'); if (certo) { nota(1320, 1980, .3, .08, .06, 'sine'); sopro(3000, .25, .12, 2); } };
+export const troca = () => { sopro(1600, .04, .12, 3); };
+export const vidro = () => { sopro(4200, .35, .3, 1.5, 'highpass'); for (let i = 0; i < 5; i++) nota(1800 + i * 370, 1500 + i * 300, .12, .05, i * .03, 'sine'); nota(90, 50, .6, .3, 0, 'sine'); };
+export const anel = () => { sopro(180, .7, .35, .6, 'lowpass'); nota(70, 110, .6, .2, 0, 'sine'); };
+export const venceu = () => { nota(196, 196, 1.2, .1, 0, 'sine'); nota(294, 294, 1.2, .08, .3, 'sine'); nota(392, 392, 1.6, .07, .6, 'sine'); };
+export const tombo = () => { nota(95, 42, .26, .4, 0, 'sine'); sopro(320, .16, .35, .8); };

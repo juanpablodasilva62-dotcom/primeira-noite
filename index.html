@@ -41,6 +41,13 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 #fogo{left:50%;top:calc(58px + var(--c));translate:-50% 0;width:min(300px,56vw);text-align:center;font-weight:700;font-size:16px;text-shadow:0 1px 4px #000}
 .barra{position:relative;height:18px;border-radius:9px;background:#0b1030b0;border:2px solid #fff1d899;overflow:hidden}.barra.fina{height:10px;margin-top:8px}.barra i{position:absolute;top:0;bottom:0}
 #faixa{background:#f2a04470}#fogo.boa #faixa{background:#f2a044}#calor{width:6px;margin-left:-3px;background:var(--osso)}#agua{left:0;width:0;background:#9fc6dc}
+#luta{left:calc(16px + var(--e));top:calc(50px + var(--c));width:min(230px,42vw)}#luta .barra{height:14px}#luta .barra i{left:0;width:100%}#vida i{background:#d9583c}#folego{margin-top:6px;height:9px}#folego i{background:#cfe6f2}#folego.pouco i{background:#7f929c}#luta.dor #vida{border-color:#ff9a7a}
+#goles{position:absolute;left:calc(100% + 10px);top:-7px;font-size:19px;letter-spacing:3px;color:#9fc6dc;white-space:nowrap;text-shadow:0 1px 4px #000}
+#usar{left:50%;bottom:calc(60px + var(--b));translate:-50% 0;font-weight:700;font-size:17px;text-shadow:0 1px 5px #000;white-space:nowrap}
+#chefe{left:50%;top:calc(56px + var(--c));translate:-50% 0;width:min(460px,64vw);text-align:center;font-weight:700;font-size:18px;text-shadow:0 1px 4px #000}#chefe .barra{height:12px;margin-top:4px}#chefe i{left:0;width:100%;background:var(--breu)}
+#perigo{position:fixed;left:0;right:0;bottom:0;height:36vh;pointer-events:none;opacity:0;background:linear-gradient(0deg,#ff5a22b8,#ff5a2200)}
+#bater{right:calc(max(24px,3vw) + 122px + var(--d));bottom:calc(124px + var(--b));background:#d9583c66!important}#trocar{right:calc(max(24px,3vw) + 17px + var(--d));bottom:calc(244px + var(--b));width:62px!important;height:62px!important;font-size:14px!important}
+#usarT{position:fixed;left:50%;bottom:calc(92px + var(--b));translate:-50% 0;min-height:46px;z-index:1}
 #escolha{position:fixed;left:50%;bottom:calc(8% + var(--b));translate:-50% 0;width:min(620px,calc(100% - 32px));display:flex;gap:14px;justify-content:center;z-index:1}#escolha button{flex:1 1 0;max-width:290px;min-height:64px;padding:10px 16px}#escolha small{display:block;font-weight:500;font-size:16px;line-height:1.2}
 .escolhe #dica{bottom:calc(8% + 116px + var(--b))}.cantos{position:fixed;right:calc(14px + var(--d));top:calc(12px + var(--c));display:flex;flex-direction:row-reverse;gap:10px;z-index:1}.canto{font-size:16px;min-height:44px;padding:6px 14px}
 .tela{position:fixed;inset:0;overflow:auto;display:flex;padding:28px calc(max(28px,calc(50vw - 540px)) + var(--d)) calc(28px + var(--b)) calc(max(28px,calc(50vw - 540px)) + var(--e));align-items:flex-end;background:linear-gradient(0deg,#050819f2,#050819a0 45%,#05081900 85%)}
@@ -48,32 +55,36 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 .tela section{flex:1 1 320px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;margin:0;flex:0 1 380px}dt{white-space:nowrap}dd{margin:0}
 .dedo .tecla,body:not(.dedo) .toque{display:none!important}
-@media(max-width:480px){#fogo{top:calc(100px + var(--c))}.canto{font-size:15px;padding:6px 11px}#meta{max-width:calc(100% - 32px);top:calc(64px + var(--c))}}
+@media(max-width:700px){#chefe{top:calc(104px + var(--c))}}
+@media(max-width:480px){#luta{top:calc(98px + var(--c))}#chefe{top:calc(140px + var(--c))}#fogo{top:calc(100px + var(--c))}.canto{font-size:15px;padding:6px 11px}#meta{max-width:calc(100% - 32px);top:calc(64px + var(--c))}}
 @media(max-width:600px){#dica{bottom:max(33%,244px);font-size:21px}#meta{font-size:17px}}
 @media(max-height:480px){.escolhe #dica{bottom:calc(8% + 80px + var(--b))!important}.dedo #dica{max-width:max(240px,calc(100% - 460px))}h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:calc(18px + var(--b))}dl{font-size:15px;gap:4px 12px}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Jogo em primeira pessoa"></canvas>
-<div id="medo"></div><div id="ar"></div><div id="bafo"></div><div id="clarao"></div>
+<div id="medo"></div><div id="perigo"></div><div id="ar"></div><div id="bafo"></div><div id="clarao"></div>
 <div class="lado"></div><div class="lado"></div><div class="lado"></div>
 <div id="hud" hidden>
   <div id="mira"></div><div id="meta"></div>
   <svg id="rumo" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L10 0L0 10L-10 0Z" fill="#f2a044" stroke="#2a1206" stroke-width="2"/></svg>
   <div id="dica" role="status"></div>
   <div id="carga" class="tecla" hidden><kbd>Clique</kbd> <span></span></div>
+  <div id="luta" hidden><div id="vida" class="barra"><i></i></div><div id="folego" class="barra"><i></i></div><div id="goles"></div></div>
+  <div id="usar" class="tecla" hidden><kbd>E</kbd> <span></span></div>
+  <div id="chefe" hidden><span></span><div class="barra"><i></i></div></div>
   <div id="fogo" hidden><div class="barra"><i id="faixa"></i><i id="calor"></i></div><div class="barra fina"><i id="agua"></i></div><span>água</span></div>
   <div id="pau" hidden><i></i></div>
 </div>
-<button id="sopra" class="toque" hidden>Soprar</button>
+<button id="sopra" class="toque" hidden>Soprar</button><button id="usarT" class="toque claro" hidden></button>
 <div id="escolha" hidden></div>
-<div id="mov" class="toque" hidden><button id="correr">Correr</button><button id="pular">Pular</button></div>
+<div id="mov" class="toque" hidden><button id="correr">Correr</button><button id="pular">Pular</button><button id="bater" hidden>Bater</button><button id="trocar" hidden>Trocar</button></div>
 <div class="cantos"><button id="som" class="claro canto">Som ligado</button><button id="cheia" class="claro canto" hidden>Tela cheia</button></div>
 <div id="preto"></div>
 <div class="tela" id="inicio"><div>
   <section><h1>Primeira noite</h1><p id="resumo">O remédio da avó acabou. Pergunta pela folha na vila antes de escurecer.</p><button id="jogar" disabled>Carregando…</button></section>
-  <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar (ou setas)</dd><dt>Mouse</dt><dd>olhar</dd><dt><kbd>Shift</kbd></dt><dd>correr (eles ouvem)</dd><dt><kbd>Espaço</kbd></dt><dd>pular</dd><dt>Clique ou <kbd>E</kbd></dt><dd>falar, soprar</dd><dt>Parar na moita</dt><dd>sumir</dd></dl>
-  <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Botão branco</dt><dd>falar, soprar</dd><dt>Soltar na moita</dt><dd>sumir</dd></dl>
+  <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar (ou setas)</dd><dt>Mouse</dt><dd>olhar</dd><dt>Clique ou <kbd>E</kbd></dt><dd>falar e usar</dd><dt>O resto</dt><dd>aparece na hora em que serve</dd></dl>
+  <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Botão branco</dt><dd>falar, soprar</dd><dt>Soltar na moita</dt><dd>sumir</dd><dt>A luta</dt><dd>foi feita pra mouse e teclado. No toque tem os botões, mas é mais difícil</dd></dl>
 </div></div>
 <div class="tela" id="pausa" hidden><div><section><h2>Parado</h2><p>Eles também pararam.</p><button id="seguir">Continuar</button></section></div></div>
 <div class="tela" id="fim" hidden><div><section><h2 id="ft">Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button> <button id="sofuga" class="claro">Só a fuga</button></section></div></div>

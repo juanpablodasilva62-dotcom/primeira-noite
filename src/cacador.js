@@ -69,7 +69,7 @@ export function criarCacadores(cena, quantos, tx, corpos) {
     const k = { o, b, malha, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV };
     k.naPassada = () => { const f = MOV.andar.l[0].time % CORPO.passada - CORPO.casa; return MOV.andar.p > .9 && f > -.03 && f < .06; };
     k.mexe = (dt) => {
-      const anda = k.vel > .2, qual = k.est === 'trava' ? (k.lado > 0 ? 'travar-esquerda' : 'travar-direita') : k.est === 'corre' && anda ? 'correr' : k.abaixa ? (anda ? 'farejar-andando' : 'farejar') : anda ? 'andar' : 'encarar', novo = MOV[qual];
+      const anda = k.vel > .2, qual = k.pose && MOV[k.pose] ? k.pose : k.est === 'trava' ? (k.lado > 0 ? 'travar-esquerda' : 'travar-direita') : k.est === 'corre' && anda ? 'correr' : k.abaixa ? (anda ? 'farejar-andando' : 'farejar') : anda ? 'andar' : 'encarar', novo = MOV[qual];
       if (qual !== k.qual) {
         // a parada termina no quadro zero do andar: emenda sem mistura
         const emenda = k.fimTrava && qual === 'andar'; if (!novo.p || emenda) for (const a of novo.l) { a.reset(); a.play(); }
@@ -77,7 +77,7 @@ export function criarCacadores(cena, quantos, tx, corpos) {
       }
       k.fimTrava = 0; let soma = 0; for (const m of Object.values(MOV)) { m.p = Math.min(1, Math.max(0, m.p + (m === novo ? dt : -dt) / CORPO.troca)); soma += m.p; }
       for (const m of Object.values(MOV)) for (const a of m.l) if (m.p) a.setEffectiveWeight(m.p / (soma || 1)); else if (a.isRunning() || a.weight) { a.setEffectiveWeight(0); a.stop(); }
-      const va = k.vel / CORPO.anda; MOV.andar.l[0].timeScale = MOV['farejar-andando'].l[0].timeScale = va; MOV.correr.l[0].timeScale = k.vel / CORPO.corre;
+      const tam = k.tam || 1, va = k.vel / (CORPO.anda * tam); MOV.andar.l[0].timeScale = MOV['farejar-andando'].l[0].timeScale = va; MOV.correr.l[0].timeScale = k.vel / (CORPO.corre * tam); // corpo maior, passada maior: o pé não patina
       // a parada segue o relógio da regra: corpo e visão nunca se separam
       if (k.est === 'trava') { const a = novo.l[0]; a.timeScale = 0; a.time = Math.min(k.tt, a.getClip().duration - .001); }
       mx.update(dt);

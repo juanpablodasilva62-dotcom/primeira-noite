@@ -1,0 +1,264 @@
+// A luta, que só existe na volta: bater, desviar, fôlego, moringa e descanso; os três tipos de mascarado; as ferramentas; o pouso.
+// O chefão fica em chefe.js e as marcas do chão em marcas.js. Os números que mudam a sensação estão todos no quadro LUTA.
+import * as T from '../lib/three.js';
+import { altura, curva } from './mundo.js';
+import * as som from './som.js';
+import { criarMarcas, dentro } from './marcas.js';
+
+export const LUTA = {
+  // ---------- você ----------
+  vida: 100,                                   // quanto você aguenta antes de cair
+  folego: 100, folegoVolta: 40, folegoEspera: .5, // o ar: bater e desviar gastam; volta sozinho meio segundo depois
+  folga: .7,                                   // segundos sem levar outro golpe depois de levar um
+  bate: { custo: 15, dura: .42, acerta: .15, alcance: 2.6, abertura: 1.05, dano: [12, 12, 20], rebateAte: .3, rebateAlcance: 3.4,
+    surpresa: 2,                               // quem não te viu leva o dobro
+    aberto: 1.5,                               // quem tá se levantando, preso na raiz ou cego leva uma vez e meia
+    lento: .62 },                              // você anda mais devagar batendo
+  desvio: { custo: 22, dura: .3, vel: 11.5, livre: .28 }, // livre: segundos em que nada te acerta
+  moringa: { goles: 3, cura: 45, dura: 1.1, engole: .7, lento: .4 },
+  descanso: 2.2, perigoPerto: 14,              // segundos descansando; com mascarado alerta mais perto que isso, não dá
+  canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
+  mica: { alcance: 9, abertura: .75, de: .3, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
+  pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
+  pouso: { raio: 5.5 },                        // dentro dele nenhum mascarado entra nem te vê
+  devagar: .4,                                 // o primeiro aviso da noite passa em câmera lenta
+  // ---------- os mascarados: a "vida" é a chama do lampião ----------
+  batedor: { nome: 'Batedor', tam: 1, chama: 40, raio: .45, vel: 1, alcance: 4.3,
+    golpe: { marca: 'faixa', preparo: .8, mira: .62, dura: .4, salto: 5.4, meia: .8, recupera: 1.3, dano: 24 },
+    causa: ['O bote do Batedor te pegou.', 'Ele vem em linha reta. Quando o lampião crescer, sai pro lado e bate enquanto ele se levanta.'] },
+  trancado: { nome: 'Trançado', tam: 1.28, chama: 64, raio: .6, vel: .72, alcance: 2.7, pesado: true,
+    guarda: 1.75,                              // meio-ângulo, na frente dele, em que o escudo segura o bordão
+    golpe: { marca: 'circulo', preparo: 1, mira: .7, dura: .14, frente: 1.7, raio: 1.85, recupera: 1.7, dano: 30 },
+    causa: ['O Trançado desceu o lampião em você.', 'Escudo abrindo é aviso: sai do círculo. Depois bate, que ele fica aberto.'] },
+  breu: { nome: 'Lança-breu', tam: .88, chama: 36, raio: .42, vel: .9, alcance: 12, longe: 7.5, perto: 4.2,
+    golpe: { marca: 'bola', preparo: .95, mira: .9, dura: .12, recupera: 1.4, dano: 20, bola: 8.5, raio: .7, volta: 17, danoVolta: 40 },
+    causa: ['A bola de breu te pegou.', 'Sai da faixa, ou bate na bola quando ela chegar: ela volta pra ele.'] },
+};
+const QUEM = ['trancado', 'batedor', 'breu'];   // o tipo de cada um dos três, na ordem dos postos
+const NA_LUTA = new Set(['avisa', 'golpe', 'recupera', 'tonto', 'apagado']), SOSSEGADO = new Set(['ronda', 'trava', 'procura', 'fareja', 'ouve', 'olha', 'cheira']);
+const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, $ = (i) => document.getElementById(i);
+
+export function criarLuta(c) {
+  const { cena, cam, tx, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra, vai, atras, longeDeTudo } = c;
+  const M = criarMarcas(cena, tx), B = LUTA;
+  const L = { vida: B.vida, folego: B.folego, espera: 0, goles: 0, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, lento: 0, causa: null, ex: 0, ez: 0, emp: 0, combo: 0, pausaCombo: 0 };
+  const alvos = [...cacs];                     // quem pode levar golpe (o chefão entra aqui depois)
+  const cercas = [];                           // círculos onde mascarado comum não entra
+  const ensina = (k, t, s = 5) => { if (L.ensinou[k]) return false; L.ensinou[k] = 1; dica(t, s); return true; };
+  const naVolta = () => j.fase === 'volta';
+
+  // ---------- o pouso: brasa, pote d'água e pinhão no chão. Fica do outro lado da estrada, no meio do caminho ----------
+  const POUSO = longeDeTudo(curva(-36) - 8.5, -36, 1.6); POUSO.y = altura(POUSO.x, POUSO.z); cercas.push({ x: POUSO.x, z: POUSO.z, r: B.pouso.raio, on: () => true });
+  const pinhaoNoChao = V(POUSO.x + 1.7, POUSO.y, POUSO.z - 1.1);
+  { const g = new T.Group(); g.position.copy(POUSO); cena.add(g); const junta = (l, m) => { const o = new T.Mesh(T.mergeGeometries(l), m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+    const pedras = [], brasas = [], pin = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, p = new T.DodecahedronGeometry(.2 + (i % 3) * .04); p.scale(1, .7, 1); p.rotateY(i); p.translate(Math.cos(a) * .62, .1, Math.sin(a) * .62); pedras.push(p); }
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .1 * Math.sqrt(i), p = new T.DodecahedronGeometry(.085); p.translate(Math.cos(a) * r, .1 + (i % 3) * .02, Math.sin(a) * r); brasas.push(p); }
+    for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .12 * Math.sqrt(i), p = new T.SphereGeometry(.05, 6, 5); p.scale(.6, .6, 1.5); p.rotateY(i * 1.7); p.translate(1.7 + Math.cos(a) * r, .04, -1.1 + Math.sin(a) * r); pin.push(p); }
+    junta(pedras, mundo.mat.pedra); junta(brasas, new T.MeshStandardMaterial({ color: 0x2a1610, roughness: 1, emissive: 0xff5a1c, emissiveIntensity: 1.6 })).castShadow = false; junta(pin, new T.MeshStandardMaterial({ color: 0x7a4a26, roughness: .8, emissive: 0x2a1608 }));
+    // o pote d'água de quem cuida do lugar
+    const pote = new T.Mesh(new T.LatheGeometry([[0, 0], [.16, .01], [.25, .16], [.27, .3], [.2, .44], [.15, .5], [.18, .55]].map(([x, y]) => new T.Vector2(x, y)), 18), Object.assign(mundo.mat.cer.clone(), { side: T.DoubleSide })); pote.position.set(-1.3, 0, .6); pote.castShadow = true; g.add(pote);
+    const h = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xff8a3a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .75 })); h.position.y = .5; h.scale.setScalar(2.6); g.add(h); POUSO.halo = h;
+    mundo.solidos.push([POUSO.x, POUSO.z, .7]); }
+  const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && noPouso();
+
+  // ---------- o bordão na mão esquerda: madeira com ponteira de cobre ----------
+  const bordao = new T.Group(); { const m = mundo.mat.madeira.clone(); m.emissive = new T.Color(0x24160a); const cabo = new T.Mesh(new T.CylinderGeometry(.011, .015, 1.05, 7).translate(0, .32, 0), m), cb = new T.MeshStandardMaterial({ color: 0xb98345, metalness: .45, roughness: .45, emissive: 0x2e1806 }), ponta = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.016, .013, .1, 8).translate(0, .82, 0), new T.CylinderGeometry(.0165, .0165, .02, 8).translate(0, .62, 0)]), cb); bordao.add(cabo, ponta); bordao.rotation.order = 'YXZ'; bordao.visible = false; cam.add(bordao); }
+  const clarao = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(3, 2.3, 1.1), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, fog: false, opacity: 0 })); clarao.position.set(.12, -.1, -.5); clarao.visible = false; cam.add(clarao);
+  const semente = new T.Mesh(new T.SphereGeometry(.05, 6, 5), new T.MeshStandardMaterial({ color: 0x7a4a26, emissive: 0x3a2210 })); semente.visible = false; cena.add(semente); let voo = null;
+
+  // ---------- vestir cada mascarado do seu tipo: o corpo é o mesmo, muda o tamanho e o que ele carrega ----------
+  const corAviso = new T.Color(0xff3a1a), branco = new T.Color(0xffffff);
+  function vestir(k, nome) {
+    const D = B[nome]; Object.assign(k, { tipo: D, tam: D.tam, chama: D.chama, apagado: false, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, foge: 0 }); k.o.scale.setScalar(D.tam);
+    k.levar = (dano, volta) => levar(k, dano, volta);
+    const lamp = k.halo.parent, vidro = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (vidro) { vidro.material = vidro.material.clone(); k.vidro = vidro; }
+    if (nome === 'trancado') { // escudo de fibra trançada, do tamanho do peito
+      const e = new T.Mesh(new T.CircleGeometry(.5, 18).scale(.9, 1.45, 1), new T.MeshStandardMaterial({ map: tx.trama || null, color: 0xc2a468, roughness: 1, side: T.DoubleSide, emissive: 0x4a3a1c, emissiveIntensity: .5 })); e.position.set(-.12, 1.05, .46); e.castShadow = true; k.b.add(e); k.escudo = e; }
+    if (nome === 'breu') { // vara comprida com o pote de breu aceso em cima: a luz dele fica acima da cabeça
+      const v = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.028, .036, 2.9, 7).translate(0, 1.45, 0), new T.CylinderGeometry(.11, .07, .16, 10).translate(0, 2.95, 0)]), mundo.mat.madeira); v.position.set(-.42, 0, .12); v.castShadow = true; k.o.add(v);
+      const f = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc85a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .9 })); f.position.set(-.42, 3.1, .12); k.o.add(f); k.fogo = f; }
+  }
+  cacs.forEach((k, i) => vestir(k, QUEM[i]));
+  function acender(k) { k.apagado = false; k.chama = k.tipo.chama; k.pose = null; k.av = 0; k.emp = 0; k.pausa = 0; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0xfff1c4); }
+
+  // ---------- você ----------
+  const gastar = (q) => { L.folego = Math.max(0, L.folego - q); L.espera = B.folegoEspera; };
+  const sair = () => { if (P.esc) { som.folhagem(); P.esc = false; } P.parado = -.3; };
+  const ocupado = () => L.bebeT >= 0 || L.descT >= 0 || P.trava > 0 || j.puxa > 0;
+  function bater() {
+    if (!naVolta() || ocupado()) return; if (L.bateT >= 0 || L.desvT >= 0) { L.fila = true; return; } if (L.folego < 5) { som.nao(); return; }
+    sair(); L.bateT = 0; L.feito = false; L.lance = L.combo % 3; L.combo++; gastar(B.bate.custo); som.golpe(L.lance);
+  }
+  function acertar() {
+    const G = B.bate, dano = G.dano[L.lance]; let melhor = null;
+    for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P) - k.tipo.raio; if (d > G.alcance - .3) continue; if (Math.abs(rumoDe(o)) > G.abertura && d > .3) continue; const r = k.levar(dano); if (!melhor || r !== 'guarda') melhor = [k, r]; }
+    if (!melhor) return; const [k, r] = melhor, o = k.o.position; if (r === 'guarda') { som.guarda(); M.faisca(3, o.x, o.y + 1.1 * k.tam, o.z, 1.5); return; }
+    som.acerto(L.lance, r === 'apagou'); M.faisca(r === 'apagou' ? 16 : 7, o.x, o.y + 1.1 * k.tam, o.z, r === 'apagou' ? 4 : 2.6); j.susto = Math.max(j.susto || 0, L.lance === 2 ? .3 : .16);
+  }
+  // rebater: a bola de breu que chega durante o golpe volta pro dono
+  function rebater() { for (const b of M.bolas) if (b.viva && !b.volta && Math.hypot(b.x - P.x, b.z - P.z) < B.bate.rebateAlcance && Math.abs(rumoDe(b)) < 1.2) { const o = b.dono.o.position, d = Math.hypot(o.x - b.x, o.z - b.z) || 1, v = b.dono.tipo.golpe?.volta || 17; b.volta = true; b.vx = (o.x - b.x) / d * v; b.vz = (o.z - b.z) / d * v; b.t = 0; b.h.material.color.set(0xfff1c4); som.rebate(); M.faisca(6, b.x, altura(b.x, b.z) + b.y, b.z, 2); ensina('rebateu', 'Voltou pra ele!', 2); } }
+  function desviar(mx, mz) {
+    if (!naVolta() || L.desvT >= 0 || L.bebeT >= 0 || P.trava > 0 || P.alto > 0) return false; if (L.folego < 5) { som.nao(); return true; }
+    const m = Math.hypot(mx, mz) || 1, s = Math.sin(P.yaw), k = Math.cos(P.yaw); mx /= m; mz /= m; L.ddx = mx * k + mz * s; L.ddz = -mx * s + mz * k;
+    sair(); L.desvT = 0; L.bateT = -1; L.fila = false; L.descT = -1; gastar(B.desvio.custo); P.ruido = .4; som.desvio(); return true;
+  }
+  // quem te acertou, com quanto e por quê. Devolve o que aconteceu
+  function ferir(q, k, causa) {
+    if (!naVolta()) return 'nada'; if (L.desvT >= 0 && L.desvT < B.desvio.livre) { ensina('passou', 'Passou raspando. Agora bate.', 2.5); return 'desviou'; } if (L.folgaT > 0) return 'folga';
+    const o = k.o.position, d = dist(o, P) || 1; L.vida -= q; L.folgaT = B.folga; L.dor = 1; L.bebeT = -1; L.descT = -1; L.ex = (P.x - o.x) / d; L.ez = (P.z - o.z) / d; L.emp = 6; j.susto = .7; sair(); som.dano(); c.ladoDe(o, 0, 1, true); try { navigator.vibrate?.(60); } catch {}
+    if (L.vida <= 0) { L.vida = 0; L.causa = causa; M.limpar(); c.pego(k); } else if (L.goles > 0) ensina('beber', noDedo('Doeu. Toca em Usar e bebe da moringa.', 'Doeu. E bebe da moringa.'), 3.5);
+    return 'acertou';
+  }
+  const calmo = () => !alvos.some((k) => !k.apagado && k.o.visible && dist(k.o.position, P) < B.perigoPerto && (k.sus > .3 || !SOSSEGADO.has(k.est) && k.est !== 'posto'));
+  // o E: descansar na moita ou no pouso, catar pinhão, beber
+  function acaoE() { if (!naVolta()) return ''; if (noPouso() && dist(P, pinhaoNoChao) < 1.9 && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < B.vida && L.bebeT < 0 ? `beber da moringa (${L.goles})` : ''; }
+  function usar() {
+    if (!naVolta()) return false; const a = acaoE(); if (ocupado()) return true;
+    if (a === 'catar pinhão') { L.pinhoes = B.pinhao.quantos; if (!L.tem.includes('pinhao')) L.tem.push('pinhao'); L.sel = L.tem.indexOf('pinhao'); som.pegar(); dica(noDedo('Pinhão no bolso. O botão Trocar escolhe; o botão branco joga longe, e eles vão ouvir lá.', 'Pinhão no bolso. A rodinha troca; o botão direito joga longe, e eles vão ouvir lá.'), 6); return true; }
+    if (a === 'descansar') { if (!calmo()) { som.nao(); dica('Com mascarado alerta por perto não dá pra descansar.', 2.5); return true; } L.descT = 0; if (noPouso() && !P.esc) j.ultima = POUSO; dica('Descansando…'); return true; }
+    if (a) { L.bebeT = 0; L.bebeu = false; return true; }
+    if (L.vida < B.vida && !L.goles) { som.nao(); dica('A moringa secou. Enche descansando numa moita.', 2.5); return true; } return false;
+  }
+  function descansou() { L.vida = B.vida; L.goles = B.moringa.goles; L.folego = B.folego; if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; const n = cacs.filter((k) => k.apagado).length; c.espalha(false, (k) => k.apagado); for (const k of cacs) if (k.apagado) acender(k); c.aoDescansar?.(); som.descanso(); dica(n ? 'Descansou: a moringa encheu. E os lampiões apagados acenderam de novo.' : 'Descansou: a moringa encheu.', 4); }
+
+  // ---------- ferramentas e poder: a rodinha troca, o botão direito usa ----------
+  const NOME = { sopro: 'Sopro', mica: 'Mica', pinhao: 'Pinhão' };
+  function troca(d) { if (!naVolta() || L.tem.length < 2) return; L.sel = (L.sel + (d > 0 ? 1 : -1) + L.tem.length) % L.tem.length; som.troca(); j.rot = ''; }
+  function poder() { if (!naVolta()) return c.soprar(); const t = L.tem[L.sel]; if (t === 'sopro') return c.soprar(); if (ocupado()) return; t === 'mica' ? micar() : jogar(); }
+  // a mica devolve a luz do lampião na cara de quem tá avisando: cega, e o golpe não sai. Mas ela pisca longe
+  function micar() {
+    if (L.micaT > 0) return; L.micaT = B.mica.recarga; sair(); clarao.visible = true; clarao.k = 1; let n = 0;
+    for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P); if (d < B.mica.alcance && Math.abs(rumoDe(o)) < B.mica.abertura && k.est === 'avisa' && k.t > k.golpeAgora.preparo * B.mica.de) { k.cegar(); n++; M.faisca(8, o.x, o.y + 1.5 * k.tam, o.z, 2); } }
+    som.mica(n > 0); if (n) ensina('cegou', 'Cegou! Bate enquanto ele não enxerga.', 3); else { for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && dist(k.o.position, P) < B.mica.denuncia && j.fase === 'volta') Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); ensina('micaErrou', 'Não cegou ninguém: a mica só devolve luz na hora do aviso, de frente. E o brilho foi visto.', 4.5); }
+  }
+  function jogar() {
+    if (voo) return; if (L.pinhoes < 1) { som.nao(); dica('Acabou o pinhão. Tem mais no pouso.', 2.5); return; } L.pinhoes--; j.rot = ''; sair();
+    const al = lim(mix(B.pinhao.de, B.pinhao.ate, (P.pitch + .5) / .9), B.pinhao.de, B.pinhao.ate), ate = longeDeTudo(P.x - Math.sin(P.yaw) * al, P.z - Math.cos(P.yaw) * al, .3); voo = { t: 0, de: V(P.x, cam.position.y - .2, P.z), ate }; ate.y = altura(ate.x, ate.z); semente.visible = true; som.desvio();
+  }
+  function caiu(p) { som.toc(dist(p, P), lim(Math.sin(rumoDe(p)), -.9, .9)); M.faisca(3, p.x, p.y + .1, p.z, 1); let n = 0; for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && k.est !== 'olha' && k.est !== 'cheira' && dist(k.o.position, p) < B.pinhao.ouvem) { Object.assign(k, { est: 'ouve', visto: V(p.x, 0, p.z), e: 0 }); n++; } if (n) ensina('ouviram', 'Ele foi ver o barulho. Passa, ou chega pelas costas.', 3.5); }
+
+  // ---------- os mascarados ----------
+  // o cobre canta: quem tá sossegado por perto vem ver. É o preço de bater
+  function cantar(de, raio = B.canta) { for (const k of cacs) if (!k.apagado && k !== de && SOSSEGADO.has(k.est) && dist(k.o.position, P) < raio) Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); }
+  function levar(k, dano, volta = false) {
+    if (k.apagado) return 'nada'; const D = k.tipo, o = k.o.position, surpresa = SOSSEGADO.has(k.est), aberto = ['recupera', 'preso', 'tonto'].includes(k.est);
+    if (D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda) { k.pisca = .5; ensina('guarda', 'O escudo trançado segura o bordão. Bate pelas costas, ou logo depois do golpe dele.', 5); return 'guarda'; }
+    k.chama -= dano * (surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = 1; if (!D.pesado) { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.emp = 5; }
+    if (k.chama <= 0) { apagar(k); return 'apagou'; }
+    if (surpresa) { Object.assign(k, { est: 'corre', visto: V(P.x, 0, P.z), e: 0, sus: 1, pausa: .5 }); som.viu(); }
+    cantar(k); return 'acertou';
+  }
+  // lampião apagado: ele ajoelha no escuro e só olha. Ninguém morre
+  function apagar(k) { k.apagado = true; k.chama = 0; k.est = 'apagado'; k.t = 0; k.sus = 0; k.pose = 'farejar'; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0x3a2a1c); j.apagou = (j.apagou || 0) + 1; som.apagou(); cantar(k, 30); ensina('apagou', 'O lampião apagou. Sem luz, ele só olha. Mas o cobre cantou: os outros ouviram.', 5); }
+  function cegar(k) { k.est = 'tonto'; k.t = 0; k.pose = 'encarar'; if (k.marca) { k.marca.soltar(); k.marca = null; } }
+  for (const k of cacs) k.cegar = () => cegar(k);
+  function comecar(k, d) {
+    const G = k.tipo.golpe; k.est = 'avisa'; k.t = 0; k.feito = false; k.pose = 'encarar'; k.golpeAgora = G; k.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(G.preparo, lim(Math.sin(rumoDe(k.o.position)), -.9, .9));
+    if (!L.ensinou.aviso) { L.lento = G.preparo * .9; ensina('aviso', 'O lampião cresce: vem golpe. A marca no chão é a área dele. ' + noDedo('Sai dela.', 'Sai dela: Espaço com A ou D desvia.'), 6); }
+    else if (L.tem.includes('mica')) ensina('mica', noDedo('Troca pra mica: na hora do aviso, ela devolve a luz e cega ele.', 'A rodinha troca pra mica: botão direito na hora do aviso devolve a luz e cega ele.'), 6);
+  }
+  function poeMarca(k) {
+    const D = k.tipo, G = D.golpe, o = k.o.position, fx = Math.sin(k.ang), fz = Math.cos(k.ang), m = k.marca; if (!m) return; m.u.prog.value = Math.min(1, k.t / G.preparo);
+    if (G.marca === 'faixa') { const q = (G.salto + D.raio) / 2; m.por(o.x + fx * q, o.z + fz * q, k.ang, G.meia, q); }
+    else if (G.marca === 'circulo') m.por(o.x + fx * G.frente, o.z + fz * G.frente, k.ang, G.raio, G.raio);
+    else if (G.marca === 'bola') { const q = D.alcance / 2; m.por(o.x + fx * (q + .5), o.z + fz * (q + .5), k.ang, G.raio, q); m.u.alfa.value = .55; }
+  }
+  // chamado quando ele tá correndo atrás de você: devolve um número se a luta cuidou do passo dele
+  function persegue(k, dt, d, q) {
+    const D = k.tipo, o = k.o.position; if (!D || paz()) return undefined; const al = atras(k), mira = () => { k.ang += giro(k.ang, al) * Math.min(1, dt * 7); return Math.abs(giro(k.ang, al)) < .3 && k.pausa <= 0; };
+    if (D.longe) { // o lança-breu foge de perto e atira de longe
+      if (q && d < D.perto && k.foge < 1.6) { k.foge += dt; vai(k, { x: o.x * 2 - P.x, z: o.z * 2 - P.z }, N.corre * D.vel, dt); return 99; } if (d > D.perto + 1) k.foge = Math.max(0, k.foge - dt);
+      if (q && d < D.alcance && (d > D.perto || k.foge >= 1.6)) { if (mira()) comecar(k, d); return 99; } return undefined;
+    }
+    if (d < D.alcance && (q || k.e < .5)) { if (mira()) comecar(k, d); else if (d > D.alcance * .6) vai(k, P, N.corre * D.vel * .5, dt); return 99; }
+    return undefined;
+  }
+  // os estados de luta. Devolve true se cuidou dele neste quadro
+  function pensa(k, dt, d) {
+    if (!NA_LUTA.has(k.est)) return false; k.t += dt; const D = k.tipo, G = D.golpe, o = k.o.position, fx = Math.sin(k.ang), fz = Math.cos(k.ang);
+    if (k.est === 'apagado') { k.abaixa = 1; k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 1.1); return true; }
+    if (k.est === 'avisa') {
+      if (paz()) { k.est = 'procura'; k.e = 0; k.f = 0; k.pose = null; return true; }
+      if (k.t < G.preparo * G.mira) k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 5); poeMarca(k);
+      if (d < 18 && k.t > .15) c.ladoDe(o, cacs.indexOf(k), .9, true);
+      if (k.t >= G.preparo) { k.est = 'golpe'; k.t = 0; k.feito = false; k.pose = G.marca === 'faixa' ? 'correr' : 'farejar'; som.soltaGolpe(G.marca);
+        if (G.marca === 'bola') { M.bola(o.x + fx * .6, 1.3, o.z + fz * .6, fx * G.bola, fz * G.bola, k, G.dano, G.raio, D.causa); k.marca.soltar(); k.marca = null; ensina('bola', noDedo('Bola de breu: sai da frente.', 'Bola de breu. Sai da faixa, ou bate nela na hora: ela volta.'), 4); } }
+      return true;
+    }
+    if (k.est === 'golpe') {
+      if (G.marca === 'faixa') { const v = G.salto / G.dura, q = { x: o.x + fx * v * dt, z: o.z + fz * v * dt, ang: k.ang }; empurra(q, .34, 7.4); o.x = q.x; o.z = q.z; k.vel = v;
+        if (!k.feito && dist(o, P) < D.raio + .65 && dentro(k.marca, P.x, P.z)) { k.feito = true; if (ferir(G.dano, k, D.causa) === 'acertou') k.t = G.dura; } }
+      else if (G.marca === 'circulo' && !k.feito && k.t >= G.dura) { k.feito = true; const cx = o.x + fx * G.frente, cz = o.z + fz * G.frente; M.faisca(12, cx, altura(cx, cz) + .15, cz, 4); som.tombo(); if (dist(o, P) < 12) j.susto = Math.max(j.susto || 0, .35); if (dentro(k.marca, P.x, P.z)) ferir(G.dano, k, D.causa); }
+      if (k.t >= G.dura) { if (k.marca) { k.marca.soltar(); k.marca = null; } k.est = 'recupera'; k.t = 0; k.pose = 'farejar'; if (G.marca === 'faixa') som.tombo(); }
+      return true;
+    }
+    if (k.est === 'recupera') { k.abaixa = 1; if (k.t > G.recupera) { Object.assign(k, { est: 'corre', e: 0, pausa: .3, pose: null, visto: V(P.x, 0, P.z) }); } return true; }
+    if (k.est === 'tonto') { if (k.t > B.mica.tonto) Object.assign(k, { est: 'corre', e: 0, pausa: .4, pose: null, visto: V(P.x, 0, P.z) }); return true; }
+    return false;
+  }
+  // depois do corpo: o que a luta muda na figura dele (aviso no lampião, escudo, pote de breu, recuo, cercas)
+  function veste(k, dt, d) {
+    const D = k.tipo, o = k.o.position; if (!D) return; const K = (v) => Math.min(1, dt * v);
+    if (!NA_LUTA.has(k.est)) { k.pose = null; if (k.marca) { k.marca.soltar(); k.marca = null; } }
+    if (k.emp > .1) { const q = { x: o.x + k.ex * k.emp * dt, z: o.z + k.ez * k.emp * dt, ang: k.ang }; empurra(q, .34, 7.4); o.x = q.x; o.z = q.z; k.emp *= Math.exp(-12 * dt); }
+    if (!k.chefe && naVolta()) for (const q of cercas) if (q.on()) { const dx = o.x - q.x, dz = o.z - q.z, r = Math.hypot(dx, dz) || .01; if (r < q.r) { o.x = q.x + dx / r * q.r; o.z = q.z + dz / r * q.r; } }
+    k.pausa = Math.max(0, k.pausa - dt); k.pisca = Math.max(0, k.pisca - dt * 5);
+    const G = k.golpeAgora || D.golpe, av = k.est === 'avisa' ? Math.min(1, k.t / G.preparo) : k.est === 'golpe' ? 1 : 0; k.av = mix(k.av, av, K(16));
+    const faixa = G.marca === 'faixa', incl = k.est === 'avisa' ? -.24 * av : k.est === 'golpe' ? (faixa ? .42 : .6) : k.est === 'tonto' ? -.16 : 0; k.incl = mix(k.incl, incl, K(k.est === 'golpe' ? 30 : 12)); k.b.rotation.x = k.incl; k.b.scale.y = mix(k.b.scale.y, (k.est === 'avisa' ? 1 + .07 * av : 1) * (k.apagado ? .88 : 1), K(12));
+    if (k.est === 'tonto') k.b.rotation.z = Math.sin(j.t * 13) * .09;
+    // o lampião cresce e avermelha no aviso; pisca branco quando leva golpe; some quando apaga
+    const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar(1 + 1.9 * k.av); h.material.color.lerp(corAviso, k.av).lerp(branco, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .5 * k.av + k.pisca * .4) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)); if (k.av > .1) k.cor = 0xff4a22; }
+    if (k.escudo) { const abre = k.apagado || ['golpe', 'recupera', 'tonto', 'preso'].includes(k.est) || k.est === 'avisa' && av > .5 ? 1 : 0; k.abre = mix(k.abre || 0, abre, K(10)); k.escudo.position.set(-.12 + k.abre * .72, 1.05 - k.abre * .25, .46 - k.abre * .3); k.escudo.rotation.set(-.25 * k.abre, 1.25 * k.abre, .5 * k.abre); }
+    if (k.fogo) { const f = k.fogo; f.visible = !k.apagado; f.scale.setScalar((1.1 + .12 * Math.sin(j.t * 17 + k.ang)) * (1 + 1.6 * k.av) * (.5 + Math.min(1.5, d * .06))); f.material.color.set(0xffc85a).lerp(corAviso, k.av * .8); }
+  }
+
+  // ---------- por quadro ----------
+  function passo(dt) {
+    M.passo(dt, P, mundo.solidos, (b) => ferir(b.dano, b.dono, b.causa), (b) => { b.dono.levar(b.dono.tipo.golpe?.danoVolta || b.dono.voltaDano || 30, true); });
+    if (L.lento > 0) L.lento -= dt / B.devagar; P.ruido = Math.max(0, (P.ruido || 0) - dt); L.folgaT = Math.max(0, L.folgaT - dt); L.dor = Math.max(0, L.dor - dt * 1.6); L.micaT = Math.max(0, L.micaT - dt);
+    if (L.espera > 0) L.espera -= dt; else L.folego = Math.min(B.folego, L.folego + B.folegoVolta * dt);
+    if (L.emp > .1) { P.x += L.ex * L.emp * dt; P.z += L.ez * L.emp * dt; empurra(P, .32, 0); c.paredes(); L.emp *= Math.exp(-7 * dt); }
+    if (L.desvT >= 0) { L.desvT += dt; const k = L.desvT / B.desvio.dura, v = B.desvio.vel * (1 - k * .55); P.x += L.ddx * v * dt; P.z += L.ddz * v * dt; empurra(P, .32, 0); c.paredes(); P.parado = 0; if (k >= 1) L.desvT = -1; }
+    if (naVolta() && L.desvT < 0) for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P), r = k.tipo.raio + .32; if (d < r && d > .01) { P.x += (P.x - o.x) / d * (r - d); P.z += (P.z - o.z) / d * (r - d); } } // ninguém atravessa ninguém
+    if (L.bateT >= 0) { L.bateT += dt; const G = B.bate; if (!L.feito && L.bateT >= G.acerta) { L.feito = true; acertar(); } if (L.bateT < G.rebateAte) rebater(); if (L.bateT >= G.dura) { L.bateT = -1; L.pausaCombo = .5; if (L.fila) { L.fila = false; bater(); } } } else { L.pausaCombo -= dt; if (L.pausaCombo <= 0) L.combo = 0; }
+    if (L.bebeT >= 0) { L.bebeT += dt; const m = B.moringa; if (!L.bebeu && L.bebeT > m.engole) { L.bebeu = true; L.goles--; L.vida = Math.min(B.vida, L.vida + m.cura); som.gole(); } if (L.bebeT > m.dura) L.bebeT = -1; }
+    if (L.descT >= 0) { if (P.anda || !(P.esc || noPouso())) { L.descT = -1; dica(''); } else if ((L.descT += dt) >= B.descanso) { L.descT = -1; descansou(); } }
+    if (voo) { voo.t += dt; const u = Math.min(1, voo.t / B.pinhao.voo); semente.position.lerpVectors(voo.de, voo.ate, u); semente.position.y += Math.sin(u * Math.PI) * 2.2; if (u >= 1) { caiu(voo.ate); voo = null; semente.visible = false; } }
+    if (clarao.visible) { clarao.k -= dt * 4; clarao.material.opacity = Math.max(0, clarao.k); clarao.scale.setScalar(.25 + (1 - clarao.k) * 1.1); if (clarao.k <= 0) clarao.visible = false; }
+    if (naVolta() && !L.ensinou.pouso && dist(P, POUSO) < 17) { L.ensinou.pouso = 1; lembrar('pouso', 'Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.'); }
+    if (naVolta() && noPouso()) ensina('noPouso', 'No pouso ninguém te vê. ' + noDedo('Usar descansa; tem pinhão no chão.', 'E descansa; tem pinhão no chão, do lado da brasa.'), 5);
+    POUSO.halo.material.opacity = .6 + .15 * Math.sin(j.t * 7) * Math.sin(j.t * 2.3);
+    desenha(dt);
+  }
+  // o bordão e o que aparece na tela
+  let hudOn = null, vAnt = -1, fAnt = -1, gAnt = -1, eAnt = null;
+  function desenha(dt) {
+    const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f); bordao.visible = tem;
+    if (tem) { const fxp = P.passo * Math.PI / 1.9, bal = P.bal || 0; let x = -.44, y = -.52 - (P.baixo || 0) * .2 - Math.abs(Math.sin(fxp)) * .012 * bal, z = -.66, rx = -.42, ry = 0, rz = .3;
+      if (L.bateT >= 0) { const u = L.bateT / B.bate.dura, e = u < .36 ? u / .36 : 1, s = e * e * (3 - 2 * e), volta = u > .36 ? (u - .36) / .64 : 0, k = s * (1 - volta * volta);
+        if (L.lance === 2) { rx = mix(-.42, -1.55, k) + (u < .12 ? .5 * u / .12 : 0); y += .1 * k; z -= .14 * k; x += .2 * k; } else { const lado = L.lance ? -1 : 1; x += (lado > 0 ? .5 : .25) * k; rz = mix(.3, lado > 0 ? -1.25 : 1.1, k); rx = mix(-.42, -1.2, k); ry = lado * .5 * k; z -= .1 * k; } }
+      if (L.desvT >= 0) { y -= .08; rz += .3; } if (L.bebeT >= 0) { y -= .25; }
+      bordao.position.set(x, y, z); bordao.rotation.set(rx, ry, rz); }
+    const on = f === 'volta' || f === 'pego'; if (on !== hudOn) { hudOn = on; $('luta').hidden = $('bater').hidden = !on; } { const t = !(on && L.tem.length > 1); if ($('trocar').hidden !== t) $('trocar').hidden = t; }
+    if (!on) { if (eAnt) { eAnt = ''; $('usar').hidden = $('usarT').hidden = true; } $('perigo').style.opacity = 0; return; }
+    const v = Math.round(L.vida), fo = Math.round(L.folego); if (v !== vAnt) { vAnt = v; $('vida').firstElementChild.style.width = `${v / B.vida * 100}%`; } if (fo !== fAnt) { fAnt = fo; $('folego').firstElementChild.style.width = `${fo}%`; $('folego').classList.toggle('pouco', fo < B.bate.custo); }
+    if (L.goles !== gAnt) { gAnt = L.goles; $('goles').textContent = '●'.repeat(L.goles) + '○'.repeat(B.moringa.goles - L.goles); }
+    const e = j.escolhe ? '' : acaoE(); if (e !== eAnt) { eAnt = e; $('usar').hidden = $('usarT').hidden = !e; $('usar').lastElementChild.textContent = e; $('usarT').textContent = e ? e[0].toUpperCase() + e.slice(1).replace(/ \(.*/, '') : ''; }
+    $('perigo').style.opacity = Math.max(M.perigo(P.x, P.z) * .9, L.dor * .7).toFixed(2); $('luta').classList.toggle('dor', L.dor > .5);
+  }
+  // o que o botão direito (e o botão branco, no toque) faz agora
+  function rotulo() {
+    const t = L.tem[L.sel], mais = L.tem.length > 1 && naVolta() ? noDedo('', ' · rodinha troca') : ''; if (t === 'sopro' || !naVolta()) { const s = Math.ceil(j.rec); return { t: s ? String(s) : 'Soprar', off: !!s, d: (s ? `sopro volta em ${s}` : j.fase === 'folha' ? 'soprar' : 'soprar e prender quem tá perto') + mais }; }
+    if (t === 'mica') return { t: 'Mica', off: false, d: 'mica: cega quem tá avisando' + mais }; return { t: `Pinhão ${L.pinhoes}`, off: !L.pinhoes, d: `pinhão (${L.pinhoes}): joga longe e eles vão ouvir` + mais };
+  }
+  function zera() { M.limpar(); Object.assign(L, { vida: B.vida, folego: B.folego, espera: 0, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, lento: 0, causa: null, emp: 0, combo: 0, fila: false }); j.apagou = 0; voo = null; semente.visible = false; for (const k of cacs) acender(k); }
+  // começa (ou recomeça, depois de cair) a volta: tudo cheio, lampiões acesos
+  function volta(prim) {
+    M.limpar(); Object.assign(L, { vida: B.vida, folego: B.folego, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false }); if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; for (const k of cacs) acender(k);
+    if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0; lembrar('bordao', noDedo('Agora eles caçam. O botão Bater usa o bordão.', 'Agora eles caçam. Botão esquerdo bate com o bordão; botão direito sopra.')); }
+    else if (L.causa) { dica(`${L.causa[0]} ${L.causa[1]}`, 8); L.causa = null; return true; }
+    return false;
+  }
+  return { L, M, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo,
+    preso: () => L.desvT >= 0, freio: () => L.bateT >= 0 ? B.bate.lento : L.bebeT >= 0 ? B.moringa.lento : 1, tempo: () => L.lento > 0 ? B.devagar : 1, causaAgora: () => L.causa };
+}
