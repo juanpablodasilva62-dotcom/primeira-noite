@@ -88,14 +88,14 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     }
     if (f === 'conta') {
       const v = vo.o.position, d = Math.hypot(P.x - v.x, P.z - v.z);
-      if (j.cena === 0 && d < 2.6 && (j.pronto || t > 6)) { j.cena = 1; j.sentou = t; P.sentado = 1; P.anda = P.corre = 0; conversar([...FALAS.conta, ...(j.brancos > 1 ? FALAS.denovo : []), ...FALAS.quieta], () => { j.cena = 2; j.tf = 0; som.aperto(); }); }
+      if (j.cena === 0 && d < 2.6 && (j.pronto || t > 6)) { j.cena = 1; j.sentou = t; P.sentado = 1; P.anda = P.corre = 0; conversar([...FALAS.conta, ...(j.brancos > 1 ? FALAS.denovo : []), ...(j.chefeCaiu ? FALAS.porta : []), ...(j.apagou ? FALAS.outros : []), ...FALAS.quieta], () => { j.cena = 2; j.tf = 0; som.aperto(); }); }
       if (j.cena >= 1) { const l = noChao(LARC, -.95, .3), kk = Math.min(1, dt * 2.4); P.x = mix(P.x, l.x, kk); P.z = mix(P.z, l.z, kk); P.pitch = mix(P.pitch, -.24, kk); const r = noChao(LARC, -2.55, -.35), k = Math.min(1, dt * 2.2); P.yaw += Math.atan2(Math.sin(olhaPra(r) - P.yaw), Math.cos(olhaPra(r) - P.yaw)) * k * (j.cena === 2 || t - j.sentou < 2.5 ? 1 : 0); }
       if (j.cena === 2 && t > TEMPO.aperto) { escurece(true); if (t > TEMPO.aperto + 1) passa('manha'); }
     }
     if (f === 'manha') {
-      const ronda = j.brancos > 1;
+      const ronda = j.brancos > 1 || j.apagou > 0;
       if (j.cena === 0) { j.cena = ronda ? 1 : 2; j.tf = 0; P.sentado = 0; if (ronda) rondando(); else chao(); $('hud').hidden = $('mov').hidden = true; escurece(false); return; }
-      if (j.cena === 1) { const k = cacs[0], o = k.o.position; k.ang += Math.sin(t * .4) * .1 * dt; o.x += Math.sin(k.ang) * N.ronda * .7 * dt; o.z += Math.cos(k.ang) * N.ronda * .7 * dt; k.vel = N.ronda * .7; if (t > TEMPO.rondando - .7) escurece(true); if (t > TEMPO.rondando) { j.cena = 2; j.tf = 0; chao(); escurece(false); } }
+      if (j.cena === 1) { const k = cacs[0], o = k.o.position; if (k.apagado) k.vel = 0; else { k.ang += Math.sin(t * .4) * .1 * dt; o.x += Math.sin(k.ang) * N.ronda * .7 * dt; o.z += Math.cos(k.ang) * N.ronda * .7 * dt; k.vel = N.ronda * .7; } if (t > TEMPO.rondando - .7) escurece(true); if (t > TEMPO.rondando) { j.cena = 2; j.tf = 0; chao(); escurece(false); } }
       if (j.cena === 2 && t > TEMPO.cinza) { j.cena = 3; acabar(); }
     }
     j.pen = mix(j.pen || 0, f === 'quieto' || f === 'radio' ? .95 : f === 'conta' ? .6 : 0, f === 'manha' ? 1 : 1 - Math.exp(-.7 * dt)); mundo.penumbra(j.pen);
@@ -111,7 +111,7 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   function apaga() { j.aceso = 0; som.chiado(0); }
 
   const olha = (de, ate, alvo) => { cam.de.copy(de); cam.ate.copy(ate); cam.alvo.copy(alvo); };
-  function rondando() { const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, k = cacs[0]; k.o.position.set(LAR.x + ux * 13 - uz * 5, 0, LAR.z + uz * 13 + ux * 5); k.ang = Math.atan2(uz, -ux); Object.assign(k, { est: 'ronda', sus: 0, cabeca: 0 }); const a = V(LAR.x + ux * 4.2, 0, LAR.z + uz * 4.2); a.y = altura(LAR.x, LAR.z) + 1.7; const b = V(LAR.x + ux * 13, a.y - .5, LAR.z + uz * 13); olha(a, a.clone().addScaledVector(V(ux, 0, uz), .7), b); }
+  function rondando() { const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, k = cacs[0]; k.o.position.set(LAR.x + ux * 13 - uz * 5, 0, LAR.z + uz * 13 + ux * 5); k.ang = Math.atan2(uz, -ux); Object.assign(k, { est: 'ronda', sus: 0, cabeca: 0, apagado: false, pose: null }); if (j.brancos <= 1) { k.o.position.set(LAR.x + ux * 12.5 - uz * 1.2, 0, LAR.z + uz * 12.5 + ux * 1.2); k.ang = Math.atan2(-ux, -uz); Object.assign(k, { est: 'apagado', apagado: true, pose: 'farejar', vel: 0 }); } const a = V(LAR.x + ux * 4.2, 0, LAR.z + uz * 4.2); a.y = altura(LAR.x, LAR.z) + 1.7; const b = V(LAR.x + ux * 13, a.y - .5, LAR.z + uz * 13); olha(a, a.clone().addScaledVector(V(ux, 0, uz), .7), b); }
   function chao() { for (const k of cacs) k.vel = k.forca = 0; const y = FOLHA.y, a = V(FOLHA.x - 8.3, y + 2.7, FOLHA.z + 1), b = V(FOLHA.x - 9.2, y + 3.5, FOLHA.z + 1.3); olha(a, b, V(FOLHA.x, y, FOLHA.z - 2)); }
   // no amanhecer a câmera não é sua
   function camera(c) { const T_ = j.cena === 1 ? TEMPO.rondando : TEMPO.cinza, u = lim(j.tf / T_, 0, 1); c.position.lerpVectors(cam.de, cam.ate, u); c.lookAt(cam.alvo); }
@@ -119,6 +119,6 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   const mostraCaca = () => j.fase === 'manha' && j.cena === 1;
   const META = { remedio: 'Ferve o remédio', bebe: 'Fica com a vó', quieto: 'Fica com a vó', radio: 'Chega perto do rádio', conta: 'Conta pra vó' };
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
-  function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado rondando a casa.' : ''].filter(Boolean).join(' '); }
+  function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado rondando a casa.' : j.apagou > 0 ? 'E tem mascarado de lampião apagado, parado, olhando a casa.' : ''].filter(Boolean).join(' '); }
   return { chegar, zera, passo, camera, hora, mostraCaca, META, marca, resumo, RADIO, radio, fogo };
 }

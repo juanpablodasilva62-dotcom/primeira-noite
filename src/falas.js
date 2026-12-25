@@ -20,5 +20,8 @@ export const FALAS = {
   pergunta: [[VO, 'Com quem você tava falando?'], [VO, 'Que chiado foi esse?']],
   conta: [[EU, 'O rádio ligou sozinho. Falou comigo.'], [VO, 'Falou o quê?'], [EU, 'Que viu a minha luz.'], [VO, 'Que luz, menino?'], [EU, 'A folha tava fechada. Eu pus a mão na terra e soprei.'], [EU, 'Saiu branco, vó. O chão ficou cinza.']],
   denovo: [[EU, 'E eu fiz de novo, na volta.']], // só se você soprou na fuga
+  // falas novas da luta: só legenda, ainda sem voz gravada
+  porta: [[EU, 'Tinha um grande na porta. Apaguei o lampião dele.']], // sempre: o Acendedor não deixa passar
+  outros: [[EU, 'E o de outros, no caminho.']], // só se você apagou lampião de mascarado comum
   quieta: [['', 'Ela não briga. Fica quieta um tempo comprido.'], ['', 'Ela fecha a mão no casco que você leva no pescoço. E aperta.'], [VO, 'Nunca responde essa voz.']],
 };

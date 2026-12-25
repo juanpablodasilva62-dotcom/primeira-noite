@@ -18,7 +18,7 @@ export const LUTA = {
   moringa: { goles: 3, cura: 45, dura: 1.1, engole: .7, lento: .4 },
   descanso: 2.2, perigoPerto: 14,              // segundos descansando; com mascarado alerta mais perto que isso, não dá
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
-  mica: { alcance: 9, abertura: .75, de: .3, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
+  mica: { alcance: 9, abertura: .75, de: 0, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
   pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
   pouso: { raio: 5.5 },                        // dentro dele nenhum mascarado entra nem te vê
   devagar: .4,                                 // o primeiro aviso da noite passa em câmera lenta
@@ -34,7 +34,7 @@ export const LUTA = {
     golpe: { marca: 'bola', preparo: .95, mira: .9, dura: .12, recupera: 1.4, dano: 20, bola: 8.5, raio: .7, volta: 17, danoVolta: 40 },
     causa: ['A bola de breu te pegou.', 'Sai da faixa, ou bate na bola quando ela chegar: ela volta pra ele.'] },
   // ---------- o chefão: duas chamas (vidro inteiro, depois vidro quebrado) ----------
-  chefe: { nome: 'O Acendedor', tam: 1.55, raio: .95, chamas: [200, 240], vel: [2.4, 3.3],
+  chefe: { nome: 'O Acendedor', tam: 1.55, raio: .95, chamas: [300, 340], vel: [2.4, 3.3],
     acorda: 11, larga: 27, arena: 13,          // de quão perto ele acorda; de quão longe ele desiste e volta pra porta; o chão onde os outros não entram
     pausa: [[.6, 1.1], [.3, .7]],              // respiro entre um golpe e outro, em cada fase
     pressa: .88,                               // na fase 2 o aviso dura isso do tempo normal
@@ -84,9 +84,9 @@ export function criarLuta(c) {
     k.levar = (dano, volta) => levar(k, dano, volta);
     const lamp = k.halo.parent, vidro = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (vidro) { vidro.material = vidro.material.clone(); k.vidro = vidro; }
     if (nome === 'trancado') { // escudo de fibra trançada, do tamanho do peito
-      const e = new T.Mesh(new T.CircleGeometry(.5, 18).scale(.9, 1.45, 1), new T.MeshStandardMaterial({ map: tx.trama || null, color: 0xc2a468, roughness: 1, side: T.DoubleSide, emissive: 0x4a3a1c, emissiveIntensity: .5 })); e.position.set(-.12, 1.05, .46); e.castShadow = true; k.b.add(e); k.escudo = e; }
+      const e = new T.Mesh(new T.CircleGeometry(.5, 18).scale(.9, 1.45, 1), new T.MeshStandardMaterial({ map: tx.trama || null, color: 0xc2a468, roughness: 1, side: T.DoubleSide, emissive: 0x4a3a1c, emissiveIntensity: .5 })); e.position.set(-.12, 1.05, .46); e.castShadow = false; k.b.add(e); k.escudo = e; }
     if (nome === 'breu') { // vara comprida com o pote de breu aceso em cima: a luz dele fica acima da cabeça
-      const v = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.028, .036, 2.9, 7).translate(0, 1.45, 0), new T.CylinderGeometry(.11, .07, .16, 10).translate(0, 2.95, 0)]), mundo.mat.madeira); v.position.set(-.42, 0, .12); v.castShadow = true; k.o.add(v);
+      const v = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.028, .036, 2.9, 7).translate(0, 1.45, 0), new T.CylinderGeometry(.11, .07, .16, 10).translate(0, 2.95, 0)]), mundo.mat.madeira); v.position.set(-.42, 0, .12); v.castShadow = false; k.o.add(v);
       const f = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc85a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .9 })); f.position.set(-.42, 3.1, .12); k.o.add(f); k.fogo = f; }
   }
   cacs.forEach((k, i) => vestir(k, QUEM[i]));

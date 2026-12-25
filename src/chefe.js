@@ -15,7 +15,7 @@ export function criarChefe(c) {
   // ---------- a figura: o mesmo corpo, bem maior, lampião grande e uma vara de lampiões apagados nas costas ----------
   Object.assign(K, { chefe: true, tam: C.tam, tipo: { nome: C.nome, raio: C.raio, pesado: true, chama: C.chamas[0], golpe: C.varrida }, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, sus: 0 });
   K.o.scale.setScalar(C.tam); const lamp = K.halo.parent; lamp.scale.multiplyScalar(1.75); { const v = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (v) { v.material = v.material.clone(); K.vidro = v; } }
-  const vara = new T.Group(); { const m = mundo.mat.madeira, cb = new T.MeshStandardMaterial({ color: 0xb98345, metalness: .4, roughness: .5 }), l = [new T.CylinderGeometry(.022, .022, 1.5, 6).rotateZ(Math.PI / 2).translate(0, 1.42, -.2)], cs = []; for (const x of [-.66, -.36, .36, .66]) { l.push(new T.CylinderGeometry(.006, .006, .22, 4).translate(x, 1.3, -.2)); cs.push(new T.CylinderGeometry(.045, .05, .12, 8).translate(x, 1.14, -.2)); } vara.add(new T.Mesh(T.mergeGeometries(l), m), new T.Mesh(T.mergeGeometries(cs), cb)); for (const o of vara.children) o.castShadow = true; K.b.add(vara); }
+  const vara = new T.Group(); { const m = mundo.mat.madeira, cb = new T.MeshStandardMaterial({ color: 0xb98345, metalness: .4, roughness: .5 }), l = [new T.CylinderGeometry(.022, .022, 1.5, 6).rotateZ(Math.PI / 2).translate(0, 1.42, -.2)], cs = []; for (const x of [-.66, -.36, .36, .66]) { l.push(new T.CylinderGeometry(.006, .006, .22, 4).translate(x, 1.3, -.2)); cs.push(new T.CylinderGeometry(.045, .05, .12, 8).translate(x, 1.14, -.2)); } vara.add(new T.Mesh(T.mergeGeometries(l), m), new T.Mesh(T.mergeGeometries(cs), cb)); K.b.add(vara); }
   const brasinhas = [-.66, -.36, .36, .66].map((x) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffb45e, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .25 })); s.position.set(x, 1.14, -.2); s.scale.setScalar(.3); K.b.add(s); return s; });
   luta.alvos.push(K); luta.cercas.push({ x: ARENA.x, z: ARENA.z, r: C.arena, on: () => ativo() });
   const ativo = () => j.fase === 'volta' && !K.apagado && !['posto', 'volta'].includes(K.est);
@@ -59,9 +59,9 @@ export function criarChefe(c) {
 
   // devolve a distância dele até você (99 se ele não tá em cena)
   function passo(dt) {
-    const f = j.fase, emCena = (f === 'volta' || f === 'pego') && dist(P, POSTO) < 70; K.o.visible = emCena; if (!emCena) { barra(false); return 99; }
+    const f = j.fase, emCena = (f === 'volta' || f === 'pego') && dist(P, POSTO) < 45; K.o.visible = emCena; if (!emCena) { barra(false); return 99; }
     const o = K.o.position, d = dist(o, P), al = atras(K), vira = (v) => { K.ang += giro(K.ang, al) * Math.min(1, dt * v); }; K.vel = 0; K.abaixa = 0; K.t += dt; barra(ativo() || K.est === 'vira');
-    for (const s of brasinhas) s.material.opacity = K.apagado ? 0 : K.fase2 ? .7 + .2 * Math.sin(j.t * 11 + s.position.x * 9) : .22;
+    for (const s of brasinhas) { s.visible = K.fase2 && !K.apagado; s.material.opacity = .7 + .2 * Math.sin(j.t * 11 + s.position.x * 9); } // só acendem com o vidro quebrado
     if (f !== 'volta') return d;
     if (K.apagado) { K.abaixa = 1; vira(1); return d; }
     const G = K.golpeAgora, fx = Math.sin(K.ang), fz = Math.cos(K.ang), vel = C.vel[K.fase2 ? 1 : 0];
