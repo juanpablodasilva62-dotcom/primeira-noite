@@ -20,7 +20,7 @@ export const LUTA = {
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
   mica: { alcance: 9, abertura: .75, de: 0, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
   pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
-  pouso: { raio: 5.5 },                        // dentro dele nenhum mascarado entra nem te vê
+  pouso: { catar: 3.2, raio: 5.5 },                        // dentro dele nenhum mascarado entra nem te vê
   devagar: .4,                                 // o primeiro aviso da noite passa em câmera lenta
   // ---------- os mascarados: a "vida" é a chama do lampião ----------
   batedor: { nome: 'Batedor', tam: 1, chama: 40, raio: .45, vel: 1, alcance: 4.3,
@@ -122,7 +122,7 @@ export function criarLuta(c) {
   }
   const calmo = () => !alvos.some((k) => !k.apagado && k.o.visible && dist(k.o.position, P) < B.perigoPerto && (k.sus > .3 || !SOSSEGADO.has(k.est) && k.est !== 'posto'));
   // o E: descansar na moita ou no pouso, catar pinhão, beber
-  function acaoE() { if (!naVolta()) return ''; if (noPouso() && dist(P, pinhaoNoChao) < 1.9 && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < B.vida && L.bebeT < 0 ? `beber da moringa (${L.goles})` : ''; }
+  function acaoE() { if (!naVolta()) return ''; if (noPouso() && dist(P, pinhaoNoChao) < B.pouso.catar && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < B.vida && L.bebeT < 0 ? `beber da moringa (${L.goles})` : ''; }
   function usar() {
     if (!naVolta()) return false; const a = acaoE(); if (ocupado()) return true;
     if (a === 'catar pinhão') { L.pinhoes = B.pinhao.quantos; if (!L.tem.includes('pinhao')) L.tem.push('pinhao'); L.sel = L.tem.indexOf('pinhao'); som.pegar(); dica(noDedo('Pinhão no bolso. O botão Trocar escolhe; o botão branco joga longe, e eles vão ouvir lá.', 'Pinhão no bolso. A rodinha troca; o botão direito joga longe, e eles vão ouvir lá.'), 6); return true; }
@@ -160,11 +160,11 @@ export function criarLuta(c) {
     cantar(k); return 'acertou';
   }
   // lampião apagado: ele ajoelha no escuro e só olha. Ninguém morre
-  function apagar(k) { k.apagado = true; k.chama = 0; k.est = 'apagado'; k.t = 0; k.sus = 0; k.pose = 'farejar'; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0x3a2a1c); j.apagou = (j.apagou || 0) + 1; som.apagou(); cantar(k, 30); ensina('apagou', 'O lampião apagou. Sem luz, ele só olha. Mas o cobre cantou: os outros ouviram.', 5); }
-  function cegar(k) { k.est = 'tonto'; k.t = 0; k.pose = 'encarar'; if (k.marca) { k.marca.soltar(); k.marca = null; } }
+  function apagar(k) { k.apagado = true; k.chama = 0; k.est = 'apagado'; k.t = 0; k.sus = 0; k.pose = 'apagado'; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0x3a2a1c); j.apagou = (j.apagou || 0) + 1; som.apagou(); cantar(k, 30); ensina('apagou', 'O lampião apagou. Sem luz, ele só olha. Mas o cobre cantou: os outros ouviram.', 5); }
+  function cegar(k) { k.est = 'tonto'; k.t = 0; k.pose = 'tonto'; if (k.marca) { k.marca.soltar(); k.marca = null; } }
   for (const k of cacs) k.cegar = () => cegar(k);
   function comecar(k, d) {
-    const G = k.tipo.golpe; k.est = 'avisa'; k.t = 0; k.feito = false; k.pose = 'encarar'; k.golpeAgora = G; k.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(G.preparo, lim(Math.sin(rumoDe(k.o.position)), -.9, .9));
+    const G = k.tipo.golpe; k.est = 'avisa'; k.t = 0; k.feito = false; k.pose = 'aviso'; k.golpeAgora = G; k.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(G.preparo, lim(Math.sin(rumoDe(k.o.position)), -.9, .9));
     if (!L.ensinou.aviso) { L.lento = G.preparo * .9; ensina('aviso', 'O lampião cresce: vem golpe. A marca no chão é a área dele. ' + noDedo('Sai dela.', 'Sai dela: Espaço com A ou D desvia.'), 6); }
     else if (L.tem.includes('mica')) ensina('mica', noDedo('Troca pra mica: na hora do aviso, ela devolve a luz e cega ele.', 'A rodinha troca pra mica: botão direito na hora do aviso devolve a luz e cega ele.'), 6);
   }
@@ -192,7 +192,7 @@ export function criarLuta(c) {
       if (paz()) { k.est = 'procura'; k.e = 0; k.f = 0; k.pose = null; return true; }
       if (k.t < G.preparo * G.mira) k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 5); poeMarca(k);
       if (d < 18 && k.t > .15) c.ladoDe(o, cacs.indexOf(k), .9, true);
-      if (k.t >= G.preparo) { k.est = 'golpe'; k.t = 0; k.feito = false; k.pose = G.marca === 'faixa' ? 'correr' : 'farejar'; som.soltaGolpe(G.marca);
+      if (k.t >= G.preparo) { k.est = 'golpe'; k.t = 0; k.feito = false; k.pose = G.marca === 'faixa' ? 'bote' : G.marca === 'bola' ? 'lancar' : 'batida'; som.soltaGolpe(G.marca);
         if (G.marca === 'bola') { M.bola(o.x + fx * .6, 1.3, o.z + fz * .6, fx * G.bola, fz * G.bola, k, G.dano, G.raio, D.causa); k.marca.soltar(); k.marca = null; ensina('bola', noDedo('Bola de breu: sai da frente.', 'Bola de breu. Sai da faixa, ou bate nela na hora: ela volta.'), 4); } }
       return true;
     }
@@ -200,7 +200,7 @@ export function criarLuta(c) {
       if (G.marca === 'faixa') { const v = G.salto / G.dura, q = { x: o.x + fx * v * dt, z: o.z + fz * v * dt, ang: k.ang }; empurra(q, .34, 7.4); o.x = q.x; o.z = q.z; k.vel = v;
         if (!k.feito && dist(o, P) < D.raio + .65 && dentro(k.marca, P.x, P.z)) { k.feito = true; if (ferir(G.dano, k, D.causa) === 'acertou') k.t = G.dura; } }
       else if (G.marca === 'circulo' && !k.feito && k.t >= G.dura) { k.feito = true; const cx = o.x + fx * G.frente, cz = o.z + fz * G.frente; M.faisca(12, cx, altura(cx, cz) + .15, cz, 4); som.tombo(); if (dist(o, P) < 12) j.susto = Math.max(j.susto || 0, .35); if (dentro(k.marca, P.x, P.z)) ferir(G.dano, k, D.causa); }
-      if (k.t >= G.dura) { if (k.marca) { k.marca.soltar(); k.marca = null; } k.est = 'recupera'; k.t = 0; k.pose = 'farejar'; if (G.marca === 'faixa') som.tombo(); }
+      if (k.t >= G.dura) { if (k.marca) { k.marca.soltar(); k.marca = null; } k.est = 'recupera'; k.t = 0; k.pose = 'levantar'; if (G.marca === 'faixa') som.tombo(); }
       return true;
     }
     if (k.est === 'recupera') { k.abaixa = 1; if (k.t > G.recupera) { Object.assign(k, { est: 'corre', e: 0, pausa: .3, pose: null, visto: V(P.x, 0, P.z) }); } return true; }

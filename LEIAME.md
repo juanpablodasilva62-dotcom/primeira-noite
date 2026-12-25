@@ -1,10 +1,22 @@
-# Primeira noite
+# Pytuna
 
-Jogo em primeira pessoa. A avó piorou e o remédio acabou: Potaba entra na mata de noite, pega a folha e volta pra casa sem ser pego. O nome é provisório.
+Jogo em primeira pessoa. A avó piorou e o remédio acabou: Potaba entra na mata de noite, pega a folha e volta pra casa. Na volta os mascarados caçam, e dá pra passar escondido ou enfrentar; na frente da porta tem um que não deixa passar.
 
-A noite tá sendo montada um passo por vez neste ramo (`primeira-noite-historia`). Pronto, do começo ao fim: a casa, a vila de tarde, a saída, a fuga, o remédio, a bronca, o rádio, a conversa e o amanhecer. As noites seguintes ainda não têm cena escrita.
+*Pytuna* é "noite" em tupi antigo (a conferência do nome tá no `DECISOES.md`). O jogo se chamava "Primeira noite"; o repositório e o link continuam com o nome antigo.
 
-A versão anterior (três peças, lanterna, veado, coruja, vizinho da fita vermelha e melhorias) tá inteira no ramo `versao-lanterna`. O vizinho volta numa noite futura: o código dele tá lá, em `src/jogo.js` (funções `porVizinho` e `levar`), `src/figuras.js` e `src/mundo.js` (`mundo.vizinho`).
+A noite vai inteira, do começo ao fim: a casa, a vila de tarde, a saída, a ida, a folha, a volta (com a luta), o Acendedor na porta, o remédio, a bronca, o rádio, a conversa e o amanhecer. As noites seguintes ainda não têm cena escrita.
+
+## Onde ficou cada versão
+
+| Onde | O que tem |
+| --- | --- |
+| `main` | **A versão final: a noite do Potaba com a luta do Pavio dentro.** É a que o link público mostra |
+| `primeira-noite-historia` | A noite sem luta, como estava antes da junção (commit `b943111`). Guardada, não foi mexida |
+| `versao-lanterna` | A versão antiga (três peças, lanterna, veado, coruja, vizinho da fita vermelha). Guardada, não foi mexida. O vizinho volta numa noite futura: o código dele tá lá, em `src/jogo.js` (funções `porVizinho` e `levar`), `src/figuras.js` e `src/mundo.js` (`mundo.vizinho`) |
+| `claude/gifted-einstein-fpcnxm` | O ramo onde a junção foi feita, passo a passo. Igual à `main` |
+| Repositório `teste-1h-souls` (Pavio) | A referência da luta. Não foi mexido |
+
+O que foi decidido na junção, e por quê, tá no `DECISOES.md`.
 
 ## Abrir
 
@@ -14,13 +26,33 @@ No celular ele abre em tela cheia ao tocar em Jogar. Pra pôr na tela do celular
 
 ## Teclas
 
-W A S D anda, mouse olha, Shift corre, Espaço pula, clique ou E fala e sopra (na brasa, segura), 1 e 2 escolhem, M liga e desliga o som, P pausa. No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular e Soprar.
+Mouse e teclado primeiro. Cada tecla aparece na tela na hora em que serve.
+
+| Tecla | O que faz |
+| --- | --- |
+| W A S D (ou setas) | andar |
+| Mouse | olhar |
+| Shift | correr (eles ouvem) |
+| Espaço | pular. Na volta, com A, S ou D junto, desvia pro lado ou pra trás |
+| Botão esquerdo | falar e seguir a conversa; na volta, bate com o bordão |
+| Botão direito | a ferramenta da vez: sopro, mica ou pinhão |
+| Rodinha | troca a ferramenta |
+| E | falar e usar: beber da moringa, descansar na moita ou no pouso, catar pinhão |
+| 1 e 2 | escolhem |
+| M, P | som, pausa |
+
+Ctrl não é usado em nada. O botão direito não abre o menu do navegador e a rodinha não rola a página.
+
+No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (vira a ferramenta da vez), Bater, Trocar e Usar. A luta foi feita pra mouse e teclado; no toque ela existe mas não foi testada em aparelho.
 
 ## Onde fica cada coisa
 
 | Arquivo | O que tem |
 | --- | --- |
-| `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números que mudam a sensação |
+| `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números da fuga |
+| `src/luta.js` | A luta: bordão, desvio, fôlego, moringa, descanso, mica, pinhão, pouso, os três tipos de mascarado e o quadro `LUTA` com todos os números dela |
+| `src/chefe.js` | O Acendedor: as duas fases e os cinco golpes |
+| `src/marcas.js` | A marca de perigo no chão e a conta de quem tá dentro dela (`dentro`), as bolas de breu e as faíscas |
 | `src/falas.js` | Todas as falas do jogo |
 | `src/voz.js` | Toca a voz de cada fala; o quadro `FALA` tem volume, distância e pausa |
 | `vozes/` | Um mp3 por fala, e `lista.json`, que diz qual arquivo é de qual fala |
@@ -64,7 +96,27 @@ As falas ficam em `src/falas.js`. A avó manda perguntar na vila, só o Ferreiro
 
 ## A fuga
 
-Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem é pego acorda na última moita.
+Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem cai acorda na última moita. Encostar não pega mais: agora eles golpeiam, com aviso (ver "A luta").
+
+## A luta (só na volta)
+
+Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como antes, ou enfrentar.
+
+- **Bordão** (botão esquerdo): três golpes em sequência. Gasta fôlego. O cobre canta e chama os outros.
+- **Desvio** (Espaço com A, S ou D): pulo curto com um instante sem levar golpe. Gasta fôlego.
+- **O golpe deles avisa:** o lampião cresce e avermelha, toca um som e aparece a marca no chão. A marca é a área exata: fora dela, o golpe não pega.
+- **Lampião, não gente:** o bordão apaga o lampião. Mascarado de lampião apagado ajoelha e só olha.
+- **Moringa** (E): três goles.
+- **Descansar** (E dentro da moita ou no pouso, sem mascarado alerta por perto): enche a vida e a moringa, e os lampiões apagados acendem de novo.
+- **Cair:** acorda na última moita, com tudo cheio, e a tela diz o que te pegou e como sair.
+- **Os três:** o Trançado (grande, escudo: bate pelas costas ou depois do golpe), o Batedor (bote em linha reta: sai pro lado), o Lança-breu (pequeno, pote de breu no alto: sai da faixa ou rebate a bola).
+- **O pouso:** do outro lado da estrada, perto do entroncamento. Mascarado comum não entra. Tem pinhão.
+- **Mica** (botão direito, depois de trocar na rodinha): no aviso do golpe, de frente, cega o mascarado.
+- **Pinhão:** joga longe e eles vão ver o barulho.
+- **O Acendedor:** fica na frente da porta e não dá pra passar escondido. Duas fases; na segunda ele quebra o vidro do lampião.
+- **O preço:** quem apagou lampião vê isso no amanhecer e na conversa com a vó.
+
+Os números ficam todos no quadro `LUTA`, no começo de `src/luta.js`.
 
 ## O caçador
 
@@ -77,7 +129,7 @@ Com a cabeça virada, a visão, o facho e a luz viram junto. Se ele te vê ali, 
 
 **O corpo.** Os números ficam no quadro `CORPO`, em `src/cacador.js`: tamanho, brilho no escuro, tempo de troca entre movimentos e a velocidade em que o pé não patina. Se mudar o tamanho, muda essa velocidade na mesma proporção.
 
-**Trocar o modelo.** Salve com o mesmo nome. Ele precisa olhar pro +X, ter altura 1, o osso `R_Hand` (segura o lampião) e os movimentos `andar`, `correr`, `encarar`, `farejar`, `travar-esquerda` e `travar-direita`. Se faltar algo ou o arquivo não carregar, o jogo usa o boneco antigo e segue.
+**Trocar o modelo.** Salve com o mesmo nome. Ele precisa olhar pro +X, ter altura 1, o osso `R_Hand` (segura o lampião) e os movimentos `andar`, `correr`, `encarar`, `farejar`, `travar-esquerda` e `travar-direita`. Se faltar algo ou o arquivo não carregar, o jogo usa o boneco antigo e segue. Os movimentos de luta que ainda faltam, com o nome que o código espera, estão no `DECISOES.md`: se o arquivo novo trouxer um clipe com aquele nome, ele toca sozinho.
 
 ## De volta em casa
 
@@ -87,7 +139,7 @@ Tudo em `src/depois.js`. Aqui ninguém perde.
 2. **A bronca.** Ela bebe, melhora e briga.
 3. **O rádio.** A casa escurece, o rádio acende sozinho e fala quando você chega perto. Escolha: responder ou desligar. Na legenda ele é só "Voz".
 4. **A conversa.** A primeira pergunta da avó muda com a escolha do rádio. Quem soprou na fuga conta que fez de novo.
-5. **O amanhecer.** Quem soprou na fuga vê um mascarado rondando a aldeia. A última imagem é sempre o chão sem cor.
+5. **O amanhecer.** Quem soprou na fuga vê um mascarado rondando a aldeia. Quem não soprou mas apagou lampião vê um mascarado parado, de lampião apagado, olhando a casa. A última imagem é sempre o chão sem cor.
 
 As duas escolhas mudam as falas e a tela final, e mais nada por enquanto: o efeito delas é pra noite seguinte.
 
@@ -120,3 +172,20 @@ Existem, mas nesta noite não rodam (função `parados`, em `src/veiculos.js`): 
 O jogo mede a fluidez e desce a qualidade sozinho (quadro `NIVEIS` em `src/jogo.js`).
 
 Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#fluidez-antes` no fim do link e recarrega. O jogo abre direto na fuga, com a qualidade travada igual nos dois, e mostra os quadros por segundo no canto.
+
+## O que foi testado, o que não foi e o que ficou de fora
+
+**Testado** (por um robô que joga com tecla e botão de verdade, mais os prints olhados um a um): a noite inteira dos dois jeitos, lutando e só se escondendo; cada golpe e cada tipo; as ferramentas; o pouso; cair e acordar; botão direito e rodinha. A lista completa tá no `DECISOES.md`.
+
+**Não testado:**
+
+- Em tablet ou celular de verdade. O peso foi medido num computador sem placa de vídeo (números no `DECISOES.md`), não num Android.
+- A luta no toque, com dedo. Os botões existem; ninguém jogou neles.
+- Com gente jogando. O robô sabe onde a marca tá e desvia na hora certa; a dificuldade pra uma pessoa não foi medida. Os números do quadro `LUTA` são um primeiro palpite.
+- O som, de ouvido. Os sons novos tocam sem erro, mas ninguém escutou se ficaram bons.
+
+**Cortado ou simplificado:**
+
+- Movimentos de golpe: o modelo não tem, e gerar fora do código não podia. O aviso e o golpe são feitos com lampião, marca, som e as poses que existem.
+- Voz pras duas falas novas do Potaba: ficaram só com legenda.
+- Um corpo diferente por tipo: os quatro usam o mesmo, mudando tamanho e o que carregam.

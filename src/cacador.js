@@ -4,6 +4,8 @@ import { mergeGeometries } from '../lib/three.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k;
 
 // números do corpo novo
+// Movimentos de luta que o arquivo do corpo ainda não tem. A luta pede pelo nome da esquerda (k.pose); se o clipe com esse nome existir no .glb, toca ele; se não, vale o da direita.
+export const RESERVA = { aviso: 'encarar', tonto: 'encarar', acordar: 'encarar', quebrar: 'encarar', lancar: 'encarar', apagado: 'farejar', levantar: 'farejar', batida: 'farejar', varrida: 'farejar', anel: 'farejar', bote: 'correr' };
 const CORPO = {
   arquivo: './arte/cacador-vigilia-andando.glb', espera: 15000,  // milissegundos esperando o modelo depois que o resto carregou
   escala: 2.2,
@@ -65,11 +67,12 @@ export function criarCacadores(cena, quantos, tx, corpos) {
     const mx = new T.AnimationMixer(corpo), ac = (c) => { const a = mx.clipAction(c); a.setEffectiveWeight(0); return a; };
     // cada movimento: as ações que ele toca e a força dele agora. Farejar andando usa as pernas de um e o tronco do outro, pro pé não patinar
     const MOV = Object.fromEntries(Object.entries({ andar: ['andar'], correr: ['correr'], encarar: ['encarar'], farejar: ['farejar'], 'farejar-andando': ['pernas', 'tronco'], 'travar-esquerda': ['travar-esquerda'], 'travar-direita': ['travar-direita'] }).map(([n, l]) => [n, { l: l.map((x) => ac(clipes[x])), p: 0 }]));
+    for (const n in RESERVA) if (clipes[n]) MOV[n] = { l: [ac(clipes[n])], p: 0 }; // movimento de luta que já veio no arquivo entra sozinho
     const q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(0, 0, 0), eixo = V(0, 1, 0), LUZ = V(0, -.21, 0);
     const k = { o, b, malha, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV };
     k.naPassada = () => { const f = MOV.andar.l[0].time % CORPO.passada - CORPO.casa; return MOV.andar.p > .9 && f > -.03 && f < .06; };
     k.mexe = (dt) => {
-      const anda = k.vel > .2, qual = k.pose && MOV[k.pose] ? k.pose : k.est === 'trava' ? (k.lado > 0 ? 'travar-esquerda' : 'travar-direita') : k.est === 'corre' && anda ? 'correr' : k.abaixa ? (anda ? 'farejar-andando' : 'farejar') : anda ? 'andar' : 'encarar', novo = MOV[qual];
+      const anda = k.vel > .2, pose = k.pose && (MOV[k.pose] ? k.pose : RESERVA[k.pose]), qual = pose && MOV[pose] ? pose : k.est === 'trava' ? (k.lado > 0 ? 'travar-esquerda' : 'travar-direita') : k.est === 'corre' && anda ? 'correr' : k.abaixa ? (anda ? 'farejar-andando' : 'farejar') : anda ? 'andar' : 'encarar', novo = MOV[qual];
       if (qual !== k.qual) {
         // a parada termina no quadro zero do andar: emenda sem mistura
         const emenda = k.fimTrava && qual === 'andar'; if (!novo.p || emenda) for (const a of novo.l) { a.reset(); a.play(); }

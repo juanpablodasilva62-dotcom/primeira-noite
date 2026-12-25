@@ -1,22 +1,150 @@
 # Decisões
 
-**Etapa agora: 3 de 5** — os 3 mascarados, o Acendedor, a mica, o pinhão e o pouso estão no jogo; falta testar a noite inteira dos dois jeitos.
+**Etapa agora: 4 de 5** — luta, três mascarados, o Acendedor, mica, pinhão, pouso e nome novo no jogo; acabamento e entrega.
+
+Tudo aqui que fala do mundo (quem é quem, o que cada coisa quer dizer) é **ideia da IA, sem o sim do Juan**. Onde for regra de jogo, tá dito como regra.
 
 ## De onde parti
 
 - Base: este repositório, ramo `primeira-noite-historia`, commit `b943111` ("Andar sem travar..."), juntado no ramo de trabalho `claude/gifted-einstein-fpcnxm` (que saiu da `main` em `3febf27`).
-- Referência: Pavio, `juanpablodasilva62-dotcom/teste-1h-souls`, commit `2c8cf14` ("Câmera da morte mostra o inimigo inteiro"). De lá vem o jeito de jogar e a conta da marca no chão (`dentro`, de `js/efeitos.js`). História e arte de lá não vêm.
+- Referência: Pavio, `juanpablodasilva62-dotcom/teste-1h-souls`, commit `2c8cf14` ("Câmera da morte mostra o inimigo inteiro"). De lá veio o jeito de jogar e a conta da marca no chão (`dentro`, de `js/efeitos.js`). História e arte de lá não vieram.
 
 ## O plano em poucas linhas
 
 1. A noite fica inteira e na mesma ordem. A luta entra na volta (depois do branco), que é quando os mascarados caçam.
-2. Nada de barra, tecla ou regra nova quando já tem uma que serve: o fôlego é o mesmo ar do sopro, a moita vira também o lugar de descansar, pular pro lado vira desviar, o E continua sendo "usar".
-3. Quem eu enfrento são os mascarados. Ninguém morre: a "vida" deles é a chama do lampião. Apagou, ele ajoelha no escuro e só olha.
-4. Três tipos com o mesmo corpo (tamanho, lampião e cor da luz diferentes) e um chefão de duas fases na entrada da aldeia.
-5. Arquivos novos (`src/luta.js` e companhia), com um quadro só de números.
+2. Antes de criar coisa nova, usar o que já tem: a moita vira também o ponto de volta, pular pro lado vira desviar, o E continua sendo "usar", o botão do sopro vira o botão da ferramenta.
+3. Quem eu enfrento são os mascarados. Ninguém morre: a "vida" deles é a chama do lampião.
+4. Três tipos com o mesmo corpo e um chefão de duas fases na frente da porta de casa.
+5. Arquivos novos (`src/luta.js`, `src/chefe.js`, `src/marcas.js`), com um quadro só de números (`LUTA`).
 
-## Peso (medido no mesmo computador, modo `#teste`, 1280x720, três caçadores na tela)
+## Como os dois viraram um
 
-| Quando | Chamadas de desenho | Triângulos | Conta por quadro (ms) |
+| Do Pavio | Como entrou aqui | O que já existia e foi usado |
+| --- | --- | --- |
+| Bater | Bordão de madeira com ponteira de cobre, botão esquerdo, três golpes em sequência | Mão e câmera em primeira pessoa |
+| Desviar | Espaço com A, S ou D: pulo curto pro lado ou pra trás, com um instante sem levar golpe | O pulo. Espaço parado ou pra frente continua sendo o pulo de sempre |
+| Fôlego | Barra nova, gasta por bater e desviar, volta sozinha | **Não** reaproveitei a recarga do sopro: ela é um tempo de espera, não uma barra, e mexer nela mudava a fuga antiga. É a única barra nova além da vida |
+| Cura que enche no descanso | Moringa de cerâmica, 3 goles, tecla E | A tecla E |
+| Ponto de volta | A moita dourada. Dentro dela, E descansa: enche vida e moringa, e os lampiões apagados acendem de novo. Quem cai acorda na última moita | "Você acorda na última moita" já era regra |
+| Aviso antes do golpe | O lampião cresce e avermelha, toca um som, e a marca no chão mostra a área exata | Cor do lampião já era a linguagem de alerta |
+| A tela diz o que me pegou | Ao acordar: "O bote do Batedor te pegou. Ele vem em linha reta: sai pro lado." | A dica no meio da tela |
+| Trechos separados por pontos de volta | Mata (2 mascarados), pouso no meio, estrada (1 mascarado), aldeia (o Acendedor), casa | O mapa e as rondas, sem aumentar nada |
+| Lugar calmo | Pouso de beira de caminho: brasa, pote d'água, pinhão | Um canto vazio do mapa, do outro lado da estrada |
+| Chefão de 2 fases | O Acendedor, na frente da porta | O quarto corpo do mesmo modelo |
+
+**A regra do golpe justo:** a marca pintada e a conta do acerto usam a mesma função (`dentro`, em `src/marcas.js`), como no Pavio. Se você tá fora da marca quando o golpe solta, não leva.
+
+**Esconder continua valendo:** fora do Acendedor, dá pra atravessar a volta inteira de moita em moita, andando, sem bater em ninguém. Testei assim (ver "O que testei").
+
+## O mundo (ideia da IA, sem o sim do Juan)
+
+- **Ninguém morre.** O que o bordão apaga é o lampião. Mascarado de lampião apagado ajoelha no escuro e fica só olhando. Sai da fala do Acauã que já existia: "Eles caçam luz branca. Se não tem luz, só olham."
+- **O preço de lutar** (do mesmo jeito que o sopro tem preço):
+  1. O cobre canta: cada pancada chama os mascarados que estão perto (16 m; 30 m quando um lampião apaga).
+  2. Lampião apagado não fica apagado: quando você descansa, eles acendem de novo. Lutar abre caminho, não limpa o mapa.
+  3. Muda o amanhecer: quem apagou lampião de mascarado comum vê, na cena da manhã, um deles parado na beira do terreiro, de lampião apagado, olhando a casa. E o Potaba conta pra vó ("E o de outros, no caminho.").
+  4. A mica, se errar o tempo, denuncia onde você tá.
+- **O Acendedor** (chefão): é quem acende de novo os lampiões apagados. Por isso fica na aldeia, na frente da porta, e por isso não dá pra passar por ele escondido: ele não caça luz, ele guarda a porta. Enquanto ele luta, os outros ficam de fora do terreiro. Vidro inteiro na primeira fase; na segunda ele quebra o vidro e a chama fica solta. Quando o lampião grande apaga, "hoje ninguém acende os outros".
+- **Os três mascarados** (mesmo corpo; de longe se separam por tamanho e pelo que carregam):
+  - **Trançado** — o maior, com um escudo de fibra trançada no braço. Regra: de frente o escudo segura o bordão; bate pelas costas ou logo depois do golpe dele. Golpe: batida em círculo.
+  - **Batedor** — tamanho comum, só o lampião. Regra: bote em linha reta; sai pro lado e bate enquanto ele se levanta.
+  - **Lança-breu** — o menor, com uma vara e um pote de breu aceso acima da cabeça (a luz dele fica alta e mais vermelha). Regra: foge de perto e atira bola de breu; sai da faixa ou bate na bola na hora, que ela volta pra ele.
+- **Arma e ferramentas** (tudo de material deste mundo):
+  - Bordão: madeira com ponteira de cobre. O Potaba sai de casa com ele.
+  - Sopro: o que já existia, agora no botão direito.
+  - **Mica**: uma lasca da pedra onde a folha nasce. No aviso do golpe, de frente, devolve a luz do lampião e cega o mascarado por uns segundos.
+  - **Pinhão**: catado no pouso. Jogado longe, faz barulho e os mascarados vão ver.
+- **O pouso**: brasa que alguém deixou, pote d'água e pinhão. "Lampião de fora não fica aceso ali": mascarado comum não entra nem enxerga quem tá dentro. Quem acendeu a brasa, eu não disse.
+- **Nomes**: Trançado, Batedor, Lança-breu e Acendedor são nomes de ofício em português, do jeito que a vila falaria. Não inventei palavra de língua nenhuma pra eles.
+- O que a skill manda nunca revelar continua sem aparecer em texto, imagem ou fala.
+
+## Controle
+
+- Mouse: botão esquerdo bate (na casa e na vila, continua falando), botão direito usa a ferramenta da vez (sopro, mica ou pinhão), rodinha troca. O menu do botão direito tá bloqueado e a rodinha não rola a página (testado com evento de mouse de verdade).
+- Teclado: WASD e setas, Shift, Espaço, E. **Ctrl não é usado em nada.**
+- Cada tecla aparece quando serve: a tela inicial só mostra andar, olhar e falar. Correr e pular aparecem ao sair de casa; o botão direito, na folha; o bordão, quando eles começam a caçar; o desvio, no primeiro aviso de golpe; o E da moringa, na primeira pancada; a rodinha, no primeiro aviso com a mica no bolso; o pinhão, no pouso.
+- Toque: ganhou os botões Bater, Trocar e Usar, e o Pular com o dedo pro lado desvia. **Não testei em tela de toque de verdade**; a tela inicial avisa que a luta foi feita pra mouse e teclado.
+
+## Os números
+
+Tudo que muda a sensação da luta tá no quadro `LUTA`, no começo de `src/luta.js` (vida, fôlego, bordão, desvio, moringa, descanso, mica, pinhão, os três tipos e o Acendedor com cada golpe). Os quadros `N` e `TRAVA` do `src/jogo.js` continuam sendo os da fuga.
+
+## Personagens e movimentos
+
+O modelo (`arte/cacador-vigilia-andando.glb`) tem seis movimentos e nenhum de golpe. O aviso e o golpe são feitos com o lampião (cresce, avermelha, pisca), a marca no chão, o som, o corpo que avança ou recua e as poses que já existem. O jeito do `src/cacador.js` continua: trocar o arquivo troca o corpo, e se faltar movimento o jogo segue com o que tem.
+
+Movimentos que o código já usa, com o nome que ele espera dentro do `.glb`: `andar`, `correr`, `encarar`, `farejar`, `pernas` e `tronco` (os dois juntos fazem o farejar andando), `travar-esquerda`, `travar-direita`.
+
+Movimentos que cada personagem **vai precisar** pra luta ficar com corpo de verdade. A luta já pede cada um pelo nome (campo `k.pose`). Se o `.glb` tiver um clipe com esse nome, ele toca sozinho, sem mexer em código; enquanto não tem, vale o movimento da última coluna (a lista `RESERVA`, no começo do `src/cacador.js`):
+
+| Personagem | Nome que o código espera | O que é | Hoje usa no lugar |
 | --- | --- | --- | --- |
-| Antes (commit `b943111`) | 181 | 763.036 | 0,108 |
+| Todos | `aviso` | levanta o lampião e trava o corpo antes do golpe | `encarar` |
+| Todos | `tonto` | cego pela mica, mão no rosto, cambaleia | `encarar` |
+| Todos | `apagado` | ajoelha com o lampião apagado no chão e fica olhando | `farejar` |
+| Todos | `levantar` | se recompõe depois do golpe (é a hora de bater nele) | `farejar` |
+| Batedor e Acendedor | `bote` | mergulho pra frente em linha reta | `correr` |
+| Trançado e Acendedor | `batida` | ergue o escudo (ou o lampião) e desce no chão | `farejar` |
+| Lança-breu e Acendedor | `lancar` | gira a vara e solta a bola de breu | `encarar` |
+| Acendedor | `varrida` | lampião grande de lado a lado | `farejar` |
+| Acendedor | `anel` | bate o pé e o fogo corre pelo chão | `farejar` |
+| Acendedor | `quebrar` | quebra o vidro do lampião (virada de fase) | `encarar` |
+| Acendedor | `acordar` | vira da porta e levanta o lampião | `encarar` |
+
+Um corpo só serve os quatro hoje. Se cada tipo ganhar o próprio arquivo, os nomes são os mesmos.
+
+Três movimentos que fariam diferença e que o código **ainda não pede** (precisam de uma linha de código além do clipe): `levar` (tranco quando o bordão acerta; hoje o corpo inteiro recua), `guarda` (o Trançado andando com o escudo na frente; hoje é o `andar`) e `recuar` (o Lança-breu andando de costas; hoje é o `andar`).
+
+## Falas
+
+- Nenhuma fala com voz teve o texto mudado (conferi as 39 entradas de `vozes/lista.json` contra `src/falas.js`).
+- **Falas novas, só com legenda, sem voz gravada** (as duas do Potaba, na conversa com a vó):
+  - "Tinha um grande na porta. Apaguei o lampião dele." (sempre)
+  - "E o de outros, no caminho." (só se apagou lampião de mascarado comum)
+- Textos de ensino e de aviso da luta são narração no meio da tela, como os que já existiam, e narração nunca teve voz.
+
+## Nome
+
+O nome novo é **Pytuna**. Conferi os verbetes no *Dicionário de Tupi Antigo* do Eduardo de Almeida Navarro, pela cópia digital do projeto `kiansheik/nhe-enga` (arquivo `docs/dict-conjugated.json.gz`, baixado e lido em 25/12/2026). Não consegui abrir o livro em papel nem o site da USP: a conferência é pela cópia digital.
+
+| Opção | Significado no verbete | Por que sim ou não |
+| --- | --- | --- |
+| **Pytuna** (usada) | "putuna (ou pytuna ou pyxuna) (s.) - noite; escuridão: *O'ar pytuna.* - Caiu a noite; anoiteceu. (VLB, I, 36)" | Palavra comum, é o que o jogo é: uma noite. Fácil de ler e de falar |
+| Ko'ema | "ko'ema (ou ko'ẽ) (s.) - manhã, o amanhecer, as primeiras horas do dia" | Liga com o final, mas a aspa no meio atrapalha em título e link |
+| 'Ara | "'ara (s.) - dia; luz do dia" (e também sol, mundo, tempo) | Liga com a luz, mas é curta demais e confunde com "arara" e "ara" (espiga) |
+
+Descartadas: *endy* (luz de fogo, mas é igual à palavra pra cuspir e saliva), *oba* (folha, mas quase sempre aparece como *soba*), *ka'a* (mata e folha, mas é nome de povo e de planta sagrada em outros lugares).
+
+O povo do jogo continua inventado: o nome é uma palavra tupi de sentido comum, não diz que o povo é tupi.
+
+**Onde o nome aparece** (trocado): `index.html` (o título da aba, o título de compartilhar `og:title`, o nome no atalho do iPhone `apple-mobile-web-app-title` e o título grande da tela inicial), `manifest.json` (`name` e `short_name`), `LEIAME.md` (título).
+
+**Onde ficou o nome antigo, de propósito**: o nome do repositório e o link (pedido seu); as chaves que o navegador guarda (`primeira-noite-mudo`, `primeira-noite-nivel-2`), pra ninguém perder a configuração; o comentário da primeira linha do `src/jogo.js`, que só descreve; o nome dos ramos guardados; o nome da skill `cultura-do-primeira-noite`.
+
+## Peso
+
+Medido no mesmo computador (sem placa de vídeo, desenho por programa), modo `#teste`, 1280x720. **Não medi em tablet de verdade.** O tempo por quadro nesse computador varia mais do que a diferença, então o que vale comparar é chamada de desenho e triângulo.
+
+| Cena | Antes (`b943111`) | Depois |
+| --- | --- | --- |
+| Mata, os três mascarados na tela | 181 chamadas, 763.036 triângulos, 0,108 ms de conta | 186 chamadas, 763.216 triângulos, 0,106 a 0,142 ms de conta |
+| Terreiro da aldeia, mascarados longe (a luta com o Acendedor como ela acontece) | 269 chamadas, 788.385 triângulos | 266 chamadas, 766.381 triângulos |
+| Terreiro com os quatro na tela ao mesmo tempo (caso forçado) | 269 chamadas, 788.385 triângulos | 280 chamadas, 790.169 triângulos |
+
+Na mata ficou 5 chamadas mais pesado (o bordão, o escudo e a vara com o pote). Na luta com o Acendedor ficou mais leve, porque os mascarados comuns longe deixam de ser desenhados. O que fiz pra segurar: o Acendedor só existe na tela a menos de 45 m da porta, objetos novos não fazem sombra, as marcas no chão são um plano pequeno cada, as faíscas são um conjunto só de 48 pontos, e nenhuma luz nova foi criada.
+
+## O que testei
+
+Com um robô que joga por teclas de verdade (anda, corre, pula, desvia, bate, bebe, descansa), no modo `#teste`:
+
+- A noite inteira, da casa ao amanhecer, **lutando**: apagou os três, descansou no pouso, apagou o Acendedor, ferveu o remédio, respondeu a voz, amanheceu. Sem erro no console.
+- A noite inteira **só se escondendo** (de moita em moita, sem bater em mascarado comum), lutando só com o Acendedor: caiu duas vezes pra bola de breu, acordou na última moita com a causa na tela, chegou ao fim. Sem erro.
+- Cada golpe do Acendedor tira vida só de quem tá na marca; as duas fases; o lampião grande apagando libera a porta.
+- Trançado (escudo segura de frente, costas entra), Batedor (bote, marca, três pancadas apagam), Lança-breu (bola, rebater a bola).
+- Mica, pinhão, catar no pouso, descansar, beber, desviar e pular, com tecla e botão de mouse de verdade. Rodinha não rola a página; botão direito não abre menu.
+- Perseguição com árvore, casa e parede no meio: 54 corridas, os mascarados não ficaram presos (o pior caso foi um Trançado que levou 3 segundos pra contornar a casa).
+- Nenhum mascarado comum entra no pouso.
+
+## O que não testei, o que cortei e o que ficou travado
+
+Ver o fim do `LEIAME.md`.
