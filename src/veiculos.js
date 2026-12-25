@@ -1,7 +1,7 @@
 // Carrinho e prancha: tudo que rola na estrada.
 import * as T from '../lib/three.js';
 import { altura, curva, ALDEIA, distTrilha } from './mundo.js';
-import { fazMao } from './lanterna.js';
+import { fazMao } from './mao.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), indo = (a, b, k) => a + (b - a) * Math.min(1, k);
 
 export const RODA = {
@@ -103,6 +103,8 @@ export function criarVeiculos({ cena, mundo, mats, som, tremer }) {
     const f = pr.fase; if (f < .42) { const u = f / .42, e = u * u * (3 - 2 * u); A.set(-.40, 1.40 - .16 * e, -.78 + .42 * e); B.set(-.64, .02, -.80 + 1.7 * e); } else if (f < 1) { const u = (f - .42) / .58, e = u * u * (3 - 2 * u); A.set(-.40, 1.24 + .16 * e + .05 * Math.sin(e * 3.14), -.36 - .42 * e); B.set(-.70, .02 + .55 * Math.sin(e * 3.14), .90 - 1.7 * e); } else { A.set(-.39, 1.33, -.74); B.set(-.52, .42, -1.55); }
     const q = f < 1 ? 26 : 7; pr.mao.lerp(A, Math.min(1, q * dt)); pr.ponta.lerp(B, Math.min(1, q * dt)); remo.position.copy(pr.mao); remo.quaternion.setFromUnitVectors(CIMA, A.subVectors(pr.mao, pr.ponta).normalize());
   }
-  return { car, casa, dirigir, pousar, guardar, assentar, pr, subir, descer, remar, pousou, mostrarPrancha, levanta,
+  // noite em que nada roda: carrinho sem óleo no lugar dele, prancha em pé, encostada na parede (bico pra cima)
+  function parados(x, y, z, ry) { Object.assign(car, casa); pousar(true); guardar(false); car.oleo = 0; visor.scale.y = .02; nuvem.visible = F.visible = false; P.visible = true; P.position.set(x, y + 1.17, z); P.rotation.order = 'YXZ'; P.rotation.set(1.36, ry, 0); }
+  return { parados, car, casa, dirigir, pousar, guardar, assentar, pr, subir, descer, remar, pousou, mostrarPrancha, levanta,
     zerar() { Object.assign(car, casa, { vx: 0, vz: 0, v: 0, lado: 0, w: 0, st: 0, oleo: 1, ax: 0 }); C.vol.rotation.z = 0; visor.scale.y = 1; pousar(true); guardar(false); }, parar() { Object.assign(car, { vx: 0, vz: 0, v: 0, w: 0, ax: 0 }); pousar(true); guardar(false); som.motor(0); som.rola(0); } };
 }

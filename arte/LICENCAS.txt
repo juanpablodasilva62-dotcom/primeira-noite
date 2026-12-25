@@ -52,3 +52,8 @@ OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ambientCG Bark002 e Bark015: CC0 1.0, https://ambientcg.com
+
+------------------------------------------------------------
+Vozes (pasta vozes/)
+Geradas com Piper, modelos pt_BR-cadu-medium e pt_BR-faber-medium. O MODEL_CARD dos dois diz: License CC0.
+Os modelos não vão junto com o jogo, só o áudio pronto.

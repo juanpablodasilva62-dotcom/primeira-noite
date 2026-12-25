@@ -1,0 +1,120 @@
+// O corpo do caçador. O modelo 3D vem de arte/cacador-vigilia-andando.glb; se ele não carregar, entra o boneco antigo, feito de peças.
+import * as T from '../lib/three.js';
+import { mergeGeometries } from '../lib/three.js';
+const V = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k;
+
+// números do corpo novo
+const CORPO = {
+  arquivo: './arte/cacador-vigilia-andando.glb', espera: 15000,  // milissegundos esperando o modelo depois que o resto carregou
+  escala: 2.2,
+  anda: 1.58, corre: 5.35,       // metros por segundo em que o pé não patina, medidos no pé apoiado já na escala 2,2. Mudou a escala, muda junto
+  troca: .15,                    // segundos pra passar de um movimento pro outro
+  passada: .9, casa: .64,        // o andar repete a passada a cada .9 s; em .64 a pose é igual à do começo do travar
+  brilho: .35,                   // quanto a cor dele aparece no escuro, sem luz nenhuma em cima
+};
+const PERNAS = /^(BoneRoot|Hip|Pelvis|[LR]_(Thigh|Calf|Foot|Toe|Knee))/;
+
+// baixa uma vez e monta um corpo por caçador. A imagem, a malha e o material são os mesmos pros três
+export async function carregarCorpos(quantos) {
+  const dados = await (async () => { const q = await fetch(CORPO.arquivo); if (!q.ok) throw new Error('modelo ' + q.status); return q.arrayBuffer(); })();
+  const ld = new T.GLTFLoader(); let imagem = null;
+  ld.register((p) => { p.textureLoader = new T.TextureLoader(p.options.manager); return { name: 'imagem-dividida', loadTexture: () => imagem && Promise.resolve(imagem) }; });
+  const corpos = []; let malha = null, clipes = null;
+  for (let i = 0; i < quantos; i++) {
+    const g = await ld.parseAsync(dados.slice(0), ''), m = g.scene.getObjectByProperty('isSkinnedMesh', true);
+    if (!malha) {
+      if (!m.material.map) throw new Error('modelo sem imagem');
+      malha = m; imagem = m.material.map; imagem.anisotropy = 4; Object.assign(m.material, { emissive: new T.Color(0xffffff), emissiveMap: imagem, emissiveIntensity: CORPO.brilho, roughness: .9 });
+      // tira as trilhas que só repetem a pose parada (nove em cada dez): menos conta por quadro
+      clipes = {}; for (const c of g.animations) { c.tracks = c.tracks.filter((t) => { const n = T.PropertyBinding.parseTrackName(t.name), o = g.scene.getObjectByName(n.nodeName), b = o[n.propertyName].toArray(), z = b.length; return t.values.some((v, k) => Math.abs(v - b[k % z]) > 1e-3); }); clipes[c.name] = c; }
+      for (const n of ['andar', 'correr', 'encarar', 'farejar', 'travar-esquerda', 'travar-direita']) if (!clipes[n]) throw new Error('modelo sem ' + n);
+      const parte = (c, n, pernas) => new T.AnimationClip(n, c.duration, c.tracks.filter((t) => PERNAS.test(t.name) === pernas)); clipes.pernas = parte(clipes.andar, 'pernas', true); clipes.tronco = parte(clipes.farejar, 'tronco', false);
+    } else { m.geometry.dispose(); m.geometry = malha.geometry; m.material = malha.material; }
+    corpos.push({ cena: g.scene, malha: m, clipes });
+  }
+  return corpos;
+}
+// espera o modelo sem prender o jogo: deu erro ou demorou demais, devolve null e o boneco antigo entra
+export const corposOuNada = (promessa) => Promise.race([promessa, new Promise((ok) => setTimeout(ok, CORPO.espera, null))]).catch((e) => { console.warn('Caçador: usando o boneco antigo.', e); return null; });
+
+export function criarCacadores(cena, quantos, tx, corpos) {
+  const mat = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: 1, ...o });
+  const mCapa = mat(0x3a4a46, { map: tx.trama }), mPreto = mat(0x141c1e), mRuivo = mat(0xd0713a, { emissive: 0x6a3014, emissiveIntensity: .6 }), mOsso = mat(0xe8dcc0, { emissive: 0x6a6048, emissiveIntensity: .55 }), mBreu = new T.MeshBasicMaterial({ color: 0x080504 }), mCobre = mat(0xb98345, { metalness: .4, roughness: .5 });
+  // máscara com dois furos de olho
+  const gMasc = (() => { const f = new T.Shape(); f.moveTo(0, .2); f.bezierCurveTo(.17, .2, .2, .08, .15, -.04); f.bezierCurveTo(.12, -.18, .09, -.28, .06, -.36); f.quadraticCurveTo(0, -.4, -.06, -.36); f.bezierCurveTo(-.09, -.28, -.12, -.18, -.15, -.04); f.bezierCurveTo(-.2, .08, -.17, .2, 0, .2); for (const s of [-1, 1]) { const h = new T.Path(); h.absellipse(s * .078, .03, .042, .032, 0, 6.283, true, s * .4); f.holes.push(h); } return new T.ExtrudeGeometry(f, { depth: .06, bevelEnabled: true, bevelSize: .02, bevelThickness: .03, bevelSegments: 2 }); })();
+  // orelha do lobo-guará: grande, em pé, um pouco aberta pra fora
+  const gOre = (() => { const f = new T.Shape(); f.moveTo(-.075, 0); f.bezierCurveTo(-.09, .16, -.03, .34, .07, .44); f.bezierCurveTo(.15, .3, .15, .12, .09, -.03); f.lineTo(-.075, 0); return new T.ExtrudeGeometry(f, { depth: .035, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 1 }); })();
+  const gCapa = new T.LatheGeometry([[.4, .62], [.36, 1], [.33, 1.35], [.27, 1.55], [.1, 1.66], [.02, 1.67]].map(([a, b]) => new T.Vector2(a, b)), 16);
+  // facho: cone de luz fraquinho saindo do lampião, pra você ver de longe pra onde ele olha
+  const gFacho = (() => { const h = 7, g = new T.CylinderGeometry(.06, 2.1, h, 20, 6, true); g.translate(0, -h / 2, 0); g.rotateX(-Math.PI / 2); const p = g.attributes.position, c = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) c.set([1, 1, 1, Math.pow(Math.max(0, 1 - p.getZ(i) / h), 1.6)], i * 4); g.setAttribute('color', new T.BufferAttribute(c, 4)); return g; })();
+  // junta as peças do mesmo material que se mexem juntas: menos ordem de desenho, mais leve no tablet
+  const junta = (g) => { const l = new Map(); for (const o of g.children) if (o.isMesh && o.castShadow) l.set(o.material, [...(l.get(o.material) || []), o]); for (const [m, os] of l) { if (os.length < 2) continue; const q = new T.Mesh(mergeGeometries(os.map((o) => { o.updateMatrix(); const c = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); return c.applyMatrix4(o.matrix); })), m); q.castShadow = true; for (const o of os) g.remove(o); g.add(q); } };
+  const fazHalo = () => new T.Sprite(new T.SpriteMaterial({ map: tx.suave, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .7 }));
+  const fazFacho = () => new T.Mesh(gFacho, new T.MeshBasicMaterial({ vertexColors: true, color: 0xffc873, transparent: true, opacity: .1, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }));
+  // cipó que prende ele quando o branco pega
+  const fazCipo = () => { const vin = new T.Group(), mv = mat(0xcfdad6, { emissive: 0x7f9296, emissiveIntensity: .8 }); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; vin.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.8, 0, 0], [.52, .5, .9], [.42, 1, 1.8], [.32, 1.45, 2.7]].map(([d, y, t]) => V(Math.cos(a + t) * d, y, Math.sin(a + t) * d))), 14, .032, 5), mv)); } vin.visible = false; return vin; };
+
+  // ---------- corpo novo: o modelo 3D ----------
+  const gLamp = (() => { const c = (a, b, h, y) => new T.CylinderGeometry(a, b, h, 12).translate(0, y, 0); return { cobre: mergeGeometries([c(.03, .09, .05, -.1), c(.09, .1, .03, -.31), new T.TorusGeometry(.06, .008, 5, 14).translate(0, -.03, 0)]), vidro: c(.065, .065, .17, -.21) }; })(), mVidro = new T.MeshBasicMaterial({ color: 0xfff1c4 });
+  const fazModelo = ({ cena: corpo, malha, clipes }) => {
+    const o = new T.Group(), b = new T.Group(), vira = new T.Group(); o.add(b); b.add(vira); vira.rotation.y = -Math.PI / 2; corpo.scale.setScalar(CORPO.escala); vira.add(corpo);
+    // caixa fixa que cabe qualquer movimento: fora da tela ele não é desenhado
+    malha.castShadow = true; malha.boundingSphere = new T.Sphere(V(0, .5, 0), .85);
+    const mao = corpo.getObjectByName('R_Hand'), lamp = new T.Group(), halo = fazHalo(), facho = fazFacho(), vin = fazCipo(); lamp.scale.setScalar(1 / CORPO.escala); lamp.position.set(0, .075, 0); mao.add(lamp);
+    const vidro = new T.Mesh(gLamp.vidro, mVidro), cobre = new T.Mesh(gLamp.cobre, mCobre); cobre.castShadow = true; lamp.add(cobre, vidro); halo.position.y = -.21; lamp.add(halo); facho.rotation.order = 'YXZ'; facho.rotation.x = .055; o.add(facho, vin);
+    const mx = new T.AnimationMixer(corpo), ac = (c) => { const a = mx.clipAction(c); a.setEffectiveWeight(0); return a; };
+    // cada movimento: as ações que ele toca e a força dele agora. Farejar andando usa as pernas de um e o tronco do outro, pro pé não patinar
+    const MOV = Object.fromEntries(Object.entries({ andar: ['andar'], correr: ['correr'], encarar: ['encarar'], farejar: ['farejar'], 'farejar-andando': ['pernas', 'tronco'], 'travar-esquerda': ['travar-esquerda'], 'travar-direita': ['travar-direita'] }).map(([n, l]) => [n, { l: l.map((x) => ac(clipes[x])), p: 0 }]));
+    const q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(0, 0, 0), eixo = V(0, 1, 0), LUZ = V(0, -.21, 0);
+    const k = { o, b, malha, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV };
+    k.naPassada = () => { const f = MOV.andar.l[0].time % CORPO.passada - CORPO.casa; return MOV.andar.p > .9 && f > -.03 && f < .06; };
+    k.mexe = (dt) => {
+      const anda = k.vel > .2, qual = k.est === 'trava' ? (k.lado > 0 ? 'travar-esquerda' : 'travar-direita') : k.est === 'corre' && anda ? 'correr' : k.abaixa ? (anda ? 'farejar-andando' : 'farejar') : anda ? 'andar' : 'encarar', novo = MOV[qual];
+      if (qual !== k.qual) {
+        // a parada termina no quadro zero do andar: emenda sem mistura
+        const emenda = k.fimTrava && qual === 'andar'; if (!novo.p || emenda) for (const a of novo.l) { a.reset(); a.play(); }
+        if (emenda) for (const m of Object.values(MOV)) m.p = m === novo ? 1 : 0; if (!k.qual) novo.p = 1; k.qual = qual;
+      }
+      k.fimTrava = 0; let soma = 0; for (const m of Object.values(MOV)) { m.p = Math.min(1, Math.max(0, m.p + (m === novo ? dt : -dt) / CORPO.troca)); soma += m.p; }
+      for (const m of Object.values(MOV)) for (const a of m.l) if (m.p) a.setEffectiveWeight(m.p / (soma || 1)); else if (a.isRunning() || a.weight) { a.setEffectiveWeight(0); a.stop(); }
+      const va = k.vel / CORPO.anda; MOV.andar.l[0].timeScale = MOV['farejar-andando'].l[0].timeScale = va; MOV.correr.l[0].timeScale = k.vel / CORPO.corre;
+      // a parada segue o relógio da regra: corpo e visão nunca se separam
+      if (k.est === 'trava') { const a = novo.l[0]; a.timeScale = 0; a.time = Math.min(k.tt, a.getClip().duration - .001); }
+      mx.update(dt);
+      // o lampião fica pendurado reto, e o facho sai dele pra onde a cabeça olha
+      o.rotation.y = k.ang; mao.updateWorldMatrix(true, false); mao.getWorldQuaternion(q); lamp.quaternion.copy(q.invert()).multiply(q2.setFromAxisAngle(eixo, k.ang)); lamp.updateWorldMatrix(false, false); p.copy(LUZ).applyMatrix4(lamp.matrixWorld); k.luz.copy(o.worldToLocal(p)); facho.position.copy(k.luz); facho.rotation.y = k.cabeca || 0;
+    };
+    cena.add(o); return k;
+  };
+  if (corpos) return corpos.map(fazModelo);
+
+  // ---------- boneco antigo, de reserva ----------
+  const faz = () => {
+    const o = new T.Group(), b = new T.Group(); o.add(b);
+    const me = (g, m, p, x = 0, y = 0, z = 0) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); q.castShadow = true; p.add(q); return q; };
+    me(gCapa, mCapa, b);
+    const pernas = [-1, 1].map((s) => { const c = new T.Group(); c.position.set(s * .13, .8, 0); b.add(c); me(new T.CylinderGeometry(.09, .075, .42, 8), mPreto, c, 0, -.2); const j = new T.Group(); j.position.y = -.4; c.add(j); me(new T.CylinderGeometry(.07, .055, .4, 8), mPreto, j, 0, -.2); me(new T.BoxGeometry(.13, .08, .27), mPreto, j, 0, -.37, .06); return [c, j]; });
+    const cab = new T.Group(); cab.position.set(0, 1.78, .05); b.add(cab); me(new T.SphereGeometry(.19, 14, 12), mPreto, cab, 0, 0, -.05); me(gMasc, mRuivo, cab, 0, .02, .12); for (const s of [-1, 1]) { const e = me(gOre, mRuivo, cab, s * .13, .15, .02); e.scale.x = s; const i = me(gOre, mOsso, cab, s * .137, .175, .055); i.scale.set(s * .6, .72, .5); }
+    const foc = me(new T.CylinderGeometry(.045, .1, .34, 10), mRuivo, cab, 0, -.13, .32); foc.rotation.x = Math.PI / 2 + .22; me(new T.CylinderGeometry(.048, .062, .1, 10), mBreu, cab, 0, -.155, .45).rotation.x = Math.PI / 2 + .22; const pap = me(new T.SphereGeometry(.1, 12, 8), mOsso, cab, 0, -.27, .17); pap.scale.set(.95, .9, .6);
+    // olho fundo, orelha enorme e focinho: é o que você lê de longe
+    for (const s of [-1, 1]) { const e = me(new T.SphereGeometry(.043, 12, 8), mBreu, cab, s * .078, .045, .2); e.scale.set(1, .8, .45); } const fo = me(new T.SphereGeometry(.05, 12, 8), mBreu, cab, 0, -.155, .51); fo.scale.set(1, .8, .7);
+    // braço do lampião na frente do corpo, e o outro solto
+    const bra = new T.Group(); bra.position.set(.32, 1.42, 0); b.add(bra); me(new T.CylinderGeometry(.075, .055, .62, 8), mCapa, bra, 0, -.1, .27).rotation.x = 1.25;
+    const outro = new T.Group(); outro.position.set(-.33, 1.42, 0); b.add(outro); me(new T.CylinderGeometry(.075, .05, .66, 8), mCapa, outro, 0, -.32, 0); me(new T.SphereGeometry(.055, 8, 8), mPreto, outro, 0, -.67, 0);
+    me(new T.CylinderGeometry(.09, .09, .03, 12), mCobre, bra, 0, -.33, .56); me(new T.CylinderGeometry(.09, .1, .03, 12), mCobre, bra, 0, -.53, .56);
+    const vidro = me(new T.CylinderGeometry(.065, .065, .17, 10), new T.MeshBasicMaterial({ color: 0xfff1c4 }), bra, 0, -.43, .56); vidro.castShadow = false;
+    const halo = fazHalo(); halo.position.set(0, -.43, .6); halo.scale.setScalar(1.1); bra.add(halo);
+    const facho = fazFacho(); facho.rotation.order = 'YXZ'; facho.position.set(.32, .99, .62); facho.rotation.x = .11; b.add(facho);
+    const vin = fazCipo(); o.add(vin);
+    for (const g of [b, cab, bra, outro, ...pernas.flat()]) junta(g);
+    const k = { o, b, pernas, cab, bra, outro, vidro, halo, facho, vin, fase: 0, ang: 0, vel: 0, luz: V(.32, 1.1, .25), naPassada: () => true };
+    k.mexe = (dt, t, i) => {
+      k.fase += k.vel * dt * 2.5; const an = k.an = mix(k.an || 0, Math.min(1, k.vel / 1.3), Math.min(1, dt * 8)), co = k.vel > 2.6 ? .8 : .44;
+      pernas.forEach(([c, q], n) => { const f = k.fase + n * Math.PI; c.rotation.x = -Math.sin(f) * co * an; q.rotation.x = Math.max(0, Math.cos(f)) * co * 1.5 * an; }); outro.rotation.x = Math.sin(k.fase) * co * an * .8;
+      const m = Math.min(1, dt * 5); k.dobra = mix(k.dobra || 0, k.est === 'corre' ? .24 : k.abaixa ? .52 : 0, m); b.rotation.x = k.dobra; bra.rotation.x = -k.dobra; b.position.y = Math.abs(Math.sin(k.fase)) * .04 * an - (k.abaixa ? .06 : 0);
+      cab.rotation.x = (k.abaixa ? Math.sin(t * 15) * .06 - .3 : k.est === 'corre' ? -.2 : 0); cab.rotation.z = k.est === 'olha' ? Math.sin(t * .7 + i) * .16 : k.abaixa ? Math.sin(t * 1.7) * .22 : 0; cab.rotation.y = facho.rotation.y = k.cabeca || 0; o.rotation.y = k.ang;
+    };
+    cena.add(o); return k;
+  };
+  return Array.from({ length: quantos }, faz);
+}
