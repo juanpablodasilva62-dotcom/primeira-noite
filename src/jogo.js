@@ -78,15 +78,23 @@ let murcha;
 const pingos = (() => { const p = []; for (const m of MOITAS) for (let i = 0; i < 12; i++) { const a = i * 2.4, d = .75 + (i * .37 % 1) * .75; p.push(m.x + Math.cos(a) * d, m.y + .35 + (i * .61 % 1) * 1, m.z + Math.sin(a) * d); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const o = new T.Points(g, new T.PointsMaterial({ map: tx.brilho, color: new T.Color(2.4, 1.35, .4), size: .2, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); o.frustumCulled = false; cena.add(o); return o; })();
 
 // ---------- a folha do remédio: fechada, e abre no branco ----------
-const plMat = new T.MeshLambertMaterial({ map: tx.larga, color: 0xd8f0a0, emissive: 0x8fc048, emissiveMap: tx.larga, emissiveIntensity: 1.1, alphaTest: .4, side: T.DoubleSide });
+// (pedido do Juan) a folha é de cannabis: sete folíolos serrilhados saindo do mesmo ponto, pintada no código
+const txFolha = (() => { const c = document.createElement('canvas'), n = c.width = c.height = 512, g = c.getContext('2d'); g.translate(n / 2, n * .93);
+  for (const [ang, comp, larg] of [[-1.5, .3, .05], [1.5, .3, .05], [-1.02, .55, .075], [1.02, .55, .075], [-.5, .78, .095], [.5, .78, .095], [0, .9, .105]]) { g.save(); g.rotate(ang); const C = comp * n, W = larg * n, dentes = 15, pts = [];
+    for (let lado = 1; lado >= -1; lado -= 2) for (let q = 0; q <= dentes * 2; q++) { const t = (lado > 0 ? q : dentes * 2 - q) / (dentes * 2), w = W * Math.pow(Math.sin(Math.PI * Math.pow(t, .72)), .85) * (q % 2 ? 1 : .78); pts.push([lado * w, -t * C]); }
+    const cor = g.createLinearGradient(0, 0, 0, -C); cor.addColorStop(0, '#2e6e22'); cor.addColorStop(.5, '#4fa235'); cor.addColorStop(1, '#3a8a2c'); g.fillStyle = cor; g.beginPath(); pts.forEach(([x, y], q) => q ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(190,235,140,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -C * .97); g.stroke(); g.lineWidth = 1.3; g.strokeStyle = 'rgba(190,235,140,.45)'; for (let q = 1; q < dentes; q++) { const t = q / dentes, w = W * Math.pow(Math.sin(Math.PI * Math.pow(t, .72)), .85); for (const l of [-1, 1]) { g.beginPath(); g.moveTo(0, -t * C + C * .05); g.lineTo(l * w * .9, -t * C); g.stroke(); } } g.restore(); }
+  g.strokeStyle = '#3f8a2e'; g.lineWidth = 7; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, n * .07); g.stroke();
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; })();
+const plMat = new T.MeshLambertMaterial({ map: txFolha, color: 0xe4f4c0, emissive: 0x8fc048, emissiveMap: txFolha, emissiveIntensity: 1.1, alphaTest: .4, side: T.DoubleSide });
 const lamina = (w, h) => { const g = new T.PlaneGeometry(w, h, 2, 5), p = g.attributes.position; g.translate(0, h / 2, 0); for (let i = 0; i < p.count; i++) { const t = p.getY(i) / h; p.setZ(i, t * t * h * .32 - Math.abs(p.getX(i)) * .3); } g.computeVertexNormals(); return g; };
-const planta = new T.Group(), petalas = []; for (let i = 0; i < 7; i++) { const c = new T.Group(); c.rotation.y = i / 7 * 6.283; const m = new T.Mesh(lamina(.26, .62), plMat); c.add(m); planta.add(c); petalas.push(m); } planta.position.set(FOLHA.x, FOLHA.y + .05, FOLHA.z); cena.add(planta);
+const planta = new T.Group(), petalas = []; for (let i = 0; i < 7; i++) { const c = new T.Group(); c.rotation.y = i / 7 * 6.283; const m = new T.Mesh(lamina(.56, .6), plMat); c.add(m); planta.add(c); petalas.push(m); } planta.position.set(FOLHA.x, FOLHA.y + .05, FOLHA.z); cena.add(planta);
 // uma luz só: fica na planta até você pegar a folha, depois anda na sua mão
 const luzFolha = new T.PointLight(0xb6da74, 0, 8, 1.5); cena.add(luzFolha);
 const plHalo = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xa8e070, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .5 })); plHalo.position.set(FOLHA.x, FOLHA.y + .5, FOLHA.z); plHalo.scale.setScalar(2.2); cena.add(plHalo);
 
 // mão com a folha, depois que ele pega
-const mao = new T.Group(); { const h = fazMao(mats); h.position.y = -.05; mao.add(h); const c = new T.Mesh(new T.CylinderGeometry(.005, .007, .26, 6), new T.MeshLambertMaterial({ color: 0x9fbf60, fog: false })); c.position.y = .04; mao.add(c); const l = new T.Mesh(lamina(.12, .23), plMat.clone()); l.material.fog = false; l.material.emissiveIntensity = .55; l.position.y = .13; l.rotation.y = -.5; mao.add(l); mao.position.set(.3, -.27, -.56); mao.rotation.set(-.12, .15, -.16); mao.visible = false; cam.add(mao); }
+const mao = new T.Group(); { const h = fazMao(mats); h.position.y = -.05; mao.add(h); const c = new T.Mesh(new T.CylinderGeometry(.005, .007, .26, 6), new T.MeshLambertMaterial({ color: 0x9fbf60, fog: false })); c.position.y = .04; mao.add(c); const l = new T.Mesh(lamina(.27, .27), plMat.clone()); l.material.fog = false; l.material.emissiveIntensity = .55; l.position.y = .13; l.rotation.y = -.5; mao.add(l); mao.position.set(.3, -.27, -.56); mao.rotation.set(-.12, .15, -.16); mao.visible = false; cam.add(mao); }
 
 // ---------- folhagem que fecha na frente do rosto ----------
 const folhas = new T.Group(); cam.add(folhas); const FP = [], sem = ((s) => () => (s = s * 16807 % 2147483647) / 2147483647)(91);

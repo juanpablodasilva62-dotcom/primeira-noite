@@ -5,7 +5,40 @@ const V = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * 
 
 // números do corpo novo
 // Movimentos de luta que o arquivo do corpo ainda não tem. A luta pede pelo nome da esquerda (k.pose); se o clipe com esse nome existir no .glb, toca ele; se não, vale o da direita.
-export const RESERVA = { aviso: 'encarar', tonto: 'encarar', acordar: 'encarar', quebrar: 'encarar', lancar: 'encarar', apagado: 'farejar', levantar: 'farejar', batida: 'farejar', varrida: 'farejar', anel: 'farejar', bote: 'correr' };
+export const RESERVA = { aviso: 'encarar', tonto: 'encarar', acordar: 'encarar', quebrar: 'encarar', lancar: 'encarar', apagado: 'encarar', levantar: 'encarar', batida: 'encarar', varrida: 'encarar', anel: 'encarar', bote: 'encarar' };
+
+// ---------- POSES de luta feitas no código ----------
+// Enquanto o arquivo do corpo não traz esses movimentos, cada um é uma pose montada osso por osso por cima do "encarar".
+// Os ângulos são do ponto de vista do boneco: [x, y, z] em radianos. x positivo dobra pra frente (no braço, x negativo levanta pela frente);
+// y positivo gira pra esquerda dele; z positivo abre o braço esquerdo (negativo abre o direito, o do lampião). "desce" é quanto o corpo abaixa, em metros.
+const ORDEM = ['Waist', 'Spine01', 'Spine02', 'NeckTwist01', 'Head', 'R_Clavicle', 'R_Upperarm', 'R_Forearm', 'L_Clavicle', 'L_Upperarm', 'L_Forearm', 'R_Thigh', 'R_Calf', 'R_Foot', 'L_Thigh', 'L_Calf', 'L_Foot'];
+const PERNA = .43;  // comprimento da coxa e da canela, pra saber quanto o corpo desce quando o joelho dobra
+const agacha = (a) => ({ R_Thigh: [-a, 0, 0], L_Thigh: [-a, 0, 0], R_Calf: [2 * a, 0, 0], L_Calf: [2 * a, 0, 0], R_Foot: [-a, 0, 0], L_Foot: [-a, 0, 0], desce: 2 * PERNA * (1 - Math.cos(a)) });
+const vezes = (p, u) => { const o = {}; for (const n in p) o[n] = n === 'desce' ? p[n] * u : p[n].map((v) => v * u); return o; };
+const ERGUE = { ...agacha(.22), Waist: [-.1, 0, 0], Spine01: [-.16, 0, 0], Spine02: [-.16, 0, 0], Head: [-.1, 0, 0], R_Upperarm: [-2.55, 0, -.2], R_Forearm: [-.25, 0, 0], L_Upperarm: [.3, 0, .55] };
+const AVISO = {
+  batida: ERGUE,                                                                                                                   // ergue o lampião acima da cabeça
+  bote: { ...agacha(.8), Waist: [.45, 0, 0], Spine01: [.25, 0, 0], Head: [-.6, 0, 0], L_Upperarm: [.95, 0, .25], L_Forearm: [-.5, 0, 0], R_Upperarm: [.7, 0, -.25] }, // encolhe como quem vai saltar
+  lancar: { ...agacha(.2), Waist: [-.1, .2, 0], Spine01: [0, .35, 0], Spine02: [0, .3, 0], Head: [0, -.75, 0], L_Upperarm: [.75, 0, .45], L_Forearm: [-.4, 0, 0] },     // puxa a vara pra trás
+  varrida: { ...agacha(.3), Waist: [0, -.2, 0], Spine01: [0, -.45, 0], Spine02: [0, -.4, 0], Head: [0, .9, 0], R_Upperarm: [.2, -.3, -1.35], L_Upperarm: [0, 0, .5] },  // leva o lampião lá pra trás, de lado
+  anel: { ...agacha(.2), Spine01: [-.15, 0, 0], Spine02: [-.15, 0, 0], Head: [-.25, 0, 0], R_Upperarm: [-2.6, 0, -.25], L_Upperarm: [-2.6, 0, .25] },                  // os dois braços pro alto
+};
+export const POSES = {
+  aviso: (u, s, k) => vezes(AVISO[k.vem] || ERGUE, u),
+  batida: () => ({ ...agacha(.6), Waist: [.35, 0, 0], Spine01: [.45, 0, 0], Spine02: [.4, 0, 0], Head: [-.45, 0, 0], R_Upperarm: [-1.95, 0, -.08], L_Upperarm: [.5, 0, .6] }),
+  bote: () => ({ Waist: [.5, 0, 0], Spine01: [.3, 0, 0], Spine02: [.2, 0, 0], Head: [-.9, 0, 0], R_Upperarm: [-2.95, 0, -.1], L_Upperarm: [-2.95, 0, .1], R_Thigh: [.5, 0, 0], L_Thigh: [.2, 0, 0], R_Calf: [.2, 0, 0], L_Calf: [.9, 0, 0], desce: .1 }),
+  lancar: () => ({ ...agacha(.3), Waist: [.25, -.15, 0], Spine01: [.1, -.35, 0], Spine02: [0, -.3, 0], Head: [-.2, .6, 0], L_Upperarm: [-1.7, 0, .1], L_Forearm: [-.2, 0, 0] }),
+  varrida: () => ({ ...agacha(.42), Waist: [.15, .25, 0], Spine01: [0, .55, 0], Spine02: [0, .5, 0], Head: [0, -.85, 0], R_Upperarm: [0, 1.5, -1.35], L_Upperarm: [.3, 0, .7] }),
+  anel: () => ({ ...agacha(.72), Waist: [.4, 0, 0], Spine01: [.45, 0, 0], Spine02: [.35, 0, 0], Head: [-.5, 0, 0], R_Upperarm: [-1.95, 0, -.1], L_Upperarm: [-1.95, 0, .1] }),
+  levantar: () => ({}),                                                                                                             // volta devagar da pose do golpe
+  tonto: (u, s) => ({ ...agacha(.2), Waist: [0, 0, .1 * Math.sin(s * 7)], Spine01: [-.14, .2, 0], Head: [.35, .5, 0], L_Upperarm: [-1.75, 0, -.55], L_Forearm: [-1.35, 0, 0], R_Upperarm: [.3, 0, -.3] }), // braço na frente da máscara
+  apagado: () => ({ R_Thigh: [-.15, 0, 0], L_Thigh: [-.15, 0, 0], R_Calf: [1.9, 0, 0], L_Calf: [1.9, 0, 0], R_Foot: [-.7, 0, 0], L_Foot: [-.7, 0, 0], desce: .47, Waist: [.2, 0, 0], Spine01: [.2, 0, 0], Spine02: [.15, 0, 0], Head: [.45, 0, 0], R_Upperarm: [.35, 0, 0], R_Forearm: [.3, 0, 0], L_Upperarm: [.1, 0, 0] }), // de joelhos, cabeça baixa
+  quebrar: (u, s) => s < .9 ? { Head: [.2, 0, 0], R_Upperarm: [-1.5, 0, .3], R_Forearm: [-.9, 0, 0], L_Upperarm: [-1.3, 0, -.5], L_Forearm: [-1, 0, 0] }
+    : { ...agacha(.25), Spine01: [-.3, 0, .04 * Math.sin(s * 31)], Spine02: [-.3, 0, 0], Head: [-.5, 0, 0], R_Upperarm: [-.3, 0, -1.5], L_Upperarm: [-.3, 0, 1.5] }, // segura o lampião com as duas mãos, quebra o vidro e abre os braços
+  acordar: (u, s) => vezes({ Head: [-.3, 0, 0], Spine01: [-.1, 0, 0], R_Upperarm: [-.9, 0, 0], R_Forearm: [-.5, 0, 0] }, Math.min(1, s * 2)),
+};
+const LEVAR = { Waist: [-.1, 0, 0], Spine01: [-.25, .18, 0], Head: [-.3, 0, .18], L_Upperarm: [0, 0, .5], R_Upperarm: [0, 0, -.3] };       // tranco quando o bordão acerta
+const RITMO = { aviso: 14, batida: 30, bote: 30, lancar: 30, varrida: 24, anel: 30, levantar: 3.2, tonto: 12, apagado: 5, quebrar: 9, acordar: 6 }; // quão depressa ele chega na pose (por segundo)
 const CORPO = {
   arquivo: './arte/cacador-vigilia-andando.glb', espera: 15000,  // milissegundos esperando o modelo depois que o resto carregou
   escala: 2.2,
@@ -69,9 +102,12 @@ export function criarCacadores(cena, quantos, tx, corpos) {
     const MOV = Object.fromEntries(Object.entries({ andar: ['andar'], correr: ['correr'], encarar: ['encarar'], farejar: ['farejar'], 'farejar-andando': ['pernas', 'tronco'], 'travar-esquerda': ['travar-esquerda'], 'travar-direita': ['travar-direita'] }).map(([n, l]) => [n, { l: l.map((x) => ac(clipes[x])), p: 0 }]));
     for (const n in RESERVA) if (clipes[n]) MOV[n] = { l: [ac(clipes[n])], p: 0 }; // movimento de luta que já veio no arquivo entra sozinho
     const q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(0, 0, 0), eixo = V(0, 1, 0), LUZ = V(0, -.21, 0);
-    const k = { o, b, malha, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV };
+    const OSSO = {}, agora = {}, salvo = {}; for (const n of ORDEM) { OSSO[n] = corpo.getObjectByName(n); agora[n] = [0, 0, 0]; salvo[n] = OSSO[n] ? OSSO[n].quaternion.clone() : null; }
+    const qb = new T.Quaternion(), qbi = new T.Quaternion(), qp = new T.Quaternion(), qd = new T.Quaternion(), qt = new T.Quaternion(), eu = new T.Euler(), VAZIA = {}; let poseQual = null, poseT = 0, desce = 0, mexida = false;
+    const k = { o, b, malha, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV, osso: (n) => corpo.getObjectByName(n), desce: 0 };
     k.naPassada = () => { const f = MOV.andar.l[0].time % CORPO.passada - CORPO.casa; return MOV.andar.p > .9 && f > -.03 && f < .06; };
     k.mexe = (dt) => {
+      if (mexida) { for (const n of ORDEM) if (OSSO[n]) OSSO[n].quaternion.copy(salvo[n]); mexida = false; } // devolve os ossos como o movimento deixou, antes de ele andar mais um quadro
       const anda = k.vel > .2, pose = k.pose && (MOV[k.pose] ? k.pose : RESERVA[k.pose]), qual = pose && MOV[pose] ? pose : k.est === 'trava' ? (k.lado > 0 ? 'travar-esquerda' : 'travar-direita') : k.est === 'corre' && anda ? 'correr' : k.abaixa ? (anda ? 'farejar-andando' : 'farejar') : anda ? 'andar' : 'encarar', novo = MOV[qual];
       if (qual !== k.qual) {
         // a parada termina no quadro zero do andar: emenda sem mistura
@@ -84,6 +120,14 @@ export function criarCacadores(cena, quantos, tx, corpos) {
       // a parada segue o relógio da regra: corpo e visão nunca se separam
       if (k.est === 'trava') { const a = novo.l[0]; a.timeScale = 0; a.time = Math.min(k.tt, a.getClip().duration - .001); }
       mx.update(dt);
+      // a pose de luta entra por cima do movimento, osso por osso (só enquanto o arquivo não tiver o clipe com esse nome)
+      o.rotation.y = k.ang; if (k.pose !== poseQual) { poseQual = k.pose; poseT = 0; } else poseT += dt;
+      const alvo = k.pose && !clipes[k.pose] && POSES[k.pose] ? POSES[k.pose](k.av || 0, poseT, k) : VAZIA, r = 1 - Math.exp(-dt * (RITMO[k.pose] || 7)), tranco = Math.min(1, k.pisca || 0) * (k.apagado ? 0 : 1); let mexe = 0;
+      for (const n of ORDEM) { const a = agora[n], t = alvo[n]; for (let i = 0; i < 3; i++) { a[i] += ((t ? t[i] : 0) - a[i]) * r; mexe += Math.abs(a[i]); } }
+      desce += ((alvo.desce || 0) - desce) * r; k.desce = desce; vira.position.y = -desce;
+      if (mexe > .004 || tranco > .01) { mexida = true; b.getWorldQuaternion(qb); qbi.copy(qb).invert();
+        for (const n of ORDEM) { const os = OSSO[n]; if (!os) continue; salvo[n].copy(os.quaternion); const a = agora[n], l = LEVAR[n], x = a[0] + (l ? l[0] * tranco : 0), y = a[1] + (l ? l[1] * tranco : 0), z = a[2] + (l ? l[2] * tranco : 0); if (Math.abs(x) + Math.abs(y) + Math.abs(z) < 1e-4) continue;
+          os.parent.getWorldQuaternion(qp); qd.setFromEuler(eu.set(x, y, z, 'YXZ')); os.quaternion.premultiply(qt.copy(qp).invert().multiply(qb).multiply(qd).multiply(qbi).multiply(qp)); } }
       // o lampião fica pendurado reto, e o facho sai dele pra onde a cabeça olha
       o.rotation.y = k.ang; mao.updateWorldMatrix(true, false); mao.getWorldQuaternion(q); lamp.quaternion.copy(q.invert()).multiply(q2.setFromAxisAngle(eixo, k.ang)); lamp.updateWorldMatrix(false, false); p.copy(LUZ).applyMatrix4(lamp.matrixWorld); k.luz.copy(o.worldToLocal(p)); facho.position.copy(k.luz); facho.rotation.y = k.cabeca || 0;
     };

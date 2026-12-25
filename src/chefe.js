@@ -37,7 +37,7 @@ export function criarChefe(c) {
   function soprado() { if (!ativo() || K.est === 'vira' || dist(K.o.position, P) > N.alcance) return false; solta(); muda('preso'); K.preso = C.preso; K.nasce = 0; K.pose = null; return true; }
 
   function comecar(nome) {
-    const G = C[nome]; K.golpeAgora = G; K.nomeGolpe = nome; K.ultimo = nome; muda('avisa'); K.pose = 'aviso'; K.preparo = G.preparo * (K.fase2 ? C.pressa : 1); K.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(K.preparo, lim(Math.sin(rumoDe(K.o.position)), -.9, .9)); K.tiros = 0;
+    const G = C[nome]; K.golpeAgora = G; K.nomeGolpe = nome; K.ultimo = nome; muda('avisa'); K.pose = 'aviso'; K.vem = nome === 'breu' ? 'lancar' : nome; K.preparo = G.preparo * (K.fase2 ? C.pressa : 1); K.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(K.preparo, lim(Math.sin(rumoDe(K.o.position)), -.9, .9)); K.tiros = 0;
     if (nome === 'anel') luta.ensina('anel', noDedo('Anel de fogo no chão: pula por cima.', 'Anel de fogo no chão: pula por cima. Espaço parado ou andando pra frente.'), 5);
     if (nome === 'breu') luta.ensina('bola', noDedo('Bola de breu: sai da frente.', 'Bola de breu. Sai da faixa, ou bate nela na hora: ela volta.'), 4);
   }

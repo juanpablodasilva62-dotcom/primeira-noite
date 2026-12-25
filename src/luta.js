@@ -27,7 +27,7 @@ export const LUTA = {
     golpe: { marca: 'faixa', preparo: .8, mira: .62, dura: .4, salto: 5.4, meia: .8, recupera: 1.3, dano: 24 },
     causa: ['O bote do Batedor te pegou.', 'Ele vem em linha reta. Quando o lampião crescer, sai pro lado e bate enquanto ele se levanta.'] },
   trancado: { nome: 'Trançado', tam: 1.28, chama: 64, raio: .6, vel: .72, alcance: 2.7, pesado: true,
-    guarda: 1.75,                              // meio-ângulo, na frente dele, em que o escudo segura o bordão
+    guarda: 1.75,                              // meio-ângulo, na frente dele, em que o escudo segura a clava
     golpe: { marca: 'circulo', preparo: 1, mira: .7, dura: .14, frente: 1.7, raio: 1.85, recupera: 1.7, dano: 30 },
     causa: ['O Trançado desceu o lampião em você.', 'Escudo abrindo é aviso: sai do círculo. Depois bate, que ele fica aberto.'] },
   breu: { nome: 'Lança-breu', tam: .88, chama: 36, raio: .42, vel: .9, alcance: 12, longe: 7.5, perto: 4.2,
@@ -82,8 +82,16 @@ export function criarLuta(c) {
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[12] - POUSO.x, e[14] - POUSO.z) < R && alt * Math.hypot(e[4], e[5], e[6]) < 2.4) { m.makeScale(0, 0, 0); o.setMatrixAt(i, m); mudou = true; } } if (mudou) o.instanceMatrix.needsUpdate = true; }); }
   const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou a frente de casa com o Acendedor acordado)
 
-  // ---------- o bordão na mão esquerda: madeira com ponteira de cobre ----------
-  const bordao = new T.Group(); { const m = mundo.mat.madeira.clone(); m.emissive = new T.Color(0x24160a); const cabo = new T.Mesh(new T.CylinderGeometry(.011, .015, 1.05, 7).translate(0, .32, 0), m), cb = new T.MeshStandardMaterial({ color: 0xb98345, metalness: .45, roughness: .45, emissive: 0x2e1806 }), ponta = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.016, .013, .1, 8).translate(0, .82, 0), new T.CylinderGeometry(.0165, .0165, .02, 8).translate(0, .62, 0)]), cb); bordao.add(cabo, ponta); bordao.rotation.order = 'YXZ'; bordao.visible = false; cam.add(bordao); }
+  // ---------- a clava na mão esquerda: cabo de madeira escura, cabeça de cobre batido em gota, com um colar de quartzo ----------
+  // (ideia da IA) ela não corta: o peso do cobre amassa o vidro e abafa a chama. E o cobre canta quando bate, por isso bater chama quem tá perto.
+  const bordao = new T.Group(); { const m = mundo.mat.madeira.clone(); m.color = new T.Color(0x8a6a4a); m.emissive = new T.Color(0x2a1a0c);
+    const cb = new T.MeshStandardMaterial({ color: 0xd08a4c, metalness: .75, roughness: .32, emissive: 0x5a2a0c, emissiveIntensity: .9 }), fio = new T.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 1, emissive: 0x4a4434 }), qz = new T.MeshStandardMaterial({ color: 0xf0b870, roughness: .25, emissive: 0xd07a28, emissiveIntensity: .8 });
+    const cabo = new T.Mesh(new T.CylinderGeometry(.017, .021, 1, 9).translate(0, .3, 0), m);
+    const perfil = [[.0, 0], [.02, 0], [.024, .02], [.03, .05], [.052, .1], [.066, .15], [.068, .19], [.058, .235], [.036, .27], [.012, .285], [0, .287]].map(([r, y]) => new T.Vector2(r, y));
+    const cabeca = new T.Mesh(T.mergeGeometries([new T.LatheGeometry(perfil, 14).translate(0, .74, 0), new T.TorusGeometry(.026, .008, 6, 14).rotateX(Math.PI / 2).translate(0, .745, 0), new T.CylinderGeometry(.024, .019, .05, 9).translate(0, -.2, 0), ...[.5, .56, .62].map((y) => new T.TorusGeometry(.019, .0035, 5, 12).rotateX(Math.PI / 2).translate(0, y, 0))]), cb);
+    const punho = new T.Mesh(T.mergeGeometries([0, 1, 2, 3, 4, 5, 6].map((n) => new T.TorusGeometry(.021, .006, 5, 10).rotateX(Math.PI / 2).translate(0, -.1 + n * .028, 0))), fio);
+    const pedras = new T.Mesh(T.mergeGeometries([0, 1, 2, 3, 4, 5, 6].map((n) => new T.OctahedronGeometry(.0105).translate(Math.cos(n * .8976) * .068, .915, Math.sin(n * .8976) * .068))), qz);
+    bordao.add(cabo, cabeca, punho, pedras); bordao.rotation.order = 'YXZ'; bordao.visible = false; cam.add(bordao); }
   const clarao = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(3, 2.3, 1.1), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, fog: false, opacity: 0 })); clarao.position.set(.12, -.1, -.5); clarao.visible = false; cam.add(clarao);
   const semente = new T.Mesh(new T.SphereGeometry(.05, 6, 5), new T.MeshStandardMaterial({ color: 0x7a4a26, emissive: 0x3a2210 })); semente.visible = false; cena.add(semente); let voo = null;
 
@@ -98,9 +106,9 @@ export function criarLuta(c) {
       const calota = new T.SphereGeometry(.62, 22, 8, 0, 6.2832, 0, .62).rotateX(Math.PI / 2).translate(0, 0, -.5), aro = new T.TorusGeometry(.36, .024, 6, 30), umbigo = new T.SphereGeometry(.075, 12, 8).scale(1, 1, .55).translate(0, 0, .125);
       const m1 = new T.Mesh(calota, fibra), m2 = new T.Mesh(aro, new T.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .9, emissive: 0x1c1208 })), m3 = new T.Mesh(umbigo, new T.MeshStandardMaterial({ color: 0xc87a44, roughness: .35, metalness: .85, emissive: 0x4a2410, emissiveIntensity: .6 }));
       e.add(m1, m2, m3); e.scale.set(.8, 1.12, 1); e.position.set(.17, 1.08, .36); k.b.add(e); k.escudo = e; }
-    if (nome === 'breu') { // vara comprida com o pote de breu aceso em cima: a luz dele fica acima da cabeça
-      const v = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.028, .036, 2.9, 7).translate(0, 1.45, 0), new T.CylinderGeometry(.11, .07, .16, 10).translate(0, 2.95, 0)]), mundo.mat.madeira); v.position.set(-.42, 0, .12); v.castShadow = false; k.o.add(v);
-      const f = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc85a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .9 })); f.position.set(-.42, 3.1, .12); k.o.add(f); k.fogo = f; }
+    if (nome === 'breu') { // vara comprida na mão esquerda, com o pote de breu aceso em cima: a luz dele fica acima da cabeça, e é a vara que arremessa a bola
+      const v = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.026, .036, 2.95, 7).translate(0, .6, 0), new T.CylinderGeometry(.12, .07, .17, 10).translate(0, 2.13, 0), new T.TorusGeometry(.04, .012, 5, 10).rotateX(Math.PI / 2).translate(0, .05, 0)]), mundo.mat.madeira); v.position.set(.42, .85, .12); v.castShadow = false; k.o.add(v); k.vara = v; k.maoE = k.osso ? k.osso('L_Hand') : null;
+      const f = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc85a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .9 })); f.position.set(0, 2.28, 0); v.add(f); k.fogo = f; }
   }
   cacs.forEach((k, i) => vestir(k, QUEM[i]));
   function acender(k) { k.apagado = false; k.chama = k.tipo.chama; k.pose = null; k.av = 0; k.emp = 0; k.pausa = 0; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0xfff1c4); }
@@ -166,7 +174,7 @@ export function criarLuta(c) {
   function cantar(de, raio = B.canta) { for (const k of cacs) if (!k.apagado && k !== de && SOSSEGADO.has(k.est) && dist(k.o.position, P) < raio) Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); }
   function levar(k, dano, volta = false) {
     if (k.apagado) return 'nada'; const D = k.tipo, o = k.o.position, surpresa = SOSSEGADO.has(k.est), aberto = ['recupera', 'preso', 'tonto'].includes(k.est);
-    if (D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda) { k.pisca = .5; ensina('guarda', 'O escudo trançado segura o bordão. Bate pelas costas, ou logo depois do golpe dele.', 5); return 'guarda'; }
+    if (D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda) { k.pisca = .5; ensina('guarda', 'O escudo trançado segura a clava. Bate pelas costas, ou logo depois do golpe dele.', 5); return 'guarda'; }
     k.chama -= dano * (surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = 1; if (!D.pesado) { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.emp = 5; }
     if (k.chama <= 0) { apagar(k); return 'apagou'; }
     if (surpresa) { Object.assign(k, { est: 'corre', visto: V(P.x, 0, P.z), e: 0, sus: 1, pausa: .5 }); som.viu(); }
@@ -177,7 +185,7 @@ export function criarLuta(c) {
   function cegar(k) { k.est = 'tonto'; k.t = 0; k.pose = 'tonto'; if (k.marca) { k.marca.soltar(); k.marca = null; } }
   for (const k of cacs) k.cegar = () => cegar(k);
   function comecar(k, d) {
-    const G = k.tipo.golpe; k.est = 'avisa'; k.t = 0; k.feito = false; k.pose = 'aviso'; k.golpeAgora = G; k.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(G.preparo, lim(Math.sin(rumoDe(k.o.position)), -.9, .9));
+    const G = k.tipo.golpe; k.est = 'avisa'; k.t = 0; k.feito = false; k.pose = 'aviso'; k.vem = G.marca === 'faixa' ? 'bote' : G.marca === 'bola' ? 'lancar' : 'batida'; k.golpeAgora = G; k.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(G.preparo, lim(Math.sin(rumoDe(k.o.position)), -.9, .9));
     if (!L.ensinou.aviso) { L.lento = G.preparo * .9; ensina('aviso', 'O lampião cresce: vem golpe. A marca no chão é a área dele. ' + noDedo('Sai dela.', 'Sai dela: Espaço com A ou D desvia.'), 6); }
     else if (L.tem.includes('mica')) ensina('mica', noDedo('Troca pra mica: na hora do aviso, ela devolve a luz e cega ele.', 'A rodinha troca pra mica: botão direito na hora do aviso devolve a luz e cega ele.'), 6);
   }
@@ -221,6 +229,7 @@ export function criarLuta(c) {
     return false;
   }
   // depois do corpo: o que a luta muda na figura dele (aviso no lampião, escudo, pote de breu, recuo, cercas)
+  const vMao = V(0, 0, 0);
   function veste(k, dt, d) {
     const D = k.tipo, o = k.o.position; if (!D) return; const K = (v) => Math.min(1, dt * v);
     if (!NA_LUTA.has(k.est)) { k.pose = null; if (k.marca) { k.marca.soltar(); k.marca = null; } }
@@ -228,12 +237,13 @@ export function criarLuta(c) {
     if (!k.chefe && naVolta()) for (const q of cercas) if (q.on()) { const dx = o.x - q.x, dz = o.z - q.z, r = Math.hypot(dx, dz) || .01; if (r < q.r) { o.x = q.x + dx / r * q.r; o.z = q.z + dz / r * q.r; } }
     k.pausa = Math.max(0, k.pausa - dt); k.pisca = Math.max(0, k.pisca - dt * 5);
     const G = k.golpeAgora || D.golpe, av = k.est === 'avisa' ? Math.min(1, k.t / G.preparo) : k.est === 'golpe' ? 1 : 0; k.av = mix(k.av, av, K(16));
-    const faixa = G.marca === 'faixa', incl = k.est === 'avisa' ? -.24 * av : k.est === 'golpe' ? (faixa ? .42 : .6) : k.est === 'tonto' ? -.16 : 0; k.incl = mix(k.incl, incl, K(k.est === 'golpe' ? 30 : 12)); k.b.rotation.x = k.incl; k.b.scale.y = mix(k.b.scale.y, (k.est === 'avisa' ? 1 + .07 * av : 1) * (k.apagado ? .88 : 1), K(12));
+    const faixa = G.marca === 'faixa', osso = k.modelo ? .3 : 1, incl = k.est === 'avisa' ? -.24 * av * osso : k.est === 'golpe' ? (faixa ? .55 : .6 * osso) : k.est === 'tonto' ? -.16 * osso : 0; // com o corpo novo quem dobra são os ossos; o boneco inteiro só tomba no bote k.incl = mix(k.incl, incl, K(k.est === 'golpe' ? 30 : 12)); k.b.rotation.x = k.incl; k.b.scale.y = mix(k.b.scale.y, k.modelo ? 1 : (k.est === 'avisa' ? 1 + .07 * av : 1) * (k.apagado ? .88 : 1), K(12));
     if (k.est === 'tonto') k.b.rotation.z = Math.sin(j.t * 13) * .09;
     // o lampião cresce e avermelha no aviso; pisca branco quando leva golpe; some quando apaga
-    const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar(1 + 1.9 * k.av); h.material.color.lerp(corAviso, k.av).lerp(branco, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .5 * k.av + k.pisca * .4) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)); if (k.av > .1) k.cor = 0xff4a22; }
-    if (k.escudo) { const abre = k.apagado || ['golpe', 'recupera', 'tonto', 'preso'].includes(k.est) || k.est === 'avisa' && av > .5 ? 1 : 0; k.abre = mix(k.abre || 0, abre, K(10)); k.escudo.position.set(.17 + k.abre * .4, 1.08 - k.abre * .14, .36 - k.abre * .26); k.escudo.rotation.set(-.2 * k.abre, .3 + .95 * k.abre, .3 * k.abre); }
-    if (k.fogo) { const f = k.fogo; f.visible = !k.apagado; f.scale.setScalar((1.1 + .12 * Math.sin(j.t * 17 + k.ang)) * (1 + 1.6 * k.av) * (.5 + Math.min(1.5, d * .06))); f.material.color.set(0xffc85a).lerp(corAviso, k.av * .8); }
+    const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar(1 + 1.05 * k.av); h.material.color.lerp(corAviso, k.av).lerp(branco, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .18 * k.av + k.pisca * .3) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)); if (k.av > .1) k.cor = 0xff4a22; }
+    if (k.escudo) { const abre = k.apagado || ['golpe', 'recupera', 'tonto', 'preso'].includes(k.est) || k.est === 'avisa' && av > .5 ? 1 : 0; k.abre = mix(k.abre || 0, abre, K(10)); k.escudo.position.set(.17 + k.abre * .4, 1.08 - k.abre * .14 - (k.desce || 0), .36 - k.abre * .26); k.escudo.rotation.set(-.2 * k.abre, .3 + .95 * k.abre, .3 * k.abre); }
+    if (k.vara) { if (k.maoE) { k.maoE.getWorldPosition(vMao); k.vara.position.copy(k.o.worldToLocal(vMao)); } k.varaInc = mix(k.varaInc || 0, k.apagado ? .5 : k.est === 'avisa' ? -.6 * av : k.est === 'golpe' ? 1.05 : k.est === 'recupera' ? .35 : 0, K(k.est === 'golpe' ? 30 : 7)); k.vara.rotation.x = k.varaInc; }
+    if (k.fogo) { const f = k.fogo; f.visible = !k.apagado; f.scale.setScalar((1.1 + .12 * Math.sin(j.t * 17 + k.ang)) * (1 + .9 * k.av) * (.5 + Math.min(1.5, d * .06))); f.material.color.set(0xffc85a).lerp(corAviso, k.av * .8); }
   }
 
   // ---------- por quadro ----------
@@ -254,7 +264,7 @@ export function criarLuta(c) {
     POUSO.halo.material.opacity = .34 + .1 * Math.sin(j.t * 7) * Math.sin(j.t * 2.3);
     desenha(dt);
   }
-  // o bordão e o que aparece na tela
+  // a clava e o que aparece na tela
   let hudOn = null, vAnt = -1, fAnt = -1, gAnt = -1, eAnt = null;
   function desenha(dt) {
     const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f); bordao.visible = tem;
@@ -279,7 +289,7 @@ export function criarLuta(c) {
   // começa (ou recomeça, depois de cair) a volta: tudo cheio, lampiões acesos
   function volta(prim) {
     M.limpar(); Object.assign(L, { vida: B.vida, folego: B.folego, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false }); if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; for (const k of cacs) acender(k);
-    if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0; lembrar('bordao', noDedo('Agora eles caçam. O botão Bater usa o bordão.', 'Agora eles caçam. Botão esquerdo bate com o bordão; botão direito sopra.')); }
+    if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0; lembrar('bordao', noDedo('Agora eles caçam. O botão Bater usa a clava.', 'Agora eles caçam. Botão esquerdo bate com a clava; botão direito sopra.')); }
     else if (L.causa) { dica(`${L.causa[0]} ${L.causa[1]}`, 8); L.causa = null; L.lerAte = j.t + 8; return true; } // a moita não apaga esse texto: é ele que diz por que você caiu
     return false;
   }
