@@ -59,6 +59,10 @@ export function criarLuta(c) {
   const naVolta = () => j.fase === 'volta';
 
   // ---------- o pouso: brasa, pote d'água e pinhão no chão. Fica do outro lado da estrada, no meio do caminho ----------
+  // fibra trançada pintada no código: tiras passando por cima e por baixo
+  let tramaTx = null; const trama = () => { if (tramaTx) return tramaTx; const c = document.createElement('canvas'), n = c.width = c.height = 128, g = c.getContext('2d'), q = 16; g.fillStyle = '#5a4424'; g.fillRect(0, 0, n, n);
+    for (let y = 0; y < n / q; y++) for (let x = 0; x < n / q; x++) { const deitada = (x + y) % 2 === 0, l = g.createLinearGradient(x * q, y * q, deitada ? x * q : x * q + q, deitada ? y * q + q : y * q); l.addColorStop(0, '#7a5c30'); l.addColorStop(.5, '#e2c088'); l.addColorStop(1, '#8a6a3a'); g.fillStyle = l; g.fillRect(x * q + 1, y * q + 1, q - 2, q - 2); }
+    tramaTx = new T.CanvasTexture(c); tramaTx.wrapS = tramaTx.wrapT = T.RepeatWrapping; tramaTx.repeat.set(3.5, 2); tramaTx.colorSpace = T.SRGBColorSpace; return tramaTx; };
   const POUSO = longeDeTudo(curva(-36) - 8.5, -36, 1.6); POUSO.y = altura(POUSO.x, POUSO.z); cercas.push({ x: POUSO.x, z: POUSO.z, r: B.pouso.raio, on: () => true });
   const pinhaoNoChao = V(POUSO.x + 1.7, POUSO.y, POUSO.z - 1.1);
   { const g = new T.Group(); g.position.copy(POUSO); cena.add(g); const junta = (l, m) => { const o = new T.Mesh(T.mergeGeometries(l), m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
@@ -89,8 +93,11 @@ export function criarLuta(c) {
     const D = B[nome]; Object.assign(k, { tipo: D, tam: D.tam, chama: D.chama, apagado: false, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, foge: 0 }); k.o.scale.setScalar(D.tam);
     k.levar = (dano, volta) => levar(k, dano, volta);
     const lamp = k.halo.parent, vidro = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (vidro) { vidro.material = vidro.material.clone(); k.vidro = vidro; }
-    if (nome === 'trancado') { // escudo de fibra trançada, do tamanho do peito
-      const e = new T.Mesh(new T.CircleGeometry(.5, 18).scale(.9, 1.45, 1), new T.MeshStandardMaterial({ map: tx.trama || null, color: 0xc2a468, roughness: 1, side: T.DoubleSide, emissive: 0x4a3a1c, emissiveIntensity: .5 })); e.position.set(-.12, 1.05, .46); e.castShadow = false; k.b.add(e); k.escudo = e; }
+    if (nome === 'trancado') { // escudo de fibra trançada no braço esquerdo: abaulado, com aro e umbigo de cobre, e pequeno o bastante pra deixar a máscara e o lampião à vista
+      const e = new T.Group(), fibra = new T.MeshStandardMaterial({ map: trama(), color: 0xc9a468, roughness: .95, side: T.DoubleSide, emissive: 0x5a4420, emissiveIntensity: .8 }); fibra.emissiveMap = fibra.map;
+      const calota = new T.SphereGeometry(.62, 22, 8, 0, 6.2832, 0, .62).rotateX(Math.PI / 2).translate(0, 0, -.5), aro = new T.TorusGeometry(.36, .024, 6, 30), umbigo = new T.SphereGeometry(.075, 12, 8).scale(1, 1, .55).translate(0, 0, .125);
+      const m1 = new T.Mesh(calota, fibra), m2 = new T.Mesh(aro, new T.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .9, emissive: 0x1c1208 })), m3 = new T.Mesh(umbigo, new T.MeshStandardMaterial({ color: 0xc87a44, roughness: .35, metalness: .85, emissive: 0x4a2410, emissiveIntensity: .6 }));
+      e.add(m1, m2, m3); e.scale.set(.8, 1.12, 1); e.position.set(.17, 1.08, .36); k.b.add(e); k.escudo = e; }
     if (nome === 'breu') { // vara comprida com o pote de breu aceso em cima: a luz dele fica acima da cabeça
       const v = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.028, .036, 2.9, 7).translate(0, 1.45, 0), new T.CylinderGeometry(.11, .07, .16, 10).translate(0, 2.95, 0)]), mundo.mat.madeira); v.position.set(-.42, 0, .12); v.castShadow = false; k.o.add(v);
       const f = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc85a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .9 })); f.position.set(-.42, 3.1, .12); k.o.add(f); k.fogo = f; }
@@ -225,7 +232,7 @@ export function criarLuta(c) {
     if (k.est === 'tonto') k.b.rotation.z = Math.sin(j.t * 13) * .09;
     // o lampião cresce e avermelha no aviso; pisca branco quando leva golpe; some quando apaga
     const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar(1 + 1.9 * k.av); h.material.color.lerp(corAviso, k.av).lerp(branco, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .5 * k.av + k.pisca * .4) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)); if (k.av > .1) k.cor = 0xff4a22; }
-    if (k.escudo) { const abre = k.apagado || ['golpe', 'recupera', 'tonto', 'preso'].includes(k.est) || k.est === 'avisa' && av > .5 ? 1 : 0; k.abre = mix(k.abre || 0, abre, K(10)); k.escudo.position.set(-.12 + k.abre * .72, 1.05 - k.abre * .25, .46 - k.abre * .3); k.escudo.rotation.set(-.25 * k.abre, 1.25 * k.abre, .5 * k.abre); }
+    if (k.escudo) { const abre = k.apagado || ['golpe', 'recupera', 'tonto', 'preso'].includes(k.est) || k.est === 'avisa' && av > .5 ? 1 : 0; k.abre = mix(k.abre || 0, abre, K(10)); k.escudo.position.set(.17 + k.abre * .4, 1.08 - k.abre * .14, .36 - k.abre * .26); k.escudo.rotation.set(-.2 * k.abre, .3 + .95 * k.abre, .3 * k.abre); }
     if (k.fogo) { const f = k.fogo; f.visible = !k.apagado; f.scale.setScalar((1.1 + .12 * Math.sin(j.t * 17 + k.ang)) * (1 + 1.6 * k.av) * (.5 + Math.min(1.5, d * .06))); f.material.color.set(0xffc85a).lerp(corAviso, k.av * .8); }
   }
 

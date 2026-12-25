@@ -403,8 +403,9 @@ function atualizar(dt, meio = false) {
 
 // ---------- controles ----------
 // se o navegador não deixar prender o mouse, ele olha mexendo o ponteiro, e a beirada da tela continua girando
-let presoEm = 0, cheiaMudou = -1e9, mexeu = 0, preso = false, semTrava = false, beirada = 0, ux0 = null, uy0 = null;
-const travar = () => { if (document.body.classList.contains('dedo') || teste) return; const falhou = () => { semTrava = true; }; try { if (!$('c').requestPointerLock) return falhou(); const p = $('c').requestPointerLock(); p?.catch?.(falhou); setTimeout(() => { if (!document.pointerLockElement && !pausado && !j.escolhe) falhou(); }, 700); } catch { falhou(); } };
+let presoEm = 0, cheiaMudou = -1e9, mexeu = 0, preso = false, semTrava = false, beirada = 0, ux0 = null, uy0 = null, pediuEm = -1e9;
+const JOGANDO = () => !pausado && !j.escolhe && !['inicio', 'fim', 'manha'].includes(j.fase);
+const travar = () => { if (document.body.classList.contains('dedo') || teste) return; const falhou = () => { if (!document.pointerLockElement) semTrava = true; }; pediuEm = performance.now(); try { if (!$('c').requestPointerLock) return falhou(); const p = $('c').requestPointerLock(); p?.catch?.(falhou); setTimeout(() => { if (!document.pointerLockElement && !pausado && !j.escolhe) falhou(); }, 700); } catch { falhou(); } };
 document.addEventListener('pointerlockchange', () => { const on = document.pointerLockElement === $('c'); if (!on && preso && !j.escolhe && !['inicio', 'fim', 'manha'].includes(j.fase)) { if (mexeu < 3 || performance.now() - Math.max(presoEm, cheiaMudou) < 5000) semTrava = true; else pausar(true); } preso = on; if (on) { presoEm = performance.now(); mexeu = 0; semTrava = false; beirada = 0; } });
 function pausar(v) { pausado = v; $('pausa').hidden = !v; for (const k in tecla) tecla[k] = 0; $('correr').classList.remove('on'); dedo.x = dedo.y = 0; if (v) som.dorme(); else { som.acorda(); ultimo = 0; travar(); } }
 const olhar = (dx, dy, s) => { if (pausado || !['casa', 'vila', 'noite', 'ida', 'folha', 'vira', 'volta', 'remedio', 'bebe', 'quieto', 'radio', 'conta'].includes(j.fase) || j.escolhe) return; const k = P.esc ? .7 : 1; P.yaw -= dx * s * k; P.pitch = lim(P.pitch - dy * s * k, -1.3, 1.3); balX = lim(balX - dx * .0011, -.16, .16); balY = lim(balY + dy * .0011, -.12, .12); };
@@ -415,7 +416,7 @@ const toques = {}; let noBotao = null;
 // dedo novo com a tela vazia: se sobrou algum preso (a tela cheia às vezes engole o soltar), esquece ele
 function soltaDedos() { for (const i in toques) delete toques[i]; dedo.x = dedo.y = 0; $('pau').hidden = true; noBotao = null; tecla.sopra = 0; }
 // mouse: cada botão avisa por conta própria (o pointerdown só avisa o primeiro botão apertado)
-$('c').addEventListener('mousedown', (e) => { e.preventDefault(); $('c').focus(); if (document.body.classList.contains('dedo') || ['inicio', 'fim'].includes(j.fase) || j.escolhe || pausado) return; if (!preso && !semTrava) return travar(); tecla.clique = 1; if (e.button === 2) agir(); else if (e.button === 0) esquerdo(); });
+$('c').addEventListener('mousedown', (e) => { e.preventDefault(); $('c').focus(); if (document.body.classList.contains('dedo') || ['inicio', 'fim'].includes(j.fase) || j.escolhe || pausado) return; if (!preso && !semTrava) return travar(); if (!preso && performance.now() - pediuEm > 1200) travar(); /* o navegador soltou o mouse (tela cheia entrando, Esc, aviso): o clique vale e tenta prender de novo */ tecla.clique = 1; if (e.button === 2) agir(); else if (e.button === 0) esquerdo(); });
 addEventListener('mouseup', (e) => { if (!e.buttons) tecla.clique = 0; });
 // a rodinha troca a ferramenta e não rola a página (nas telas de texto ela continua rolando)
 addEventListener('wheel', (e) => { if (['inicio', 'fim'].includes(j.fase) || pausado) return; e.preventDefault(); if (Math.abs(e.deltaY) > 1 && performance.now() - (j.rodou || 0) > 140) { j.rodou = performance.now(); luta.troca(e.deltaY); } }, { passive: false });
@@ -435,7 +436,7 @@ $('som').onclick = () => { mudo = !mudo; guarda('primeira-noite-mudo', mudo ? '1
 const raiz = document.documentElement, pedeCheia = raiz.requestFullscreen || raiz.webkitRequestFullscreen, cheiaEm = () => document.fullscreenElement || document.webkitFullscreenElement, doIcone = ['fullscreen', 'standalone'].some((m) => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
 const podeCheia = !!pedeCheia && (document.fullscreenEnabled ?? document.webkitFullscreenEnabled) !== false && !doIcone, vejaCheia = () => { $('cheia').hidden = !podeCheia || !!cheiaEm(); };
 function encher() { if (!podeCheia || cheiaEm()) return; try { pedeCheia.call(raiz, { navigationUI: 'hide' })?.catch?.(() => {}); } catch {} }
-for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { cheiaMudou = performance.now(); vejaCheia(); }); vejaCheia(); $('cheia').onclick = (e) => { e.currentTarget.blur(); encher(); };
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { cheiaMudou = performance.now(); vejaCheia(); setTimeout(() => { if (!preso && JOGANDO()) travar(); }, 350); }); // a tela cheia entrando derruba o pedido de prender o mouse: pede de novo vejaCheia(); $('cheia').onclick = (e) => { e.currentTarget.blur(); encher(); };
 if (matchMedia('(any-pointer:coarse)').matches) for (const b of ['jogar', 'denovo', 'sofuga', 'seguir']) $(b).addEventListener('click', encher);
 $('jogar').onclick = $('denovo').onclick = (e) => { e.currentTarget.blur(); if (mede) nova(); else if (location.hash.startsWith('#remedio')) soFim(); else comecar(); }; $('sofuga').onclick = (e) => { e.currentTarget.blur(); nova(); }; $('seguir').onclick = (e) => { e.currentTarget.blur(); pausar(false); };
 document.addEventListener('visibilitychange', () => { ultimo = 0; if (document.hidden) som.dorme(); else if (!pausado) som.acorda(); });

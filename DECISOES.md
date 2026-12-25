@@ -156,3 +156,16 @@ O que não testei e o que cortei tá no fim do `LEIAME.md`.
 
 - Não consegui abrir o Wikcionário nem o site de tupi da USP (a rede daqui não deixa). O nome foi conferido pela cópia digital do dicionário do Navarro num repositório público do GitHub, lido direto do arquivo.
 - Nenhuma ferramenta que gasta crédito foi usada: nada de modelo, imagem, voz ou som gerado fora do código.
+
+## Instalável no tablet e sem internet (25/12, depois da entrega)
+
+- **Manifest**: nome e nome curto "Pytuna"; tela cheia (`fullscreen`, com `standalone` de reserva); deitado (`orientation: landscape`, antes era "qualquer"); `start_url` e `scope` em `./`, relativos, porque o jogo mora na subpasta `/primeira-noite/` do GitHub Pages; cor de abertura `#070b1c`, a mesma do fundo do jogo.
+- **Ícone**: três opções em `arte/icone-opcoes/` (folha, mascarado, araucaria), cada uma em 192 e 512, comum e "mascara" (a que o Android corta em círculo, com o desenho no miolo). **Apliquei a folha na mão** (print do próprio jogo): é o objeto da noite e a forma mais clara em tamanho pequeno. As outras duas: o mascarado com o lampião (print) e araucária no amanhecer (desenhada no código, `ideia da IA, sem o sim do Juan`). Pra trocar: copiar os 4 arquivos da opção por cima de `arte/icone-192.png`, `icone-512.png`, `icone-mascara-192.png`, `icone-mascara-512.png` e rodar o gerador. Nenhuma revela nada do que a skill manda esconder; nenhuma usa luz branca.
+- **Sem internet** (`sw.js`, gerado por `ferramentas/gerar_offline.py`): na primeira visita o aparelho guarda os 118 arquivos do jogo (10,7 MB) e as letras. Regra: **com rede, pergunta sempre pro servidor e usa a versão nova; a cópia guardada só entra quando a rede não responde** (ou demora mais de 8 s, ou o servidor dá erro, pra rede ruim não travar o jogo). A cópia é trocada inteira quando o `sw.js` muda; e, por segurança, cada arquivo novo que chega da rede também substitui o guardado.
+- **Quem mexer no jogo depois precisa rodar** `python3 ferramentas/gerar_offline.py` antes de publicar. Se esquecer, com internet nada quebra (vem tudo novo da rede); só a cópia sem internet demora uma visita a mais pra se atualizar.
+- O modo sem internet liga 4 s depois de a página carregar, pra não disputar a rede com o jogo, e não liga no endereço de teste (`#teste`).
+
+## Consertos depois de você jogar (25/12)
+
+- **Mouse não prendia no meio da tela.** Causa: se o navegador negasse o primeiro pedido de prender o ponteiro (acontece quando a tela cheia entra junto com o clique em Jogar, ou depois de um Esc), o jogo passava pro modo de mouse solto e nunca mais tentava. Agora cada clique na tela tenta prender de novo, e a entrada da tela cheia também. O defeito já vinha da versão da história; a luta só deixou ele mais visível.
+- **Escudo do Trançado era uma chapa oval** de 0,9 x 1,45 m na frente do corpo inteiro. Virou um escudo abaulado de fibra trançada com aro e umbigo de cobre, no braço esquerdo, de 0,58 x 0,83 m: a máscara e o lampião ficam à vista.

@@ -189,3 +189,9 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 - Movimentos de golpe: o modelo não tem, e gerar fora do código não podia. O aviso e o golpe são feitos com lampião, marca, som e as poses que existem.
 - Voz pras duas falas novas do Potaba: ficaram só com legenda.
 - Um corpo diferente por tipo: os quatro usam o mesmo, mudando tamanho e o que carregam.
+
+## Instalar no tablet e jogar sem internet
+
+No Chrome do Android: abrir o link, menu dos três pontinhos, "Instalar app" (ou "Adicionar à tela inicial"). Abre em tela cheia, deitado. Depois da primeira visita com internet o jogo abre sem rede. Com internet ele sempre busca a versão nova.
+
+Quem alterar arquivo do jogo roda `python3 ferramentas/gerar_offline.py` antes de publicar: ele refaz o `sw.js` com a lista e o número da versão.

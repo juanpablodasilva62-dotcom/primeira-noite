@@ -90,5 +90,6 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
 <div class="tela" id="pausa" hidden><div><section><h2>Parado</h2><p>Eles também pararam.</p><button id="seguir">Continuar</button></section></div></div>
 <div class="tela" id="fim" hidden><div><section><h2 id="ft">Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button> <button id="sofuga" class="claro">Só a fuga</button></section></div></div>
 <script type="module" src="./src/jogo.js"></script>
+<script>/* abrir sem internet: liga depois que o jogo carregou, pra não disputar a rede com ele */ if ('serviceWorker' in navigator && !location.hash.includes('teste')) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('./sw.js').catch(() => {}), 4000));</script>
 </body>
 </html>
