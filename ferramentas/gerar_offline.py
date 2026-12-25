@@ -59,12 +59,15 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     let relogio; const demorou = new Promise((ok) => { relogio = setTimeout(ok, ESPERA, null); });
     try {
-      const q = await Promise.race([fetch(meu ? new Request(r, { cache: 'no-cache' }) : r), demorou]);
+      // pede pelo endereço (um pedido de abrir página não pode ser copiado com outra regra de cópia: dava erro e caía sempre na guardada)
+      let q = await Promise.race([meu ? fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(r), demorou]);
+      if (q && q.redirected) q = new Response(q.body, { status: q.status, statusText: q.statusText, headers: q.headers });
       if (q && (q.ok || q.type === 'opaque')) { if (meu && q.status === 200 && !r.headers.has('range')) e.waitUntil(atualiza(r, q.clone()).catch(() => {})); return q; }
       return (await guardada(r, meu)) || q || fetch(r); // rede lenta demais ou servidor com erro: a guardada segura
     } catch (erro) { const g = await guardada(r, meu); if (g) return g; throw erro; } finally { clearTimeout(relogio); }
   })());
 });
 """
+h.update(MOLDE.encode())  # mudou a regra do sw, muda a versão também
 open('sw.js', 'w').write(MOLDE.replace('__VERSAO__', h.hexdigest()[:10]).replace('__FONTE__', json.dumps(fonte.group(1).replace('&amp;', '&') if fonte else '')).replace('__LISTA__', json.dumps(lista, ensure_ascii=False, indent=0).replace('\n', ' ')))
 print('sw.js versão', h.hexdigest()[:10], '-', len(lista), 'arquivos,', round(sum(len(open(a, 'rb').read()) for a in arquivos) / 1e6, 1), 'MB')
