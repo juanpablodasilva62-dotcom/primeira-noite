@@ -1,6 +1,6 @@
 // Todas as falas do jogo. Cada fala é [quem, o quê]; quem vazio ('') é a narração, sem voz.
 // Mudou um texto? A voz antiga para de tocar sozinha e fica só a legenda, até gravar de novo (ferramentas/gravar_vozes.py).
-export const VO = 'Vó Randu', EU = 'Potaba', VOZ = 'Voz';
+export const VO = 'Vó Randu', EU = 'Potaba', VOZ = 'Voz', NARRADOR = 'Narrador'; // o Narrador é a voz das linhas sem nome
 export const FALAS = {
   // ---------- antes de escurecer ----------
   casa: [[VO, 'O pote secou, menino.'], [EU, 'Eu busco mais.'], [VO, 'Pergunta na vila. E volta com sol.']],

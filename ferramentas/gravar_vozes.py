@@ -1,4 +1,6 @@
-"""Grava uma voz provisória pra cada fala de src/falas.js e escreve vozes/lista.json.
+"""ATENÇÃO: as vozes de agora vieram do ElevenLabs (ver vozes_elenco.py e vozes_cortar.py). Rodar este arquivo troca tudo de volta pelas vozes provisórias.
+
+Grava uma voz provisória pra cada fala de src/falas.js e escreve vozes/lista.json.
 
 Usa vozes Piper em português do Brasil, licença CC0, rodando no próprio computador:
   pip install "sherpa-onnx<2" numpy    (e precisa de node e ffmpeg)

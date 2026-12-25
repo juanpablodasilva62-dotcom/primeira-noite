@@ -10,7 +10,7 @@ import { criarGente } from './gente.js';
 import { criarVeiculos } from './veiculos.js';
 import * as som from './som.js';
 import * as voz from './voz.js';
-import { FALAS, VO, EU, VOZ } from './falas.js';
+import { FALAS, VO, EU, VOZ, NARRADOR } from './falas.js';
 import { criarDepois, DEPOIS } from './depois.js';
 import { criarLuta } from './luta.js';
 import { criarChefe } from './chefe.js';
@@ -168,7 +168,8 @@ function mostra() {
   const c = conversa, [nome, txt] = c.fila[0], d = $('dica'), b = document.createElement('b'), q = quem(nome); if (nome) { b.textContent = nome + ':'; d.replaceChildren(b, ' ' + txt); } else d.textContent = txt; dicaAte = 0; c.de = j.t; c.ate = j.t + 1.5 + txt.length * .055; if (q) q.fala = c.ate - .7;
   // com voz, a legenda espera a fala acabar. Sem voz, vale o tempo de leitura
   const vez = c.vez = {}, onde = () => { const o = nome === VOZ ? depois.RADIO.p : q?.g.o.position; return o ? [dist(o, P), lim(Math.sin(rumoDe(o)), -.8, .8)] : [0, 0]; };
-  if (nome) voz.diz(nome, txt, { radio: nome === VOZ, onde, dura: (s) => { if (conversa !== c || c.vez !== vez) return; c.ate = Math.max(c.ate, j.t + s); if (q) q.fala = j.t + s - .5; } }); else voz.cala();
+  // linha sem nome é do narrador: tem voz também, sem lugar no mundo (soa de perto)
+  voz.diz(nome || NARRADOR, txt, { radio: nome === VOZ, onde, dura: (s) => { if (conversa !== c || c.vez !== vez) return; c.ate = Math.max(c.ate, j.t + s); if (q) q.fala = j.t + s - .5; } });
 }
 function conversar(fila, fim, com) { dica(''); conversa = { fila: [...fila], fim, com }; mostra(); }
 function segue() { const c = conversa; c.fila.shift(); if (c.fila.length) return mostra(); dica(''); c.fim?.(); }
