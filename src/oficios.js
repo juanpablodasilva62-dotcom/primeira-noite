@@ -7,7 +7,8 @@ import * as T from '../lib/three.js';
 import { altura } from './mundo.js';
 import { formaLamina } from './arma.js';
 
-export function criarOficios({ cena, mundo, tx, forja, oleira }) {
+const PUXADO = { de: -6.0, ate: -.95, fora: 9.35, alto: 2.42, esteios: [-5.75, -1.15] }; // o puxado da forja: de onde até onde vai de lado, até onde avança no terreiro, a altura na beira e onde tem esteio (metros)
+export function criarOficios({ cena, mundo, tx, forja, oleira, casa }) {
   const M = mundo.mat, V2 = (l) => l.map(([r, y]) => new T.Vector2(r, y)), roda = (l, n = 14) => new T.LatheGeometry(V2(l), n).toNonIndexed(), ni = (g) => g.index ? g.toNonIndexed() : g;
   const cobre = new T.MeshStandardMaterial({ color: 0xb5652e, metalness: .55, roughness: .42, emissive: 0x4a1e08, emissiveIntensity: .7 }), brasa = new T.MeshBasicMaterial({ color: 0xff8a3a }), cru = new T.MeshStandardMaterial({ color: 0xb98a66, roughness: 1 }); // cru: barro que ainda não foi pro forno
   const pilha = new Map(), poe = (m, g, x = 0, y = 0, z = 0) => { g = ni(g); g.translate(x, y, z); if (!pilha.has(m)) pilha.set(m, []); pilha.get(m).push(g); return g; };
@@ -22,7 +23,7 @@ export function criarOficios({ cena, mundo, tx, forja, oleira }) {
   { // forno: cúpula de barro com pescoço, boca em arco e um anel de pedra no pé
     poe(M.barro, roda([[.62, 0], [.66, .12], [.63, .42], [.5, .72], [.3, .92], [.2, .98], [.17, 1.14], [.21, 1.17], [.12, 1.17]], 16));
     poe(M.barro, new T.TorusGeometry(.24, .07, 6, 12, Math.PI).rotateY(Math.PI / 2), -.6, .13, 0); // o arco da boca
-    poe(brasa, new T.CircleGeometry(.22, 12, 0, Math.PI).rotateY(-Math.PI / 2), -.635, .12, 0); poe(brasa, new T.CircleGeometry(.1, 10).rotateX(-Math.PI / 2), 0, 1.16, 0);
+    poe(brasa, new T.CircleGeometry(.22, 12, 0, Math.PI).rotateY(-Math.PI / 2), -.635, .12, 0); poe(M.barro, roda([[.24, 1.0], [.22, 1.6], [.19, 2.9], [.17, 4.05], [.24, 4.1], [.25, 4.2], [.15, 4.2], [.13, 3.9]], 14)); for (const y of [1.75, 3.35]) poe(cobre, new T.TorusGeometry(.215 - (y - 1.7) * .018, .022, 6, 20).rotateX(Math.PI / 2), 0, y, 0); // a chaminé de barro atravessa o puxado: fumaça e calor saem por cima, então a forja pode encostar na casa
     pedras(9, .15, .07, .74, .3);
     // o toco com a pedra de bater, e um sino pela metade em cima
     poe(M.madeira, new T.CylinderGeometry(.21, .25, .62, 10), -2.5, .31, .25); { const g = new T.DodecahedronGeometry(.2); g.scale(1.15, .42, 1); poe(M.pedra, g, -2.5, .68, .25); }
@@ -35,20 +36,24 @@ export function criarOficios({ cena, mundo, tx, forja, oleira }) {
     // cesto de carvão e o pote d'água de esfriar o cobre
     { const tr = M.trama; poe(tr, roda([[.2, 0], [.27, .14], [.3, .36], [.27, .4]], 12), .95, 0, -.75); for (let i = 0; i < 7; i++) { const g = new T.DodecahedronGeometry(.075); g.rotateY(i); poe(M.carvao, g, .95 + Math.cos(i * 2.4) * .13, .36 + (i % 2) * .04, -.75 + Math.sin(i * 2.4) * .13); } }
     poe(M.cer, roda([[.0, 0], [.16, 0], [.25, .14], [.27, .3], [.2, .44], [.15, .48], [.17, .52]], 14), -1.2, 0, -.7);
-    // (pedido do Juan) "o Ferreiro tá num lugar muito nada a ver, no meio da estrada. Dá pra ser uma casa do Ferreiro": o rancho da forja.
-    // (ideia da IA, sem o sim do Juan) forja não fecha parede, que o calor e a fumaça têm que sair: é um rancho oval de esteio e palha, aberto pro lado da vila,
-    // com meia parede de barro do lado da estrada (corta o vento na brasa) e um chapéu solto no alto, por onde a fumaça sobe. O carrinho encosta debaixo do beiral
-    const RANCHO = { c: [-1.2, .35], a: 3.2, b: 1.75, vira: .37, esteios: [20, 55, 160, 200, 250, 290, 340], parede: [-55, 60] }; // centro, meio comprimento e meia largura (m), o giro pra ficar de comprido com o caminho, onde tem esteio e de onde até onde vai a meia parede (graus)
-    { const R = RANCHO, cf = Math.cos(R.vira), sf = Math.sin(R.vira), em = (g) => { g = ni(g); g.rotateY(-R.vira); return g; }, noAro = (graus, k = 1) => { const t = graus * Math.PI / 180, u = Math.cos(t) * R.a * k, v = Math.sin(t) * R.b * k; return [R.c[0] + u * cf - v * sf, R.c[1] + u * sf + v * cf]; };
-      const oval = (l, n = 30, de, quanto) => { const g = new T.LatheGeometry(V2(l), n, de, quanto).toNonIndexed(); g.scale(R.a, 1, R.b); return em(g); };
-      poe(M.palha, oval([[1.3, 2.2], [1.06, 2.58], [.72, 3.2], [.4, 3.72], [.22, 3.92]]), R.c[0], 0, R.c[1]); poe(M.palha, oval([[.4, 4.12], [.22, 4.34], [.02, 4.46]], 18), R.c[0], 0, R.c[1]); // o telhado e o chapéu da fumaça
-      for (const g of [0, 90, 180, 270]) { const [x, z] = noAro(g, .2); poe(M.madeira, new T.CylinderGeometry(.03, .03, .5, 5), x, 4.05, z); }
-      { const g = new T.TorusGeometry(1, .03, 6, 40).rotateX(Math.PI / 2); g.scale(R.a, 2.2, R.b); poe(M.madeira, em(g), R.c[0], 2.5, R.c[1]); } // o frechal: a viga que corre por cima dos esteios
-      for (const g of R.esteios) { const [x, z] = noAro(g); poe(M.madeira, new T.CylinderGeometry(.09, .115, 2.5, 8), x, 1.25, z); poe(cobre, new T.CylinderGeometry(.118, .118, .09, 10), x, 1.55, z); }
-      { const [de, ate] = R.parede.map((g) => g * Math.PI / 180); poe(M.barro, oval([[.9, 0], [.9, 1.02], [.92, 1.08], [.96, 1.08], [.98, 1.02], [.98, 0]], 16, Math.PI / 2 - ate, ate - de), R.c[0], 0, R.c[1]); }
-      forja.rancho = { esteios: R.esteios.map((g) => noAro(g)), parede: Array.from({ length: 8 }, (_, i) => noAro(R.parede[0] + (R.parede[1] - R.parede[0]) * i / 7, .94)) }; }
-    const sol = fecha(forja, forja.ang); for (const [x, z] of forja.rancho.esteios) sol(x, z, .17); for (const [x, z] of forja.rancho.parede) sol(x, z, .3); sol(0, 0, .78); sol(-2.5, .25, .3); sol(.15, 1.35, .25); sol(-.8, 1.35, .12); sol(1.1, 1.35, .12); sol(.95, -.75, .34); sol(-1.2, -.7, .3);
+    const sol = fecha(forja, forja.ang); sol(0, 0, .78); sol(-2.5, .25, .3); sol(.15, 1.35, .25); sol(-.8, 1.35, .12); sol(1.1, 1.35, .12); sol(.95, -.75, .34); sol(-1.2, -.7, .3);
     halo(new T.Vector3(-.75, 0, 0).applyMatrix4(new T.Matrix4().makeRotationY(forja.ang).setPosition(forja.x, 0, forja.z)), .2, 1.5, 0xff7a2a); }
+
+  // ---- a casa do Ferreiro. (pedido do Juan) "era uma casa real, em volta da vila. Não na frente da vila": é uma das casas da roda, a do lado da sua. (ideia da IA, sem o sim do Juan) o resto:
+  // a palha do telhado desce num puxado por cima da forja, e o que é de ofício (sino pronto, lenha, lâmina) fica encostado na casa. Medidas em metros: u é pro lado, w é da casa pro terreiro ----
+  { const P = PUXADO, V3 = (u) => { const w0 = .92 * Math.sqrt(Math.max(0, 6.2 * 6.2 - (u / 1.12) ** 2)); return (k) => [u, 3.06 + (P.alto - 3.06) * k - Math.sin(k * Math.PI) * .07, w0 + (P.fora - w0) * k]; };
+    const folha = (dy, vira) => { const N = 16, K = 7, pos = [], uv = [], pt = (i, k) => { const u = P.de + (P.ate - P.de) * i / N, [x, y, z] = V3(u)(k / K); return [[x, y + dy, z], [u / 1.6, z / 1.6]]; }; for (let i = 0; i < N; i++) for (let k = 0; k < K; k++) { const q = [pt(i, k), pt(i, k + 1), pt(i + 1, k + 1), pt(i + 1, k)]; for (const n of vira ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { pos.push(...q[n][0]); uv.push(...q[n][1]); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; };
+    poe(M.palha, folha(.16, 0)); { const g = folha(.02, 1), n = g.attributes.normal; for (let k = 0; k < n.count; k++) n.setXYZ(k, 0, .55, .83); poe(M.trama, g); } // por baixo, forro de esteira
+    const larg = P.ate - P.de, meio = (P.ate + P.de) / 2; for (const [dy, dz, a] of [[-.02, .02, .5], [.1, -.05, .42]]) { const g = new T.PlaneGeometry(larg, a, 12, 1), v = g.attributes.uv; for (let k = 0; k < v.count; k++) v.setX(k, v.getX(k) * larg / 1.6 + dy); g.rotateX(-.12); poe(mundo.franja, g, meio, P.alto + dy, P.fora + dz); } // a barra de palha, a mesma das casas
+    for (const u of [P.de, P.ate]) { const [, y0, z0] = V3(u)(0), [, y1, z1] = V3(u)(1), n = 8, g = new T.PlaneGeometry(z1 - z0, .42, n, 1), v = g.attributes.uv, q = g.attributes.position; for (let k = 0; k < v.count; k++) { const t = v.getX(k); v.setX(k, t * (z1 - z0) / 1.6); q.setY(k, q.getY(k) + V3(u)(t)[1]); q.setZ(k, z0 + (z1 - z0) * t); q.setX(k, u); } g.computeVertexNormals(); poe(mundo.franja, g); }
+    poe(M.madeira, new T.CylinderGeometry(.075, .075, larg - .1, 8).rotateZ(Math.PI / 2), meio, P.alto - .07, P.fora - .3);
+    for (const u of P.esteios) { poe(M.madeira, new T.CylinderGeometry(.09, .12, P.alto - .05, 8), u, (P.alto - .05) / 2, P.fora - .3); poe(cobre, new T.CylinderGeometry(.122, .122, .09, 10), u, 1.5, P.fora - .3); }
+    for (const u of [-5.2, -3.9, -2.6, -1.4]) { const [, y0, z0] = V3(u)(.02), [, y1, z1] = V3(u)(.96), g = new T.CylinderGeometry(.045, .045, Math.hypot(y1 - y0, z1 - z0), 6); g.rotateX(Math.PI / 2 + Math.atan2(y0 - y1, z1 - z0)); poe(M.madeira, g, u, (y0 + y1) / 2 - .06, (z0 + z1) / 2); } // os caibros
+    // os sinos prontos, em fila na beira do telhado ao lado da porta: quem passa sabe de quem é a casa
+    [1.25, 1.62, 2.0, 2.36, 2.7].forEach((u, i) => { const w = .92 * Math.sqrt(6.45 * 6.45 - (u / 1.12) ** 2), h = .42 + (i * 3 % 4) * .06; poe(M.madeira, new T.CylinderGeometry(.006, .006, h + .3, 4), u, 2.52 - h / 2 + .15, w); poe(cobre, sino(1.05 - i * .1), u, 2.52 - h, w); });
+    // a lenha rachada, empilhada na varanda e encostada na parede, do lado da forja
+    for (let k = 0, n = 6; k < 5; k++, n -= k % 2) for (let i = 0; i < n; i++) poe(M.madeira, new T.CylinderGeometry(.085, .09, .62 + (i * 5 % 3) * .05, 6).rotateX(Math.PI / 2), -3.05 + (i - (n - 1) / 2) * .185, .31 + k * .155, 4.72);
+    const sol = fecha(casa, casa.t); for (const u of P.esteios) sol(u, P.fora - .3, .17); sol(-3.35, 4.7, .42); sol(-2.75, 4.75, .42); }
 
   // ---- o canto da Oleira: forno de queimar, tábua com pote secando, monte de barro e os potes prontos ----
   { // forno de queimar: mais largo e mais baixo que a forja, com uma fresta de brasa

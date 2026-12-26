@@ -802,3 +802,11 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 
 - **O que ele disse:** "Quando eu digo que o mapa tá uma bosta, eu não tô falando só do minimapa, eu tô falando do mapa em geral. As casas, as florestas."
 - Ainda não mexi. Ele passou outra tarefa na frente (desempenho das plantas, no ramo `primeira-noite-historia`).
+
+### 17. O Ferreiro ganhou casa de verdade
+
+- **O que ele disse:** "Quando eu falei pra você fazer uma casa pro ferreiro, era uma casa real, em volta da vila. Não na frente da vila, ficou uma bosta."
+- **Derrubado:** o rancho redondo da forja na entrada da vila. A entrada ficou aberta.
+- **Como ficou** (o lugar e o desenho são ideia da IA, sem o sim do Juan): a casa dele é uma das cinco da roda, a do lado da sua. Dá pra entrar. A palha do telhado desce num puxado, e a forja trabalha ali embaixo, com chaminé de barro que sai por cima. Sinos prontos pendurados na beira do telhado, lenha rachada na varanda.
+- O pião do treino foi junto, pro chão batido na frente da casa. Oleira, Acauã, menina e carrinho ficaram onde estavam.
+- Medidas em `PUXADO` (`oficios.js`); o lugar em `CASA_FE` (`jogo.js`).
