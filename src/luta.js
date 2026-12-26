@@ -46,6 +46,8 @@ export const LUTA = {
     braco: 1.3, mao: 0, segue: .45 },          // o comprimento do antebraço, a altura da mão no cabo e o quanto o cotovelo acompanha a mão no golpe
   desvio: { custo: 22, dura: .3, vel: 11.5, livre: .28 }, // livre: segundos em que nada te acerta
   moringa: { goles: 3, cura: 45, dura: 1.1, engole: .7, lento: .4 },
+  // o peso: com que velocidade ele escorrega pra trás (metros por segundo) no golpe comum, sendo pesado, no escudo e na queda; freio: quão depressa para, em pé e caindo
+  peso: { comum: 6.5, pesado: 2.6, escudo: 3, queda: 9, freio: 12, freioQueda: 6, forte: 1.6, volta: .1 }, // volta: em quantos segundos a lâmina quica no escudo
   remedio: { goles: 3, dura: 4.6, cai: .9, tam: .36, cor: '#9fd45e' }, // a folha fervida no pouso: quantos goles dá, quantos segundos leva, quando o pedaço cai no pote, o tamanho do pote e a cor dos goles na tela
   descanso: 2.2, perigoPerto: 14,              // segundos descansando; com mascarado alerta mais perto que isso, não dá
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
@@ -139,6 +141,12 @@ export function criarLuta(c) {
     const a = K[i], b = K[i + 1], h = b[0] - a[0], t = lim((u - a[0]) / h, 0, 1), t2 = t * t, t3 = t2 * t, ant = K[i - 1], dep = K[i + 2], r = [];
     for (let n = 1; n < a.length; n++) { const ma = ant ? (b[n] - ant[n]) / (b[0] - ant[0]) : 0, mb = dep ? (dep[n] - a[n]) / (dep[0] - a[0]) : 0; r.push((2 * t3 - 3 * t2 + 1) * a[n] + (t3 - 2 * t2 + t) * h * ma + (3 * t2 - 2 * t3) * b[n] + (t3 - t2) * h * mb); }
     return r; };
+  // bateu no escudo: a lâmina não atravessa, volta pelo caminho de onde veio
+  const quicou = (q, t) => { const R = B.arma.parada, a = q[1].slice(1), b = q[0].slice(1), v = B.peso.volta, u = lim(t / v, 0, 1), w = lim((t - v) / (B.bate.dura - B.bate.acerta - v), 0, 1), s = w * w * (3 - 2 * w); return R.map((r, i) => mix(mix(a[i], b[i], 1 - (1 - u) ** 2), r, s)); };
+  // a poeira vermelha da estrada quando alguém cai de joelhos
+  const poeiras = Array.from({ length: 12 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: c.poeiraT, color: 0x8a4a30, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; s.t = 9; cena.add(s); return s; }); let iPo = 0;
+  function poeira(o, n) { for (let i = 0; i < n; i++) { const s = poeiras[iPo++ % poeiras.length], a = i / n * 6.283 + Math.random(); s.t = 0; s.visible = true; s.vx = Math.cos(a) * (1 + Math.random()); s.vz = Math.sin(a) * (1 + Math.random()); s.position.set(o.x + Math.cos(a) * .2, altura(o.x, o.z) + .12, o.z + Math.sin(a) * .2); } }
+  function assenta(dt) { for (const s of poeiras) if (s.visible) { s.t += dt; const u = s.t / .9, f = Math.exp(-s.t * 4); s.position.x += s.vx * f * dt; s.position.z += s.vz * f * dt; s.position.y += dt * .22; s.scale.setScalar(.25 + u * .75); s.material.opacity = .42 * Math.max(0, 1 - u); if (u >= 1) s.visible = false; } }
   // o rastro: a fita de luz que o cobre deixa atrás do golpe. Mora na câmera, igual à lâmina
   const RQ = 30, rPos = new Float32Array(RQ * 9), rCor = new Float32Array(RQ * 9), gR = new T.BufferGeometry(); gR.setAttribute('position', new T.BufferAttribute(rPos, 3)); gR.setAttribute('color', new T.BufferAttribute(rCor, 3));
   { const ix = []; for (let i = 0; i < RQ - 1; i++) for (const k of [0, 1]) { const a = i * 3 + k; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } gR.setIndex(ix); }
@@ -182,10 +190,10 @@ export function criarLuta(c) {
   const golpe = () => L.forte ? B.forte : B.bate;
   function bater() { if (c.pulaVisao()) return false;
     if (!naLuta() || ocupado()) return; if (L.bateT >= 0 || L.desvT >= 0) { L.fila = true; return; } if (L.folego < 5) { som.nao(); return; }
-    sair(); L.bateT = 0; L.feito = L.forte = L.pronto = false; L.carga = 0; L.lance = L.combo % 3; L.combo++; gastar(B.bate.custo); som.golpe(L.lance); avanca(B.bate.alcance);
+    sair(); L.bateT = 0; L.quica = 0; L.feito = L.forte = L.pronto = false; L.carga = 0; L.lance = L.combo % 3; L.combo++; gastar(B.bate.custo); som.golpe(L.lance); avanca(B.bate.alcance);
   }
   // soltou o botão com a lâmina armada
-  function soltaForte() { L.carga = 0; L.pronto = L.fila = false; if (L.folego < 5) { som.nao(); return; } sair(); L.bateT = 0; L.feito = false; L.forte = true; L.lance = 2; L.combo = 0; gastar(B.forte.custo); som.forte(); avanca(B.forte.alcance); }
+  function soltaForte() { L.carga = 0; L.pronto = L.fila = false; if (L.folego < 5) { som.nao(); return; } sair(); L.bateT = 0; L.quica = 0; L.feito = false; L.forte = true; L.lance = 2; L.combo = 0; gastar(B.forte.custo); som.forte(); avanca(B.forte.alcance); }
   // o passo que falta pra alcançar quem tá quase perto. Andando pra trás, ele não puxa
   function avanca(alcance) {
     const A = B.avanca; let q = null, dq = alcance - .3 + A.ate; for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P) - k.tipo.raio; if (d < dq && Math.abs(rumoDe(o)) < A.abertura) { q = k; dq = d; } }
@@ -194,7 +202,7 @@ export function criarLuta(c) {
   function acertar() {
     const G = golpe(), dano = (L.forte ? G.dano : G.dano[L.lance]) * S.forca() * (L.dobro > 0 ? B.raspa.vale : 1); let melhor = null;
     for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P) - k.tipo.raio; if (d > G.alcance - .3) continue; if (Math.abs(rumoDe(o)) > G.abertura && d > .3) continue; const r = k.levar(dano, false, L.forte); if (r !== 'nada' && (!melhor || melhor[1] === 'guarda')) melhor = [k, r]; }
-    if (!melhor) return; const [k, r] = melhor, o = k.o.position, y = o.y + 1.1 * k.tam, lado = [1, -1, 0][L.lance]; if (r === 'guarda') { som.guarda(); impacto.bate('guarda', -lado, 0); M.faisca(4, o.x, y, o.z, 1.5); return; }
+    if (!melhor) return; L.quica = 0; const [k, r] = melhor, o = k.o.position, y = o.y + 1.1 * k.tam, lado = [1, -1, 0][L.lance]; if (r === 'guarda') { L.quica = 1; som.guarda(); impacto.bate('guarda', -lado, 0); M.faisca(4, o.x, y, o.z, 1.5); return; }
     // o peso da pancada: congela um instante, a câmera vai junto com a lâmina e a faísca diz o tamanho
     const caiu = r === 'apagou', forte = L.forte || L.dobro > 0; L.dobro = 0; som.acerto(L.lance, caiu); if (r === 'quebrou') som.quebra(); M.faisca(caiu ? 24 : r === 'quebrou' ? 20 : forte ? 14 : 7, o.x, y, o.z, caiu ? 4.4 : forte ? 3.8 : 2.6);
     if (!(caiu && k.chefe)) { impacto.bate(caiu ? 'apaga' : r === 'quebrou' ? 'quebra' : forte ? 'forte' : L.lance === 2 ? 'terceiro' : 'bate', lado, L.lance === 2 ? .9 : .15); if (caiu) impacto.devagar('lentoApaga'); }
@@ -258,9 +266,10 @@ export function criarLuta(c) {
   function levar(k, dano, volta = false, forte = false) {
     if (k.apagado) return 'nada'; const D = k.tipo, o = k.o.position, surpresa = SOSSEGADO.has(k.est), aberto = ['recupera', 'preso', 'tonto'].includes(k.est);
     const tapa = D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda;
-    if (tapa && !forte) { k.pisca = .5; ensina('guarda', av('guarda'), 5); return 'guarda'; }
-    k.chama -= dano * (tapa ? B.forte.meio : surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = forte ? 1.7 : 1; { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.emp = (D.pesado ? 2.2 : 5) * (forte ? 1.7 : 1); }
-    if (k.chama <= 0) { apagar(k); return 'apagou'; }
+    { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.lance_ = [-1, 1, -1][L.lance || 0]; }
+    if (tapa && !forte) { k.pisca = .7; k.emp = B.peso.escudo; ensina('guarda', av('guarda'), 5); return 'guarda'; }
+    k.chama -= dano * (tapa ? B.forte.meio : surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = forte ? 1.7 : 1; k.emp = (D.pesado ? B.peso.pesado : B.peso.comum) * (forte ? B.peso.forte : 1);
+    if (k.chama <= 0) { k.emp = B.peso.queda * (D.pesado ? .7 : 1) * (forte ? 1.25 : 1); apagar(k); return 'apagou'; }
     if (tapa) { cegar(k); k.tontoAte = B.forte.quebra; ensina('quebrou', av('quebrou'), 3); return 'quebrou'; }
     if (forte && k.est === 'avisa' && !D.pesado) { cegar(k); k.tontoAte = B.forte.tranco; }
     if (surpresa) { Object.assign(k, { est: 'corre', visto: V(P.x, 0, P.z), e: 0, sus: 1, pausa: .5 }); som.viu(); }
@@ -321,7 +330,9 @@ export function criarLuta(c) {
   function veste(k, dt, d) {
     const D = k.tipo, o = k.o.position; if (!D) return; const K = (v) => Math.min(1, dt * v);
     if (!NA_LUTA.has(k.est)) { k.pose = null; if (k.marca) { k.marca.soltar(); k.marca = null; } }
-    if (k.emp > .1) { const q = { x: o.x + k.ex * k.emp * dt, z: o.z + k.ez * k.emp * dt, ang: k.ang }; empurra(q, .34, 7.4); o.x = q.x; o.z = q.z; k.emp *= Math.exp(-12 * dt); }
+    if (k.emp > .1) { const q = { x: o.x + k.ex * k.emp * dt, z: o.z + k.ez * k.emp * dt, ang: k.ang }; empurra(q, .34, 7.4); o.x = q.x; o.z = q.z; k.emp *= Math.exp(-(k.apagado ? B.peso.freioQueda : B.peso.freio) * dt); }
+    // os joelhos batem no chão: baque, poeira e a câmera sente
+    if (k.apagado) { const a = k.cairT || 0; k.cairT = a + dt; if (a < .42 && k.cairT >= .42 && d < 14) { som.tombo(); poeira(o, 7 * k.tam); if (d < 5) impacto.bate('joelho', 0, -.6); } } else k.cairT = 0;
     if (!k.chefe && naVolta()) for (const q of cercas) if (q.on()) { const dx = o.x - q.x, dz = o.z - q.z, r = Math.hypot(dx, dz) || .01; if (r < q.r) { o.x = q.x + dx / r * q.r; o.z = q.z + dz / r * q.r; } }
     k.pausa = Math.max(0, k.pausa - dt); k.pisca = Math.max(0, k.pisca - dt * 5);
     const G = k.golpeAgora || D.golpe, av = k.est === 'avisa' ? Math.min(1, k.t / G.preparo) : k.est === 'golpe' ? 1 : 0; k.av = mix(k.av, av, K(16));
@@ -348,7 +359,7 @@ export function criarLuta(c) {
     if (naVolta() && L.desvT < 0) for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P), r = k.tipo.raio + .32; if (d < r && d > .01) { P.x += (P.x - o.x) / d * (r - d); P.z += (P.z - o.z) / d * (r - d); } } // ninguém atravessa ninguém
     if (L.bateT >= 0) { L.bateT += dt; const G = golpe(); if (!L.feito && L.bateT >= G.acerta) { L.feito = true; acertar(); } if (L.bateT < G.rebateAte) rebater(); if (L.bateT >= G.dura) { L.bateT = -1; L.forte = false; L.pausaCombo = .5; if (L.fila) { L.fila = false; bater(); } } } else { L.pausaCombo -= dt; if (L.pausaCombo <= 0) L.combo = 0; }
     if (L.bebeT >= 0) { L.bebeT += dt; const m = B.moringa; if (!L.bebeu && L.bebeT > m.engole) { L.bebeu = true; L.goles--; if (L.rem) { L.rem--; j.bebeuRem++; L.vida = S.vida(B.vida); ensina('bebeuRem', av('bebeuRem'), 4); } else L.vida = Math.min(S.vida(B.vida), L.vida + S.cura(m.cura)); som.gole(); } if (L.bebeT > m.dura) L.bebeT = -1; }
-    if (L.ferT >= 0) ferve(dt);
+    if (L.ferT >= 0) ferve(dt); assenta(dt);
     if (L.descT >= 0) { if (P.anda || !(P.esc || noPouso())) { L.descT = -1; dica(''); } else if ((L.descT += dt) >= B.descanso) { L.descT = -1; descansou(); } }
     if (voo) { voo.t += dt; const u = Math.min(1, voo.t / B.pinhao.voo); semente.position.lerpVectors(voo.de, voo.ate, u); semente.position.y += Math.sin(u * Math.PI) * 2.2; if (u >= 1) { caiu(voo.ate); voo = null; semente.visible = false; } }
     if (clarao.visible) { clarao.k -= dt * 4; clarao.material.opacity = Math.max(0, clarao.k); clarao.scale.setScalar(.25 + (1 - clarao.k) * 1.1); if (clarao.k <= 0) clarao.visible = false; }
@@ -362,12 +373,12 @@ export function criarLuta(c) {
   function desenha(dt) {
     const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f) || f === 'noite' && j.cena >= 11 || f === 'vila' && !!j.treino; lamina.visible = tem;
     if (!tem) { armaP.splice(0, 7, ...B.arma.parada); lamina.some(); rastro.visible = false; pts.length = 0; }
-    if (tem) { const A = B.arma, fxp = P.passo * Math.PI / 1.9, bal = P.bal || 0, arma = lim(L.carga / B.forte.arma, 0, 1), alvo = L.bateT >= 0 && !(L.carga && !L.forte) ? L.forte ? poseDe(A.golpeForte, L.bateT / B.forte.dura, A.armada) : poseDe(A.golpes[L.lance], L.bateT / B.bate.dura) : A.parada.map((v, i) => mix(v, (cam.aspect < 1 ? A.armadaEmPe : A.armada)[i], arma * (2 - arma)));
+    if (tem) { const A = B.arma, fxp = P.passo * Math.PI / 1.9, bal = P.bal || 0, arma = lim(L.carga / B.forte.arma, 0, 1), alvo = L.bateT >= 0 && !(L.carga && !L.forte) ? L.forte ? poseDe(A.golpeForte, L.bateT / B.forte.dura, A.armada) : L.quica ? quicou(A.golpes[L.lance], L.bateT - B.bate.acerta) : poseDe(A.golpes[L.lance], L.bateT / B.bate.dura) : A.parada.map((v, i) => mix(v, (cam.aspect < 1 ? A.armadaEmPe : A.armada)[i], arma * (2 - arma)));
       if (L.pronto) { alvo[0] += Math.sin(j.t * 41) * .003; alvo[1] += Math.sin(j.t * 53) * .003; } // pronta, a lâmina treme de vontade
      
       alvo[1] -= (P.baixo || 0) * .2 + Math.abs(Math.sin(fxp)) * .012 * bal; if (L.desvT >= 0) { alvo[1] -= .08; alvo[5] += .3; } if (L.bebeT >= 0) alvo[1] -= .25;
       const k = Math.min(1, dt * A.macio); for (let i = 0; i < 7; i++) armaP[i] += (alvo[i] - armaP[i]) * k;               // um tico de atraso tira o tranco entre um golpe e outro
-      const p = armaP.slice(); p[0] *= lim(cam.aspect / 1.5, .6, 1); lamina.posa(p); { const u = L.bateT / golpe().dura, q = L.forte ? A.golpeForte : A.golpes[L.lance]; risca(dt, pAnt, p, L.bateT >= 0 && !L.carga && u > q[0][0] + .02 && u < q[2][0] + .03); /* só no trecho em que o fio corta */ for (let i = 0; i < 7; i++) pAnt[i] = p[i]; }
+      const p = armaP.slice(); p[0] *= lim(cam.aspect / 1.5, .6, 1); lamina.posa(p); { const u = L.bateT / golpe().dura, q = L.forte ? A.golpeForte : A.golpes[L.lance]; risca(dt, pAnt, p, L.bateT >= 0 && !L.quica && !L.carga && u > q[0][0] + .02 && u < q[2][0] + .03); /* só no trecho em que o fio corta */ for (let i = 0; i < 7; i++) pAnt[i] = p[i]; }
       // o olho de quartzo acende enquanto arma, e fica aceso enquanto o próximo golpe vale o dobro
       brilho = mix(brilho, L.pronto ? 5 : L.dobro > 0 ? 4 : arma * 2.6, Math.min(1, dt * 14)); lamina.olho.material.emissiveIntensity = A.olho.brilho + brilho; aura.visible = brilho > .1; if (aura.visible) { const k = brilho / 5, m = L.pronto ? 1 + .16 * Math.sin(j.t * 22) : 1; aura.material.opacity = Math.min(1, k * m); aura.scale.setScalar(A.aura.tam * (.35 + .65 * k) * m); } lamina.dia(f === 'vila' ? 1 : 0); }  // com a tela em pé a arma vem mais pro meio, senão some
     const on = f === 'volta' || f === 'pego' || j.treino === 1; if (on !== hudOn) { hudOn = on; $('luta').hidden = $('bater').hidden = !on; } { const t = !(on && L.tem.length > 1); if ($('trocar').hidden !== t) { $('trocar').hidden = t; document.body.classList.toggle('troca', !t); } }

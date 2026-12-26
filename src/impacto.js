@@ -11,6 +11,7 @@ export const PESO = {
   quebra:  [.6, .1, .04],         // quebrou a guarda
   apaga:   [.55, .11, .03],       // o lampião apagou
   fim:     [.9, .14, .05],        // o lampião do Acendedor apagou
+  joelho:  [.22, 0, .014],        // os joelhos dele batem no chão, perto de você
   dor:     [.7, .06, .05],        // você levou
   raspa:   [.12, 0, 0],           // desviou no último instante
   rebate:  [.28, .05, .02],       // devolveu a bola de breu

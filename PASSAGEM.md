@@ -57,7 +57,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 4. **FEITO: a cuia na mão da vó** (`cuia.js`). **Falta o Juan jogar.**
 5. **FEITO: a semente** (`semente.js`). **Falta o Juan jogar.**
 6. **FEITO: as lembranças** com nome novo, frase de onde vêm e a pessoa aparecendo feita de lume (`visao.js`). **Falta o Juan jogar.**
-7. **Animação da luta.** "Melhorar a animação da luta, de quando eu derroto os personagens, a movimentação deles, a minha movimentação." O sumir já entrou. Falta o golpe de vocês dois ter peso. Se precisar de animação nova do Meshy, dizer o custo antes.
+7. **FEITO: o peso do golpe** (`LUTA.peso`, poses `apagado` e `LEVAR` no `cacador.js`). A sua própria movimentação andando e desviando não mudou. **Falta o Juan jogar.**
 8. **Menina-quati.** "Quando a quatizinha usa o poder dela, a animação fica muito esquisita." Não reproduzi; fotografar a cena da moita (`j.men` de 3 a 7).
 9. **Treino.** "Esse treinamento tá muito merda." Ele não disse o quê. Proposta mínima: mostrar "1 de 3, 2 de 3, 3 de 3" no objetivo e pôr o Ferreiro falando a cada etapa (`treino.js`).
 10. **Mapa.** "O mapa tá uma bosta." Dito logo depois de pausar: palpite de que é o desenho do mapa na tela de pausa, não o mundo. Perguntar o que nele incomoda.

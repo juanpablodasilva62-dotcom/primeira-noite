@@ -714,3 +714,11 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Como ficou** (ideia da IA, sem o sim do Juan), em `src/visao.js`: você escolhe, e quem te ensinou aparece feito de lume na sua frente, fazendo o gesto do ofício: o Ferreiro bate, a vó costura, o Acauã olha de lado, a menina anda, a Oleira alisa o pote. Dura menos de cinco segundos e dá pra passar com o clique. É o mesmo boneco da vila, então não gastou crédito.
 - **Nomes novos:** O peso do martelo, O casco da vó, O olho do Acauã, Pisar de quati, A moringa funda. O que cada uma faz não mudou.
 - Cada uma tem uma frase na legenda dizendo de onde veio. Sem voz.
+
+### 7. O peso da luta
+
+- **O que ele disse:** "Melhorar a animação da luta, de quando eu derroto os personagens, a movimentação deles, a minha movimentação."
+- **O que as fotos quadro a quadro mostraram:** no escudo, a lâmina atravessava e o mascarado nem se mexia. No golpe que apaga, ele descia reto, no lugar.
+- **Como ficou** (ideia da IA, sem o sim do Juan): no escudo, a lâmina quica e volta por onde veio, e ele escorrega um passo. No golpe comum, o corpo inteiro torce pro lado de onde veio a lâmina. No golpe que apaga, ele é arrancado pra trás, torcido, e só depois os joelhos batem no chão, com baque, poeira e a câmera sentindo.
+- Os números ficam no quadro `LUTA.peso` (`luta.js`), e as poses no `cacador.js`. Dano, alcance e tempo do golpe não mudaram. O que muda no jogo é que ele vai um pouco mais longe a cada golpe.
+- Tudo no código. Não gastou Meshy.
