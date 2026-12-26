@@ -84,8 +84,8 @@ const longeDeTudo = (x, z, folga) => { for (let k = 0; k < 30; k++) { let mexeu 
 const CAMINHO = [[CASA.x, CASA.z], [-12.6, .5], [-8.6, .25], [-6.6, -.1], [-4.6, -.5], [curva(1), .5], // da porta até a estrada passa no corredor entre a banca da Oleira e a forja
    [curva(-9), -9], [curva(-18), -18], [curva(-27), -27], [-4, -33.6], [3, -35.6], [10, -37], [18, -43], [24, -43.6], [FOLHA.x, FOLHA.z]].map(([x, z]) => V(x, 0, z));
 const naEstrada = (z, lado) => [curva(z) + lado, z];
-const MOITAS = [naEstrada(-7, 6.4), naEstrada(-13, -6.4), naEstrada(-19, 6.6), naEstrada(-25.5, -6.4), naEstrada(-29, 6.6), [.5, -38.6], [6.5, -33.4], [12.6, -42.6], [17, -38.4], [22.5, -46.4], [24.6, -40.4],
-  [4, -23], [10, -27], [9, -17], [16.5, -30.5], [6.5, -10], [-5.5, 8.6], [-3.6, -4.6]].map(([x, z]) => longeDeTudo(x, z, 1));
+const MOITAS = [naEstrada(-7, 6.4), naEstrada(-13, -6.4), [11.5, -20.5], naEstrada(-25.5, -7.2), [4.4, -33], [.5, -38.6], [6.5, -33.4], [12.6, -42.6], [17, -38.4], [22.5, -46.4], [24.6, -40.4],
+  [-14.4, -19], [10, -27], [9, -17], [16.5, -30.5], [6.5, -10], [-5.5, 8.6], [-3.6, -4.6]].map(([x, z]) => longeDeTudo(x, z, 1));
 for (const m of [...MOITAS, FOLHA]) m.y = altura(m.x, m.z);
 
 let murcha;
@@ -171,7 +171,7 @@ function empresta(x, z, raio, quanto) { const n = Math.min(manchas, CINZA.value.
 const corpos = await corposOuNada(vemCorpo); await corposOuNada(vemRoupa); const cacs = criarCacadores(cena, 3, tx, corpos && corpos.slice(0, 3)), chefeK = criarCacadores(cena, 1, tx, corpos && corpos.slice(3))[0]; // o quarto corpo é o do Acendedor
 const luzes = [0, 1].map(() => { const l = new T.SpotLight(0xffb45e, 0, 20, .5, .7, 1.15); cena.add(l, l.target); return l; });
 const POSTO = [[...naEstrada(-13, 5.7)], [...naEstrada(-30, -5.6)], [16, -39.4]].map(([x, z]) => longeDeTudo(x, z, .5));
-const RONDA = [[[1, 2.5], [6.5, -7], naEstrada(-13, 2), naEstrada(-23, -2), naEstrada(-9, -2.5)], [[-5, -29], [3.5, -35.6], [12, -38.6], [20, -43.4], [8, -37], [-3, -33]], [[16, -35], [10, -25], [6, -15], [13, -11], [17.5, -25]]].map((l) => l.map(([x, z]) => longeDeTudo(x, z, .6)));
+const RONDA = [[[1, 2.5], [6.5, -7], naEstrada(-7, 2), [3.5, -7.5], naEstrada(-5, -2.5)], [[-5, -29], [3.5, -35.6], [12, -38.6], [20, -43.4], [8, -37], [-3, -33]], [[16, -35], [10, -25], [6, -15], [13, -11], [17.5, -25]]].map((l) => l.map(([x, z]) => longeDeTudo(x, z, .6)));
 const j = { fase: 'inicio', t: 0, rec: 0, medo: 0 }, P = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, esc: false, anda: 0, vel: 0, passo: 0, baixo: 0, trava: 0 };
 const tecla = {}, dedo = { x: 0, y: 0 }; let pausado = false, dicaAte = 0, jogadas = 0, conversa = null;
 const noDedo = (a, b) => document.body.classList.contains('dedo') ? a : b;
@@ -378,7 +378,7 @@ const impacto = criarImpacto(j), giroBase = new T.Euler(0, 0, 0, 'YXZ'); // giro
 // vaga-lume: nuvens paradas fora do caminho e longe do chão cinza (lá nada vive). Quem sai da trilha pra buscar volta mais forte
 const lembrancas = criarLembrancas({ cena, cam, tx, j, P, dist, onde: [[13, -20], [7, -30], [-9, -13], [18, -33], [25, -37], [2, -14], [-7, -37], [12, -7]].map(([x, z]) => longeDeTudo(x, z, 1)) });
 const luta = criarLuta({ impacto, lembrancas, av, segura: () => !!tecla.esq, cena, cam, tx, mats, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), paredes: () => paredes(), vai: (...a) => vai(...a), atras: (k) => atras(k), longeDeTudo, pego: (k) => pego(k), soprar: () => soprar(), espalha: (...a) => espalha(...a), ladoDe, aoDescansar: () => { chefe.descansou(); return devolve(); } });
-const chefe = criarChefe({ K: chefeK, impacto, av, conversar, tx, mundo, j, P, N, luta, dica, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
+const chefe = criarChefe({ cena, K: chefeK, impacto, av, conversar, tx, mundo, j, P, N, luta, dica, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
 // o que tá na tua mão se desenha numa faixa só dela, na frente do mundo: mascarado colado em você não passa por cima da folha nem da lâmina, e ela não some dentro da parede.
 // Na hora de colher não vale: ali a mão entra no meio das folhas do pé. Repete quando os modelos chegam, que eles trocam as peças
 const naFrente = () => cam.traverse((m) => { if (!m.isMesh) return; m.onBeforeRender = () => { if (j.fase !== 'vira') r.getContext().depthRange(0, .1); }; m.onAfterRender = () => r.getContext().depthRange(0, 1); });
@@ -412,15 +412,16 @@ const trilho = criarTrilho({ x0: -48, z0: -62, lado: 90, solidos: () => [...mund
 const rumo = criarRumo({ cena, j, P, curva, chao: (x, z) => pisoEm(x, z), livre: trilho.livre, lembrancas, lugar: { trilha: CAMINHO.slice(-7), pouso: luta.POUSO, velho: VELHO, moitas: MOITAS, casas: mundo.casas, minha: 4, folha: FOLHA, gente: () => ['casa', 'vila'].includes(j.fase) ? POVO : [] } });
 // ---------- pra onde ir: o objetivo, a marca na tela e o caminho por onde passa a linha da vó ----------
 const VAO = noChao(LARC, 0, 3.9), VIZINHOS = [3, 0, 1].map((i) => POVO[i]), faltam = () => VIZINHOS.filter((q) => !j.sei[q.id]);
+const passouDele = () => j.fase === 'volta' && !chefe.K.apagado && dist(P, ALDEIA) < 23; // deu a volta pela mata e chegou na vila com o Acendedor ainda aceso
 function chaveRumo() { const f = j.fase; if (f === 'noite' && j.cena >= 9) return 'ida'; // na porta, a decisão já tá tomada
-  if (f === 'vila') return j.treino === 1 ? 'treino' : j.pecas === 1 ? faltaPeca().length ? 'pecas' : 'montar' : !j.soube ? 'vila' : j.men < 7 ? 'menina' : 'conta'; if (f === 'volta' || f === 'pego') return chefe.ativo() ? 'chefe' : chefe.K.apagado ? 'entra' : 'volta'; return f === 'conta' ? 'contaVo' : f; }
+  if (f === 'vila') return j.treino === 1 ? 'treino' : j.pecas === 1 ? faltaPeca().length ? 'pecas' : 'montar' : !j.soube ? 'vila' : j.men < 7 ? 'menina' : 'conta'; if (f === 'volta' || f === 'pego') return chefe.fechada() ? 'chefe' : chefe.K.apagado ? 'entra' : passouDele() ? 'chefeAtras' : 'volta'; return f === 'conta' ? 'contaVo' : f; }
 function alvoDe(longe) {
   const f = j.fase; if (f === 'vila') return j.treino === 1 ? treino.o.position : j.pecas === 1 ? pecaPerto()?.p || POVO[0].p : !j.soube ? faltam()[0]?.p : j.men < 7 ? MENINA.p : gente.vo.o.position;
-  if (f === 'ida' || f === 'folha') return longe ? FOLHA : f === 'ida' ? CAMINHO[j.passoC] : null; if (f === 'volta') return chefe.ativo() ? chefe.K.o.position : CASA; return DEPOIS.includes(f) ? depois.marca() : null;
+  if (f === 'ida' || f === 'folha') return longe ? FOLHA : f === 'ida' ? CAMINHO[j.passoC] : null; if (f === 'volta') return chefe.fechada() || passouDele() ? chefe.K.o.position : CASA; return DEPOIS.includes(f) ? depois.marca() : null;
 }
 function caminhoDe() {
   const f = j.fase, eu = { x: P.x, z: P.z }, alvo = alvoDe(true); if (!alvo || f === 'folha') return null; const dentro = naToca(P), entra = naToca(alvo), porta = alvo === CASA;
-  if (dentro && entra || f === 'volta' && chefe.ativo() || porta && dist(P, CASA) < 1.5) return [eu, alvo]; // no mesmo cômodo, na luta e já na porta: reto
+  if (dentro && entra || f === 'volta' && chefe.fechada() || porta && dist(P, CASA) < 1.5) return [eu, alvo]; // no mesmo cômodo, na luta e já na porta: reto
   const de = dentro ? SAIDA : eu, ate = entra || porta ? SAIDA : alvo; return [...(dentro ? [eu, VAO] : []), ...(trilho.caminho(de, ate, f === 'ida' || f === 'volta') || [de, ate]), ...(entra ? [VAO, alvo] : porta ? [alvo] : [])];
 }
 function empurra(p, raio, casaR) {
@@ -554,9 +555,9 @@ function soltarAr() {
 function pego(k) { if (j.fase !== 'volta') return; j.puxa = 0; j.fase = 'pego'; j.tf = 0; j.pegos++; if (k.chefe) j.quedas++; j.quem = k; j.susto = 1; P.esc = false; P.vx = P.vz = 0; som.pegou(); botao(false); escreve(''); try { navigator.vibrate?.([90, 40, 160]); } catch {} }
 function comecaVolta(prim) {
   document.body.classList.remove('caiu'); j.fase = 'volta'; j.rec = prim ? 3 : 0; P.trava = 0; P.parado = -1; P.graca = prim ? 0 : 5; botao(true); planta.colhe(true); plHalo.visible = false; mao.visible = mao.lamina.visible = true;
-  if (!prim) { const m = j.ultima || FOLHA, p = j.ultima ? m : V(FOLHA.x - 1.5, 0, FOLHA.z); P.x = p.x; P.z = p.z; P.y = pisoEm(P.x, P.z); P.pitch = 0; P.parado = 0; P.yaw = Math.atan2(-(CASA.x - P.x), -(CASA.z - P.z)); }
-  espalha(prim); if (prim || !chefe.K.apagado) chefe.zera(); const disse = luta.volta(prim); if (disse) return lembrar('escapou', av('escapou'), 5, 30);
-  if (!prim) return dica(av('escapou'), 6);
+  const noDuelo = !prim && !!j.quem?.chefe && !chefe.K.apagado; if (noDuelo) { P.x = chefe.BEIRA.x; P.z = chefe.BEIRA.z; P.y = pisoEm(P.x, P.z); P.pitch = 0; P.parado = 0; P.yaw = Math.atan2(-(chefe.POSTO.x - P.x), -(chefe.POSTO.z - P.z)); } else if (!prim) { const m = j.ultima || FOLHA, p = j.ultima ? m : V(FOLHA.x - 1.5, 0, FOLHA.z); P.x = p.x; P.z = p.z; P.y = pisoEm(P.x, P.z); P.pitch = 0; P.parado = 0; P.yaw = Math.atan2(-(CASA.x - P.x), -(CASA.z - P.z)); }
+  espalha(prim); if (prim || !chefe.K.apagado) chefe.zera(noDuelo); const disse = luta.volta(prim); if (disse) return lembrar(...(noDuelo ? ['rodaAcesa', av('rodaAcesa')] : ['escapou', av('escapou')]), 5, 30);
+  if (!prim) return dica(av(noDuelo ? 'rodaAcesa' : 'escapou'), 6);
   // o que mudou e o que fazer. O resto (facho, mica, luta) aparece na hora em que serve
   j.sei.branco = 1; dica(av('branco'), 6); lembrar('corre', av('corre'), 6, 70, 2);
 }
@@ -630,7 +631,7 @@ function atualizar(dt, meio = false) {
         if (u > .5 && !planta.colhida) { planta.mira(P.x, P.z); planta.colhe(true); plHalo.visible = false; veio = 1; som.pegar(); try { navigator.vibrate?.(25); } catch {} }
         if (u >= 1) { j.alarme = 0; j.pega = 0; comecaVolta(true); } } }
     if (f === 'pego') { j.tf += dt; if (j.tf > .75) $('preto').classList.add('on'); if (j.tf > 1.9) { comecaVolta(false); $('preto').classList.remove('on'); } }
-    if (f === 'volta' && dist(CASA, P) < 2 && chefe.livre()) j.so ? acabar() : depois.chegar();
+    if (f === 'volta' && dist(CASA, P) < 2 && chefe.livre()) j.so ? acabar() : depois.chegar(); if (f === 'volta' && !chefe.K.apagado && dist(CASA, P) < 4) lembrar('portaAcesa', av('portaAcesa'), 5, 14);
   } else { cacs.forEach((k, i) => { k.o.visible = f === 'inicio' || !!j.so; corpo(k, dt, dist(k.o.position, P), i); }); chefe.passo(dt); }
   if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); planta.abre(j.abriu || 0); planta.rotation.z = Math.sin(j.t * 1.1) * .012; plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
   for (const m of CINZA.value) if (m.w && m.z < m.alvo) m.z = Math.min(m.alvo, m.z + dt * 7);
@@ -641,7 +642,7 @@ function atualizar(dt, meio = false) {
   // câmera de gente: respira, balança andando, abaixa na moita
   P.y = mix(P.y, pisoEm(P.x, P.z), Math.min(1, 12 * dt)); P.baixo = mix(P.baixo, P.esc ? 1 : j.fase === 'vira' ? .45 : .5 * (P.sentado || 0), 1 - Math.exp(-7 * dt)); P.bal = mix(P.bal || 0, P.anda, Math.min(1, 8 * dt)); j.sopro = Math.max(0, (j.sopro || 0) - dt * 1.6);
   const fx = P.passo * Math.PI / 1.9; cam.position.set(P.x + Math.cos(fx) * .025 * P.bal, P.y + 1.62 + (P.alto || 0) - (P.baque || 0) - P.baixo * .72 + Math.abs(Math.sin(fx)) * .055 * P.bal, P.z); const ar = j.puxa > 0 ? 1 - j.puxa / j.puxaT : 0, so = j.sopro || 0; j.ar = mix(j.ar || 0, ar, Math.min(1, dt * 14)); const tr = j.ar * j.ar * .011 + so * so * .03; cam.position.y += j.ar * .07 - so * .05;
-  if (f === 'pego' && j.quem) { const o = j.quem.o.position, k = Math.min(1, dt * 11); P.yaw += giro(P.yaw, Math.atan2(-(o.x - P.x), -(o.z - P.z))) * k; P.pitch = mix(P.pitch, Math.atan2(1.81 * (j.quem.tam || 1) - 1.62, 1.15), k); const d = dist(o, P) || 1; o.x = P.x + (o.x - P.x) / d * 1.15; o.z = P.z + (o.z - P.z) / d * 1.15; j.quem.ang = atras(j.quem); j.quem.o.rotation.y = j.quem.ang; }
+  if (f === 'pego' && j.fase === 'pego' && j.quem) { /* no quadro em que você renasce não vale mais: isso largava o mascarado do seu lado, longe do posto dele */ const o = j.quem.o.position, k = Math.min(1, dt * 11); P.yaw += giro(P.yaw, Math.atan2(-(o.x - P.x), -(o.z - P.z))) * k; P.pitch = mix(P.pitch, Math.atan2(1.81 * (j.quem.tam || 1) - 1.62, 1.15), k); const d = dist(o, P) || 1; o.x = P.x + (o.x - P.x) / d * 1.15; o.z = P.z + (o.z - P.z) / d * 1.15; j.quem.ang = atras(j.quem); j.quem.o.rotation.y = j.quem.ang; }
   cam.rotation.set(P.pitch + j.ar * .07 - Math.sin(Math.min(1, so * 1.3) * Math.PI) * .06 + Math.sin(j.t * 1.5) * .003 + Math.sin(fx * 2) * .004 * P.bal + Math.sin(j.t * 51) * tr, P.yaw + Math.sin(j.t * .47) * .0022, Math.cos(fx) * .005 * P.bal + Math.sin(j.t * 43) * tr);
   if (f === 'manha' || f === 'fim' && !j.so) depois.camera(cam); if (f === 'abre') abertura.camera(cam);
   // a luz saiu branca: a câmera larga a sua mão e mostra o mascarado mais perto virando pra você, de lampião vermelho. É aqui que quem joga vê a regra mudar

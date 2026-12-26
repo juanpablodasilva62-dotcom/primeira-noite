@@ -35,6 +35,8 @@ export const TRILHAS = [
 export const LUGAR = { mica: V(30.6, 0, -44.6), pavio: V(-32.5, 0, -73), espelho: V(curva(-117) + 5.6, 0, -117), fogueira: V(curva(-150) + .5, 0, -150) };
 const CASAS = [66, 128, 190, 250, 312].map((g) => { const a = g * Math.PI / 180; return { x: ALDEIA.x + 16.5 * Math.cos(a), z: ALDEIA.z + 16.5 * Math.sin(a), a }; });
 export const LAR = CASAS[4];
+// o terreiro velho: a clareira redonda de terra batida na estrada, antes da vila, com uma roda de pedra em volta. É onde o Acendedor te espera
+export const TERREIRO = { x: -1, z: -21, r: 10.3 };
 
 export const distTrilha = (x, z) => {
   let m = 99;
@@ -91,7 +93,7 @@ export function criarMundo(cena, tx) {
     const est = []; for (let z = 60; z > -200; z -= 2) est.push([curva(z), z]); risco(est, 9.4);
     for (const l of [-1.15, 1.15]) risco(est.map(([x, z]) => [x + l, z]), .55, 'g');
     for (const t of TRILHAS) risco(new T.CatmullRomCurve3(t.map(([x, z]) => V(x, 0, z))).getPoints(40).map((v) => [v.x, v.z]), 2.1);
-    risco([[ALDEIA.x + 8, ALDEIA.z], [curva(1), 1.5]], 6.4); risco([[ALDEIA.x, ALDEIA.z], [ALDEIA.x + .01, ALDEIA.z]], 30);
+    risco([[ALDEIA.x + 8, ALDEIA.z], [curva(1), 1.5]], 6.4); risco([[ALDEIA.x, ALDEIA.z], [ALDEIA.x + .01, ALDEIA.z]], 30); risco([[TERREIRO.x, TERREIRO.z], [TERREIRO.x + .01, TERREIRO.z]], TERREIRO.r * 2 - 1);
     const mapa = new T.CanvasTexture(c); mapa.anisotropy = 4;
     contato = () => { for (const [x, z, q] of [...solidos.map((s) => [s[0], s[1], Math.min(s[2], 1.6) * 2.5 + .35]), ...casas.map((k) => [k.x, k.z, 9.4])]) { const R = q * e, gr = g.createRadialGradient(px(x), pz(z), R * (q > 8 ? .74 : .12), px(x), pz(z), R); gr.addColorStop(0, 'rgb(0,0,235)'); gr.addColorStop(1, 'rgb(0,0,0)'); g.fillStyle = gr; g.fillRect(px(x) - R, pz(z) - R, R * 2, R * 2); } mapa.needsUpdate = true; };
     const p2 = new T.PlaneGeometry(300, 300, 170, 170); p2.rotateX(-Math.PI / 2); p2.translate(0, 0, -65); const p = p2.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, altura(p.getX(i), p.getZ(i))); p2.computeVertexNormals();
@@ -273,12 +275,12 @@ export function criarMundo(cena, tx) {
   const livre = (x, z, folga) => Math.abs(x - curva(z)) > 5.6 + folga && Math.hypot(x - ALDEIA.x, z - ALDEIA.z) > 25 + folga && distTrilha(x, z) > 1.7 + folga && !(x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 5) && Object.values(LUGAR).every((l) => Math.hypot(x - l.x, z - l.z) > 3 + folga);
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S = V(1, 1, 1), cor = new T.Color();
   const rasteiros = [], troca = criarTroca(cena);
-  const instanciar = (lista, partes, tons) => partes.forEach(([g, m, sombra]) => {
+  const instanciadas = [], instanciar = (lista, partes, tons) => partes.forEach(([g, m, sombra]) => {
     if (lista.length > 260 && !lista.bloco) { // divide em trechos da estrada: só desenha o que aparece
       const bl = new Map(); for (const p of lista) { const k = Math.floor(p.z / 26); if (!bl.has(k)) bl.set(k, Object.assign([], { bloco: true, longe: lista.longe })); bl.get(k).push(p); }
       for (const b of bl.values()) instanciar(b, [[g, m, sombra]], tons); return; }
     const o = new T.InstancedMesh(g, m, lista.length); o.castShadow = sombra; o.receiveShadow = true; if (m.userData.vazada) o.customDepthMaterial = m.userData.vazada; o.frustumCulled = !!lista.bloco; if (lista.longe) rasteiros.push([o, lista[0].z, lista.longe]);
-    lista.forEach((p, i) => { M.compose(V(p.x, p.y, p.z), Q.setFromEuler(E.set(p.i || 0, p.r, p.j || 0)), S.set(p.s * (p.l || 1), p.s, p.s * (p.l || 1))); o.setMatrixAt(i, M); if (tons) o.setColorAt(i, cor.set(p.c || (p.c = um(tons)))); }); if (lista.bloco) { o.computeBoundingSphere(); o.boundingSphere.radius += 1; } cena.add(o);
+    lista.forEach((p, i) => { M.compose(V(p.x, p.y, p.z), Q.setFromEuler(E.set(p.i || 0, p.r, p.j || 0)), S.set(p.s * (p.l || 1), p.s, p.s * (p.l || 1))); o.setMatrixAt(i, M); if (tons) o.setColorAt(i, cor.set(p.c || (p.c = um(tons)))); }); if (lista.bloco) { o.computeBoundingSphere(); o.boundingSphere.radius += 1; } cena.add(o); instanciadas.push(o);
   });
   const tronco = (h, r) => { const g = new T.CylinderGeometry(r * .5, r, h, 13, 9), p = g.attributes.position; g.translate(0, h / 2 - .3, 0); for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + Math.max(0, 1.4 - y) * .5 * (1 + .7 * Math.cos(a * 4)); p.setX(i, p.getX(i) * k + Math.sin(y * .5) * .12); p.setZ(i, p.getZ(i) * k + Math.cos(y * .4) * .1); } g.computeVertexNormals(); return g; };
   // a copa deixa passar luz: sombra com furos, pra estrada ficar manchada de sol
@@ -348,6 +350,13 @@ export function criarMundo(cena, tx) {
   { const l = []; for (let i = 0; i < 26; i++) { const a = rnd() * 6.3, r = entre(1.3, 4), x = LUGAR.pavio.x - 1.6 + Math.cos(a) * r, z = LUGAR.pavio.z + Math.sin(a) * r; if (distTrilha(x, z) < 1) continue; l.push({ x, z, y: altura(x, z), r: rnd() * 6, s: entre(.8, 1.25) }); }
     const b = []; for (let i = 0; i < 9; i++) { const g = new T.IcosahedronGeometry(.05, 1); const a = rnd() * 6.3; g.translate(Math.cos(a) * entre(.2, .55), entre(.7, 1.45), Math.sin(a) * entre(.2, .55)); b.push(g); }
     instanciar(l, [[arbusto(12, .95).translate(0, .3, 0), ramo('ramoB', .03, 0), true], [mergeGeometries(b), L({ color: 0xefe6d2, emissive: 0x2a251c }), false]]); }
+
+  // abre o terreiro velho: o que a mata plantou ali dentro sai depois de tudo sorteado, senão o resto do mapa mudava de lugar
+  { const { x: X, z: Z, r: R } = TERREIRO, nele = (x, z, f = 0) => Math.hypot(x - X, z - Z) < R + f; for (const t of troca.itens) t.lista = t.lista.filter((p) => !nele(p.x, p.z, .5));
+    for (const o of instanciadas) { let mudou = false; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); if (nele(M.elements[12], M.elements[14], .2)) { o.setMatrixAt(i, M.makeScale(0, 0, 0)); mudou = true; } } if (mudou) o.instanceMatrix.needsUpdate = true; }
+    for (let i = solidos.length - 1; i >= 0; i--) if (nele(solidos[i][0], solidos[i][1], .3)) solidos.splice(i, 1);
+    // a roda de pedra: gasta, quase enterrada. O tamanho e o torto saem da conta, sem gastar sorteio
+    const n = 74, q = (k) => { const s = Math.sin(k * 91.7) * 43758.5; return s - Math.floor(s); }, o = new T.InstancedMesh(pedraGeo(.3, 5), mat.pedra, n); for (let i = 0; i < n; i++) { const a = (i + q(i) * .5) / n * 6.283, r = R + .45 + q(i + 200) * .35, x = X + Math.sin(a) * r, z = Z + Math.cos(a) * r, s = .6 + q(i + 400) * .75; M.compose(V(x, altura(x, z) + .02, z), Q.setFromEuler(E.set(0, q(i + 600) * 6, 0)), S.set(s * 1.2, s * .62, s)); o.setMatrixAt(i, M); } S.set(1, 1, 1); o.receiveShadow = true; cena.add(o); }
 
   // céu pintado
   const ceu = { topo: { value: new T.Color() }, base: { value: new T.Color() }, sol: { value: V(0, 1, 0) }, brasa: { value: new T.Color() }, noite: { value: 0 }, uT: relogio };

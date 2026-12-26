@@ -315,7 +315,7 @@ O lume que você juntou volta pra terra. Ela te devolve uma lembrança. Qual?
 - **O passo da menina**. Você corre 10% mais rápido, e o barulho cai pela metade.
 - **O barro da Oleira**. A moringa ganha um gole, e cada gole cura mais.
 
-## O Acendedor, no terreiro
+## O Acendedor, no terreiro velho
 
 > Objetivo: **Apaga o lampião do Acendedor**. O maior da Vigília tá entre você e a sua porta.
 
@@ -326,7 +326,9 @@ O lume que você juntou volta pra terra. Ela te devolve uma lembrança. Qual?
 - na tela: Anel de fogo no chão: Espaço pula por cima.
 - na tela: Ele quebrou o vidro do lampião. Agora a chama tá solta.
 - na tela: A raiz segura o Acendedor só um instante. Bate agora!
-- na tela: O Acendedor voltou pro terreiro.
+- na tela: O breu fechou a roda. O fogo só morre quando o lampião dele apagar.
+- na tela: A roda continua acesa. Ele tá parado no meio, esperando você pisar pra dentro.
+- na tela: Com o lampião dele aceso, ele vê em que porta você entra. Volta e apaga.
 
 Quando você cai:
 
@@ -468,7 +470,7 @@ _Cada frase entra quando a coisa acontece._
 - A menina acendeu a luz dela: o chão perdeu a cor, ela devolveu, e a cor voltou. Você tentou, e saiu só ar.
 - De noite a vó piorou. Ela disse pra não ir. Você não tem cheiro de luz, e a Vigília deixa passar. Você foi, sem saber se ia conseguir soprar.
 - Na frente da folha só saía ar. Aí você puxou com tudo: a luz saiu branca, e o chão em volta morreu. Agora a Vigília te caça.
-- O Acendedor tava no terreiro, na frente das casas. Ele quer quem soltou o branco.
+- O Acendedor tava no terreiro velho, na boca da vila. Ele quer quem soltou o branco.
 - Você apagou o lampião grande, e a vila escureceu. Ele não vê em que porta você entra.
 - A vó bebeu o chá. O peito dela soltou.
 - O rádio quebrado ligou sozinho e falou com você.

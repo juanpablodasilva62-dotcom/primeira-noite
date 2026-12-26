@@ -67,7 +67,8 @@ export const LUTA = {
     ...MASCARADO.breu },
   // ---------- o chefão: duas chamas (vidro inteiro, depois vidro quebrado) ----------
   chefe: { nome: 'O Acendedor', tam: 1.1, raio: .8, chamas: [300, 340], vel: [2.4, 3.3],
-    acorda: 11, larga: 27, arena: 13,          // de quão perto ele acorda; de quão longe ele desiste e volta pro terreiro; o chão onde os outros não entram
+    acorda: 1.6, retoma: 3.6, beira: 1.7,      // quantos metros pra dentro da roda de fogo você pisa até ele acordar (e depois de uma queda, quando você já acorda na beira); a que distância do fogo você recomeça
+    fogo: { alto: 1.25, corre: 1.3, some: 1.6, para: .55 }, // a roda de breu: altura da chama, segundos pra dar a volta e pra morrer, e de quão perto ela te segura
     pausa: [[.6, 1.1], [.3, .7]],              // respiro entre um golpe e outro, em cada fase
     pressa: .88,                               // na fase 2 o aviso dura isso do tempo normal
     preso: 2,                                  // o sopro segura ele só isso: a raiz arrebenta
@@ -116,7 +117,7 @@ export function criarLuta(c) {
   // abre a clareira do pouso: some com o mato rasteiro dali (capim, samambaia, folha grande), sem mexer nas árvores nem no desenho do mapa
   { const m = new T.Matrix4(), R = B.pouso.clareira; cena.traverse((o) => { if (!o.isInstancedMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const alt = o.geometry.boundingBox.max.y; let mudou = false;
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[12] - POUSO.x, e[14] - POUSO.z) < R && alt * Math.hypot(e[4], e[5], e[6]) < 2.4) { m.makeScale(0, 0, 0); o.setMatrixAt(i, m); mudou = true; } } if (mudou) o.instanceMatrix.needsUpdate = true; }); }
-  const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou o terreiro com o Acendedor acordado)
+  const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou o terreiro velho com a roda de fogo acesa)
 
   // ---------- o corta-pavio na mão esquerda: a lâmina de cobre do Ferreiro, o olho de quartzo e a mão que segura (tudo em arma.js) ----------
   // (ideia da IA, sem o sim do Juan) ele corta pavio, não gente: lampião de pavio cortado apaga. E o cobre canta quando bate, por isso bater chama quem tá perto.

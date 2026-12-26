@@ -664,3 +664,17 @@ Ele foi falando por voz enquanto jogava. **O que é dele** vem entre aspas; o re
 - **Vó fumante.** "A avó fumante. Ela tem uma plantação de tabaco, e ela fuma. Por isso que ela tem problema de respiração. Pra ela parar de fumar tabaco, eu dou maconha pra ela. Daí ela fica chapadona e diminui a dor. E faz remédio, faz bolo, e faz comida. Sem julgamentos." Entrou no quadro da vó na abertura, em duas falas novas só com legenda ("É o cachimbo, vó." / "Sem a folha, eu volto pro fumo.") e no resumo de quem recomeça. **A roça de fumo e o cachimbo ainda não existem no cenário.**
 - **Mascarado apagado some.** "Quando eu derroto os personagens, eles ficam só caídos. Eles deveriam sumir, pra não sobrar corpo." Agora, 1,3 s depois de cair, ele solta faísca e encolhe até sumir (`LUTA.some`). Isso troca a regra antiga "ninguém morre, ele ajoelha no escuro e só olha": **o Acendedor continua ajoelhado**, porque a fala dele depende disso.
 - **O que ele pediu e não foi feito** tá no `PASSAGEM.md`, com proposta.
+
+## Uma coisa por vez, publicando no meio (26/12, terceira rodada da noite)
+
+O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado antes do próximo.
+
+### 1. A luta do Acendedor
+
+- **O que ele disse:** "Quando eu morro, o bichão vai lá no meio da ilha e eu não consigo atacar ele de volta. Mudar o local da luta vai fazer mais sentido." e "Por que que eu luto com ele na vila? Não dá pra mudar?"
+- **A causa, reproduzida com robô** (`ferramentas/robos/chefe-cai.js`): no quadro em que você renascia, a câmera da queda ainda puxava o Acendedor pra 1,15 m de você. Ele ficava de posto lá onde você renasceu, no meio da mata, e o terreiro ficava vazio. Valia pra qualquer mascarado que te derrubasse. Consertado. Outro defeito somava: afastar 27 m devolvia a chama toda dele.
+- **O lugar novo** (ideia da IA, sem o sim do Juan): o **terreiro velho**, uma clareira redonda na estrada, antes da vila, com uma roda de pedra gasta em volta (`TERREIRO` no `mundo.js`). O nome deixa valendo as falas gravadas ("E no terreiro.", "O do terreiro era grande."). Não gastou crédito.
+- **A roda de fogo** (ideia da IA, sem o sim do Juan): ele é quem acende, então pisou na roda, ele acende o breu em volta. Nem ele nem você saem, e o fogo só morre quando o lampião dele apaga.
+- **Caiu?** Recomeça na beira da roda, com ele parado no meio olhando pra você. Ele só vem quando você anda pra dentro, então dá tempo de ler por que caiu. Quem já tinha quebrado o vidro continua dali.
+- **Quem dá a volta pela mata** chega na vila com ele aceso, e a porta não abre: ele veria em que porta você entra. O objetivo manda voltar.
+- Três moitas e a ronda do Trançado saíram de dentro da roda.

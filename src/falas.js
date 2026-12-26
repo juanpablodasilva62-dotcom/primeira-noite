@@ -32,7 +32,7 @@ export const FALAS = {
   espera: [['', 'Você espera. E para de novo, mais tempo que antes.']], // se você escolhe esperar o dia clarear
   // ---------- na folha: a primeira magia, em dois tempos ----------
   saiu: [[EU, 'Saiu. Saiu!']], branca: [[EU, 'A da menina não era branca.']],
-  // ---------- o Acendedor, no terreiro ----------
+  // ---------- o Acendedor, no terreiro velho ----------
   duelo: [[CH, 'Achei. Foi você que soprou branco.'], [EU, 'A minha vó precisa da folha.'], [CH, 'A terra também precisava.']],
   caiu: [[CH, 'Você nem sabe o que tirou, menino.']],
   // ---------- de volta em casa ----------
@@ -157,7 +157,7 @@ export const AVISO = {
   falta: (n) => `Falta${n > 1 ? 'm' : ''} ${n} de lume pra próxima lembrança.`,
   pinhao: { mouse: 'Pinhão no bolso. A rodinha escolhe, o botão direito joga longe: eles vão ouvir lá.', dedo: 'Pinhão no bolso. Trocar escolhe, o botão branco joga longe: eles vão ouvir lá.' }, semPinhao: 'Acabou o pinhão. Tem mais no pouso.', ouviram: 'Ele foi ver o barulho. Passa, ou chega pelas costas.',
   // o Acendedor
-  semMoita: 'O Acendedor ilumina a moita. Dele não dá pra sumir.', quebrouVidro: 'Ele quebrou o vidro do lampião. Agora a chama tá solta.', voltouTerreiro: 'O Acendedor voltou pro terreiro.',
+  semMoita: 'O Acendedor ilumina a moita. Dele não dá pra sumir.', quebrouVidro: 'Ele quebrou o vidro do lampião. Agora a chama tá solta.', rodaAcesa: 'A roda continua acesa. Ele tá parado no meio, esperando você pisar pra dentro.', roda: 'O breu fechou a roda. O fogo só morre quando o lampião dele apagar.', portaAcesa: 'Com o lampião dele aceso, ele vê em que porta você entra. Volta e apaga.',
   anel: { mouse: 'Anel de fogo no chão: Espaço pula por cima.', dedo: 'Anel de fogo no chão: pula por cima.' },
   escuro: 'O lampião grande apagou, e a vila escureceu junto. Ele não vê em que porta você entra. Entra em casa!',
   // o remédio
@@ -196,7 +196,7 @@ export const RUMO = {
   folha: ['Abre a folha', 'Ela só abre com luz soprada. Sopra até sair'],
   vira: ['Pega a folha', ''],
   volta: ['Leva a folha pra vó', 'A sua luz saiu branca, e a Vigília te caça'],
-  chefe: ['Apaga o lampião do Acendedor', 'O maior da Vigília tá entre você e a sua porta'],
+  chefe: ['Apaga o lampião do Acendedor', 'O maior da Vigília tá entre você e a sua porta'], chefeAtras: ['Apaga o lampião do Acendedor', 'Com ele aceso, ele vê em que porta você entra'],
   entra: ['Entra em casa', 'A vó tá esperando o chá'],
   remedio: ['Faz o chá', 'Sopra a brasa e segura o calor na faixa'],
   bebe: ['Fica com a vó', ''], quieto: ['Fica com a vó', ''],
@@ -216,7 +216,7 @@ export const ATE_AQUI = [
   ['menina', 'A menina acendeu a luz dela: o chão perdeu a cor, ela devolveu, e a cor voltou. Você tentou, e saiu só ar.'],
   ['noite', 'De noite a vó piorou. Ela disse pra não ir. Você não tem cheiro de luz, e a Vigília deixa passar. Você foi, sem saber se ia conseguir soprar.'],
   ['branco', 'Na frente da folha só saía ar. Aí você puxou com tudo: a luz saiu branca, e o chão em volta morreu. Agora a Vigília te caça.'],
-  ['chefe', 'O Acendedor tava no terreiro, na frente das casas. Ele quer quem soltou o branco.'],
+  ['chefe', 'O Acendedor tava no terreiro velho, na boca da vila. Ele quer quem soltou o branco.'],
   ['escuro', 'Você apagou o lampião grande, e a vila escureceu. Ele não vê em que porta você entra.'],
   ['cha', 'A vó bebeu o chá. O peito dela soltou.'],
   ['radio', 'O rádio quebrado ligou sozinho e falou com você.'],

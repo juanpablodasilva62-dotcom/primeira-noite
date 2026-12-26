@@ -17,7 +17,7 @@ const pedido = process.argv[2] || 'luta', SOPRA = pedido === 'sopro', modo = SOP
     // o lado pra sair da marca: testa a direita e a esquerda e escolhe o que sai antes
     const foge = () => { const s = Math.sin(P.yaw), c = Math.cos(P.yaw); for (const r of [1.2, 2.2, 3.4, 5]) for (const [mx, mz, k] of [[1, 0, 'KeyD'], [-1, 0, 'KeyA'], [0, 1, 'KeyS']]) { const x = P.x + (mx * c + mz * s) * r, z = P.z + (-mx * s + mz * c) * r; if (!M.perigo(x, z)) return k; } return 'KeyS'; };
     const inimigos = () => [...J.cacs, C.K].filter((k) => !k.apagado && k.o.visible), BRAVO = new Set(['corre', 'avisa', 'golpe', 'recupera', 'tonto', 'anda', 'acorda', 'vira']);
-    const pt = (x, z) => ({ x, z }), ROTA = [C.ARENA, pt(-8, 6), pt(1, 3), pt(-2, -13), pt(-3, -25), pt(1, -34), pt(12, -40), pt(22, -44)], IDA = ROTA, VOLTA = [pt(22, -44), pt(12, -40), pt(1, -34), J.luta.POUSO, pt(1, -34), pt(-3, -25), pt(-2, -13), pt(1, 3), pt(-8, 6), C.ARENA]; B.wi = 0; B.wv = 0;
+    const pt = (x, z) => ({ x, z }), VOLTA = [pt(22, -44), pt(12, -40), pt(1, -34), J.luta.POUSO, pt(-4.5, -34), C.ARENA, pt(-2, -9), pt(1, 1), pt(-8, .5)]; B.wi = 0; B.wv = 0;
     window.roda = (quadros) => {
       for (let i = 0; i < quadros; i++) {
         B.n++; const f = j.fase; if (f !== B.fase) { diz('fase', f); B.fase = f; B.refN = B.n; }
@@ -44,7 +44,7 @@ const pedido = process.argv[2] || 'luta', SOPRA = pedido === 'sopro', modo = SOP
     function volta() {
       if (B.morreu) { B.morreu = 0; let m = 0; VOLTA.forEach((q, n) => { if (n !== 3 && d2(q, P) < d2(VOLTA[m], P)) m = n; }); B.wv = m; }
       const ini = inimigos(), per = M.perigo(P.x, P.z); let perto = null, dp = 99; for (const k of ini) { const d = d2(k.o.position, P); if (d < dp && (BRAVO.has(k.est) || k === C.K && C.ativo())) { dp = d; perto = k; } }
-      const chefao = C.K; let lutaChefe = !C.livre() && (C.ativo() || d2(C.POSTO, P) < 13), fimRota = B.wv >= VOLTA.length || modo !== 'luta' && d2(C.ARENA, P) < 3; if (fimRota) B.wv = VOLTA.length; const alvoCasa = fimRota ? (C.livre() ? J.CASA : C.POSTO) : modo === 'luta' ? VOLTA[B.wv] : C.ARENA;
+      const chefao = C.K; let lutaChefe = !C.livre() && (C.fechada() || d2(C.POSTO, P) < 11), fimRota = B.wv >= VOLTA.length || modo !== 'luta' && C.livre(); if (fimRota) B.wv = VOLTA.length; const alvoCasa = fimRota ? (C.livre() ? J.CASA : C.POSTO) : modo === 'luta' ? VOLTA[B.wv] : C.ARENA;
       if (modo === 'luta' && !fimRota && d2(alvoCasa, P) < 2.2) { if (alvoCasa === J.luta.POUSO && (B.pousoT = (B.pousoT || 0) + 1) < 420) { if (B.pousoT % 60 === 1) { J.usar(); B.fez.pouso = [L.pinhoes, L.descT >= 0, Math.round(L.vida)]; } return; } B.wv++; return; }
       // 1) sai da marca: anda de lado e desvia (espaço com direção); o anel se pula
       if (chefao.o.visible && chefao.nomeGolpe === 'anel' && chefao.est === 'golpe') { const r = chefao.r || 0, d = d2(chefao.o.position, P); if (Math.abs(d - r) < 1.5 && !P.alto) { J.pular(); B.fez.pulou = (B.fez.pulou || 0) + 1; } }
@@ -67,7 +67,7 @@ const pedido = process.argv[2] || 'luta', SOPRA = pedido === 'sopro', modo = SOP
       // só escondendo: de moita em moita, andando; espera sumido até ninguém estar olhando por perto
       const ms = J.MOITAS; if (B.moita < 0) { let m = 0; ms.forEach((q, n) => { if (d2(q, P) < d2(ms[m], P)) m = n; }); B.moita = m; }
       const alvo = ms[B.moita], susto = ini.some((k) => k !== chefao && d2(k.o.position, P) < 13 && (k.sus > .25 || BRAVO.has(k.est))), pertoDemais = ini.some((k) => k !== chefao && d2(k.o.position, P) < 9);
-      if (!B.fez.final && (B.moita === 0 || B.moita === 15) && d2(alvo, P) < 1 && P.esc && !susto && !pertoDemais && B.espera > 120) { B.fez.final = 1; B.wf = 0; } if (B.fez.final) { const F = [pt(1, 3), pt(-8, 6), C.ARENA], w = F[B.wf] || alvoCasa; vai(w, 0); if (B.wf < 3 && d2(w, P) < 2.5) B.wf++; return; }
+      if (C.livre()) { segue(1); return; } if (!B.fez.final && [3, 4].includes(B.moita) && d2(alvo, P) < 1 && P.esc && !susto && !pertoDemais && B.espera > 120) { B.fez.final = 1; B.wf = 0; } if (B.fez.final) { vai(alvoCasa, 0); return; }
       if (d2(alvo, P) > .5) { vai(alvo, false); B.espera = 0; return; }
       B.espera++; if (L.descT < 0 && P.esc && L.vida < 100 && J.luta.calmo() && B.espera % 60 === 0) { J.usar(); B.descansos++; }
       if (P.esc && B.espera > 150 && !susto && !pertoDemais && L.descT < 0) { // próxima moita mais perto de casa
