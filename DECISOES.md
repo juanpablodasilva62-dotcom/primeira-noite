@@ -182,3 +182,54 @@ Pedido do Juan, nas palavras dele: "a animação dos bonecos, das lutas, tá mui
 - **Por que duas mãos**: a esquerda segura a arma (botão esquerdo do mouse), a direita segura a ferramenta (botão direito). É o mouse desenhado na tela.
 - **A folha virou folha de cannabis** (pedido do Juan): sete folíolos serrilhados, pintada no código, na mão e na planta do mapa. As falas continuam dizendo "folha" (têm voz, não mexi). **Aviso meu, uma vez:** cannabis é planta do Velho Mundo; num Brasil nunca colonizado ela só existe se chegou por troca com gente de fora. Isso encosta na regra de nunca deixar escapar o que vem de fora. Não revela nada sozinho, mas é decisão de mundo que fica com o Juan. Também por isso o ícone do app não mostra a folha.
 - **"Pode apagar tudo e começar do zero"**: não fiz. O que existe roda inteiro, com voz, duas rotas e teste; recomeçar joga isso fora sem garantia de chegar melhor. Melhorei por cima.
+
+## A história da noite (26/12, documento do Juan + conversa por voz)
+
+O pedido veio num documento, com as falas escritas, em três partes. A ordem das cenas não mudou. As falas do documento entraram **exatamente** como estavam. Cada parte é um commit; o que eu acrescentei por fora do documento tá num quarto commit, separado, pra você poder jogar fora sem perder o resto.
+
+### Do documento do Juan (falas dele, palavra por palavra)
+
+- **Parte 1, a primeira magia tem que pesar.** Cena obrigatória da Menina-quati depois do Ferreiro; a folha em dois tempos ("Saiu. Saiu!" / silêncio / "A da menina não era branca." / só aí as cabeças viram).
+- **Parte 2, a gente tem que gostar da avó.** A costura e a panela na abertura; "Queimou a panela?" / "Quase." depois do remédio.
+- **Parte 3, o Acendedor não sabe onde o Potaba mora.** Os três avisos dele, a bronca com "Esse eu ouvi. E não consegui levantar.", a conversa com "Ele viu a porta?", os dois textos do amanhecer.
+- **Acauã:** "Hoje tem guará na estrada. É a Vigília." Não existe governo: existe um conselho dos mais velhos, que manda a Vigília; o povo chama os mascarados de guarás. (A skill da cultura ainda fala em "governo que esconde coisa"; vale o documento, que é mais novo. A skill pede ajuste.)
+
+### O que eu decidi pra fazer isso funcionar (ideia da IA, sem o sim do Juan)
+
+- **Onde a menina espera:** no terreiro, a uns cinco passos da nossa porta, do lado do Ferreiro. Ela sai da moita correndo assim que o Ferreiro termina de contar. A cena começa quando você chega perto dela parada; a marca laranja aponta pra ela.
+- **Quem tenta entrar em casa antes:** entra, a noite não cai, e aparece "A menina quer te mostrar uma coisa."
+- **Durante a cena** você não consegue se afastar mais que quatro passos dela, e os outros moradores não puxam conversa.
+- **O sopro de ar:** mesmo botão da folha (botão direito, E, e o botão Soprar no toque). Na sua vez, o botão esquerdo também sopra, pra ninguém travar. O sopro faz o som de assoprar e balança a luz dela; não acende nada, não deixa cinza, não chama mascarado. Depois da cena, perto de um morador que ainda tem fala, o botão volta a ser "Ouvir mais"; longe deles, sopra.
+- **A luz dela:** âmbar escuro, na palma erguida, e ilumina o chão em volta sem tirar a cor.
+- **"Ela tosse."** virou linha do narrador com o som da tosse (som novo, feito no código). "Ela costura a sua manga." aproxima você dela e baixa o olhar pra mão dela; a cabeça dela abaixa.
+- **Na folha** as cabeças ficam paradas durante "Saiu. Saiu!", o silêncio e "A da menina não era branca.", e só viram depois. O chão cinza começa a abrir no "Saiu".
+- **O Acendedor:** a luta, o lugar e os números são os mesmos. Mudou o texto e uma coisa pequena: depois que o lampião dele apaga, a porta de casa leva quatro segundos pra abrir, pra dar tempo de ler o aviso (antes, quem corria pra porta não lia).
+- **A imagem do amanhecer:** quem soprou na fuga vê o mascarado parado na porta do vizinho e depois vindo pra próxima (a câmera saiu de baixo da varanda, porque um esteio tapava ele). Quem só apagou lampião vê ele agachado, de lampião apagado, olhando devagar as casas do outro lado, a mais de 90 graus da nossa.
+
+### O que saiu da conversa por voz (quarto commit)
+
+O que você disse, por escrito, enquanto eu trabalhava: "Não precisa ser um vislumbre, não. Pode trabalhar nisso." (sobre o motivo dos mascarados e fechar a promessa da menina), "É, achei legal." (sobre a menina aparecer no amanhecer) e "pode fazer aí… faz bem feito". O conteúdo abaixo é **ideia da IA, com o seu pode-fazer mas sem o seu sim fala por fala**.
+
+- **O motivo da Vigília.** Ele já tava na tela: quando você sopra, o chão fica cinza. E o mundo daqui já acabou uma vez porque gente tirou demais. Então a Vigília caça luz branca porque o branco tira da terra e não devolve. Eles têm razão, e o Potaba também. Isso não encosta na virada do final (ninguém fala em "de fora").
+  - Plantar: o Acauã ganhou uma quarta fala, de fofoca: "Onde sopram branco, o chão fica cinza." / "O mundo já acabou assim, uma vez."
+  - Lembrar: quando o lampião do Acendedor apaga, ele fala uma vez: "Você nem sabe o que tirou, menino." Só legenda, ele não tem voz no elenco.
+  - Pagar: já existia. É a escolha de guardar um pedaço da folha "pra plantar onde a terra ficou cinza".
+- **A menina no amanhecer.** Depois do chão sem cor, ela chega correndo na nossa porta com a luz de breu na palma: "Potaba! Hoje eu te ensino." E acaba. Não tem aula: é gancho. Ficam duas vozes chamando o menino, a do rádio (que a avó mandou não responder) e a dela. Se tem mascarado na vila, ele aparece lá no fundo.
+- **O que eu não fiz, e por quê:** a linha de costura da mãe, que os mascarados respeitariam. Três motivos: repete o que o final já faz (a avó fecha a mão no casco e diz "Nunca responde essa voz."); se eles respeitam a linha, a fuga e a luta perdem o perigo; e "a mãe foi mascarada" responde cedo uma pergunta que é da virada.
+
+### Vozes da história nova
+
+- Gravei as 26 falas novas e trocadas no ElevenLabs, com a mesma voz de cada personagem: **680 créditos** (disse o valor no chat antes de gastar; sobravam 764, sobram 84). Duas falas da avó ("Com mascarado na estrada!" e "Se a mata não te engole, quem te engole sou eu.") foram cortadas de graça da gravação antiga, que tinha as duas juntas.
+- Pra caber no crédito, as falas de cada voz foram gravadas juntas, separadas só por uma linha em branco, e cortadas pelos tempos de palavra que a gravação devolve. As pausas saíram curtas (um a três décimos de segundo), então o corte é rente.
+- O transcritor entendeu 24 das 26; estranhou "A senhora." (ouviu "Assim, ora.") e "Ela tosse." (ouviu "Ela é a Tossi."). Falas de uma ou duas palavras ele erra muito; mesmo assim, são as primeiras pra ouvir. **Ninguém ouviu nenhuma.**
+- **Volume igualado** (a pendência da leva anterior): em vez de gravar os mp3 de novo, cada arquivo ganhou um número em `vozes/volume.json`, aplicado na hora de tocar. A força média ia de 0,044 a 0,210; agora vai de 0,064 a 0,141, com sussurro um pouco abaixo de propósito.
+- Os arquivos foram renomeados pra bater com a cena de hoje (a abertura cresceu, então `casa-1.mp3` agora é "Essa manga abriu de novo. Vem cá.").
+
+### O que testei da história
+
+- A noite inteira três vezes, por robô: lutando (248 s de jogo, nenhuma queda), **soprando na fuga** (249 s, 2 brancos, amanhecer "indo de porta em porta") e **só se escondendo** (331 s, escondeu 13 vezes, amanhecer "olhando as casas"). Sem erro nas três.
+- Entrar em casa sem ver a cena da menina: a noite não cai e o aviso aparece.
+- Soprar na cena: nenhum branco, nenhuma mancha cinza, nenhum mascarado mudou de estado.
+- Mouse e teclado de verdade (botão direito, E, botão esquerdo) e toque de verdade num tablet imitado (botão Soprar): a cena anda e o sopro sozinho mostra "Nada. Só ar."
+- Busca no projeto: nenhum texto diz "governo" (só este arquivo e o LEIAME, explicando que não existe) nem que o Acendedor guarda a porta.
+- **Não testei:** aparelho de verdade; as vozes de ouvido; se a cena da menina tem o peso que você queria, que isso só gente sente.

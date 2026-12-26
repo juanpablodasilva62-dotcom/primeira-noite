@@ -4,7 +4,7 @@ Jogo em primeira pessoa. A avó piorou e o remédio acabou: Potaba entra na mata
 
 *Pytuna* é "noite" em tupi antigo (a conferência do nome tá no `DECISOES.md`). O jogo se chamava "Primeira noite"; o repositório e o link continuam com o nome antigo.
 
-A noite vai inteira, do começo ao fim: a casa, a vila de tarde, a saída, a ida, a folha, a volta (com a luta), o Acendedor na porta, o remédio, a bronca, o rádio, a conversa e o amanhecer. As noites seguintes ainda não têm cena escrita.
+A noite vai inteira, do começo ao fim: a casa, a vila de tarde, a saída, a ida, a folha, a volta (com a luta), o Acendedor no terreiro, o remédio, a bronca, o rádio, a conversa e o amanhecer. As noites seguintes ainda não têm cena escrita.
 
 ## Onde ficou cada versão
 
@@ -81,7 +81,7 @@ Ficam em `arte/`. Pra trocar uma, salve a imagem nova com o mesmo nome (ela prec
 | Folhas, grão da terra e grama | projeto EZ-Tree, de Daniel Greenheck | MIT, precisa manter o crédito |
 | Mão | WebXR Input Profiles | MIT, precisa manter o crédito |
 | Caçador (`cacador-vigilia-andando.glb`) | o nome do material dentro do arquivo indica Tripo | conferir o plano da conta que gerou |
-| Vozes (`vozes/`) | geradas com Piper, vozes `cadu` e `faber`, português do Brasil | CC0, uso livre |
+| Vozes (`vozes/`) | geradas no ElevenLabs, na conta do Juan (vozes da biblioteca deles) | conferir a licença do plano antes de vender |
 | Palha, madeira, trançado, parede, cerâmica, pedra, rede | geradas pra este jogo | do projeto |
 
 As licenças completas estão em `arte/LICENCAS.txt`.
@@ -92,11 +92,16 @@ Dá vontade de jogar de novo?
 
 ## A casa e a vila
 
-As falas ficam em `src/falas.js`. A avó manda perguntar na vila, só o Ferreiro é obrigatório, e a noite cai quando Potaba volta pra casa. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
+As falas ficam em `src/falas.js`. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
+
+- **A abertura.** Antes de dizer que o pote secou, a avó chama, costura a sua manga e brinca que quem te ensinou remédio foi a panela queimada. Você chega perto dela sozinho. Ela tosse, e segue.
+- **A vila.** Só o Ferreiro e a cena da menina são obrigatórios. Não existe governo neste mundo: existe um conselho dos mais velhos, que manda a Vigília, e o povo chama os mascarados de guarás. Quem conta é o Acauã; a última fala dele diz por que a Vigília caça luz branca.
+- **A menina mostra a luz.** Depois do Ferreiro, a Menina-quati sai da moita e espera no caminho de casa (a marca laranja aponta pra ela, e o objetivo vira "A menina quer te mostrar uma coisa"). Ela acende uma luz cor de breu na palma, e o chão não perde a cor. Na sua vez, o botão de soprar é o mesmo da folha (botão direito, E ou o botão Soprar no toque) e sai só ar: sem luz, sem cinza, sem chamar ninguém. Depois dela ir embora o botão continua, e soprar sozinho mostra "Nada. Só ar.". **A noite só cai depois dessa cena.** O estado da cena é `j.men`, explicado em `src/jogo.js`.
+- **A noite** cai quando Potaba volta pra casa.
 
 ## A fuga
 
-Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem cai acorda na última moita. Encostar não pega mais: agora eles golpeiam, com aviso (ver "A luta").
+Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam. Na folha, a primeira magia tem dois tempos: "Saiu. Saiu!", um segundo de silêncio com o chão ficando cinza, "A da menina não era branca.", e só aí todas as cabeças viram. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem cai acorda na última moita. Encostar não pega mais: agora eles golpeiam, com aviso (ver "A luta").
 
 ## A luta (só na volta)
 
@@ -113,7 +118,7 @@ Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como a
 - **O pouso:** do outro lado da estrada, perto do entroncamento. Mascarado comum não entra. Tem pinhão.
 - **Mica** (botão direito, depois de trocar na rodinha): no aviso do golpe, de frente, cega o mascarado.
 - **Pinhão:** joga longe e eles vão ver o barulho.
-- **O Acendedor:** fica na frente da porta e não dá pra passar escondido. Duas fases; na segunda ele quebra o vidro do lampião.
+- **O Acendedor:** fica no terreiro, procurando de casa em casa quem soltou o branco. Ele não sabe qual é a sua, e não dá pra passar escondido. Quando o lampião dele apaga, ele fala uma vez (o motivo da Vigília, na boca de quem caça) e, no escuro, não vê em que porta você entra. Duas fases; na segunda ele quebra o vidro do lampião.
 - **O preço:** quem apagou lampião vê isso no amanhecer e na conversa com a vó.
 
 Os números ficam todos no quadro `LUTA`, no começo de `src/luta.js`.
@@ -136,10 +141,10 @@ Com a cabeça virada, a visão, o facho e a luz viram junto. Se ele te vê ali, 
 Tudo em `src/depois.js`. Aqui ninguém perde.
 
 1. **O remédio.** Segura pra soprar a brasa, solta antes da chama subir. O calor precisa ficar na faixa laranja até a água ferver. Os números ficam no quadro `BRASA`. Antes, uma escolha: usar a folha inteira ou guardar um pedaço.
-2. **A bronca.** Ela bebe, melhora e briga.
+2. **A bronca.** Ela bebe, melhora, pergunta se você queimou a panela e briga. Ela ouviu a luta no terreiro e não conseguiu levantar.
 3. **O rádio.** A casa escurece, o rádio acende sozinho e fala quando você chega perto. Escolha: responder ou desligar. Na legenda ele é só "Voz".
-4. **A conversa.** A primeira pergunta da avó muda com a escolha do rádio. Quem soprou na fuga conta que fez de novo.
-5. **O amanhecer.** Quem soprou na fuga vê um mascarado rondando a aldeia. Quem não soprou mas apagou lampião vê um mascarado parado, de lampião apagado, olhando a casa. A última imagem é sempre o chão sem cor.
+4. **A conversa.** A primeira pergunta da avó muda com a escolha do rádio. Quem soprou na fuga conta que fez de novo. Ela pergunta se o do terreiro viu a porta.
+5. **O amanhecer.** Quem soprou na fuga vê um mascarado indo de porta em porta: ele para na do vizinho e vem pra próxima. Quem não soprou mas apagou lampião vê um mascarado de lampião apagado, parado, olhando as casas dos outros, nunca virado pra sua. Depois vem o chão sem cor. E, por último, a Menina-quati chega na sua porta com a luz de breu na palma: "Potaba! Hoje eu te ensino." Os tempos ficam no quadro `TEMPO`.
 
 As duas escolhas mudam as falas e a tela final, e mais nada por enquanto: o efeito delas é pra noite seguinte.
 
@@ -153,11 +158,24 @@ Pra ver só essa parte, põe `#remedio` no fim do link e recarrega. `#remedio-ci
 
 ## As vozes
 
-São provisórias, feitas por computador. Cada fala é um mp3 em `vozes/`, com o nome da cena e o número: `casa-1.mp3`, `ferreiro-2-1.mp3`.
+Feitas no ElevenLabs (modelo `eleven_v4`), uma voz por personagem e uma pro narrador, que lê as linhas sem nome. Cada fala é um mp3 em `vozes/`, com o nome da cena e o número: `casa-1.mp3`, `ferreiro-2-1.mp3`. São 73 falas com voz.
 
-- **Trocar por voz de gente:** salva o mp3 novo com o mesmo nome.
-- **Mudar um texto:** a voz antiga daquela fala para de tocar sozinha e fica só a legenda. Pra gravar de novo, roda `ferramentas/gravar_vozes.py` (as instruções estão no começo dele). O quadro `ELENCO`, ali, tem a voz, a velocidade e o tom de cada personagem.
-- **Sem voz:** se um arquivo não carregar, o jogo segue com a legenda.
+| Quem | Voz do ElevenLabs |
+|---|---|
+| Potaba | Gyro - PT-BR |
+| Vó Randu | Lucinda - Earthy and Wise |
+| Ferreiro | Marcos Frade |
+| Acauã | Caio |
+| Menina-quati | Bianca |
+| Voz (o rádio) | Marcelo Deep |
+| Narrador | Igor |
+
+- **Onde ficam as coisas:** `vozes/lista.json` diz qual arquivo é de qual fala, pelo texto exato. `vozes/volume.json` diz o quanto cada arquivo toca mais alto ou mais baixo, pra todas ficarem parecidas (sussurro fica um pouco abaixo de propósito). O volume geral é o quadro `FALA`, em `src/voz.js`.
+- **Trocar por voz de gente:** salva o mp3 novo com o mesmo nome e roda `python3 ferramentas/vozes_novas.py volume`.
+- **Mudar um texto:** a voz antiga daquela fala para de tocar sozinha e fica só a legenda.
+- **Gravar fala nova:** `python3 ferramentas/vozes_elenco.py novas` mostra o texto que falta gravar, por voz, com o jeito de falar entre colchetes. Grava no ElevenLabs (custa crédito: 0,77 por letra, mais ou menos) e depois `ferramentas/vozes_novas.py` corta, confere com um transcritor e acerta o volume. As instruções estão no começo de cada arquivo. `ferramentas/gravar_vozes.py` é o caminho antigo (vozes Piper, de graça): rodar ele troca tudo de volta.
+- **Sem voz:** a fala do Acendedor e as dicas de jogo. Se um arquivo não carregar, o jogo segue com a legenda.
+- **Ninguém ouviu.** Quem conferiu foi um transcritor, que escreve o que entendeu. Ele entendeu diferente em quatro falas curtas, que vale ouvir primeiro: "A senhora." (`casa-4.mp3`), "Ela tosse." (`casa-8.mp3`), "Você ri. Ri de alívio." e "Quem é?".
 
 ## Carrinho e prancha
 
@@ -175,7 +193,7 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 
 ## O que foi testado, o que não foi e o que ficou de fora
 
-**Testado** (por um robô que joga com tecla e botão de verdade, mais os prints olhados um a um): a noite inteira dos dois jeitos, lutando e só se escondendo; cada golpe e cada tipo; as ferramentas; o pouso; cair e acordar; botão direito e rodinha. A lista completa tá no `DECISOES.md`.
+**Testado** (por um robô que joga com tecla e botão de verdade, mais os prints olhados um a um): a noite inteira de três jeitos (lutando, soprando na fuga e só se escondendo), passando pela cena da menina; tentar entrar em casa sem ver a cena (a noite não cai); soprar na cena com mouse, tecla e toque (não sai branco nem chama mascarado); cada golpe e cada tipo; as ferramentas; o pouso; cair e acordar; botão direito e rodinha. A lista completa tá no `DECISOES.md`.
 
 **Não testado:**
 
@@ -187,7 +205,7 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 **Cortado ou simplificado:**
 
 - Movimentos de golpe: o modelo não tem, e gerar fora do código não podia. O aviso e o golpe são feitos com lampião, marca, som e as poses que existem.
-- Voz pras duas falas novas do Potaba: ficaram só com legenda.
+- Voz pro Acendedor: a única fala dele fica só na legenda.
 - Um corpo diferente por tipo: os quatro usam o mesmo, mudando tamanho e o que carregam.
 
 ## Instalar no tablet e jogar sem internet

@@ -27,8 +27,8 @@ export function criarChefe(c) {
   function acordar() { muda('acorda'); som.viu(); dica('O Acendedor. Ele procura de casa em casa quem soltou o branco. A próxima é a sua.', 5.5); }
   // fase 2: ele quebra o vidro do lampião. Chama solta, mais rápido, golpes novos
   function virar() { solta(); muda('vira'); K.fase2 = true; K.chama = K.tipo.chama = C.chamas[1]; K.pose = 'quebrar'; }
-  function apagar() { solta(); muda('apagado'); K.apagado = true; K.chama = 0; K.pose = 'apagado'; M.limpar(); if (K.vidro) K.vidro.material.color.set(0x2a1c12); j.chefeCaiu = 1; som.apagou(); som.venceu(); barra(false); K.disse = 1; diz('Acendedor', 'Você nem sabe o que tirou, menino.', 3.4); } // a única fala dele: o motivo da Vigília, na boca de quem caça
-  const APAGOU = 'O lampião grande apagou. No escuro, ele não vê em que porta você entra.';
+  function apagar() { solta(); muda('apagado'); K.apagado = true; K.chama = 0; K.pose = 'apagado'; M.limpar(); if (K.vidro) K.vidro.material.color.set(0x2a1c12); j.chefeCaiu = 1; som.apagou(); som.venceu(); barra(false); K.disse = 1; diz('Acendedor', 'Você nem sabe o que tirou, menino.', FALA_DELE); } // a única fala dele: o motivo da Vigília, na boca de quem caça
+  const FALA_DELE = 2.6, APAGOU = 'O lampião grande apagou. No escuro, ele não vê em que porta você entra.';
   K.levar = (dano, volta) => {
     if (K.apagado || K.est === 'vira' || j.fase !== 'volta') return 'nada'; const surpresa = K.est === 'posto', aberto = ['recupera', 'tonto', 'preso'].includes(K.est); if (surpresa) acordar();
     K.chama -= dano * (surpresa ? LUTA.bate.surpresa : aberto ? LUTA.bate.aberto : 1); K.pisca = 1; if (K.chama <= 0) { if (K.fase2) { apagar(); return 'apagou'; } virar(); } return 'acertou';
@@ -64,7 +64,7 @@ export function criarChefe(c) {
     const o = K.o.position, d = dist(o, P), al = atras(K), vira = (v) => { K.ang += giro(K.ang, al) * Math.min(1, dt * v); }; K.vel = 0; K.abaixa = 0; K.t += dt; barra(ativo() || K.est === 'vira');
     for (const s of brasinhas) { s.visible = K.fase2 && !K.apagado; s.material.opacity = .7 + .2 * Math.sin(j.t * 11 + s.position.x * 9); } // só acendem com o vidro quebrado
     if (f !== 'volta') return d;
-    if (K.apagado) { K.abaixa = 1; vira(1); if (K.disse === 1 && K.t > 3.4) { K.disse = 2; dica(APAGOU, 7); } return d; }
+    if (K.apagado) { K.abaixa = 1; vira(1); if (K.disse === 1 && K.t > FALA_DELE) { K.disse = 2; dica(APAGOU, 7); } return d; }
     const G = K.golpeAgora, fx = Math.sin(K.ang), fz = Math.cos(K.ang), vel = C.vel[K.fase2 ? 1 : 0];
     if (K.est === 'posto') { if (dist(P, POSTO) < C.acorda) acordar(); return d; }
     if (ativo() && dist(P, ARENA) > C.larga) { solta(); muda('volta'); K.pose = null; M.limpar(); dica('O Acendedor voltou pro terreiro.', 3); }
@@ -97,5 +97,5 @@ export function criarChefe(c) {
   }
   K.voltaDano = C.breu.danoVolta;
   zera();
-  return { K, POSTO, ARENA, passo, zera, soprado, ativo, livre: () => K.apagado, descansou: () => { if (!K.apagado) zera(); } };
+  return { K, POSTO, ARENA, passo, zera, soprado, ativo, livre: () => K.apagado && (K.disse !== 1 && K.t > FALA_DELE + 1.6 || j.fase !== 'volta'), /* a casa só abre depois da fala dele e de dar pra ler o aviso */ descansou: () => { if (!K.apagado) zera(); } };
 }

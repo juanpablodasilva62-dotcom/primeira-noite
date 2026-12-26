@@ -382,7 +382,7 @@ function pego(k) { if (j.fase !== 'volta') return; j.puxa = 0; j.fase = 'pego'; 
 function comecaVolta(prim) {
   document.body.classList.remove('caiu'); j.fase = 'volta'; j.rec = prim ? 3 : 0; P.trava = 0; P.parado = -1; P.graca = prim ? 0 : 5; botao(true); planta.visible = plHalo.visible = false; mao.visible = true;
   if (!prim) { const m = j.ultima || FOLHA, p = j.ultima ? m : V(FOLHA.x - 1.5, 0, FOLHA.z); P.x = p.x; P.z = p.z; P.y = pisoEm(P.x, P.z); P.pitch = 0; P.parado = 0; P.yaw = Math.atan2(-(CASA.x - P.x), -(CASA.z - P.z)); }
-  espalha(prim); if (prim || !chefe.livre()) chefe.zera(); const disse = luta.volta(prim); if (disse) return;
+  espalha(prim); if (prim || !chefe.K.apagado) chefe.zera(); const disse = luta.volta(prim); if (disse) return;
   dica(prim ? noDedo('Volta pra casa. Andando eles não te ouvem. Solta o dedo numa moita dourada e você some.', 'Volta pra casa. Andando eles não te ouvem. Para numa moita dourada e você some.') : 'Você acorda na última moita. A folha ainda tá na sua mão.', 6.5);
 }
 // põe os mascarados na ronda, longe de você. so: só os que passam no filtro (quem tava de lampião apagado, depois do descanso)
