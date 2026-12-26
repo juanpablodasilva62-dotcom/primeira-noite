@@ -490,19 +490,29 @@ function trava(k, dt) {
   if (t >= C.dura) { k.est = 'ronda'; k.fimTrava = 1; }
 }
 function fareja(k, d) { som.fareja(d, lim(Math.sin(rumoDe(k.o.position)), -.95, .95)); }
+// (ideia da IA, sem o sim do Juan) na ida ninguém te ataca, mas quem te farejou vem atrás. Só anda quando você não tá olhando: você ouve o passo, vira, e ele tá parado, mais perto
+const VIGIA = { perto: 4.2, vel: 2.5, corda: 26, demora: .35, pescoco: 1.15, vira: 2.6 }; // até onde chega (m), com que pressa (m/s), quão longe do posto vai (m), quanto espera depois que você vira as costas (s), quanto a cabeça gira (rad) e a pressa dela
+function vigia(k, dt, i, d) {
+  const o = k.o.position, vendo = Math.abs(rumoDe(o)) < Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + .06 && d < 45; k.costas = vendo ? 0 : (k.costas || 0) + dt;
+  if (k.costas > VIGIA.demora) { if (k.cheirou && j.fase === 'ida' && d > VIGIA.perto && Math.hypot(P.x - POSTO[i].x, P.z - POSTO[i].z) < VIGIA.corda) vai(k, P, VIGIA.vel, dt); else k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 3); } // sem ninguém vendo, o corpo vira
+  k.vigia = mix(k.vigia || 0, lim(giro(k.ang, atras(k)), -VIGIA.pescoco, VIGIA.pescoco), Math.min(1, dt * VIGIA.vira)); // com você vendo, só a cabeça te segue
+}
+// um te viu e bateu no lampião: os outros respondem de onde estão, um de cada vez. Dá pra ouvir quantos são e de que lado
+function chamaOutros(k) { let n = 0; for (const q of cacs) if (q !== k && !q.apagado && q.est !== 'corre' && dist(q.o.position, P) < 60) q.responde = .7 + n++ * .55 + Math.random() * .3; }
 function pensa(k, dt, i) {
   const o = k.o.position, d = dist(o, P), antes = k.vel; k.vel = 0; k.abaixa = 0; if (k.est !== 'trava') k.cabeca = (k.cabeca || 0) * Math.exp(-14 * dt);
   if (k.est === 'preso') { k.preso -= dt; if (k.preso <= 0) { k.est = 'ouve'; k.visto = o.clone(); k.e = 0; } }
   else if (j.fase !== 'volta') {
-    k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * (j.fase === 'vira' ? (j.vira === 3 ? 6 : 0) : k.est === 'cheira' ? 5 : 1.6));
+    if (k.est === 'olha' && j.fase !== 'vira') vigia(k, dt, i, d); else { k.vigia = mix(k.vigia || 0, 0, Math.min(1, dt * 6)); k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * (j.fase === 'vira' ? (j.vira === 3 ? 6 : 0) : 5)); }
     if (k.est === 'olha' && !k.cheirou && d < 7 && !P.esc && j.fase === 'ida') { k.est = 'cheira'; k.e = 0; k.f = 0; k.cheirou = 1; som.alarme(); if (!j.regra) dica(av('cheira'), 3); }
     if (k.est === 'cheira') { k.e += dt; k.abaixa = k.e > .7 && k.e < 2.6 ? 1 : 0; if (d > 2 && k.e < 2) vai(k, P, 1.3, dt); if (!k.f && k.e > .8) { k.f = 1; fareja(k, d); } if (k.e > 3) { k.est = 'olha'; if (!j.regra) { j.regra = 1; j.fila = j.fila.filter((q) => q[4] !== 'vigilia'); /* já se apresentou */ dica(av('cheirou'), 5); lembrar('facho', av('facho'), 5, 30); } } }
     if (d < .95 && d > .01) { P.x += (P.x - o.x) / d * (.95 - d); P.z += (P.z - o.z) / d * (.95 - d); }
   }
   else {
+    k.vigia = (k.vigia || 0) * Math.exp(-6 * dt); if (k.responde > 0 && (k.responde -= dt) <= 0) { k.sinal = 1; som.responde(d, lim(Math.sin(rumoDe(o)), -.95, .95)); }
     if (luta.pensa(k, dt, d)) return d;
     const v = enxerga(k, d), q = v || (ouve(d) ? .7 : 0); if (k.est === 'trava' && v) k.sus = 1; if (k.est === 'ronda' || k.est === 'fareja') k.sorte -= dt;
-    if (k.est !== 'corre') { if (q && k.sus > .3 && !j.avisoLuz) { j.avisoLuz = 1; dica(av('percebeu'), 3); } k.sus = lim(k.sus + (q ? q * dt / ((N.perceber + j.pegos * .25) * lembrancas.S.perceber()) : -dt * .6), 0, 1); if (k.sus >= 1) { k.est = 'corre'; k.e = 0; som.viu(); j.viram = (j.viram || 0) + 1; if (j.viram < 2) j.viuDe = j.t; const q1 = 'quem' + k.tipo?.nome, lendo = j.viram > 1 && $('dica').textContent && j.t - (j.dicaDe ?? -9) < 2.4; /* tem aviso novo na tela: deixa ler */ if (lendo) { /* o olho e o som já dizem que ele viu */ } else if (j.viram > 1 && k.tipo?.quem && !j.avisou[q1]) { j.avisou[q1] = 1; dica(k.tipo.quem, 4); } else dica(av(j.viram < 2 ? 'viu' : 'viu2'), j.viram < 2 ? 4.5 : 1.6); /* na primeira vez, o que fazer; depois, quem é cada um */ } }
+    if (k.est !== 'corre') { if (q && k.sus > .3 && !j.avisoLuz) { j.avisoLuz = 1; dica(av('percebeu'), 3); } k.sus = lim(k.sus + (q ? q * dt / ((N.perceber + j.pegos * .25) * lembrancas.S.perceber()) : -dt * .6), 0, 1); if (k.sus >= 1) { k.est = 'corre'; k.e = 0; som.viu(); chamaOutros(k); j.viram = (j.viram || 0) + 1; if (j.viram < 2) j.viuDe = j.t; const q1 = 'quem' + k.tipo?.nome, lendo = j.viram > 1 && $('dica').textContent && j.t - (j.dicaDe ?? -9) < 2.4; /* tem aviso novo na tela: deixa ler */ if (lendo) { /* o olho e o som já dizem que ele viu */ } else if (j.viram > 1 && k.tipo?.quem && !j.avisou[q1]) { j.avisou[q1] = 1; dica(k.tipo.quem, 4); } else dica(av(j.viram < 2 ? 'viu' : 'viu2'), j.viram < 2 ? 4.5 : 1.6); /* na primeira vez, o que fazer; depois, quem é cada um */ } }
     if (k.est === 'corre') { if (q) { k.visto = V(P.x, 0, P.z); k.e = 0; } else k.e += dt; const f = luta.persegue(k, dt, d, q) ?? vai(k, k.visto, N.corre * (k.tipo?.vel || 1), dt); if (k.est === 'corre' && !q && (f < .6 || k.e > 3.2)) { k.est = 'procura'; k.e = 0; k.f = 0; k.sus = .3; } }
     else if (k.est === 'trava') trava(k, dt);
     else if (k.est === 'ouve') { k.e += dt; if (vai(k, k.visto, 3, dt) < 1 || k.e > 9) { k.est = 'procura'; k.e = 0; k.f = 0; } }
@@ -518,7 +528,7 @@ function pensa(k, dt, i) {
 function corpo(k, dt, d, i) {
   const o = k.o.position, solto = k.est !== 'preso'; o.y = pisoEm(o.x, o.z); k.mexe(dt, j.t, i); k.vin.visible = !solto; if (!solto) { k.nasce = Math.min(1, (k.nasce || 0) + dt * 2.6); const q = suave(lim((k.nasce - .3) / .7, 0, 1)), s = k.preso < .5 ? k.preso * 2 : 1; k.vin.scale.set(1.5 - .5 * q, Math.max(.02, q * s), 1.5 - .5 * q); k.b.rotation.z = Math.sin(j.t * 19) * .05 * q; } else k.b.rotation.z *= .8;
   // na ida o lampião fica baixo; depois do branco, acende
-  k.forca = mix(k.forca || 0, k.apagado ? 0 : !solto ? .2 : ['volta', 'vira', 'pego', 'manha'].includes(j.fase) || k.est === 'cheira' ? 1 : .22, Math.min(1, dt * 3)); const cor = k.est === 'corre' || j.alarme ? 0xff5a34 : k.sus > .15 || k.est === 'ouve' ? 0xff9a3c : 0xffc873; k.facho.material.color.set(cor); k.facho.material.opacity = .13 * k.forca * lim((d - 3.5) / 6, 0, 1); k.facho.visible = k.forca > .3; k.halo.material.color.set(cor); k.halo.material.opacity = .2 + .4 * k.forca; k.halo.scale.setScalar((.5 + .9 * k.forca) * (.4 + Math.min(2, d * .085))); k.cor = cor;
+  k.forca = mix(k.forca || 0, k.apagado ? 0 : !solto ? .2 : ['volta', 'vira', 'pego', 'manha'].includes(j.fase) || k.est === 'cheira' ? 1 : .22, Math.min(1, dt * 3)); const cor = k.est === 'corre' || j.alarme ? 0xff5a34 : k.sus > .15 || k.est === 'ouve' ? 0xff9a3c : 0xffc873; k.facho.material.color.set(cor); k.facho.material.opacity = .13 * k.forca * lim((d - 3.5) / 6, 0, 1); k.facho.visible = k.forca > .3; k.halo.material.color.set(cor); k.halo.material.opacity = .2 + .4 * k.forca; k.halo.scale.setScalar((.5 + .9 * k.forca) * (.4 + Math.min(2, d * .085)) * (1 + 1.3 * (k.sinal || 0))); k.sinal = Math.max(0, (k.sinal || 0) - dt * 1.6); k.cor = cor;
   if (k.vel > .2) { k.ps = (k.ps ?? 0) - dt * k.vel; if (k.ps < 0) { k.ps = k.vel > 2.6 ? 1.35 : .85; passoDele(k, d, i); } }
 }
 function acende() { const l = [...cacs, ...(chefe.K.o.visible ? [chefe.K] : [])].sort((a, b) => dist(a.o.position, P) - dist(b.o.position, P)); luzes.forEach((s, i) => { const k = l[i], a = k.ang, h = a + (k.cabeca || 0), o = k.o.position, x = o.x + Math.cos(a) * k.luz.x + Math.sin(a) * k.luz.z, z = o.z - Math.sin(a) * k.luz.x + Math.cos(a) * k.luz.z; s.position.set(x + Math.sin(h) * .5, o.y + 1.1, z + Math.cos(h) * .5); s.target.position.set(o.x + Math.sin(h) * 8, o.y + .1, o.z + Math.cos(h) * 8); s.color.set(k.cor || 0xffb45e); s.intensity = k.forca > .3 ? 55 * k.forca * (.94 + .06 * Math.sin(j.t * 13 + i)) : 0; }); }
@@ -529,7 +539,7 @@ const sopro = criarSopro({ cena, cam, mats, tx, poeiraT: nevoaT, j, P, arma: lut
 function crescer(m, u) { if (m.u === u && m.g === m.geometry) return; m.u = u; const ix = m.geometry.index; if (m.g !== m.geometry) { m.g = m.geometry; m.cheio = ix.array.slice(); } const t = m.tudo, n = Math.floor(t * u / 30) * 30; for (let f = 0; f < 3; f++) for (let i = 0; i < t; i++) ix.array[f * t + i] = i < n ? m.cheio[f * t + i] : 0; ix.needsUpdate = true; }
 
 // ---------- partida ----------
-function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, POSTO[i].z); Object.assign(k, { est: 'olha', cheirou: 0, e: 0, sus: 0, preso: 0, i: 0, visto: null, calma: 0, f: 0, cabeca: 0, ang: atras(k) }); }); }
+function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, POSTO[i].z); Object.assign(k, { est: 'olha', cheirou: 0, e: 0, sus: 0, preso: 0, i: 0, visto: null, calma: 0, f: 0, cabeca: 0, vigia: 0, costas: 0, responde: 0, sinal: 0, ang: atras(k) }); }); }
 function zera() {
   for (const q of PECAS) { q.tem = 0; q.o.visible = false; }
   mundo.escurece(0); manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; cinza(VELHO.x, VELHO.z, VELHO.r); CINZA.value[0].z = VELHO.r; Object.assign(j, { fase: 'ida', t: 0, tf: 0, emp: 0, tenta: 0, vilaE: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, fila: [], casco: 0, so: 0, escolhe: null, sei: {}, disse: {}, esperou: 0, falou: 0, quedas: 0, viram: 0, vazio: 0, baixa: 0, podeCatar: false }); escreve(''); lembrancas.zera(); impacto.zera(); rumo.zera(); visao.acaba(); sopro.zera(); semente.zera(); document.body.classList.remove('filme', 'caiu'); depois.zera(); luta.zera(); chefe.zera(); treino.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);

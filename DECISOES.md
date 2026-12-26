@@ -751,3 +751,14 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Ideia da IA, sem o sim do Juan:** o cachimbo tá sempre apagado. Na hora em que ela vai beber o remédio, ele já aparece emborcado, de boca pra baixo. É o remédio no lugar do fumo, sem ninguém falar nada.
 - Sem julgamento, como ele pediu: nenhuma fala nova.
 - Tudo em `src/fumo.js` (quadro `FUMO`), feito no código, sem gastar Meshy. O cachimbo é invenção simples (fornilho de barro, cano de taquara), não cópia do de um povo real.
+
+### 11. O mascarado que vem atrás
+
+- **O que ele disse:** "Os bonecos não estão dando medo e a gente não sabe o que eles estão fazendo ali, quem são, por quê."
+- **O mecanismo:** na ida ninguém ataca, então o mascarado virava enfeite. Medo vem de esperar uma coisa que você não controla.
+- **Como ficou** (ideia da IA, sem o sim do Juan):
+  - **Na ida, quem te farejou vem atrás.** Ele só anda quando você não tá olhando. Você ouve o passo, vira, e ele tá parado, mais perto. Para a 4 metros e não sai de perto do posto dele (26 m). Continua sem atacar: é a Vigília vigiando.
+  - **Com você olhando, o corpo dele não mexe: só a cabeça te segue.**
+  - **Na volta, eles se respondem.** Quando um te vê, os outros batem duas vezes no cobre do lampião, um de cada vez, e o lampião cresce. Dá pra ouvir de que lado estão, então serve pra decidir pra onde correr.
+- Não mudou: quanto eles enxergam, a velocidade da caça, o dano. No começo da volta eles vão pros lugares de sempre.
+- Nenhum texto explica. Números em `VIGIA` (`jogo.js`); o som é `responde` (`som.js`).

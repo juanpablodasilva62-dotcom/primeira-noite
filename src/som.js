@@ -126,6 +126,8 @@ export const apagou = () => { sopro(2600, .5, .14, .8, 'highpass'); nota(392, 19
 export const descanso = () => { nota(294, 294, .5, .06, 0, 'sine'); nota(440, 440, .7, .05, .25, 'sine'); };
 export const rebate = () => { sopro(1800, .05, .35, 3); nota(990, 1320, .16, .12, 0, 'sine'); };
 export const toc = (d, pan = 0) => { if (!ac) return; const v = Math.min(1, 6 / (d + 3)); pio(900, 500, .05, .2 * v, 0, pan, 2600); pio(700, 420, .05, .12 * v, .09, pan, 2600); };
+// um mascarado responde ao outro: duas batidas no cobre do lampião
+export const responde = (d, pan = 0) => { if (!ac) return; const v = Math.min(1, 9 / (d + 6)); for (const [t, f] of [[0, 640], [.24, 520]]) { pio(f, f * .985, .5, .13 * v, t, pan, 3200); pio(f * 2.76, f * 2.7, .22, .05 * v, t, pan, 5200); pio(180, 90, .07, .14 * v, t, pan, 900); } };
 export const mica = (certo) => { nota(1760, 2640, .12, .07, 0, 'sine'); if (certo) { nota(1320, 1980, .3, .08, .06, 'sine'); sopro(3000, .25, .12, 2); } };
 export const troca = () => { sopro(1600, .04, .12, 3); };
 export const vidro = () => { sopro(4200, .35, .3, 1.5, 'highpass'); for (let i = 0; i < 5; i++) nota(1800 + i * 370, 1500 + i * 300, .12, .05, i * .03, 'sine'); nota(90, 50, .6, .3, 0, 'sine'); };
