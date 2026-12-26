@@ -17,7 +17,7 @@ export function criarGente(cena, tx) {
   // rosto que mexe: pálpebras por cima de cada olho (pisca) e uma boca escura que abre com a fala. Ficam fora da fusão
   const rosto = (p, cab, [ex, ey, ez, er], mp, [bx, by, bz, bw], aberto = -.95) => {
     p.palp = [-1, 1].map((s) => { const g = grupo(cab, s * ex, ey, ez); me(new T.SphereGeometry(er * 1.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mp, g, 0, 0, 0, [1, 1, .72]); return g; });
-    const b = grupo(cab, bx, by, bz), m = me(bola(bw), breu, b, 0, 0, 0, [1, .22, .5]); p.pisca = (k) => { for (const g of p.palp) g.rotation.x = aberto + k * (.8 - aberto); }; p.boca = (k) => { m.scale.y = .22 + k * .55; m.position.y = -k * bw * .3; }; p.pisca(0);
+    const b = grupo(cab, bx, by, bz), m = me(bola(bw), breu, b, 0, 0, 0, [1.3, .2, .5]); p.pisca = (k) => { for (const g of p.palp) g.rotation.x = aberto + k * (.8 - aberto); }; p.boca = (k) => { m.scale.y = .2 + k * .4; m.position.y = -k * bw * .24; }; p.pisca(0);
   };
   const base = () => { const o = new T.Group(), b = new T.Group(); o.add(b); cena.add(o); return { o, b, cab: null, braco: null, rabo: null }; };
   const fecha = (p, ...gs) => { for (const g of [p.b, ...gs]) junta(g); return p; };
@@ -26,7 +26,7 @@ export function criarGente(cena, tx) {
     const p = base(); p.b.scale.setScalar(e);
     for (const s of [-1, 1]) { me(roda([[.01, .86], [.1, .84], [.104, .68], [.08, .47], [.086, .36], [.066, .14], [.07, .07], [.01, .06]]), calca, p.b, s * .12, 0); me(bola(.072), pele, p.b, s * .12, .045, .06, [.82, .58, 1.85]); } // (a ordem destas peças importa: quem veste saia acha o pano do tronco pela posição)
     me(roda([[.02, .74], [.215, .75], [.232, .86], [.2, 1.03], [.228, 1.2], [.252, 1.33], [.2, 1.42], [.09, 1.455], [.02, 1.46]]), roupa, p.b, 0, 0, 0, [1, 1, .72]); me(tubo(.058, .074, .14), pele, p.b, 0, 1.48);
-    const braco = (s) => { const g = grupo(p.b, s * .27, 1.36, 0); me(bola(.076), roupa, g, 0, 0, 0, [1, .9, 1]); me(tubo(.066, .053, .32), roupa, g, 0, -.16); me(bola(.053), pele, g, 0, -.32); const c = grupo(g, 0, -.32, 0); me(tubo(.05, .036, .27), pele, c, 0, -.13); me(bola(.05), pele, c, 0, -.3, .005, [.82, 1.2, .58]); me(bola(.02), pele, c, -s * .034, -.275, .022, [1, 1.5, 1]); g.rotation.z = s * .12; c.rotation.x = -.35; junta(c); return [g, c]; };
+    const braco = (s) => { const g = grupo(p.b, s * .252, 1.345, 0); me(bola(.07), roupa, g, 0, 0, 0, [1, .92, 1]); me(tubo(.064, .053, .32), roupa, g, 0, -.16); me(bola(.053), pele, g, 0, -.32); const c = grupo(g, 0, -.32, 0); me(tubo(.05, .036, .27), pele, c, 0, -.13); me(bola(.05), pele, c, 0, -.3, .005, [.82, 1.2, .58]); me(bola(.02), pele, c, -s * .034, -.275, .022, [1, 1.5, 1]); g.rotation.z = s * .12; c.rotation.x = -.35; junta(c); return [g, c]; };
     [p.braco, p.ante] = braco(1); [p.outro, p.ante2] = braco(-1); p.cab = grupo(p.b, 0, 1.66, 0); return p;
   };
 

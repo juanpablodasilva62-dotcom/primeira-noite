@@ -1,0 +1,55 @@
+// Os lugares de trabalho da vila: a forja do Ferreiro e o canto da Oleira. (ideia da IA, sem o sim do Juan)
+// Servem pra quem chega entender quem é quem sem ninguém explicar: na forja tem sino de abafador pendurado esperando cabo;
+// no canto da Oleira tem pote secando na tábua e o forno de queimar. Tudo de barro, pedra, madeira, cobre e trançado.
+// Ficam fora do chão da luta com o Acendedor (o terreiro), pra não virar obstáculo de noite.
+// Peça parada: cada material vira uma malha só, e nenhuma luz nova entra na cena (a brasa é cor acesa, não lâmpada).
+import * as T from '../lib/three.js';
+import { altura } from './mundo.js';
+
+export function criarOficios({ cena, mundo, tx, forja, oleira }) {
+  const M = mundo.mat, V2 = (l) => l.map(([r, y]) => new T.Vector2(r, y)), roda = (l, n = 14) => new T.LatheGeometry(V2(l), n).toNonIndexed(), ni = (g) => g.index ? g.toNonIndexed() : g;
+  const cobre = new T.MeshStandardMaterial({ color: 0xb5652e, metalness: .55, roughness: .42, emissive: 0x4a1e08, emissiveIntensity: .7 }), brasa = new T.MeshBasicMaterial({ color: 0xff8a3a }), cru = new T.MeshStandardMaterial({ color: 0xb98a66, roughness: 1 }); // cru: barro que ainda não foi pro forno
+  const pilha = new Map(), poe = (m, g, x = 0, y = 0, z = 0) => { g = ni(g); g.translate(x, y, z); if (!pilha.has(m)) pilha.set(m, []); pilha.get(m).push(g); return g; };
+  // fecha(): gira e leva pro lugar tudo que foi empilhado, e solta uma malha por material
+  const fecha = (c, ang) => { const y = altura(c.x, c.z), m4 = new T.Matrix4().makeRotationY(ang).setPosition(c.x, y, c.z); for (const [m, gs] of pilha) { const o = new T.Mesh(T.mergeGeometries(gs.map((g) => { for (const n of ['uv1', 'uv2', 'color']) g.deleteAttribute(n); return g; })), m); o.applyMatrix4(m4); o.castShadow = m !== brasa; o.receiveShadow = true; cena.add(o); } pilha.clear();
+    return (x, z, r) => { const p = new T.Vector3(x, 0, z).applyMatrix4(m4); mundo.solidos.push([p.x, p.z, r]); return p; }; };
+  const halo = (p, y, s, cor) => { const h = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: cor, blending: T.AdditiveBlending, depthWrite: false, opacity: .55 })); h.position.set(p.x, altura(p.x, p.z) + y, p.z); h.scale.setScalar(s); cena.add(h); return h; };
+  const sino = (e) => roda([[.018, .0], [.04, .008], [.054, .028], [.061, .06], [.064, .11], [.067, .16], [.073, .2], [.084, .23], [.092, .242], [.092, .25], [.08, .24], [.066, .2], [.058, .11], [.05, .04], [0, .028]].map(([r, y]) => [r * e, -y * e]), 12);
+  const pedras = (n, r, y, raio, seed = 0) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + seed, g = new T.DodecahedronGeometry(r * (.8 + (i * 7 % 5) * .08)); g.scale(1, .65, 1); g.rotateY(i * 1.7); poe(M.pedra, g, Math.cos(a) * raio, y, Math.sin(a) * raio); } };
+
+  // ---- a forja: forno de barro baixo com a boca virada pro Ferreiro, a pedra de bater num toco, e o varal com os sinos prontos ----
+  { // forno: cúpula de barro com pescoço, boca em arco e um anel de pedra no pé
+    poe(M.barro, roda([[.62, 0], [.66, .12], [.63, .42], [.5, .72], [.3, .92], [.2, .98], [.17, 1.14], [.21, 1.17], [.12, 1.17]], 16));
+    poe(M.barro, new T.TorusGeometry(.24, .07, 6, 12, Math.PI).rotateY(Math.PI / 2), -.6, .13, 0); // o arco da boca
+    poe(brasa, new T.CircleGeometry(.22, 12, 0, Math.PI).rotateY(-Math.PI / 2), -.635, .12, 0); poe(brasa, new T.CircleGeometry(.1, 10).rotateX(-Math.PI / 2), 0, 1.16, 0);
+    pedras(9, .15, .07, .74, .3);
+    // o toco com a pedra de bater, e um sino pela metade em cima
+    poe(M.madeira, new T.CylinderGeometry(.21, .25, .62, 10), -1.35, .31, .25); { const g = new T.DodecahedronGeometry(.2); g.scale(1.15, .42, 1); poe(M.pedra, g, -1.35, .68, .25); }
+    poe(cobre, sino(.9).rotateZ(Math.PI / 2 + .25), -1.3, .81, .27);
+    // o varal: dois esteios e uma travessa, com sino de abafador esperando cabo, aro de carro e gancho
+    for (const s of [-1, 1]) poe(M.madeira, new T.CylinderGeometry(.045, .06, 1.75, 7), .15 + s * .95, .875, 1.35); poe(M.madeira, new T.CylinderGeometry(.035, .035, 2.2, 6).rotateZ(Math.PI / 2), .15, 1.68, 1.35);
+    for (const [x, e, h] of [[-.55, 1, .16], [-.2, 1.15, .22], [.18, .9, .14], [.52, 1.05, .2]]) { poe(cobre, sino(e), x + .15, 1.66 - h, 1.35); poe(M.madeira, new T.CylinderGeometry(.006, .006, h, 4), x + .15, 1.66 - h / 2, 1.35); }
+    poe(cobre, new T.TorusGeometry(.17, .014, 5, 18), .98, 1.47, 1.35); poe(cobre, new T.TorusGeometry(.11, .012, 5, 14), -.78, 1.55, 1.35);
+    // cesto de carvão e o pote d'água de esfriar o cobre
+    { const tr = M.trama; poe(tr, roda([[.2, 0], [.27, .14], [.3, .36], [.27, .4]], 12), .95, 0, -.75); for (let i = 0; i < 7; i++) { const g = new T.DodecahedronGeometry(.075); g.rotateY(i); poe(M.carvao, g, .95 + Math.cos(i * 2.4) * .13, .36 + (i % 2) * .04, -.75 + Math.sin(i * 2.4) * .13); } }
+    poe(M.cer, roda([[.0, 0], [.16, 0], [.25, .14], [.27, .3], [.2, .44], [.15, .48], [.17, .52]], 14), -1.2, 0, -.7);
+    const sol = fecha(forja, forja.ang); sol(0, 0, .78); sol(-1.35, .25, .3); sol(.15, 1.35, .25); sol(-.8, 1.35, .12); sol(1.1, 1.35, .12); sol(.95, -.75, .34); sol(-1.2, -.7, .3);
+    halo(new T.Vector3(-.75, 0, 0).applyMatrix4(new T.Matrix4().makeRotationY(forja.ang).setPosition(forja.x, 0, forja.z)), .2, 1.5, 0xff7a2a); }
+
+  // ---- o canto da Oleira: forno de queimar, tábua com pote secando, monte de barro e os potes prontos ----
+  { // forno de queimar: mais largo e mais baixo que a forja, com uma fresta de brasa
+    poe(M.barro, roda([[.8, 0], [.84, .1], [.8, .4], [.62, .7], [.34, .86], [.14, .9], [.14, .84]], 16)); poe(M.barro, new T.TorusGeometry(.2, .06, 6, 12, Math.PI).rotateY(Math.PI / 2), -.78, .1, 0);
+    poe(brasa, new T.CircleGeometry(.17, 10, 0, Math.PI).rotateY(-Math.PI / 2), -.815, .1, 0); pedras(10, .14, .06, .92, 1.1);
+    // a tábua em dois tocos, com pote cru secando: nenhum igual ao outro
+    for (const s of [-1, 1]) poe(M.madeira, new T.CylinderGeometry(.14, .16, .42, 8), -2.1, .21, s * .7); poe(M.mesa, new T.BoxGeometry(.46, .06, 1.95), -2.1, .45, 0);
+    const formas = [[[0, 0], [.07, 0], [.12, .08], [.13, .17], [.09, .25], [.07, .27], [.085, .3]], [[0, 0], [.09, 0], [.15, .05], [.16, .1], [.15, .13]], [[0, 0], [.05, 0], [.085, .1], [.07, .22], [.04, .3], [.05, .34]], [[0, 0], [.08, 0], [.13, .1], [.11, .2], [.12, .23]], [[0, 0], [.06, 0], [.1, .06], [.1, .15], [.06, .21], [.07, .24]]];
+    formas.forEach((f, i) => poe(i < 3 ? cru : M.cer, roda(f, 12), -2.1 + (i % 2 ? .05 : -.04), .48, -.78 + i * .39));
+    // o monte de barro com o pano molhado por cima, e a cuia d'água
+    { const g = new T.SphereGeometry(.42, 10, 7); g.scale(1.2, .5, 1); poe(cru, g, -1.2, .12, 1.35); const p = new T.SphereGeometry(.3, 10, 6, 0, 6.283, 0, 1.3); p.scale(1.3, .62, 1.1); poe(mundo.mat.palha, p, -1.25, .17, 1.38); }
+    poe(M.cer, roda([[0, 0], [.1, 0], [.2, .08], [.22, .14]], 12), -1.95, 0, 1.3);
+    // potes prontos, no chão: dois grandes e um deitado
+    poe(M.cer, roda([[0, 0], [.16, 0], [.3, .2], [.33, .42], [.24, .62], [.17, .68], [.2, .74]], 14), .4, 0, 1.4); poe(M.cer, roda([[0, 0], [.13, 0], [.24, .16], [.26, .34], [.18, .5], [.13, .55], [.16, .6]], 14), 1.0, 0, 1.1);
+    poe(M.cer, roda([[0, 0], [.1, 0], [.19, .12], [.2, .26], [.13, .38], [.1, .42], [.12, .46]], 12).rotateZ(1.45).rotateY(.6), .75, .2, 1.95);
+    const sol = fecha(oleira, oleira.ang); sol(0, 0, .95); sol(-2.1, -.5, .42); sol(-2.1, .5, .42); sol(-1.2, 1.35, .5); sol(.4, 1.4, .36); sol(1.0, 1.1, .3);
+    halo(new T.Vector3(-.95, 0, 0).applyMatrix4(new T.Matrix4().makeRotationY(oleira.ang).setPosition(oleira.x, 0, oleira.z)), .16, 1.1, 0xff7a2a); }
+}

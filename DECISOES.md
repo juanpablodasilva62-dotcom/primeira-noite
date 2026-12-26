@@ -247,3 +247,78 @@ Antes de mexer, fotografei tudo de perto e de longe, de dia e de noite: a casa p
 - **Continuam provisórios:** são figuras feitas de formas simples, no código, até o desenho final ser seu. Gerar modelo fora (Meshy) não estava liberado.
 - **Não recomecei do zero**, pelo motivo já escrito acima: o que existe roda inteiro, com voz e teste.
 - **Testado:** fotos de perto dos quatro, parados, falando e piscando; a abertura, o remédio e a cena da menina de novo, sem erro; a noite inteira mais uma vez por robô.
+
+## Contexto, treino e abafador (26/12, depois do Juan jogar a história)
+
+**O que o Juan disse** (por escrito): "Melhorar esse mapa aqui, melhorar esses NPC, melhorar o contexto. Tá totalmente sem contexto. Quem for jogar não vai entender nada. E as armas são uma bosta. Precisa de todo um tutorial." Liberou modelo 3D e animação "só porque foi essencial pra ficar bom".
+
+**Modelo 3D gerado: não usei, e não gastei nada.** O Meshy tinha 13 créditos no plano grátis, sem download liberado (um boneco com textura e esqueleto passa de 20). Na Krea, todo modelo 3D pede o plano Basic. Gente, arma e mapa foram refeitos à mão, no código.
+
+Tudo abaixo é **ideia da IA, sem o sim do Juan**. As falas novas são só legenda: sobravam 84 créditos de voz, e nenhuma fala com voz mudou de texto.
+
+### O que quem joga precisa saber, e onde o jogo passa a dizer
+
+| O que faltava | Onde é dito agora |
+|---|---|
+| Quem eu sou e onde tô | Tela inicial: três linhas (Potaba, a avó, a vila no pinheiral; todo mundo sopra luz e ele nunca aprendeu) |
+| O que é o sopro | A **Oleira**, na beira do caminho pro Ferreiro, fala sozinha quando você passa: "Sopro é troca, menino: pede, acende, devolve." Depois a menina mostra (cena que já existia) |
+| O que é soltar branco | 2ª fala da Oleira; o **cinza velho** na beira do caminho da folha (chão sem cor e troncos secos, com um aviso); e a primeira linha da volta: "O seu sopro saiu branco: tirou da terra e não devolveu. É isso que a Vigília caça." |
+| Quem são os mascarados | O Acauã **canta do telhado**, pra vila toda, as duas primeiras falas dele (as que já tinham voz) depois da cena da menina. Um mascarado já fica parado na estrada no fim da tarde. Ao sair de casa: "A Vigília tá na estrada: os de máscara de guará." |
+| Por que eles chegam em mim | Antes do primeiro cheirar: "Ele vem te cheirar. Você não soltou branco: deixa ele chegar." |
+| Por que sair de noite se a vó disse não | Depois da respiração dela falhar: "Amanhã pode ser tarde." / "Você pega o abafador e sai sem fazer barulho." |
+| O que fazer na folha | "Tá fechada: só abre com luz. Faz como a menina: mão na terra, pede, e sopra." |
+| De onde vem a arma | O Ferreiro devolve o abafador de dia, com cabo novo |
+| De onde vem a mica | "Da pedra você trouxe uma lasca de mica: ela devolve luz." (a folha nasce na pedra de mica) |
+| Quem é o Acendedor antes dele aparecer | 3ª fala da Oleira: "Soltou branco, a Vigília acorda o Acendedor. E ele bate de porta em porta." |
+| Quando me viram | O **olho** no alto da tela, e cada tipo de mascarado se apresenta em uma linha na primeira vez que te vê |
+
+Nada disso diz ou sugere que luz branca vem de fora, nem de onde o Potaba veio.
+
+### O abafador (no lugar da clava)
+
+Pelas cinco perguntas:
+1. **Pra que serve:** apagar lampião. De manhã, na vila, de boca pra baixo em cima da chama; o gancho levanta o vidro.
+2. **De que é feito:** vara de nó de pinho, sino de cobre batido, badalo de quartzo, punho de fio de algodão.
+3. **Quem fez:** o Ferreiro. Quem ensina é a brincadeira do pião.
+4. **Como ficou avançado do jeito deles:** o sino canta quando bate. É o som da vila acordando. Por isso bater de noite chama quem tá perto (regra que a luta já tinha).
+5. **O que diz de quem usa:** é serviço de menino. O Potaba apaga os lampiões da vila; o chefão da noite se chama Acendedor. Um apaga, o outro acende.
+
+Com isso a regra "o que você apaga é o lampião, ninguém morre" deixa de ser explicação e vira o próprio objeto. O desenho antigo (cabeça em gota) lia como balão; o sino tem boca, borda e gancho.
+
+### O pião do Ferreiro (o treino)
+
+Um cesto trançado gira num esteio; um braço leva um lampião velho, o outro um saco de areia. Não é boneco com cabeça e chapéu de propósito: espantalho é imagem nossa. É brinquedo da molecada, e é nele que se aprende o serviço.
+
+- Bateu no lampião: o pião gira, aparece a mesma marca de chão da noite e o saco volta. O primeiro aviso passa devagar, como o primeiro da noite.
+- Ensina, nesta ordem: bater, a marca, desviar, as duas barras.
+- Ninguém cai: a vida não desce de 40. Passados 90 s sem apagar, o Ferreiro libera.
+- Números em `LUTA.treino`.
+
+### Fuga
+
+- `perceber` subiu de 0,8 s pra 1,1 s (o tempo te vendo até ele correr). O Juan achou injusto ser pego andando devagar; andar não faz barulho, mas o facho vê. Agora isso é dito ("O lampião é o olho deles: fica fora do facho") e o olho mostra.
+- Pegar a folha: depois das cabeças virarem, a câmera desce, a mão vai até o pé e volta com a folha (antes a folha só aparecia na mão).
+
+### Gente
+
+- **Menina-quati:** o Juan leu como raposa. Pelo castanho-acinzentado em vez de laranja, pano cru, focinho mais comprido com risco escuro em cima e branco dos lados, orelha pequena e baixa, rabo fino e comprido com anel escuro.
+- **Corpo de gente** (Ferreiro, Oleira, e o corpo da menina): perna torneada, pé arredondado, tronco com cintura e ombro, cotovelo, mão com polegar. O avental do Ferreiro era uma tábua reta; agora abraça o corpo.
+- **Oleira:** personagem nova. Não tem nome próprio, como o Ferreiro.
+- Continua sendo figura de forma simples. É o ponto mais fraco do jogo, e é onde modelo 3D gerado resolveria.
+
+### Lugares de trabalho (`src/oficios.js`)
+
+O Ferreiro e a Oleira estavam parados no terreiro sem nada em volta. Agora cada um tem o seu canto, e o canto diz quem a pessoa é antes dela abrir a boca.
+
+- **Forja:** forno de barro baixo com a boca de brasa virada pro Ferreiro, a pedra de bater em cima de um toco (não é bigorna de ferro: é pedra lisa), cesto de carvão, pote d'água, e um varal com **sinos de cobre esperando cabo**. É a mesma forma do sino do abafador, pra ligar a ferramenta a quem fez. O Ferreiro passou a trabalhar virado pra pedra.
+- **Canto da Oleira:** forno de queimar (mais largo e mais baixo), tábua em dois tocos com pote cru secando (nenhum igual ao outro), monte de barro com palha molhada por cima, potes prontos no chão.
+- **Onde:** a Oleira saiu do meio do terreiro e foi pro outro lado do caminho, perto da beira da varanda. Motivo técnico: o terreiro é o chão da luta com o Acendedor, e forno ali viraria obstáculo de noite. Ela continua na passagem entre a sua porta e o Ferreiro.
+- **Peso:** peça parada, uma malha por material, nenhuma luz nova (a brasa é cor acesa com um brilho por cima).
+
+### Nome "Acendedor"
+
+O Juan achou ruim. Não troquei: há fala com voz que depende do personagem ("O do terreiro era grande") e o nome agora faz par com o abafador. Sugestões pra ele escolher: **o Candeeiro**, **o Lume**, **o Guará-velho**, **o Mestre da Vigília**.
+
+### O que testei desta leva
+
+Ver o fim da conversa de 26/12 e "O que foi testado" no LEIAME.

@@ -15,6 +15,7 @@ import { criarDepois, DEPOIS } from './depois.js';
 import { criarLuta } from './luta.js';
 import { criarChefe } from './chefe.js';
 import { criarTreino } from './treino.js';
+import { criarOficios } from './oficios.js';
 
 const N = {
   anda: 3.4, foge: 5.3,          // você: andando (quieto) e correndo (faz barulho), em metros por segundo
@@ -169,8 +170,8 @@ const VILA = ['casa', 'vila', 'noite'], SOLTO = ['casa', 'vila', 'ida', 'folha',
 const noChao = (c, a, b) => { const s = Math.sin(c.t), k = Math.cos(c.t); a *= 1.12; b *= .92; return V(c.x + a * k + b * s, altura(c.x, c.z) + .22, c.z - a * s + b * k); };
 const LARC = mundo.casas[4], MOITA_M = MOITAS[16], gente = criarGente(cena, tx), virado = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 const POVO = (() => {
-  const f = V(CARRO.x - 1.2, 0, CARRO.z - 1.9), t = noChao(mundo.casas[0], .9, 5.6), m = V(MOITA_M.x - .45, 0, MOITA_M.z - .75), meio = { x: ALDEIA.x, z: ALDEIA.z }; t.y += 2.86; f.y = altura(f.x, f.z); m.y = altura(m.x, m.z); /* a oleira fica na beira do caminho entre a sua porta e o Ferreiro: ninguém chega nele sem passar por ela */ const ol = (() => { const dx = f.x - CASA.x, dz = f.z - CASA.z, d = Math.hypot(dx, dz), q = longeDeTudo(CASA.x + dx / d * 5.2 - dz / d * 2.5, CASA.z + dz / d * 5.2 + dx / d * 2.5, .8); return V(q.x, altura(q.x, q.z), q.z); })();
-  return [{ id: 'ferreiro', nome: 'Ferreiro', p: f, ang: virado(f, CARRO), raio: 3.4, corpo: .5 }, { id: 'acaua', nome: 'Acauã', p: t, ang: virado(t, meio), raio: 6.6, corpo: 0 }, { id: 'menina', nome: 'Menina-quati', p: m, ang: virado(m, CARRO), raio: 3.3, corpo: .42 }, { id: 'oleira', nome: 'Oleira', p: ol, ang: virado(ol, CASA), raio: 3.6, corpo: .45 }].map((q) => { const g = gente[q.id]; g.o.position.copy(q.p); g.o.rotation.y = q.ang; return Object.assign(q, { g, n: 0, fala: 0, olha: 0, sobe: 0 }); });
+  const f = V(CARRO.x - 1.2, 0, CARRO.z - 1.9), t = noChao(mundo.casas[0], .9, 5.6), m = V(MOITA_M.x - .45, 0, MOITA_M.z - .75), meio = { x: ALDEIA.x, z: ALDEIA.z }; t.y += 2.86; f.y = altura(f.x, f.z); m.y = altura(m.x, m.z); /* a oleira fica na beira do caminho entre a sua porta e o Ferreiro: ninguém chega nele sem passar por ela */ const ol = (() => { const dx = f.x - CASA.x, dz = f.z - CASA.z, d = Math.hypot(dx, dz), q = longeDeTudo(CASA.x + dx / d * 7.5 + dz / d * 2.9, CASA.z + dz / d * 7.5 - dx / d * 2.9, .8), o = V(q.x, altura(q.x, q.z), q.z); o.lado = V(-dz / d, 0, dx / d); return o; })(); // do lado de fora do terreiro (o chão do Acendedor), virada pro caminho, com o forno dela atrás
+  return [{ id: 'ferreiro', nome: 'Ferreiro', p: f, ang: virado(f, CARRO), raio: 3.4, corpo: .5 }, { id: 'acaua', nome: 'Acauã', p: t, ang: virado(t, meio), raio: 6.6, corpo: 0 }, { id: 'menina', nome: 'Menina-quati', p: m, ang: virado(m, CARRO), raio: 3.3, corpo: .42 }, { id: 'oleira', nome: 'Oleira', p: ol, ang: virado(ol, { x: ol.x + ol.lado.x, z: ol.z + ol.lado.z }), raio: 3.9, corpo: .45 }].map((q) => { const g = gente[q.id]; g.o.position.copy(q.p); g.o.rotation.y = q.ang; return Object.assign(q, { g, n: 0, fala: 0, olha: 0, sobe: 0 }); });
 })();
 // quem tá dentro de casa e precisa sair (ou o contrário) segue a marca até a porta, não através da parede
 const SAIDA = noChao(LARC, 0, 6.2), naToca = (p) => { const [a, b] = naCasa(p.x, p.z, LARC); return Math.hypot(a, b) < 5; }; SAIDA.alto = 1.7;
@@ -282,6 +283,9 @@ const luta = criarLuta({ cena, cam, tx, mundo, j, P, N, cacs, dica, lembrar, noD
 const chefe = criarChefe({ K: chefeK, tx, mundo, j, P, N, luta, dica, diz, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
 const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo: gente.vo, poeVo, tecla, dica, conversar, escolher, noDedo, acabar: () => acabar() });
 // o pião do Ferreiro fica no chão batido entre a bancada dele e o terreiro
+{ const f = POVO[0].p, o = POVO[3].p, fj = { x: f.x + 2.5, z: f.z - 1.5 }, fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };
+  const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); criarOficios({ cena, mundo, tx, forja: { ...fj, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
+  POVO[0].ang = virado(f, { x: fj.x - 1.35 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 1.35 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater
 const treino = criarTreino({ cena, mundo, tx, j, P, luta, dica, lembrar, noDedo, dist, onde: longeDeTudo(POVO[0].p.x - 4.4, POVO[0].p.z + 2.6, 1.5), falando: () => !!conversa,
   fim: (apagou) => conversar(apagou ? FALAS.cantou : FALAS.chega, () => { j.soube = 1; som.pegar(); }, POVO[0]) });
 function empurra(p, raio, casaR) {
@@ -344,7 +348,7 @@ function pensa(k, dt, i) {
   else {
     if (luta.pensa(k, dt, d)) return d;
     const v = enxerga(k, d), q = v || (ouve(d) ? .7 : 0); if (k.est === 'trava' && v) k.sus = 1; if (k.est === 'ronda' || k.est === 'fareja') k.sorte -= dt;
-    if (k.est !== 'corre') { if (q && k.sus > .3 && !j.avisoLuz) { j.avisoLuz = 1; dica('Ele te percebeu. Sai da frente dele ou some numa moita.', 3); } k.sus = lim(k.sus + (q ? q * dt / (N.perceber + j.pegos * .25) : -dt * .6), 0, 1); if (k.sus >= 1) { k.est = 'corre'; k.e = 0; som.viu(); dica(j.rec > 0 ? 'Ele te viu! Corre e some.' : noDedo('Ele te viu! Some, sopra ou enfrenta.', 'Ele te viu! Some, sopra com o botão direito ou enfrenta com o esquerdo.'), 3); } }
+    if (k.est !== 'corre') { if (q && k.sus > .3 && !j.avisoLuz) { j.avisoLuz = 1; dica('Ele te percebeu. Sai da frente dele ou some numa moita.', 3); } k.sus = lim(k.sus + (q ? q * dt / (N.perceber + j.pegos * .25) : -dt * .6), 0, 1); if (k.sus >= 1) { k.est = 'corre'; k.e = 0; som.viu(); if (k.tipo?.quem) lembrar('quem' + k.tipo.nome, k.tipo.quem, 5, 45); dica(j.rec > 0 ? 'Ele te viu! Corre e some.' : noDedo('Ele te viu! Some, sopra ou enfrenta.', 'Ele te viu! Some, sopra com o botão direito ou enfrenta com o esquerdo.'), 3); } }
     if (k.est === 'corre') { if (q) { k.visto = V(P.x, 0, P.z); k.e = 0; } else k.e += dt; const f = luta.persegue(k, dt, d, q) ?? vai(k, k.visto, N.corre * (k.tipo?.vel || 1), dt); if (k.est === 'corre' && !q && (f < .6 || k.e > 3.2)) { k.est = 'procura'; k.e = 0; k.f = 0; k.sus = .3; } }
     else if (k.est === 'trava') trava(k, dt);
     else if (k.est === 'ouve') { k.e += dt; if (vai(k, k.visto, 3, dt) < 1 || k.e > 9) { k.est = 'procura'; k.e = 0; k.f = 0; } }

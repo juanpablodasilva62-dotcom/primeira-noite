@@ -34,7 +34,7 @@ Mouse e teclado primeiro. Cada tecla aparece na tela na hora em que serve.
 | Mouse | olhar |
 | Shift | correr (eles ouvem) |
 | Espaço | pular. Na volta, com A, S ou D junto, desvia pro lado ou pra trás |
-| Botão esquerdo | falar e seguir a conversa; na volta, bate com o bordão |
+| Botão esquerdo | falar e seguir a conversa; na volta, bate com o abafador (e no treino do pião, de dia) |
 | Botão direito | a ferramenta da vez: sopro, mica ou pinhão |
 | Rodinha | troca a ferramenta |
 | E | falar e usar: beber da moringa, descansar na moita ou no pouso, catar pinhão |
@@ -50,8 +50,10 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | Arquivo | O que tem |
 | --- | --- |
 | `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números da fuga |
-| `src/luta.js` | A luta: bordão, desvio, fôlego, moringa, descanso, mica, pinhão, pouso, os três tipos de mascarado e o quadro `LUTA` com todos os números dela |
+| `src/luta.js` | A luta: abafador, desvio, fôlego, moringa, descanso, mica, pinhão, pouso, os três tipos de mascarado e o quadro `LUTA` com todos os números dela |
 | `src/chefe.js` | O Acendedor: as duas fases e os cinco golpes |
+| `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com os sinos de abafador pendurados) e o canto da Oleira (forno, tábua com pote secando) |
+| `src/treino.js` | O pião do Ferreiro: o treino de dia, onde se aprende a bater, desviar e ler a marca no chão |
 | `src/marcas.js` | A marca de perigo no chão e a conta de quem tá dentro dela (`dentro`), as bolas de breu e as faíscas |
 | `src/falas.js` | Todas as falas do jogo |
 | `src/voz.js` | Toca a voz de cada fala; o quadro `FALA` tem volume, distância e pausa |
@@ -95,22 +97,30 @@ Dá vontade de jogar de novo?
 As falas ficam em `src/falas.js`. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
 
 - **A abertura.** Antes de dizer que o pote secou, a avó chama, costura a sua manga e brinca que quem te ensinou remédio foi a panela queimada. Você chega perto dela sozinho. Ela tosse, e segue. A avó olha pra você quando você chega perto, pisca e mexe a boca quando fala; os moradores também (tudo em `src/gente.js`, com o movimento em `src/jogo.js`).
-- **A vila.** Só o Ferreiro e a cena da menina são obrigatórios. Não existe governo neste mundo: existe um conselho dos mais velhos, que manda a Vigília, e o povo chama os mascarados de guarás. Quem conta é o Acauã; a última fala dele diz por que a Vigília caça luz branca.
+- **A tela inicial** diz quem você é: o Potaba, que mora com a avó numa vila no meio do pinheiral, onde todo mundo sopra luz e ele nunca aprendeu.
+- **A Oleira** fica na beira do caminho entre a sua porta e o Ferreiro, na frente do forno e da tábua de potes dela, e fala sozinha quando você passa: "Sopro é troca, menino: pede, acende, devolve." É a regra da magia. Tocando de novo, ela diz o que é soltar branco e quem é o Acendedor.
+- **A forja** fica ao lado do Ferreiro: forno de barro com brasa, a pedra de bater num toco e um varal com sinos de cobre esperando cabo. É de lá que sai o seu abafador.
+- **O Ferreiro devolve o abafador** (a ferramenta de apagar lampião, que é a sua "arma") e manda testar no **pião**: um cesto que gira num esteio, com um lampião velho num braço e um saco de areia no outro. Bateu, o pião gira, aparece a marca no chão e o saco volta: quem não sai, leva. No treino ninguém cai (a vida não desce de 40), e depois de 90 segundos o Ferreiro libera quem não conseguiu. Tudo em `src/treino.js`; os números em `LUTA.treino`.
+- **O aviso do Acauã.** Depois da cena da menina, o Acauã canta do telhado as duas primeiras falas dele pra vila toda (a Vigília, e que sem luz eles só olham), e um mascarado já aparece parado na estrada.
+- **A vila.** O Ferreiro, o treino e a cena da menina são obrigatórios. Não existe governo neste mundo: existe um conselho dos mais velhos, que manda a Vigília, e o povo chama os mascarados de guarás. Quem conta é o Acauã; a última fala dele diz por que a Vigília caça luz branca.
 - **A menina mostra a luz.** Depois do Ferreiro, a Menina-quati sai da moita e espera no caminho de casa (a marca laranja aponta pra ela, e o objetivo vira "A menina quer te mostrar uma coisa"). Ela acende uma luz cor de breu na palma, e o chão não perde a cor. Na sua vez, o botão de soprar é o mesmo da folha (botão direito, E ou o botão Soprar no toque) e sai só ar: sem luz, sem cinza, sem chamar ninguém. Depois dela ir embora o botão continua, e soprar sozinho mostra "Nada. Só ar.". **A noite só cai depois dessa cena.** O estado da cena é `j.men`, explicado em `src/jogo.js`.
-- **A noite** cai quando Potaba volta pra casa.
+- **A noite** cai quando Potaba volta pra casa. Depois que a respiração da avó falha, duas linhas dizem por que ele sai: "Amanhã pode ser tarde." e "Você pega o abafador e sai sem fazer barulho."
 
 ## A fuga
 
-Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam. Na folha, a primeira magia tem dois tempos: "Saiu. Saiu!", um segundo de silêncio com o chão ficando cinza, "A da menina não era branca.", e só aí todas as cabeças viram. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem cai acorda na última moita. Encostar não pega mais: agora eles golpeiam, com aviso (ver "A luta").
+Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam (a tela avisa antes: "Ele vem te cheirar. Você não soltou branco: deixa ele chegar."). Na beira do caminho tem o **cinza velho**: uma mancha antiga de chão sem cor, com troncos secos, que mostra o que o branco faz antes de acontecer com você. Na folha, a tela lembra da menina ("mão na terra, pede, e sopra"), e depois das cabeças virarem a mão desce e pega a folha. Na folha, a primeira magia tem dois tempos: "Saiu. Saiu!", um segundo de silêncio com o chão ficando cinza, "A da menina não era branca.", e só aí todas as cabeças viram. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem cai acorda na última moita. Encostar não pega mais: agora eles golpeiam, com aviso (ver "A luta").
 
 ## A luta (só na volta)
 
-Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como antes, ou enfrentar.
+Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como antes, ou enfrentar. A luta se aprende de dia, no pião do Ferreiro (ver "A casa e a vila"). No começo da volta os avisos vêm um de cada vez: o que foi o branco, andar e moita, o facho e o olho, o abafador, a mica.
 
-- **Bordão** (botão esquerdo): três golpes em sequência. Gasta fôlego. O cobre canta e chama os outros.
+- **O olho** no alto da tela: fechado quando ninguém te vê, abre e fica laranja enquanto alguém te percebe, vermelho com "te viu" quando ele vem.
+- **Cada tipo se apresenta** na primeira vez que te vê (uma linha com o nome e o golpe).
+
+- **Abafador** (botão esquerdo): vara de pinho com um sino de cobre na ponta, badalo de quartzo e gancho. É ferramenta de apagar lampião, não arma. Três golpes em sequência. Gasta fôlego. O sino canta e chama os outros.
 - **Desvio** (Espaço com A, S ou D): pulo curto com um instante sem levar golpe. Gasta fôlego.
 - **O golpe deles avisa:** o lampião cresce e avermelha, toca um som e aparece a marca no chão. A marca é a área exata: fora dela, o golpe não pega.
-- **Lampião, não gente:** o bordão apaga o lampião. Mascarado de lampião apagado ajoelha e só olha.
+- **Lampião, não gente:** o abafador apaga o lampião. Mascarado de lampião apagado ajoelha e só olha.
 - **Moringa** (E): três goles.
 - **Descansar** (E dentro da moita ou no pouso, sem mascarado alerta por perto): enche a vida e a moringa, e os lampiões apagados acendem de novo.
 - **Cair:** acorda na última moita, com tudo cheio, e a tela diz o que te pegou e como sair.
