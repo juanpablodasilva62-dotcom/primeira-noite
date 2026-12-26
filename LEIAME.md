@@ -205,7 +205,11 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 
 **Testado** (por um robô que joga com tecla e botão de verdade, mais os prints olhados um a um): a noite inteira de três jeitos (lutando, soprando na fuga e só se escondendo), passando pela cena da menina; tentar entrar em casa sem ver a cena (a noite não cai); soprar na cena com mouse, tecla e toque (não sai branco nem chama mascarado); cada golpe e cada tipo; as ferramentas; o pouso; cair e acordar; botão direito e rodinha. A lista completa tá no `DECISOES.md`.
 
+**Testado em 26/12, depois da leva de contexto:** a noite inteira dos três jeitos passando pelo treino do pião (o robô bate, desvia do saco e apaga o lampião); o treino no mouse e no toque (o botão Bater aparece e o primeiro golpe conta); a cena da menina no mouse e no toque; os três finais; a luta com o Acendedor. Sem erro de página em nenhum. As falas e os avisos novos aparecem na ordem esperada. Olhei as fotos da forja, do canto da Oleira, do abafador, do cinza velho, da mão pegando a folha e do olho.
+
 **Não testado:**
+
+- Se o contexto novo basta pra quem nunca jogou. Isso só gente jogando responde.
 
 - Em tablet ou celular de verdade. O peso foi medido num computador sem placa de vídeo (números no `DECISOES.md`), não num Android.
 - A luta no toque, com dedo. Os botões foram testados num tablet imitado pelo navegador; ninguém jogou neles num aparelho.

@@ -269,7 +269,7 @@ Tudo abaixo é **ideia da IA, sem o sim do Juan**. As falas novas são só legen
 | O que fazer na folha | "Tá fechada: só abre com luz. Faz como a menina: mão na terra, pede, e sopra." |
 | De onde vem a arma | O Ferreiro devolve o abafador de dia, com cabo novo |
 | De onde vem a mica | "Da pedra você trouxe uma lasca de mica: ela devolve luz." (a folha nasce na pedra de mica) |
-| Quem é o Acendedor antes dele aparecer | 3ª fala da Oleira: "Soltou branco, a Vigília acorda o Acendedor. E ele bate de porta em porta." |
+| Quem é o Acendedor antes dele aparecer | O Ferreiro, no fim do treino (todo mundo ouve): "Só não o do Acendedor. Aquele só acende quando alguém solta branco." E a 3ª fala da Oleira, pra quem conversa mais: "Soltou branco, a Vigília acorda o Acendedor. E ele bate de porta em porta." |
 | Quando me viram | O **olho** no alto da tela, e cada tipo de mascarado se apresenta em uma linha na primeira vez que te vê |
 
 Nada disso diz ou sugere que luz branca vem de fora, nem de onde o Potaba veio.
