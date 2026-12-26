@@ -6,7 +6,7 @@ repete a malha inteira e uma imagem de 2 mil pontos (uns 3,7 MB por arquivo). Aq
 a malha uma vez, a imagem reduzida e todas as animações com o nome que o jogo usa.
 
 Uso:
-  python3 ferramentas/juntar_modelo.py saida.glb personagem.glb parado=idle.glb anda=walking.glb fala=talk.glb [--imagem 1024]
+  python3 ferramentas/juntar_modelo.py saida.glb personagem.glb parado=idle.glb anda=walking.glb fala=talk.glb [--imagem 1024] [--qualidade 84]
 
 Precisa do Pillow (pip install pillow) pra reduzir a imagem.
 """
@@ -46,8 +46,9 @@ class Saida:
 
 
 def main():
-    arg = [a for a in sys.argv[1:] if not a.startswith('--')]
+    arg = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith('--') and not sys.argv[i - 1].startswith('--')]
     lado = int(sys.argv[sys.argv.index('--imagem') + 1]) if '--imagem' in sys.argv else 1024
+    q = int(sys.argv[sys.argv.index('--qualidade') + 1]) if '--qualidade' in sys.argv else 84
     if len(arg) < 2: sys.exit(__doc__)
     destino, corpo, clipes = arg[0], arg[1], [a.split('=', 1) for a in arg[2:]]
     g, b = le(corpo); s = Saida()
@@ -62,7 +63,7 @@ def main():
         from PIL import Image
         v = g['bufferViews'][im['bufferView']]; foto = Image.open(io.BytesIO(b[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']])).convert('RGB')
         if max(foto.size) > lado: foto = foto.resize((lado, lado), Image.LANCZOS)
-        fim = io.BytesIO(); foto.save(fim, 'JPEG', quality=84, optimize=True)
+        fim = io.BytesIO(); foto.save(fim, 'JPEG', quality=q, optimize=True)
         im['bufferView'] = s.view(fim.getvalue()); im['mimeType'] = 'image/jpeg'
     nomes = [n.get('name') for n in g['nodes']]; g['animations'] = []
     for nome, caminho in clipes:
