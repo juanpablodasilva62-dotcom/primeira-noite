@@ -321,7 +321,7 @@ O Ferreiro e a Oleira estavam parados no terreiro sem nada em volta. Agora cada 
 
 **O que o Juan disse:** assinou o Meshy Plus (R$ 52 no primeiro mês) e liberou o uso ("Já tá liberado pra você o modelo 3D então"). Pediu lembrete pra tirar o Pix automático: tá na agenda dele em 20/01/2027. Antes disso tinha dito: "Vamos fazer os modelos 3D. Mas só usa porque foi essencial pra ficar bom."
 
-**O que tá no jogo agora (ramo de trabalho, não publicado):** o Ferreiro, a Oleira e o Acauã são modelo do Meshy, com esqueleto e três movimentos (parado, anda, fala; o Acauã não anda). A Vó Randu e a Menina-quati continuam boneco de código. Pra voltar um deles pro boneco de código, é tirar a linha dele do quadro `MODELOS` em `src/modelo.js`.
+**O que tá no jogo agora (publicado em 26/12):** o Ferreiro, a Oleira e o Acauã são modelo do Meshy, com esqueleto e três movimentos (parado, anda, fala; o Acauã não anda). A Vó Randu e a Menina-quati continuam boneco de código. Pra voltar um deles pro boneco de código, é tirar a linha dele do quadro `MODELOS` em `src/modelo.js`.
 
 **Tudo daqui pra baixo é decisão da IA, sem o sim do Juan** (ele ainda não viu nenhum dos três):
 
@@ -371,7 +371,7 @@ Ver o fim da conversa de 26/12 e "O que foi testado" no LEIAME.
 - "E a flor pode ser bem uma cannabis, uma maconha bem bonita."
 - "Eu quero que você use o mesh para fazer a maconha. Eu quero que ela fique muito bonita, muito realista."
 
-**Tudo daqui pra baixo é ideia da IA, sem o sim do Juan**, a não ser onde eu digo o contrário. Está no ramo de trabalho, não publicado.
+**Tudo daqui pra baixo é ideia da IA, sem o sim do Juan**, a não ser onde eu digo o contrário. Publicado em 26/12: o Juan deu o sim pra pôr no ar, não pra cada ideia daqui.
 
 ### A planta (`src/planta.js`, `modelos/planta.glb`, `modelos/folha.glb`)
 
@@ -449,7 +449,7 @@ Entram no pedido dele de "objetos importantes": são os dois da última cena. A 
 - "Ó, tô vendo você trabalhando aqui. Pelo que eu estou vendo, parece que a raposa, os seguranças, eles estão gigantescos. Não sei se isso... Você confere, confirma e melhore."
 - "Eu tô vendo que o batedor, o trançado e o acendedor, eles estão com a mesma skin. Se você quiser modificar as skins deles, criando modelos 3D ou mexendo nelas mesmo, tanto faz. O que for ficar melhor."
 
-**Tudo daqui pra baixo é ideia da IA, sem o sim do Juan.** Está no ramo de trabalho, não publicado.
+**Tudo daqui pra baixo é ideia da IA, sem o sim do Juan.** Publicado em 26/12: o Juan deu o sim pra pôr no ar, não pra cada ideia daqui.
 
 ### O tamanho
 
@@ -493,7 +493,7 @@ Cada corpo tem 12 mil triângulos e de 560 a 680 KB (o de antes tem 11 mil).
 ### Defeitos antigos que apareceram olhando de perto
 
 - **Eles flutuavam.** Agachado pra atacar, o mascarado ficava de 15 a 26 cm acima do chão. Agora ele desce até o pé ou o joelho encostar, medido no osso.
-- **O bote não inclinava o corpo.** Um comentário meu tinha engolido o resto da linha em `src/luta.js`, e isso **está na versão publicada**. Agora o Batedor salta esticado, cai amortecendo de joelho dobrado e levanta.
+- **O bote não inclinava o corpo.** Um comentário meu tinha engolido o resto da linha em `src/luta.js`, e isso **ficou no ar até 26/12**. Agora o Batedor salta esticado, cai amortecendo de joelho dobrado e levanta.
 - **O halo do lampião cortava o corpo** com uma linha reta, e o brilho de todo lampião parecia um disco chapado. Agora some devagar até a borda.
 - **Tonto,** o braço atravessava a máscara. Agora a mão para na testa.
 - **A marca laranja do objetivo** tapava a máscara do Acendedor: o texto mandava apagar o lampião dele e a marca apontava pra casa, atrás. Na luta ela agora só aparece na beirada da tela, dizendo pra que lado ele foi.
@@ -513,7 +513,7 @@ O Juan pediu a planta "muito bonita, muito realista", e o modelo já era. O prob
 
 ### Memória de vídeo (medida em 26/12, no computador sem placa)
 
-Com tudo na placa, as pinturas pedem 371 MB. No começo do jogo são 324, contra 271 na versão publicada.
+Com tudo na placa, as pinturas pedem 371 MB. No começo do jogo são 324, contra 271 na versão de antes (`42b3b09`).
 
 - **Teto pra aparelho fraco.** Com 4 GB de memória ou menos, nenhuma pintura passa de 1024 (323 MB). Com 2 GB ou menos, ou se o 3D já caiu uma vez com o jogo na tela, nenhuma passa de 512 (130 MB). Comparei as fotos lado a lado e não vi diferença. Antes, quando o 3D caía, o jogo baixava sombra e nitidez e deixava a pintura inteira, que é o que mais pesa.
 - **Sem tranco quando alguém aparece.** Os modelos chegam depois do primeiro ensaio, e a pintura deles subia pra placa bem na hora em que a pessoa via. Agora sobe uma por quadro assim que chega. Medido: da noite até a casa da vó, nada mais sobe no meio do jogo (antes eram 9 pinturas).
