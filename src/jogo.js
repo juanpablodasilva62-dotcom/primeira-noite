@@ -183,7 +183,7 @@ function menina(dt) {
 function poeVo(deitada) { const g = gente.vo; VOVO.deitada = deitada; g.banco.visible = !deitada; g.manta.visible = deitada; g.saia.visible = !deitada; g.o.scale.setScalar(deitada ? .86 : 1); if (deitada) { g.o.position.copy(noChao(LARC, -2.5, .55)); g.o.position.y += .86; g.o.rotation.set(-1.42, LARC.t, 0, 'YXZ'); } else { g.o.position.copy(noChao(LARC, -1.2, -1.15)); g.o.rotation.set(0, LARC.t + .42, 0, 'YXZ'); } }
 const quem = (nome) => nome === VO ? VOVO : POVO.find((q) => q.nome === nome);
 function mostra() {
-  const c = conversa, [nome, txt] = c.fila[0], d = $('dica'), b = document.createElement('b'), q = quem(nome); if (nome) { b.textContent = nome + ':'; d.replaceChildren(b, ' ' + txt); } else d.textContent = txt; dicaAte = 0; c.de = j.t; c.ate = j.t + 1.5 + txt.length * .055; if (q) q.fala = c.ate - .7;
+  const c = conversa, [nome, txt, junto] = c.fila[0], d = $('dica'), b = document.createElement('b'), q = quem(nome); if (nome) { b.textContent = nome + ':'; d.replaceChildren(b, ' ' + txt); } else d.textContent = txt; dicaAte = 0; c.de = j.t; c.ate = j.t + 1.5 + txt.length * .055; if (q) q.fala = c.ate - .7; if (junto === 'tosse') { som.tosse(); VOVO.tosse = 1.1; j.costura = 0; } if (junto === 'costura') j.costura = 1;
   // com voz, a legenda espera a fala acabar. Sem voz, vale o tempo de leitura
   const vez = c.vez = {}, onde = () => { const o = nome === VOZ ? depois.RADIO.p : q?.g.o.position; return o ? [dist(o, P), lim(Math.sin(rumoDe(o)), -.8, .8)] : [0, 0]; };
   // linha sem nome é do narrador: tem voz também, sem lugar no mundo (soa de perto)
@@ -202,6 +202,8 @@ function escolher(pergunta, opcoes, fim) {
   $('escolha').replaceChildren(...opcoes.map(([a, b], n) => { const e = document.createElement('button'), k = document.createElement('kbd'); k.className = 'tecla'; k.textContent = n + 1; e.append(k, ' ' + a); if (b) { const s = document.createElement('small'); s.textContent = b; e.append(s); } e.onclick = () => j.escolhe?.(n); return e; })); $('escolha').hidden = false; document.body.classList.add('escolhe'); if (document.pointerLockElement) document.exitPointerLock();
 }
 function vila(dt) {
+  // na abertura ela chama e costura a sua manga: você chega perto e olha a mão dela
+  if (j.fase === 'casa' && j.costura) { const q = noChao(LARC, -.72, .12), v = gente.vo.o.position, k = Math.min(1, dt * 1.8); P.x = mix(P.x, q.x, k); P.z = mix(P.z, q.z, k); if ((j.costura += dt) < 3.2) { P.yaw += giro(P.yaw, Math.atan2(-(v.x - P.x), -(v.z - P.z))) * k; P.pitch = mix(P.pitch, -.34, k); } }
   const f = j.fase; j.perto = null;
   if (conversa) { const q = conversa.com; if (q && dist(q.p, P) > q.raio + 3 && !(q.id === 'ferreiro' && !j.soube)) dica(''); else if (j.t > conversa.ate) segue(); }
   if (f === 'vila') {
@@ -231,7 +233,7 @@ function mexeGente(dt) {
     if (q.id === 'menina') { const fora = j.men >= 1 && j.men < 8, luz = j.luzM || 0; q.sobe = L(q.sobe, com || q.n || fora ? 1 : 0, 6); g.o.position.y = q.p.y - .5 * (1 - q.sobe) + (q.anda ? Math.abs(Math.sin(j.t * 10)) * .07 : 0); g.rabo.rotation.z = -.42 + Math.sin(j.t * (fala || q.anda ? 7 : 2.4)) * .2; g.braco.rotation.z = (.12 + fala * (.9 + Math.sin(j.t * 8) * .2)) * (1 - luz); g.braco.rotation.x = -.95 * luz; g.ante.rotation.x = mix(-.35, -1.15, luz); }
   }
   const v = gente.vo, perto = dist(LARC, cam.position) < 13; v.o.visible = perto; if (!perto) return;
-  VOVO.folego += dt * (VOVO.falha ? (VOVO.falha += dt) < 3.4 ? .15 : 2.6 : VOVO.deitada ? 1.5 : 1.7); const r = Math.sin(VOVO.folego * 1.6), fala = j.t < VOVO.fala ? 1 : 0; v.b.scale.set(1 + r * .012, 1 + r * .02, 1 + r * .03); v.cab.rotation.x = (VOVO.deitada ? -.3 : .28) + Math.sin(j.t * 7) * .05 * fala + r * .02; v.cab.rotation.z = Math.sin(j.t * .6) * .04;
+  VOVO.folego += dt * (VOVO.falha ? (VOVO.falha += dt) < 3.4 ? .15 : 2.6 : VOVO.deitada ? 1.5 : 1.7); const r = Math.sin(VOVO.folego * 1.6), fala = j.t < VOVO.fala ? 1 : 0; v.b.scale.set(1 + r * .012, 1 + r * .02, 1 + r * .03); v.cab.rotation.x = (VOVO.deitada ? -.3 : .28) + Math.sin(j.t * 7) * .05 * fala + r * .02; v.cab.rotation.z = Math.sin(j.t * .6) * .04; VOVO.tosse = Math.max(0, (VOVO.tosse || 0) - dt); if (VOVO.tosse) { const u = Math.abs(Math.sin(VOVO.tosse * 11)) * Math.min(1, VOVO.tosse * 2); v.cab.rotation.x += u * .3; v.b.scale.y -= u * .03; } if (j.fase === 'casa' && j.costura) { v.cab.rotation.x += .2; v.b.rotation.z = Math.sin(j.t * 23) * .006; } else v.b.rotation.z = 0;
   if (VOVO.deitada && ['noite', 'remedio', 'bebe', 'quieto', 'conta'].includes(j.fase) && r > .9 && !VOVO.ar && !(VOVO.falha && VOVO.falha < 3.4)) { VOVO.ar = 1; som.folego(VOVO.falha ? .8 : 1.1); } if (r < 0) VOVO.ar = 0;
 }
 
@@ -336,10 +338,10 @@ function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, P
 function zera() {
   manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; Object.assign(j, { fase: 'ida', t: 0, tf: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, lembra: null, casco: 0, so: 0, escolhe: null }); depois.zera(); luta.zera(); chefe.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);
   Object.assign(P, { esc: false, parado: 0, trava: 0, vel: 0, pitch: -.02, baixo: 0, alto: 0, corre: 0, sentado: 0 }); planta.visible = plHalo.visible = true; mao.visible = false; for (const s of nevoa) { s.k = 0; s.visible = false; }
-  Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0 }); VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
+  Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0, costura: 0 }); VOVO.tosse = 0; VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
 }
 // a noite inteira: começa em casa, de tarde
-function comecar() { zera(); j.fase = 'casa'; j.h = .84; poeVo(false); const p = noChao(LARC, .35, 2.05), v = noChao(LARC, -1, -1.15); P.x = p.x; P.z = p.z; P.y = p.y; P.yaw = Math.atan2(-(v.x - p.x), -(v.z - p.z)); P.pitch = -.12; conversar(FALAS.casa, () => { j.fase = 'vila'; dica(noDedo('Dedo esquerdo anda. Dedo direito olha. Segue a marca laranja.', 'W anda, mouse olha. Segue a marca laranja.'), 6); }); }
+function comecar() { zera(); j.fase = 'casa'; j.h = .84; poeVo(false); const p = noChao(LARC, .35, 2.05), v = noChao(LARC, -1, -1.15); P.x = p.x; P.z = p.z; P.y = p.y; P.yaw = Math.atan2(-(v.x - p.x), -(v.z - p.z)); P.pitch = -.12; conversar(FALAS.casa, () => { j.fase = 'vila'; j.costura = 0; dica(noDedo('Dedo esquerdo anda. Dedo direito olha. Segue a marca laranja.', 'W anda, mouse olha. Segue a marca laranja.'), 6); }); }
 // só a fuga: começa na porta, já de noite
 function nova() { zera(); j.so = 1; poeVo(true); const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5; P.x = CASA.x + ux * 4.6; P.z = CASA.z + uz * 4.6; P.y = pisoEm(P.x, P.z); P.yaw = Math.atan2(-(CAMINHO[2].x - P.x), -(CAMINHO[2].z + 2 - P.z)); j.passoC = 1; saiDeCasa(); }
 // só o fim: já de volta em casa, com a folha

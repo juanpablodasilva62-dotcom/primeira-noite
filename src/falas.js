@@ -3,7 +3,9 @@
 export const VO = 'Vó Randu', EU = 'Potaba', VOZ = 'Voz', NARRADOR = 'Narrador'; // o Narrador é a voz das linhas sem nome
 export const FALAS = {
   // ---------- antes de escurecer ----------
-  casa: [[VO, 'O pote secou, menino.'], [EU, 'Eu busco mais.'], [VO, 'Pergunta na vila. E volta com sol.']],
+  // o terceiro item de uma fala é o som ou o gesto que acontece junto com ela (ver `mostra` no jogo.js)
+  casa: [[VO, 'Essa manga abriu de novo. Vem cá.'], ['', 'Ela costura a sua manga. A mão treme.', 'costura'], [VO, 'Quem te ensinou remédio?'], [EU, 'A senhora.'], [VO, 'Eu, não. Foi a minha panela, de tanto você queimar.'], [EU, 'E a senhora bebia.'], [VO, 'Bebia. E tô aqui.'], ['', 'Ela tosse.', 'tosse'],
+    [VO, 'O pote secou, menino.'], [EU, 'Eu busco mais.'], [VO, 'Pergunta na vila. E volta com sol.']],
   noite: [[EU, 'Ninguém tem, vó.'], [VO, 'Então amanhã.'], [EU, 'Tem um pé na mata.'], [VO, 'De noite, não.']],
   // morador: diz a primeira leva quando você chega perto; as outras, uma por toque
   ferreiro: [['Folha? Usei a última na minha mão. Olha o estado dela.', 'Tem um pé na beira da mata. Mas ainda tá fechado.'], ['A curandeira mora a uma noite daqui. A pé, que o carrinho tá sem óleo.'], ['E o rádio da tua vó, desiste. Abri três vezes. Aquilo não fala mais.']],
@@ -17,6 +19,7 @@ export const FALAS = {
   // ---------- de volta em casa ----------
   remedio: [[EU, 'Voltei, vó. Aguenta aí.']],
   bebe: [[EU, 'Bebe. Devagar.'], ['', 'Ela bebe. O peito dela solta.']],
+  panela: [[VO, 'Queimou a panela?'], [EU, 'Quase.']],
   bronca: [[VO, 'Eu falei o quê?'], [EU, 'De noite, não.'], [VO, 'E você foi.'], [EU, 'Fui.'], [VO, 'Com mascarado na estrada! Se a mata não te engole, quem te engole sou eu.'], ['', 'Você ri. Ri de alívio.'], [VO, 'Tá rindo do quê, menino?'], [EU, 'A senhora tá brigando.'], ['', 'Ela quase ri também.'], [VO, 'Vai dormir.']],
   radio: [[VOZ, 'Eu vi a sua luz.']],
   responde: [[EU, 'Quem é?'], ['', 'Ninguém responde.']],

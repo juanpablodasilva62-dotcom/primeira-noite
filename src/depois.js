@@ -77,7 +77,7 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     }
     if (f === 'bebe') {
       if (j.cena === 0 && t > .8) { j.cena = 1; escurece(false); conversar([FALAS.bebe[0]], () => { j.cena = 2; j.tf = 0; som.gole(); }); }
-      if (j.cena === 2 && t > 1.9) { j.cena = 3; VOVO.falha = 0; som.alivio(); conversar([FALAS.bebe[1]], () => { j.cena = 4; j.tf = 0; }); }
+      if (j.cena === 2 && t > 1.9) { j.cena = 3; VOVO.falha = 0; som.alivio(); conversar([FALAS.bebe[1], ...FALAS.panela], () => { j.cena = 4; j.tf = 0; }); }
       if (j.cena === 4 && t > 1.3) { j.cena = 5; conversar(FALAS.bronca, () => passa('quieto')); }
     }
     if (f === 'quieto' && t > TEMPO.silencio) { passa('radio'); j.aceso = 1; som.chiado(.05); P.sentado = 0; dica('O rádio acendeu sozinho.', 4); }

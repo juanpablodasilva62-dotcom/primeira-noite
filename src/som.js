@@ -102,6 +102,8 @@ export function tocaVoz(buffer, { radio, volume = 1 }) {
 // ---------- de volta em casa ----------
 let chia = null;
 export function chiado(v) { if (!ac) return; if (!chia) { chia = no('Gain', { gain: 0 }); const s = no('BufferSource', { loop: true }), lf = no('Oscillator', { frequency: 3.1 }), lg = no('Gain', { gain: 350 }), f = no('BiquadFilter', { type: 'bandpass', frequency: 1900, Q: 1.1 }); s.buffer = ruido; liga(lf, lg); lg.connect(f.frequency); lf.start(); liga(s, f, chia, mestre); s.start(); } chia.gain.setTargetAtTime(v, ac.currentTime, .12); }
+// a tosse da avó: dois arrancos secos e o ar voltando
+export const tosse = () => { soproEm(950, 380, .13, .24, 0, 0, 2); soproEm(820, 330, .15, .2, 0, .21, 2); soproEm(560, 300, .32, .07, 0, .45, 1.6); };
 export const assopra = () => { soproEm(520, 760, .5, .26, 0, 0, .8); soproEm(1900, 1300, .45, .08); };
 export const chama = () => { soproEm(300, 1500, .5, .4); };
 export const borbulha = (v) => { nota(170 + Math.random() * 130, 330 + Math.random() * 160, .07, .05 * v, 0, 'sine'); };
