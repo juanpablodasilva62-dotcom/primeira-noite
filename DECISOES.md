@@ -722,3 +722,12 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Como ficou** (ideia da IA, sem o sim do Juan): no escudo, a lâmina quica e volta por onde veio, e ele escorrega um passo. No golpe comum, o corpo inteiro torce pro lado de onde veio a lâmina. No golpe que apaga, ele é arrancado pra trás, torcido, e só depois os joelhos batem no chão, com baque, poeira e a câmera sentindo.
 - Os números ficam no quadro `LUTA.peso` (`luta.js`), e as poses no `cacador.js`. Dano, alcance e tempo do golpe não mudaram. O que muda no jogo é que ele vai um pouco mais longe a cada golpe.
 - Tudo no código. Não gastou Meshy.
+
+### 8. A menina-quati pega a luz com as duas mãos
+
+- **O que ele disse:** "Quando a quatizinha usa o poder dela, a animação fica muito esquisita."
+- **O que as fotos mostraram:** ela ficava dura, com um braço esticado, e a bola de luz subia sozinha do chão até grudar numa mão. A legenda dizia "ela devolve" com a luz ainda na mão dela. E um aviso do mapa aparecia em cima da cena.
+- **Como ficou** (ideia da IA, sem o sim do Juan): ela agacha, põe as duas mãos no chão, levanta com a luz na concha das mãos na frente do peito, e o chão perde a cor. Depois agacha de novo, devolve, e a cor volta. A legenda entra na hora em que ela devolve.
+- O gesto é o mesmo da cena da folha: quem tira, pede e devolve. Nenhuma fala mudou.
+- O aviso do mapa espera a cena acabar. No amanhecer, ela segura a luz com a mesma concha.
+- Os tempos ficam no quadro `EMP` (`jogo.js`). Tudo no código, sem gastar Meshy.

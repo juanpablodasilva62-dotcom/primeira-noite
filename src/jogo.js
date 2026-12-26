@@ -191,7 +191,7 @@ const cacado = () => chefe.ativo() || cacs.some((k) => !k.apagado && ['corre', '
 function arredores() {
   if (j.fase === 'ida') { if (dist(VELHO, P) < VELHO.r + 4) lembrar('velho', av('velho'), 6); if (dist(CARRO, P) < 4) lembrar('carro', av('oleo')); if (dist(PRANCHA, P) < 2.6) lembrar('prancha', av('prancha')); }
   if (j.podeCatar) { if (!j.avisou.lume && lembrancas.NUV.some((n) => !n.foi && dist(n, P) < 9)) lembrar('lume', av('lume'), 5, 12); if (j.lume) lembrar('lume2', av('lume2'), 5, 40); }
-  if (!j.fila.length) return; const livre = j.fase === 'volta' && chefe.K.apagado; j.fila = j.fila.filter((q) => j.t <= q[1] && !(livre && ['mica', 'facho', 'corre', 'sopro'].includes(q[4]))); /* com o Acendedor apagado só falta entrar em casa: o que ensina a fugir não serve mais */ if ($('dica').textContent || conversa || j.escolhe || P.esc) return; const c = calmo(), i = j.fila.findIndex((q) => c || q[3] === 1 || q[3] === 2 && !cacado()); if (i >= 0) { const [t, , s] = j.fila.splice(i, 1)[0]; dica(t, s); }
+  if (!j.fila.length || j.men >= 3 && j.men < 7) return; const livre = j.fase === 'volta' && chefe.K.apagado; j.fila = j.fila.filter((q) => j.t <= q[1] && !(livre && ['mica', 'facho', 'corre', 'sopro'].includes(q[4]))); /* com o Acendedor apagado só falta entrar em casa: o que ensina a fugir não serve mais */ if ($('dica').textContent || conversa || j.escolhe || P.esc) return; const c = calmo(), i = j.fila.findIndex((q) => c || q[3] === 1 || q[3] === 2 && !cacado()); if (i >= 0) { const [t, , s] = j.fila.splice(i, 1)[0]; dica(t, s); }
 }
 function usar() { if (j.escolhe) return j.confirma(); if (visao.pula()) return; if (VILA.includes(j.fase) || DEPOIS.includes(j.fase)) return agir(); if (j.fase === 'volta' && luta.usar()) return; if (['ida', 'volta'].includes(j.fase) && !(j.botao && j.rec <= 0) && dist(CARRO, P) < 4) { som.nao(); dica(av('oleo'), 2.5); return; } soprar(); }
 
@@ -209,7 +209,9 @@ const VOVO = { nome: VO, g: gente.vo, fala: 0, folego: 0, deitada: false, corpo:
 // ---------- a menina mostra a luz dela (j.men): 0 na moita, 1 saindo, 2 esperando no caminho de casa, 3 mostra, 4 a luz acende, 5 espera você soprar, 6 saiu só ar, 7 voltando, 8 de volta na moita ----------
 const MENINA = POVO[2], M_MOITA = MENINA.p.clone(), M_ESPERA = (() => { const f = POVO[0].p, d = Math.hypot(f.x - CASA.x, f.z - CASA.z) || 1, c = Math.hypot(ALDEIA.x - CASA.x, ALDEIA.z - CASA.z), p = V(CASA.x + (f.x - CASA.x) / d * 5 + (ALDEIA.x - CASA.x) / c * 2.4, 0, CASA.z + (f.z - CASA.z) / d * 5 + (ALDEIA.z - CASA.z) / c * 2.4); p.y = altura(p.x, p.z); return p; })(); MENINA.p.alto = 1.75;
 const BREU = 0xb8640f, VERDE_FOLHA = 0xb6da74, luzinha = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(2.7, 1.15, .26), blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })); luzinha.visible = false; cena.add(luzinha);
-const EMP = { raio: 2.6, tira: 1.1, devolve: 2.5, fim: 4 }; // o empréstimo que ela mostra: até onde o chão perde a cor, em quanto tempo, quando começa a voltar e quando acaba (metros e segundos)
+// o empréstimo que ela mostra: até onde o chão perde a cor (metros) e a hora de cada coisa (segundos). Ela agacha e põe as mãos no chão, levanta com a luz na concha das duas mãos, segura, agacha de novo e devolve
+const EMP = { raio: 2.6, chao: .7, tira: .75, tirou: 1.7, emPe: 1.75, desce: 3.1, devolve: 3.75, devolveu: 4.7, fim: 5.4, desceMao: .13 };
+const rampa = (t, a, b) => { const u = lim((t - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 const podeAr = () => j.fase === 'vila' && j.men >= 5 && !conversa && !j.escolhe && (j.men === 5 || !(j.perto && resta(j.perto).length));
 // o sopro antes de aprender: só ar. Não acende, não deixa cinza, não chama ninguém
 function ar() { if (pausado || !podeAr() || j.arT > 0) return; j.arT = 1.2; som.assopra(); P.parado = -.3; if (j.men === 5) { j.men = 6; j.mt = 0; dica(''); } else dica(av('soAr'), 2.5); }
@@ -227,18 +229,20 @@ function menina(dt) {
   if (alvo) { const dx = alvo.x - q.p.x, dz = alvo.z - q.p.z, d = Math.hypot(dx, dz), v = Math.min(d, 4.2 * dt); if (d < .05) { j.men++; q.ang = virado(q.p, j.men === 2 ? POVO[0].p : CARRO); } else { q.p.x += dx / d * v; q.p.z += dz / d * v; q.p.y = altura(q.p.x, q.p.z); q.ang = Math.atan2(dx, dz); q.anda = 1; } q.g.o.position.x = q.p.x; q.g.o.position.z = q.p.z; }
   // se você passou direto pela moita, ela conta aqui como se some e como se é ouvido: é o que salva na volta
   if (j.men === 2 && !conversa && dist(q.p, P) < 3.3) { j.men = 3; q.ang = virado(q.p, P); const some = j.disse.meninasome ? [] : FALAS.some.slice(q.n ? 1 : 0); q.n++; j.disse.meninasome = 1; conversar([...some, ...FALAS.mostra], () => { j.men = 4; j.mt = 0; som.pegar(); }); }
-  if (j.men === 4 && j.mt > 1.9) { j.men = 4.5; conversar(FALAS.agora, () => { j.men = 5; dica(av('tenta')); }); }
+  if (j.men === 4 && j.mt > EMP.devolve) { j.men = 4.5; conversar(FALAS.agora, () => { j.men = 5; dica(av('tenta')); }); }
   if (j.men === 6 && j.mt > 1.1) { j.men = 6.5; conversar(FALAS.nunca, () => { j.men = 7; j.sei.menina = 1; }); }
   // enquanto ela mostra, você fica por perto e ela não tira o olho de você
   if (j.men >= 3 && j.men < 7) { q.ang += giro(q.ang, virado(q.p, P)) * Math.min(1, dt * 5); const dx = P.x - q.p.x, dz = P.z - q.p.z, d = Math.hypot(dx, dz); if (d > 4.2) { P.x = q.p.x + dx / d * 4.2; P.z = q.p.z + dz / d * 4.2; } }
-  j.luzM = mix(j.luzM || 0, j.men >= 4 && j.men < 7 ? 1 : 0, Math.min(1, dt * 2.4)); luzinha.visible = j.luzM > .02;
-  palma();
+  if (j.men >= 3 && j.men < 7) for (const f of j.fila) f[1] += dt; // aviso guardado espera a cena acabar
   // a luz sobe do chão até a mão dela e o chão em volta perde a cor; ela devolve, e a cor volta. Na folha, a sua não volta
-  if (j.men >= 4 && j.emp < EMP.fim) { const a = j.emp; j.emp += dt; if (!a) som.lume(1); if (a < EMP.devolve && j.emp >= EMP.devolve) som.lume(2); empresta(q.p.x, q.p.z, EMP.raio, lim(j.emp / EMP.tira, 0, 1) * (1 - lim((j.emp - EMP.devolve) / (EMP.fim - .1 - EMP.devolve), 0, 1))); const s = lim(j.emp / .8, 0, 1); luzinha.position.y = mix(q.p.y + .12, luzinha.position.y, s * s * (3 - 2 * s)); }
+  if (j.men < 4) { j.luzM = q.baixa = q.concha = 0; luzinha.visible = false; }
+  if (j.men >= 4 && j.emp < EMP.fim) { const a = j.emp; j.emp += dt; if (a < EMP.tira && j.emp >= EMP.tira) som.lume(1); if (a < EMP.devolve && j.emp >= EMP.devolve) som.lume(2); empresta(q.p.x, q.p.z, EMP.raio, rampa(j.emp, EMP.tira, EMP.tirou) * (1 - rampa(j.emp, EMP.devolve, EMP.devolveu)));
+    const t = j.emp; q.baixa = rampa(t, 0, EMP.chao) * (1 - rampa(t, EMP.tira + .1, EMP.emPe)) + rampa(t, EMP.desce, EMP.devolve) * (1 - rampa(t, EMP.devolveu, EMP.fim)); q.concha = rampa(t, 0, .45) * (1 - rampa(t, EMP.devolveu, EMP.fim)); j.luzM = rampa(t, EMP.chao - .1, EMP.tirou - .3) * (1 - rampa(t, EMP.devolve, EMP.devolveu)); luzinha.visible = j.luzM > .02; }
+  palma();
 }
 function palma() {
   const q = MENINA;
-  if (luzinha.visible) { const mm = q.g.modelo?.ossos.RightHand; if (mm) { mm.updateWorldMatrix(true, false); luzinha.position.set(0, .1 / q.g.modelo.o.scale.x, 0).applyMatrix4(mm.matrixWorld); tmp.copy(cam.position).sub(luzinha.position).normalize(); luzinha.position.addScaledVector(tmp, .1); } else { q.g.ante.updateWorldMatrix(true, false); luzinha.position.set(0, -.4, 0).applyMatrix4(q.g.ante.matrixWorld); } luzinha.position.y += .07; luzinha.scale.setScalar((.38 + Math.sin(j.t * 5.3) * .035 + Math.sin(j.t * 31) * .09 * j.arT) * j.luzM); /* o seu sopro só balança a luz dela */ luzinha.material.opacity = j.luzM; }
+  if (luzinha.visible) { const os = q.g.modelo?.ossos, e = q.g.modelo && .09 / q.g.modelo.o.scale.x; if (os?.RightHand && os.LeftHand) { /* no meio da concha, em cima das duas palmas */ os.RightHand.updateWorldMatrix(true, false); os.LeftHand.updateWorldMatrix(true, false); luzinha.position.set(0, e, 0).applyMatrix4(os.RightHand.matrixWorld).add(tmp.set(0, e, 0).applyMatrix4(os.LeftHand.matrixWorld)).multiplyScalar(.5); tmp.copy(cam.position).sub(luzinha.position).normalize(); luzinha.position.addScaledVector(tmp, .05); } else { q.g.ante.updateWorldMatrix(true, false); luzinha.position.set(0, -.4, 0).applyMatrix4(q.g.ante.matrixWorld); } luzinha.position.y += .07; luzinha.scale.setScalar((.3 + Math.sin(j.t * 5.3) * .025 + Math.sin(j.t * 31) * .09 * j.arT) * j.luzM); /* o seu sopro só balança a luz dela */ luzinha.material.opacity = j.luzM; }
 }
 // sentada no banco de dia; deitada na rede de noite
 function poeVo(deitada) { const g = gente.vo, c = VOVO.corpo; VOVO.deitada = deitada; g.banco.visible = !deitada; g.manta.visible = deitada && !c; g.saia.visible = !deitada; g.o.scale.setScalar(deitada ? .86 : 1); if (deitada) { g.o.position.copy(noChao(LARC, -2.5, .55)); g.o.position.y += c ? 1.02 : .86; g.o.rotation.set(-1.42, LARC.t, 0, 'YXZ'); } else { g.o.position.copy(noChao(LARC, -1.2, -1.15)); g.o.rotation.set(0, LARC.t + .42, 0, 'YXZ'); } }
@@ -329,11 +333,12 @@ function devolve() {
 }
 // a menina de corpo 3D: agachada na moita até alguém chegar, o rabo sempre em pé dizendo onde ela tá, e a luz na palma virada pra cima
 function corpoMenina(q, dt, fala, luz) {
-  const M = q.g.modelo, a = 1 - q.sobe, t = j.t, viva = fala || q.anda ? 1 : 0; M.o.position.y = -.26 * a;
-  if (a > .01) { for (const [s, l] of [['Left', 1], ['Right', -1]]) { M.posa(s + 'UpLeg', a, [['x', -1.75], ['z', .28 * l]]); M.posa(s + 'Leg', a, [['x', 2.05]]); M.posa(s + 'Foot', a, [['x', -.35]]); } M.dobra('Spine', 'x', .3 * a); M.dobra('Neck', 'x', -.25 * a); }
-  M.ossos.Rabo1?.scale.setScalar(1 + .4 * a); // agachada, o rabo cresce um pouco: é ele que aparece por cima da moita
+  const M = q.g.modelo, a = Math.max(1 - q.sobe, q.baixa || 0), t = j.t, viva = fala || q.anda ? 1 : 0; M.o.position.y = -.26 * a;
+  if (a > .01) { for (const [s, l] of [['Left', 1], ['Right', -1]]) { M.posa(s + 'UpLeg', a, [['x', -1.75], ['z', (.28 + .4 * (q.baixa || 0)) * l]]); M.posa(s + 'Leg', a, [['x', 2.05]]); M.posa(s + 'Foot', a, [['x', -.35]]); } M.dobra('Spine', 'x', .3 * a); M.dobra('Neck', 'x', -.25 * a); }
+  M.ossos.Rabo1?.scale.setScalar(1 + .4 * (1 - q.sobe)); // agachada, o rabo cresce um pouco: é ele que aparece por cima da moita
   for (let i = 1; i < 8; i++) M.posa('Rabo' + i, 1, [['z', Math.sin(t * (viva ? 6.5 : 2.2) - i * .55) * (viva ? .1 : .07)], ['x', Math.sin(t * 1.7 - i * .7) * .03]]); // o clipe não mexe no rabo: tem que partir do repouso a cada quadro, senão a dobra soma e ele amassa
-  if (luz > .01) { const v = Math.sin(t * 2.1) * .008; M.mao('Right', [-.09, .72 + v, .33], [.6, -.8, -.2], luz, Math.PI * .9 * luz); M.mao('Left', [.1, .69 + v, .3], [.6, -.8, -.2], luz, -Math.PI * .8 * luz); }
+  // as duas mãos em concha: embaixo tocam o chão, em cima seguram a luz na frente do peito. As duas vão juntas, sempre
+  const c = Math.max(luz, q.concha || 0); if (c > .01) { const b = q.baixa || 0, v = Math.sin(t * 2.1) * .006 * (1 - b), y = mix(.68, EMP.desceMao, b) + v, z = mix(.27, .42, b), ab = mix(.055, .1, b); for (const [s, l] of [['Right', -1], ['Left', 1]]) { M.mao(s, [ab * l, y, z], [.75, -.6, -.3], c, -l * Math.PI * .85 * c * (1 - b * .75)); M.dobra(s + 'Hand', 'x', -.45 * c * (1 - b)); } }
 }
 // quem mexe: respira, olha pra você quando perto, bate o martelo, balança o rabo
 function mexeGente(dt) {
