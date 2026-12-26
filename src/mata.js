@@ -74,13 +74,14 @@ export function roseta(n, cabo, tam) {
 export function florHeliconia() { const gs = []; for (let k = 0; k < 2; k++) { const a = k * 2.4 + .4, p = caminho(V(0, 0, 0), sai(a, 1.3), 1.25 - k * .25, 6, -.1, .02), h = tubo(p, .014, .01, 4); gs.push(h); for (let i = 0; i < 6; i++) { const b = p[3].clone().lerp(p[6], i / 5.5), l = i % 2 ? 1 : -1, g = new T.ConeGeometry(.036, .25 - i * .022, 5); g.translate(0, .11, 0); g.scale(1, 1, .5); g.rotateZ(l * -1.05); g.rotateY(-a + 1.57); g.translate(b.x, b.y, b.z); gs.push(g); } } return mergeGeometries(gs.map((g) => { const c = g.index ? g : g; return c; })); }
 
 // troca a versão de perto pela de longe conforme você anda
+const SOBRA = 60; // lugar vago em cada espécie, pra um trecho da mata poder trocar de árvore (TRECHOS, mundo.js)
 export function criarTroca(cena) {
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), cor = new T.Color(), itens = [], ult = V(1e9, 0, 0); let raio = 1, fundo = 150;
   return {
     itens,
     por(lista, planta, mats, tons, dist, um) {
       for (const p of lista) { M.compose(V(p.x, p.y, p.z), Q.setFromEuler(E.set(p.i || 0, p.r, p.j || 0)), V(p.s * (p.l || 1), p.s, p.s * (p.l || 1))); p.m = M.clone(); p.c = new T.Color(um(tons)); }
-      const faz = (gs) => gs.map((g, i) => { const o = new T.InstancedMesh(g, mats[i], lista.length); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.setColorAt(0, cor.set(0xffffff)); if (mats[i].userData.vazada) o.customDepthMaterial = mats[i].userData.vazada; cena.add(o); return o; });
+      const faz = (gs) => gs.map((g, i) => { const o = new T.InstancedMesh(g, mats[i], lista.length + SOBRA); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; o.setColorAt(0, cor.set(0xffffff)); if (mats[i].userData.vazada) o.customDepthMaterial = mats[i].userData.vazada; cena.add(o); return o; });
       itens.push({ lista, perto: faz(planta.perto), longe: faz(planta.longe), dist });
     },
     alcance(k, f = 150) { raio = k; fundo = f; ult.x = 1e9; },

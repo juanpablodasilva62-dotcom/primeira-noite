@@ -822,3 +822,9 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
   - **Ferreiro:** palha escura de fumaça, por cima do que já tinha.
   - **A sua:** igual, porque a história toda passa por ela.
 - Por dentro e no tamanho do chão nada mudou: o corpo bate nos mesmos lugares, fora o varal.
+
+### 19. Três matas no caminho, em vez de uma só
+
+- Todas as espécies iam misturadas por igual do começo ao fim, então todo lugar parecia o mesmo.
+- **Como ficou** (ideia da IA, sem o sim do Juan; `TRECHOS` no `mundo.js`): ipê em flor perto da vila, com pétala no chão; araucária na estrada; embaúba fina e alta na trilha da folha.
+- As 401 árvores estão no mesmo lugar e do mesmo tamanho: só trocaram de espécie. Moita, caminho e ronda não mudaram.

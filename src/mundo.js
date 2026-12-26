@@ -311,26 +311,36 @@ export function criarMundo(cena, tx) {
   const verdes = [0xffffff, 0xe2ecc8, 0xfff2cc, 0xcfe0c4, 0xefe2b4];
   const fronde = (comp, larg, queda, ang, sy = 7) => { const g = new T.PlaneGeometry(larg, comp, 2, sy); g.translate(0, comp / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / comp, a = ang - t * queda; p.setXYZ(i, p.getX(i), Math.sin(a) * comp * t - Math.abs(p.getX(i)) * .35, Math.cos(a) * comp * t); g.attributes.normal.setXYZ(i, p.getX(i) * .6, .9, .35 * t); } return g; };
   const coroa = (n, comp, larg, queda, y, sy) => { const gs = []; for (let i = 0; i < n; i++) { const g = fronde(comp * entre(.85, 1.1), larg, queda, entre(.55, 1.15), sy); g.rotateY(i / n * 6.28 + entre(-.2, .2)); g.translate(0, y, 0); gs.push(g); } return mergeGeometries(gs); };
-  const floresta = (lista, vars, fazer, folha, casca, tons, dist) => { folha.userData.vazada ||= vazada(folha); for (let v = 0; v < vars; v++) troca.por(lista.filter((_, i) => i % vars === v), fazer(), [casca, folha], tons, dist, um); };
+  const floresta = (lista, vars, fazer, folha, casca, tons, dist) => { const ini = troca.itens.length; folha.userData.vazada ||= vazada(folha); for (let v = 0; v < vars; v++) troca.por(lista.filter((_, i) => i % vars === v), fazer(), [casca, folha], tons, dist, um); return troca.itens.slice(ini); };
   const fA = ramo('ramoA', .004), fB = ramo('ramoB', .008), fC = ramo('ramoC', .006), claro = R('casca', .8, { color: 0xe8e2d4 });
   // árvore grande: jequitibá e companhia
   const grandes = semear(120, 1, .85, 1.3, 62, { min: 4.6, raio: .75 });
-  floresta(grandes, 4, () => copada({ alt: entre(13, 16), livre: entre(.4, .52), r: .5, copa: entre(4.6, 5.8), galhos: 9, ramos: 5, pontas: 3, tam: 2.3 }), fA, mat.casca, verdes, 30);
+  const tGrandes = floresta(grandes, 4, () => copada({ alt: entre(13, 16), livre: entre(.4, .52), r: .5, copa: entre(4.6, 5.8), galhos: 9, ramos: 5, pontas: 3, tam: 2.3 }), fA, mat.casca, verdes, 30);
   // angico: copa aberta, folha miudinha que deixa passar luz
   const angicos = semear(56, .8, .9, 1.25, 58, { min: 4.2, raio: .5, outros: grandes });
-  floresta(angicos, 3, () => copada({ alt: entre(11, 13), livre: .5, r: .3, copa: entre(4.4, 5.4), galhos: 8, ramos: 4, pontas: 3, tam: 2.4, achata: .4, sobe: .75, raiz: .4 }), fC, claro, verdes, 28);
+  const tAngicos = floresta(angicos, 3, () => copada({ alt: entre(11, 13), livre: .5, r: .3, copa: entre(4.4, 5.4), galhos: 8, ramos: 4, pontas: 3, tam: 2.4, achata: .4, sobe: .75, raiz: .4 }), fC, claro, verdes, 28);
   const medias = semear(170, .2, .75, 1.3, 60, { min: 2.6, raio: .35, outros: grandes.concat(angicos) });
-  floresta(medias, 3, () => copada({ alt: entre(6.5, 8), livre: .34, r: .17, copa: entre(2.2, 2.8), galhos: 7, ramos: 4, pontas: 2, tam: 1.7, raiz: .3 }), fB, mat.casca, verdes, 22);
+  const tMedias = floresta(medias, 3, () => copada({ alt: entre(6.5, 8), livre: .34, r: .17, copa: entre(2.2, 2.8), galhos: 7, ramos: 4, pontas: 2, tam: 1.7, raiz: .3 }), fB, mat.casca, verdes, 22);
   const todas = grandes.concat(angicos, medias);
   // embaúba na beira da estrada, araucária furando a mata
   const embs = semear(34, .1, .75, 1.15, 16, { min: 3.2, raio: .25, outros: todas });
-  floresta(embs, 3, embaubeira, ramo('embauba', .006, 1, [1.5, 1.42, 1.25]), R('cascaB', .5, { color: 0xfff6e4 }), [0xffffff, 0xeaf2d8, 0xfff4d8], 26);
+  const tEmbs = floresta(embs, 3, embaubeira, ramo('embauba', .006, 1, [1.5, 1.42, 1.25]), R('cascaB', .5, { color: 0xfff6e4 }), [0xffffff, 0xeaf2d8, 0xfff4d8], 26);
   const arau = semear(20, 5, .9, 1.15, 30, { min: 9, raio: .5, outros: todas });
-  floresta(arau, 2, araucaria, ramo('grimpa', .002, 1, [1.5, 1.45, 1.3]), mat.casca, [0xffffff, 0xdfe8d8], 24);
+  const tArau = floresta(arau, 2, araucaria, ramo('grimpa', .002, 1, [1.5, 1.45, 1.3]), mat.casca, [0xffffff, 0xdfe8d8], 24);
   // ipês em flor, com pétala no chão
   const ipes = semear(15, .3, .95, 1.35, 13, { min: 3.4, raio: .4, outros: todas.concat(embs) });
-  floresta(ipes, 2, () => copada({ alt: 9, livre: .38, r: .24, copa: 3.1, galhos: 8, ramos: 4, pontas: 3, tam: 1.55, raiz: .3 }), ramo('ramoIpe', .006, 1, [1.25, 1.2, 1.1]), claro, [0xffffff, 0xfff0d0, 0xfff8e0], 34);
+  const tIpes = floresta(ipes, 2, () => copada({ alt: 9, livre: .38, r: .24, copa: 3.1, galhos: 8, ramos: 4, pontas: 3, tam: 1.55, raiz: .3 }), ramo('ramoIpe', .006, 1, [1.25, 1.2, 1.1]), claro, [0xffffff, 0xfff0d0, 0xfff8e0], 34);
   { const l = []; for (const p of ipes) for (let i = 0; i < 46; i++) { const a = rnd() * 6.3, r = Math.sqrt(rnd()) * 3.6, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; l.push({ x, z, y: altura(x, z) + .09, r: rnd() * 6, s: entre(.6, 1.3) }); } const g = new T.CircleGeometry(.07, 5); g.rotateX(-Math.PI / 2); instanciar(l, [[g, L({ color: 0xf6c23a, side: T.DoubleSide }), false]]); }
+  // (pedido do Juan) "o mapa em geral... as florestas": todas as espécies iam misturadas por igual do começo ao fim, então todo lugar parecia o mesmo. (ideia da IA, sem o sim do Juan)
+  // Agora o caminho atravessa três matas: ipê em flor perto da vila, araucária na estrada e embaúba fina e alta na trilha da folha.
+  // Nenhum tronco sai do lugar e nada é sorteado aqui: a árvore só troca de espécie, então moita, caminho e ronda continuam iguais. quanto: de cada dez, quantas trocam
+  const TRECHOS = [
+    { nome: 'ipezal', de: [...tMedias, ...tAngicos], para: tIpes, quanto: 9, onde: (p) => p.z > -17 && p.z < 40 && Math.abs(p.x - curva(p.z)) < 24 },
+    { nome: 'pinheiral', de: [...tGrandes, ...tAngicos], para: tArau, quanto: 9, onde: (p) => p.z <= -12 && p.z > -62 && Math.abs(p.x - curva(p.z)) < 46 && distTrilha(p.x, p.z) > 13 },
+    { nome: 'embaubal', de: [...tMedias, ...tAngicos], para: tEmbs, quanto: 10, onde: (p) => p.z < -28 && p.z > -64 && distTrilha(p.x, p.z) < 20 },
+  ];
+  const trechos = {}; for (const t of TRECHOS) { let n = 0, k = 0; const saiu = []; for (const e of t.de) for (let i = e.lista.length - 1; i >= 0; i--) { const q = e.lista[i]; if (!t.onde(q) || n++ * 7 % 10 >= t.quanto) continue; const alvo = t.para[k++ % t.para.length]; e.lista.splice(i, 1); alvo.lista.push(q); saiu.push(q); } trechos[t.nome] = saiu; }
+  { const l = []; for (const p of trechos.ipezal) for (let i = 0; i < 40; i++) { const a = i * 2.4 + p.r, r = Math.sqrt((i + .5) / 40) * 3.4, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; l.push({ x, z, y: altura(x, z) + .09, r: i * 1.7, s: .6 + (i * 7 % 10) * .07 }); } const g = new T.CircleGeometry(.07, 5); g.rotateX(-Math.PI / 2); instanciar(l, [[g, L({ color: 0xf6c23a, side: T.DoubleSide }), false]]); }
   // mata baixa: arbusto, guaimbê, helicônia e samambaia fechando os vãos
   const bA = ramo('ramoA', .02), bB = ramo('ramoB', .025);
   instanciar(semear(260, -.4, .8, 1.7, 46), [[arbusto(13, 1.25), bB, true]], verdes); instanciar(semear(200, -.2, .8, 1.6, 46), [[arbusto(12, 1.35), bA, true]], verdes);
@@ -442,5 +452,5 @@ export function criarMundo(cena, tx) {
   cena.add(variosLampioes(detalhados));
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { ramo, tx, mat, franja: mFranja, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, ritmo: (v) => { ritmo = v; }, refaz: () => { sEm = -1e9; sol.shadow.needsUpdate = true; }, penumbra: (v) => { pen = v; }, escurece: (v) => { esc = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
+  return { ramo, tx, mat, trechos, franja: mFranja, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, ritmo: (v) => { ritmo = v; }, refaz: () => { sEm = -1e9; sol.shadow.needsUpdate = true; }, penumbra: (v) => { pen = v; }, escurece: (v) => { esc = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
 }
