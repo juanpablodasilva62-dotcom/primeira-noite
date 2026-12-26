@@ -497,6 +497,8 @@ Cada corpo tem 12 mil triângulos e de 560 a 680 KB (o de antes tem 11 mil).
 - **O halo do lampião cortava o corpo** com uma linha reta, e o brilho de todo lampião parecia um disco chapado. Agora some devagar até a borda.
 - **Tonto,** o braço atravessava a máscara. Agora a mão para na testa.
 - **A marca laranja do objetivo** tapava a máscara do Acendedor: o texto mandava apagar o lampião dele e a marca apontava pra casa, atrás. Na luta ela agora só aparece na beirada da tela, dizendo pra que lado ele foi.
+- **Mascarado colado em você** passava por cima da folha e cortava a lâmina. O que você segura agora se desenha numa faixa só dele, na frente do mundo (`naFrente`, em `src/jogo.js`). Só na hora de colher é que não vale, porque ali a mão entra no meio das folhas.
+- **O saco de areia do pião** era um ovo branco, e é ele que te acerta no treino. Virou saco de algodão cru franzido no nó, com remendo e a barra suja de terra. Feito em código, sem crédito.
 
 ### Crédito
 

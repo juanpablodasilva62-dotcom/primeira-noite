@@ -285,6 +285,10 @@ const pisoEm = (x, z) => { for (const c of mundo.casas) { const [a, b] = naCasa(
 function ladoDe(p, i, forca, mau) { const a = rumoDe(p), meio = Math.atan(meiaAlt * cam.aspect); if (Math.abs(a) < meio * .92) return; const L = LADOS[i % LADOS.length], tras = Math.abs(a) > 2.3; L.k = Math.max(L.k, forca); L.e.classList.toggle('mau', !!mau); L.e.style.left = tras ? `${50 + Math.sin(a) * 45}%` : a > 0 ? '100%' : '0%'; L.e.style.top = tras ? '104%' : '50%'; L.e.style.rotate = tras ? '90deg' : '0deg'; }
 const luta = criarLuta({ cena, cam, tx, mats, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), paredes: () => paredes(), vai: (...a) => vai(...a), atras: (k) => atras(k), longeDeTudo, pego: (k) => pego(k), soprar: () => soprar(), espalha: (...a) => espalha(...a), ladoDe, aoDescansar: () => chefe.descansou() });
 const chefe = criarChefe({ K: chefeK, tx, mundo, j, P, N, luta, dica, diz, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
+// o que tá na tua mão se desenha numa faixa só dela, na frente do mundo: mascarado colado em você não passa por cima da folha nem da lâmina, e ela não some dentro da parede.
+// Na hora de colher não vale: ali a mão entra no meio das folhas do pé. Repete quando os modelos chegam, que eles trocam as peças
+const naFrente = () => cam.traverse((m) => { if (!m.isMesh) return; m.onBeforeRender = () => { if (j.fase !== 'vira') r.getContext().depthRange(0, .1); }; m.onAfterRender = () => r.getContext().depthRange(0, 1); });
+naFrente(); luta.lamina.pronta.then(naFrente); planta.pronta.then(naFrente);
 const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo: gente.vo, poeVo, tecla, dica, conversar, escolher, noDedo, acabar: () => acabar() });
 // o pião do Ferreiro fica no chão batido entre a bancada dele e o terreiro
 { const f = POVO[0].p, o = POVO[3].p, fj = { x: f.x + 2.5, z: f.z - 1.5 }, fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };

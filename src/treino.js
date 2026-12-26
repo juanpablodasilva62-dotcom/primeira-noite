@@ -8,6 +8,22 @@ import * as som from './som.js';
 import { dentro } from './marcas.js';
 import { fazLampiao, LAMPIAO } from './lampiao.js';
 
+// o saco de areia (ideia da IA, sem o sim do Juan): algodão cru franzido no nó, a barriga caída pelo peso, um remendo e a barra suja de terra vermelha. Zero é o nó
+const lim = (v) => Math.min(1, Math.max(0, v)), passa = (a, b, v) => { v = lim((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+function fazSaco() {
+  const L = 256, tela = document.createElement('canvas'); tela.width = tela.height = L; const g = tela.getContext('2d'), im = g.createImageData(L, L), PREGA = 13;
+  for (let y = 0; y < L; y++) for (let x = 0; x < L; x++) { const a = x / L * 6.283, v = y / L, i = (y * L + x) * 4, nuvem = .5 + .25 * Math.sin(a * 2 + v * 7) + .25 * Math.sin(a * 5 - v * 11 + 1.7), franze = 1 - passa(.2, .62, v), urdume = ((x >> 1) + (y >> 1)) % 2 ? 1 : .9;
+    const luz = urdume * (.88 + .12 * nuvem) * (1 - franze * .34 * (.5 - .5 * Math.cos(a * PREGA))), terra = lim(passa(.6, 1, v + nuvem * .16) * .8), pega = x > 52 && x < 104 && y > 128 && y < 186, base = pega ? [168, 104, 58] : [212, 190, 146];
+    [128, 62, 40].forEach((t, n) => { im.data[i + n] = (base[n] * (1 - terra) + t * terra) * luz; }); im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); g.strokeStyle = '#4a3420'; g.lineWidth = 2; g.beginPath(); // os pontos do remendo e a costura de lado
+  for (let q = 54; q < 104; q += 8) for (const y of [129, 185]) { g.moveTo(q, y - 4); g.lineTo(q + 3, y + 4); } for (let q = 130; q < 186; q += 8) for (const x of [53, 103]) { g.moveTo(x - 4, q); g.lineTo(x + 4, q + 3); } for (let y = 62; y < 250; y += 9) { g.moveTo(196, y); g.lineTo(203, y + 4); } g.stroke();
+  const mapa = new T.CanvasTexture(tela); mapa.colorSpace = T.SRGBColorSpace; mapa.wrapS = T.RepeatWrapping; mapa.anisotropy = 4;
+  const perfil = [[.1, .105], [.082, .07], [.052, .03], [.034, 0], [.056, -.03], [.092, -.075], [.128, -.14], [.156, -.22], [.17, -.31], [.166, -.39], [.14, -.45], [.09, -.485], [0, -.495]].map(([r, y]) => new T.Vector2(r, y)), geo = new T.LatheGeometry(perfil, 52), p = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(x, z), franze = y > 0 ? .2 + y * 1.6 : .22 * (1 - passa(.02, .24, -y)), k = 1 + franze * Math.cos(a * PREGA) + .035 * Math.sin(a * 3 + y * 14) + .02 * Math.sin(a * 2 - y * 22); p.setXYZ(i, x * k, y - (y < -.3 ? .012 * Math.sin(a * 2 + 1) : 0), z * k); uv.setY(i, 1 - lim((.105 - y) / .6)); }
+  geo.computeVertexNormals(); { const n = geo.attributes.normal, por = perfil.length, fim = 52 * por; for (let i = 0; i < por; i++) { const v = new T.Vector3().fromBufferAttribute(n, i).add(new T.Vector3().fromBufferAttribute(n, fim + i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); n.setXYZ(fim + i, v.x, v.y, v.z); } } // sem risco na emenda
+  return new T.Mesh(geo, new T.MeshStandardMaterial({ map: mapa, roughness: 1, side: T.DoubleSide, emissive: 0xffffff, emissiveMap: mapa, emissiveIntensity: .12 }));
+}
+
 export function criarTreino(c) {
   const { cena, mundo, tx, j, P, luta, dica, lembrar, noDedo, dist, onde } = c, B = luta.B.treino, L = luta.L, mix = T.MathUtils.lerp;
   const o = new T.Group(), gira = new T.Group(), saco = new T.Group(); o.position.set(onde.x, altura(onde.x, onde.z), onde.z); cena.add(o); o.add(gira);
@@ -16,7 +32,7 @@ export function criarTreino(c) {
   { const pe = []; for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283, p = new T.DodecahedronGeometry(.16 + (i % 2) * .05); p.scale(1, .6, 1); p.rotateY(i * 1.3); p.translate(Math.cos(a) * .24, .07, Math.sin(a) * .24); pe.push(p); }
     o.add(som_(new T.Mesh(T.mergeGeometries(pe), mundo.mat.pedra)), som_(new T.Mesh(new T.CylinderGeometry(.06, .085, 1.5, 8).translate(0, .75, 0), mundo.mat.madeira)), new T.Mesh(new T.TorusGeometry(.1, .035, 6, 14).rotateX(Math.PI / 2).translate(0, .88, 0), mundo.mat.cer)); }
   // o cesto: trançado fechado em cima, aberto embaixo, com a vara atravessada
-  const cobre = new T.MeshStandardMaterial({ color: 0xc87a44, metalness: .8, roughness: .38, emissive: 0x3a1c0a, emissiveIntensity: .7 }), pano = new T.MeshStandardMaterial({ color: 0xe6d6ae, roughness: 1, emissive: 0x3a2c18 }), fio = new T.MeshStandardMaterial({ color: 0x6a5234, roughness: 1 });
+  const cobre = new T.MeshStandardMaterial({ color: 0xc87a44, metalness: .8, roughness: .38, emissive: 0x3a1c0a, emissiveIntensity: .7 }), fio = new T.MeshStandardMaterial({ map: tx.corda, color: 0xd8c09a, roughness: 1, emissive: 0x2a1e10 });
   { const perfil = [[.19, .92], [.26, 1.0], [.31, 1.25], [.29, 1.5], [.2, 1.68], [.07, 1.76], [0, 1.77]].map(([r, y]) => new T.Vector2(r, y)), tr = mundo.mat.trama.clone(); tr.side = T.DoubleSide;
     gira.add(som_(new T.Mesh(new T.LatheGeometry(perfil, 16), tr)), som_(new T.Mesh(new T.CylinderGeometry(.026, .032, 2.2, 7).rotateZ(Math.PI / 2).translate(0, 1.42, 0), mundo.mat.madeira)),
       new T.Mesh(T.mergeGeometries([new T.TorusGeometry(.3, .014, 5, 20).rotateX(Math.PI / 2).translate(0, 1.3, 0), new T.TorusGeometry(.2, .012, 5, 16).rotateX(Math.PI / 2).translate(0, .93, 0), new T.SphereGeometry(.05, 8, 6).translate(0, 1.79, 0)]), cobre)); }
@@ -25,7 +41,7 @@ export function criarTreino(c) {
   const halo = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc873, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .7 })); halo.position.y = -LAMPIAO.luz; halo.scale.setScalar(.9); lamp.add(halo);
   // o saco de areia no outro braço: algodão cru amarrado, que abre pra fora quando o pião gira
   saco.position.set(-1.05, 1.42, 0); gira.add(saco);
-  saco.add(new T.Mesh(new T.CylinderGeometry(.008, .008, .34, 4).translate(0, -.17, 0), fio), som_(new T.Mesh(new T.SphereGeometry(.17, 10, 8).scale(1, 1.35, 1).translate(0, -.56, 0), pano)), new T.Mesh(new T.TorusGeometry(.06, .016, 5, 10).rotateX(Math.PI / 2).translate(0, -.36, 0), fio));
+  const pano = som_(fazSaco()); pano.position.y = -.35; saco.add(pano, new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.011, .011, .33, 6).translate(0, -.165, 0), ...[-.337, -.35, -.363].map((y, i) => new T.TorusGeometry(.038, .0095, 6, 16).rotateX(Math.PI / 2 + (i - 1) * .16).translate(0, y, 0)), ...[-.02, 0, .02].map((x) => new T.TorusGeometry(.036, .0095, 6, 14).rotateY(Math.PI / 2).translate(x, 0, 0))]), fio));
   mundo.solidos.push([onde.x, onde.z, .42]);
 
   const K = { o, tipo: { raio: .5, nome: 'Pião' }, tam: 1, apagado: true, est: 'posto', chama: B.chama, t: 0, w: 0, sus: 0, marca: null, pisca: 0 };
