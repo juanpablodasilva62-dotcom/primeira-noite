@@ -763,3 +763,12 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
   - **Na volta, eles se respondem.** Quando um te vê, os outros batem duas vezes no cobre do lampião, um de cada vez, e o lampião cresce. Dá pra ouvir de que lado estão, então serve pra decidir pra onde correr.
 - Não mudou: quanto eles enxergam, a velocidade da caça, o dano. No começo da volta eles vão pros lugares de sempre.
 - Nenhum texto explica. Números em `VIGIA` (`jogo.js`); o som é `responde` (`som.js`).
+
+### 12. A vila não espera você
+
+- **O que ele disse:** "Os NPC estão meio merda."
+- **A minha leitura** (ideia da IA, sem o sim do Juan): cada um ficava parado no seu lugar, e só vivia quando você chegava.
+- **Como ficou:** de vez em quando a Oleira larga o banco, anda até a forja com o pote na mão, o Ferreiro para o martelo e olha pra ela. Os dois conversam uns segundos (gesto e boca, sem som nem legenda) e ela volta.
+- Se você chega perto, ela para e te atende. Depois que você já perguntou tudo, ela segue a vida com você do lado.
+- Só anda de dia, na vila, e nunca durante conversa ou treino. Números em `VISITA` (`jogo.js`).
+- Fica pra depois, se ele gostar: a menina-quati e o Acauã com vida própria, e som de prosa ao longe (voz é com ele).

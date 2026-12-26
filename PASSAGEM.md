@@ -65,7 +65,8 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 12. **"Essa fita das camas."** Não entendi qual é. Perguntar (palpite: a faixa vermelha das redes ou das esteiras dentro de casa).
 13. **FEITO: roça de fumo, varal e cachimbo da vó** (`fumo.js`). O cachimbo emborca na hora do remédio. **Falta o Juan jogar.**
 14. **FEITO: mascarado que dá medo** (`VIGIA`, `vigia()` e `chamaOutros()` no `jogo.js`): na ida ele vem atrás quando você não olha, e na volta eles se respondem. **Falta o Juan jogar.**
-15. De antes e ainda aberto: NPCs com vida, a conversa da vó como um todo, a "ferramenta fora da mão" (não reproduzi), vozes das falas novas (`node ferramentas/roteiro.mjs falta`, 2157 letras).
+15. **COMEÇADO: NPCs com vida** (`VISITA`, `passeia()` no `jogo.js`): a Oleira visita o Ferreiro. Falta a menina e o Acauã. **Falta o Juan jogar.**
+16. De antes e ainda aberto: a conversa da vó como um todo, a "ferramenta fora da mão" (não reproduzi), vozes das falas novas (`node ferramentas/roteiro.mjs falta`, 2157 letras).
 
 **Cobrança que já fiz e vale repetir uma vez:** em poucos minutos ele abriu mais de quinze frentes. Fechar uma, ele joga, depois a próxima.
 
