@@ -294,7 +294,7 @@ const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao,
 { const f = POVO[0].p, o = POVO[3].p, fj = { x: f.x + 2.5, z: f.z - 1.5 }, fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };
   const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); criarOficios({ cena, mundo, tx, forja: { ...fj, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
   POVO[0].ang = virado(f, { x: fj.x - 2.35 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 2.35 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater, que fica a um braço dele
-for (const q of POVO) vestir(q.g, MODELOS[q.id]); // modelo pronto no lugar do boneco de código, pra quem tiver um em modelos/ (ver modelo.js)
+if (!location.hash.includes('bonecos')) for (const q of POVO) vestir(q.g, MODELOS[q.id]); // modelo pronto no lugar do boneco de código, pra quem tiver um em modelos/ (ver modelo.js). Com #bonecos no fim do link, ficam os bonecos de código: é pra comparar os dois jeitos no mesmo aparelho
 const treino = criarTreino({ cena, mundo, tx, j, P, luta, dica, lembrar, noDedo, dist, onde: longeDeTudo(POVO[0].p.x - 4.4, POVO[0].p.z + 2.6, 1.5), falando: () => !!conversa,
   fim: (apagou) => conversar(apagou ? FALAS.cantou : FALAS.chega, () => { j.soube = 1; som.pegar(); }, POVO[0]) });
 function empurra(p, raio, casaR) {
