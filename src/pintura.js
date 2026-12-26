@@ -11,7 +11,7 @@ export const um = (l) => l[Math.floor(rnd() * l.length)];
 const FOTOS = {
   terraCheia: ['terra.jpg', 1, 1], mata: ['mata.jpg', 62, 62], palha: ['palha.jpg', 7, 2], parede: ['parede.jpg', 3, 1], madeira: ['madeira.jpg', 1, 1], tabua: ['tabua.jpg', 4, 4],
   trama: ['trama.jpg', 2, 2], ceramica: ['ceramica.jpg', 2, 1], pedra: ['pedra.jpg', 1, 1], barro: ['barro.jpg', 2, 1], mica: ['mica.jpg', 1, 1], casca: ['casca_a.jpg', 2, 5], cascaB: ['casca_b.jpg', 1, 4],
-  corda: ['corda.jpg', 8, 1], pele: ['pele.jpg', 2, 2], rede: ['rede.jpg', 2, 1], piso: ['piso.jpg', 1, 1],
+  corda: ['corda.jpg', 8, 1], pele: ['pele.jpg', 2, 2], maoCor: ['mao_cor.jpg', 1, 1], rede: ['rede.jpg', 2, 1], piso: ['piso.jpg', 1, 1],
 };
 const RELEVO = ['terraCheia', 'mata', 'palha', 'parede', 'madeira', 'tabua', 'trama', 'ceramica', 'pedra', 'casca', 'cascaB', 'corda', 'pele', 'piso'];
 const RECORTES = { larga: 'folha_larga.png', fronde: 'fronde.png', franja: 'franja.png' };
