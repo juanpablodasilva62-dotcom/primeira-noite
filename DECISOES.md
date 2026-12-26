@@ -633,3 +633,5 @@ Por que não nível e ponto: subir de nível por derrotar gente diria que apagar
 - **Peso:** a cena foi de 1,11 pra 1,16 milhão de triângulos (mais 4,7%) e de 551 pra 556 peças.
 - **Testei depois:** o jogo abre sem erro; a noite inteira por robô, lutando e só se escondendo, chegou no fim nas duas; a fuga só no toque, em pé e deitado, chegou no fim nas duas; 200 de 200 andarilhos chegam na porta. Fotografei por fora, por dentro e de perto.
 - **Não testei:** tablet de verdade, nem se o peso a mais se sente nele.
+
+**Publicado em 26/12 com o sim do Juan ("PODE"):** a `main` foi de `4652abd` pra `34b0696`, avançando sem reescrever nada. Conferi no ar: a página serve a versão `8763faa8a4` do `sw.js`, com as casas novas e o andar novo. Trabalho novo depois disto precisa de novo ok pra ir pra `main`.
