@@ -3,7 +3,7 @@
 // Pra trocar um personagem: põe o arquivo na pasta modelos/ e uma linha aqui. Se o arquivo não carregar, o boneco de código fica.
 //   quem: { arquivo, altura (em metros, do pé à cabeça), vira (radianos, se as animações prontas deixarem o corpo olhando de lado), brilho (quanto a cor acende sozinha, pra não virar vulto no escuro),
 //           clipes: { parado, anda, fala } -> nome do clipe dentro do arquivo, ou caminho de outro .glb que só traz a animação,
-//           pega: { osso, faz, sai, gira } -> uma coisa na mão: faz() devolve a peça em metros, com o cabo apontando pra frente do boneco; sai é o quanto ela desce da mão; gira vira o cabo (com o braço aberto, -1.57 deixa ele na linha do braço) }
+//           pega: { osso, faz, sai, gira } -> uma coisa na mão: faz() devolve a peça em metros, com o cabo apontando pra frente do boneco; sai é o quanto ela desce da mão; ponta, o quanto vai do pulso pra ponta dos dedos (sem isso fica em cima do pulso, e não na palma); gira vira o cabo (com o braço aberto, -1.57 deixa ele na linha do braço) }
 import * as T from '../lib/three.js';
 import { GLTFLoader, AnimationMixer } from '../lib/three.js';
 
@@ -15,7 +15,7 @@ export const MODELOS = {
   acaua: { arquivo: 'modelos/acaua.glb', altura: 1.7, clipes: { parado: 'parado', fala: 'fala' }, olhos: { p: [[-.0155, .0459, .0972], [.0361, .0543, .0881]], a: .0086, b: .0086, cor: 0x161515 } },
   oleira: { arquivo: 'modelos/oleira.glb', altura: 1.5, vira: .47, clipes: { parado: 'parado', anda: 'anda', fala: 'fala' }, olhos: { p: [[.0574, .04, .0701], [.042, .083, .0603]], a: .0145, b: .0112, cor: 0xa06e48 },
     // o pote cru que ela alisa: fica na palma da mão esquerda, de boca pra cima quando o antebraço vem pra frente
-    pega: { osso: 'LeftHand', sai: .1, faz: () => { const g = new T.LatheGeometry([[.001, -.07], [.06, -.065], [.098, -.02], [.1, .03], [.07, .075], [.06, .085], [.068, .1]].map(([x, y]) => new T.Vector2(x, y)), 14).rotateX(Math.PI / 2), m = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xa8714a, roughness: .95, side: T.DoubleSide })); m.castShadow = true; const o = new T.Group(); o.add(m); return o; } } },
+    pega: { osso: 'LeftHand', sai: .1, ponta: .09, faz: () => { const g = new T.LatheGeometry([[.001, -.07], [.06, -.065], [.098, -.02], [.1, .03], [.07, .075], [.06, .085], [.068, .1]].map(([x, y]) => new T.Vector2(x, y)), 14).rotateX(Math.PI / 2), m = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xa8714a, roughness: .95, side: T.DoubleSide })); m.castShadow = true; const o = new T.Group(); o.add(m); return o; } } },
 };
 
 const leitor = new GLTFLoader(), le = (a) => leitor.loadAsync(a);
@@ -63,7 +63,7 @@ export async function vestir(g, m) {
       const tampas = m.olhos.p.map((p) => { const t = new T.Mesh(geo, mat); t.quaternion.copy(qi); t.userData.p = new T.Vector3(...p).addScaledVector(frente, -a * .1); t.visible = false; cab.add(t); return t; });
       pisca = (v) => { for (const t of tampas) { t.visible = v > .02; if (t.visible) { t.scale.set(a, b * v, a * .5); t.position.copy(t.userData.p).addScaledVector(cima, b * (1 - v)); } } }; }
     // uma coisa na mão: nasce com o boneco ainda de braço aberto, na posição da mão, e daí pra frente anda com o osso
-    if (m.pega && ossos[m.pega.osso]) { const peca = m.pega.faz(), mao = ossos[m.pega.osso], onde = new T.Vector3(); g.o.updateWorldMatrix(true, true); mao.getWorldPosition(onde); g.o.worldToLocal(onde); peca.position.copy(onde); peca.position.y -= m.pega.sai || 0; peca.rotation.y = m.pega.gira || 0; g.o.add(peca); g.o.updateWorldMatrix(true, true); mao.attach(peca); }
+    if (m.pega && ossos[m.pega.osso]) { const peca = m.pega.faz(), mao = ossos[m.pega.osso], onde = new T.Vector3(); g.o.updateWorldMatrix(true, true); mao.getWorldPosition(onde); g.o.worldToLocal(onde); peca.position.copy(onde); peca.position.y -= m.pega.sai || 0; if (m.pega.ponta) { const p0 = new T.Vector3(), p1 = new T.Vector3(0, 1, 0); g.o.worldToLocal(mao.localToWorld(p0)); g.o.worldToLocal(mao.localToWorld(p1)); peca.position.addScaledVector(p1.sub(p0).normalize(), m.pega.ponta); } peca.rotation.y = m.pega.gira || 0; g.o.add(peca); g.o.updateWorldMatrix(true, true); mao.attach(peca); }
     g.modelo = { o, mixer, acoes, toca, ossos, dobra, posa, oficio, pisca, passo: (dt, estado) => { toca(estado); mixer.update(dt); o.rotation.y = m.vira || 0; } };
     return true;
   } catch (e) { console.warn('modelo não carregou, fica o boneco de código:', m.arquivo, e); return false; }
