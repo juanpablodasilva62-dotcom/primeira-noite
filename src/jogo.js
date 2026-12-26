@@ -12,7 +12,7 @@ import { criarGente } from './gente.js';
 import { criarVeiculos } from './veiculos.js';
 import * as som from './som.js';
 import * as voz from './voz.js';
-import { FALAS, PAPO, TCHAU, TREINO, MONTOU, PECA, ESCOLHA, AVISO, AINDA, FIM, VO, EU, VOZ, NARRADOR } from './falas.js';
+import { FALAS, PAPO, TCHAU, TREINO, MONTOU, PECA, ESCOLHA, AVISO, AINDA, LEMBRANCA, FIM, VO, EU, VOZ, NARRADOR } from './falas.js';
 import { criarDepois, DEPOIS } from './depois.js';
 import { criarLuta } from './luta.js';
 import { criarChefe } from './chefe.js';
@@ -25,6 +25,7 @@ import { criarRumo, LINHA } from './rumo.js';
 import { criarTrilho } from './trilho.js';
 import { criarSopro, SOPRO } from './sopro.js';
 import { criarSemente } from './semente.js';
+import { criarVisao, VISAO } from './visao.js';
 import { criarLembrancas } from './lembrancas.js';
 import { criarImpacto } from './impacto.js';
 
@@ -192,7 +193,7 @@ function arredores() {
   if (j.podeCatar) { if (!j.avisou.lume && lembrancas.NUV.some((n) => !n.foi && dist(n, P) < 9)) lembrar('lume', av('lume'), 5, 12); if (j.lume) lembrar('lume2', av('lume2'), 5, 40); }
   if (!j.fila.length) return; const livre = j.fase === 'volta' && chefe.K.apagado; j.fila = j.fila.filter((q) => j.t <= q[1] && !(livre && ['mica', 'facho', 'corre', 'sopro'].includes(q[4]))); /* com o Acendedor apagado só falta entrar em casa: o que ensina a fugir não serve mais */ if ($('dica').textContent || conversa || j.escolhe || P.esc) return; const c = calmo(), i = j.fila.findIndex((q) => c || q[3] === 1 || q[3] === 2 && !cacado()); if (i >= 0) { const [t, , s] = j.fila.splice(i, 1)[0]; dica(t, s); }
 }
-function usar() { if (j.escolhe) return j.confirma(); if (VILA.includes(j.fase) || DEPOIS.includes(j.fase)) return agir(); if (j.fase === 'volta' && luta.usar()) return; if (['ida', 'volta'].includes(j.fase) && !(j.botao && j.rec <= 0) && dist(CARRO, P) < 4) { som.nao(); dica(av('oleo'), 2.5); return; } soprar(); }
+function usar() { if (j.escolhe) return j.confirma(); if (visao.pula()) return; if (VILA.includes(j.fase) || DEPOIS.includes(j.fase)) return agir(); if (j.fase === 'volta' && luta.usar()) return; if (['ida', 'volta'].includes(j.fase) && !(j.botao && j.rec <= 0) && dist(CARRO, P) < 4) { som.nao(); dica(av('oleo'), 2.5); return; } soprar(); }
 
 // ---------- a casa e a vila, antes de escurecer ----------
 const VILA = ['abre', 'casa', 'vila', 'noite'], SOLTO = ['casa', 'vila', 'ida', 'folha', 'volta', 'radio', 'conta'];
@@ -264,7 +265,7 @@ function respondeu(q, p) {
 // quem ainda não te viu hoje te chama; se você passa direto, ele só cumprimenta
 function chama(q) { const oi = q.n++ ? [] : PAPO[q.id].oi; if (!oi.length) return pergunta(q); conversar(oi, () => { if (dist(q.p, P) < q.raio) pergunta(q); }, q); conversa.perto = 1; }
 function falar() { if (pausado) return; if (j.fase === 'abre') return abertura.passa(); if (conversa) { if (j.t - conversa.de > .35) segue(); return; } const q = j.perto; if (q && resta(q).length) chama(q); }
-function agir() { if (j.escolhe) return; if (podeAr()) return ar(); VILA.includes(j.fase) || DEPOIS.includes(j.fase) ? falar() : luta.poder(); }
+function agir() { if (j.escolhe || visao.pula()) return; if (podeAr()) return ar(); VILA.includes(j.fase) || DEPOIS.includes(j.fase) ? falar() : luta.poder(); }
 // mouse: o esquerdo fala e bate; o direito usa o poder ou a ferramenta da vez
 function esquerdo() { if (j.escolhe) return; if (j.treino === 1 && !conversa) return luta.bater(); if (j.men === 5 && podeAr()) ar(); else if (VILA.includes(j.fase) || DEPOIS.includes(j.fase)) falar(); else if (j.fase === 'volta') luta.bater(); else if (j.fase === 'folha') soprar(); }
 // escolha de até quatro botões. O mouse continua preso: mexer nele (ou a rodinha) muda a marcada e o clique escolhe; no teclado, 1 a 4. No toque é só tocar
@@ -318,11 +319,13 @@ function vila(dt) {
 }
 const vem = (cena) => { j.cena = cena; j.tf = 0; };
 // a primeira lembrança é de graça: ela diz quem é quem e já muda o jeito de jogar
-function primeira(fim) { const l = ['ferreiro', 'vo', 'menina']; escolher(ESCOLHA.primeira, l.map((id) => lembrancas.texto(id, true)), (n) => { lembrancas.aprende(l[n]); fim(); }); }
+function primeira(fim) { const l = ['ferreiro', 'vo', 'menina']; escolher(ESCOLHA.primeira, l.map((id) => lembrancas.texto(id, true)), (n) => { lembrancas.aprende(l[n]); lembra(l[n], fim); }); }
+// quem te ensinou aparece, feito de lume (visao.js), e a legenda diz de onde veio
+function lembra(id, fim) { const q = POVO.find((o) => o.id === id); dica(LEMBRANCA[id].lembra, VISAO.dura); visao.mostra(id, q ? { o: q.g.o, p: q.p, antes: () => { q.anda = id === 'menina' ? 1 : 0; q.fala = 0; }, depois: () => { q.anda = 0; } } : { o: gente.vo.o, pitch: -.24, antes: () => { VOVO.era = VOVO.deitada; poeVo(false); }, depois: () => poeVo(VOVO.era) }, fim); }
 // num lugar de descanso, com lume que chega: devolve pra terra e escolhe o que aprender. Devolve true se abriu a escolha
 function devolve() {
   if (j.lume < lembrancas.custo()) return false; const l = lembrancas.opcoes(); if (!l.length) return false;
-  j.avisou.lume2 = 1; j.fila = j.fila.filter((q) => q[4] !== 'lume2'); /* a escolha já explica */ escolher(ESCOLHA.mais, l.map((id) => lembrancas.texto(id)), (n) => { lembrancas.aprende(l[n], true); luta.enche(); if (!devolve()) dica(av('descansou'), 3); }); return true;
+  j.avisou.lume2 = 1; j.fila = j.fila.filter((q) => q[4] !== 'lume2'); /* a escolha já explica */ escolher(ESCOLHA.mais, l.map((id) => lembrancas.texto(id)), (n) => { lembrancas.aprende(l[n], true); luta.enche(); lembra(l[n], () => { if (!devolve()) dica(av('descansou'), 3); }); }); return true;
 }
 // a menina de corpo 3D: agachada na moita até alguém chegar, o rabo sempre em pé dizendo onde ela tá, e a luz na palma virada pra cima
 function corpoMenina(q, dt, fala, luz) {
@@ -336,7 +339,7 @@ function corpoMenina(q, dt, fala, luz) {
 function mexeGente(dt) {
   const dia = ['abre', 'casa', 'vila'].includes(j.fase), L = (a, b, v) => mix(a, b, Math.min(1, dt * v));
   for (const q of POVO) {
-    const { g } = q, d = dist(q.p, cam.position), veio = q === MENINA && j.aula > 0; g.o.visible = dia || veio; if (!g.o.visible) continue; const com = d < q.raio + 1.5, fala = j.t < q.fala ? 1 : 0; q.olha = L(q.olha, com ? 1 : 0, 4);
+    const { g } = q, d = dist(q.p, cam.position), veio = q === MENINA && j.aula > 0 || j.visao === q.id; g.o.visible = dia || veio; if (!g.o.visible) continue; const com = d < q.raio + 1.5 && j.visao !== q.id, fala = j.t < q.fala ? 1 : 0; q.olha = L(q.olha, com ? 1 : 0, 4);
     const al = virado(q.p, P), a = q.id === 'ferreiro' ? q.ang + giro(q.ang, al) * q.olha : q.ang + lim(giro(q.ang, al), -.9, .9) * q.olha; g.o.rotation.y = a; g.b.scale.y = g.b.scale.x * (1 + Math.sin(j.t * 1.9 + q.raio) * .008);
     g.cab.rotation.x = Math.sin(j.t * 9) * .07 * fala + (q.id === 'acaua' ? .42 * q.olha : q.id === 'ferreiro' ? .35 * (1 - q.olha) : -.12 * q.olha); g.cab.rotation.z = Math.sin(j.t * .8 + q.raio) * .05 + (q.id === 'acaua' ? Math.round(Math.sin(j.t * .7) * 1.4) * .22 * (1 - fala) : 0);
     q.pT = (q.pT ?? 1 + q.raio) - dt; if (q.pT < -.14) q.pT = 2 + Math.random() * 3.5; g.pisca(q.pT < 0 ? 1 : 0); g.modelo?.pisca(q.pT < 0 ? 1 : 0); g.boca(fala ? .2 + Math.abs(Math.sin(j.t * 11 + q.raio)) * .8 : 0);
@@ -356,9 +359,9 @@ function mexeGente(dt) {
     // boca e olho por último, com o corpo já no lugar: quem tá perto olha no seu olho; quem trabalha olha o serviço
     if (g.modelo) { q.ab = L(q.ab ?? 0, fala ? .12 + Math.abs(Math.sin(j.t * 10.1 + q.raio) * Math.sin(j.t * 3.3 + q.raio)) * .8 : 0, 18); g.modelo.boca(q.ab); g.modelo.olha(q.olha > .3 ? cam.position : null, dt); }
   }
-  const v = gente.vo, perto = dist(LARC, cam.position) < 13; v.o.visible = perto; if (!perto) return;
+  const v = gente.vo, perto = dist(LARC, cam.position) < 13 || j.visao === 'vo'; v.o.visible = perto; if (!perto) return;
   VOVO.folego += dt * (VOVO.falha ? (VOVO.falha += dt) < 3.4 ? .15 : 2.6 : VOVO.deitada ? 1.5 : 1.7); const r = Math.sin(VOVO.folego * 1.6), fala = j.t < VOVO.fala ? 1 : 0; v.b.scale.set(1 + r * .012, 1 + r * .02, 1 + r * .03); // ela olha pra você: a cabeça sobe e vira pro seu lado quando você tá perto (na costura, olha pra agulha)
-  const cos = j.fase === 'casa' && j.costura, dv = dist(v.o.position, P), ve = !VOVO.deitada && !cos && dv < 5, lado = ve ? Math.max(-.75, Math.min(.75, giro(v.o.rotation.y, Math.atan2(P.x - v.o.position.x, P.z - v.o.position.z)))) : 0, sobe = VOVO.deitada ? -.3 : ve ? -.2 - Math.max(0, 2.2 - dv) * .08 : .28, k = Math.min(1, dt * 3.5);
+  const cos = j.fase === 'casa' && j.costura || j.visao === 'vo', dv = dist(v.o.position, P), ve = !VOVO.deitada && !cos && dv < 5, lado = ve ? Math.max(-.75, Math.min(.75, giro(v.o.rotation.y, Math.atan2(P.x - v.o.position.x, P.z - v.o.position.z)))) : 0, sobe = VOVO.deitada ? -.3 : ve ? -.2 - Math.max(0, 2.2 - dv) * .08 : .28, k = Math.min(1, dt * 3.5);
   // o corpo 3D (avo.js) faz tudo isso sozinho: aqui só vai o que ela tá fazendo
   if (VOVO.corpo) { VOVO.pT = (VOVO.pT ?? 2) - dt; if (VOVO.pT < -.16) VOVO.pT = 2.2 + Math.random() * 3; VOVO.tosse = Math.max(0, (VOVO.tosse || 0) - dt); v.b.scale.set(1, 1, 1); respiraVo(r); const dorme = VOVO.deitada && (['quieto', 'radio', 'manha', 'fim'].includes(j.fase) || VOVO.falha && VOVO.falha < 3.4 || j.fase === 'noite' && j.cena >= 3);
     return VOVO.corpo.passo(dt, { deitada: VOVO.deitada, cuia: VOVO.cuia || 0, gole: VOVO.gole || 0, cuiaP: VOVO.cuiaP, costura: !!cos, fala, tosse: Math.min(1, VOVO.tosse * 1.6), ar: VOVO.falha && VOVO.falha < 3.4 ? r * .25 : r * (VOVO.falha ? 1.5 : 1), dorme, pisca: VOVO.pT < 0 ? 1 : 0, boca: fala ? .12 + Math.abs(Math.sin(j.t * 9.3) * Math.sin(j.t * 3.1 + 1)) * .75 : 0, alvo: VOVO.deitada || dv < 7 && (!cos || fala || conversa?.fila[0]?.[0] === EU) ? cam.position : null }); } // costurando, ela olha a agulha; quando fala com você ou te ouve, levanta o olho
@@ -379,12 +382,13 @@ function ladoDe(p, i, forca, mau) { const a = rumoDe(p), meio = Math.atan(meiaAl
 const impacto = criarImpacto(j), giroBase = new T.Euler(0, 0, 0, 'YXZ'); // giroBase: pra onde a câmera olha, antes do tremor
 // vaga-lume: nuvens paradas fora do caminho e longe do chão cinza (lá nada vive). Quem sai da trilha pra buscar volta mais forte
 const lembrancas = criarLembrancas({ cena, cam, tx, j, P, dist, onde: [[13, -20], [7, -30], [-9, -13], [18, -33], [25, -37], [2, -14], [-7, -37], [12, -7]].map(([x, z]) => longeDeTudo(x, z, 1)) });
-const luta = criarLuta({ poeiraT: nevoaT, impacto, lembrancas, av, segura: () => !!tecla.esq, cena, cam, tx, mats, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), paredes: () => paredes(), vai: (...a) => vai(...a), atras: (k) => atras(k), longeDeTudo, pego: (k) => pego(k), soprar: () => soprar(), espalha: (...a) => espalha(...a), ladoDe, aoDescansar: () => { chefe.descansou(); return devolve(); } });
+const luta = criarLuta({ pulaVisao: () => visao.pula(), poeiraT: nevoaT, impacto, lembrancas, av, segura: () => !!tecla.esq, cena, cam, tx, mats, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), paredes: () => paredes(), vai: (...a) => vai(...a), atras: (k) => atras(k), longeDeTudo, pego: (k) => pego(k), soprar: () => soprar(), espalha: (...a) => espalha(...a), ladoDe, aoDescansar: () => { chefe.descansou(); return devolve(); } });
 const chefe = criarChefe({ cena, K: chefeK, impacto, av, conversar, tx, mundo, j, P, N, luta, dica, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
 // o que tá na tua mão se desenha numa faixa só dela, na frente do mundo: mascarado colado em você não passa por cima da folha nem da lâmina, e ela não some dentro da parede.
 // Na hora de colher não vale: ali a mão entra no meio das folhas do pé. Repete quando os modelos chegam, que eles trocam as peças
 const naFrente = () => cam.traverse((m) => { if (!m.isMesh) return; m.onBeforeRender = () => { if (j.fase !== 'vira') r.getContext().depthRange(0, .1); }; m.onAfterRender = () => r.getContext().depthRange(0, 1); });
 naFrente(); luta.lamina.pronta.then(naFrente); planta.pronta.then(naFrente);
+const visao = criarVisao({ cena, tx, j, P, pisoEm: (x, z) => pisoEm(x, z), giro });
 const semente = criarSemente({ cena, cam, mats, tx, P, FOLHA }); // a semente que ele planta no lugar da folha
 const depois = criarDepois({ semente,  cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo: gente.vo, poeVo, tecla, dica, conversar, escolher, av, acabar: () => acabar(), camera: cam, mats, poeiraT: nevoaT });
 // o pião do Ferreiro fica no chão batido entre a bancada dele e o terreiro
@@ -519,7 +523,7 @@ function crescer(m, u) { if (m.u === u && m.g === m.geometry) return; m.u = u; c
 function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, POSTO[i].z); Object.assign(k, { est: 'olha', cheirou: 0, e: 0, sus: 0, preso: 0, i: 0, visto: null, calma: 0, f: 0, cabeca: 0, ang: atras(k) }); }); }
 function zera() {
   for (const q of PECAS) { q.tem = 0; q.o.visible = false; }
-  mundo.escurece(0); manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; cinza(VELHO.x, VELHO.z, VELHO.r); CINZA.value[0].z = VELHO.r; Object.assign(j, { fase: 'ida', t: 0, tf: 0, emp: 0, tenta: 0, vilaE: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, fila: [], casco: 0, so: 0, escolhe: null, sei: {}, disse: {}, esperou: 0, falou: 0, quedas: 0, viram: 0, vazio: 0, baixa: 0, podeCatar: false }); escreve(''); lembrancas.zera(); impacto.zera(); rumo.zera(); sopro.zera(); semente.zera(); document.body.classList.remove('filme', 'caiu'); depois.zera(); luta.zera(); chefe.zera(); treino.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);
+  mundo.escurece(0); manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; cinza(VELHO.x, VELHO.z, VELHO.r); CINZA.value[0].z = VELHO.r; Object.assign(j, { fase: 'ida', t: 0, tf: 0, emp: 0, tenta: 0, vilaE: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, fila: [], casco: 0, so: 0, escolhe: null, sei: {}, disse: {}, esperou: 0, falou: 0, quedas: 0, viram: 0, vazio: 0, baixa: 0, podeCatar: false }); escreve(''); lembrancas.zera(); impacto.zera(); rumo.zera(); visao.acaba(); sopro.zera(); semente.zera(); document.body.classList.remove('filme', 'caiu'); depois.zera(); luta.zera(); chefe.zera(); treino.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);
   Object.assign(P, { esc: false, parado: 0, trava: 0, vel: 0, vx: 0, vz: 0, pede: 0, pitch: -.02, baixo: 0, alto: 0, corre: 0, sentado: 0 }); planta.colhe(false); plHalo.visible = true; mao.visible = false; for (const s of nevoa) { s.k = 0; s.visible = false; }
   Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0, costura: 0, pecas: 0, monta: 0, aula: 0, chamou: 0, gritou: 0, pega: 0, olhoA: -1 }); document.body.classList.remove('amanhece'); VOVO.tosse = 0; VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
 }
@@ -637,7 +641,7 @@ function atualizar(dt, meio = false) {
     if (f === 'pego') { j.tf += dt; if (j.tf > .75) $('preto').classList.add('on'); if (j.tf > 1.9) { comecaVolta(false); $('preto').classList.remove('on'); } }
     if (f === 'volta' && dist(CASA, P) < 2 && chefe.livre()) j.so ? acabar() : depois.chegar(); if (f === 'volta' && !chefe.K.apagado && dist(CASA, P) < 4) lembrar('portaAcesa', av('portaAcesa'), 5, 14);
   } else { cacs.forEach((k, i) => { k.o.visible = f === 'inicio' || !!j.so; corpo(k, dt, dist(k.o.position, P), i); }); chefe.passo(dt); }
-  if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); planta.abre(j.abriu || 0); planta.rotation.z = Math.sin(j.t * 1.1) * .012; plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
+  if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); visao.passo(dt); planta.abre(j.abriu || 0); planta.rotation.z = Math.sin(j.t * 1.1) * .012; plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
   for (const m of CINZA.value) if (m.w && m.z < m.alvo) m.z = Math.min(m.alvo, m.z + dt * 7);
   for (const s of nevoa) if (s.k > 0) { s.k -= dt * .55; s.position.addScaledVector(s.v, dt); s.v.multiplyScalar(Math.exp(-1.5 * dt)); s.scale.setScalar(.8 + (1 - s.k) * 3.2); s.material.opacity = Math.max(0, s.k) * .34; if (s.k <= 0) s.visible = false; }
   for (const s of PASSOS) { s.k = Math.max(0, s.k - dt * .55); s.material.opacity = s.k * s.k * lim(fechou * 2 - 1, 0, 1); s.visible = s.material.opacity > .01; }
@@ -758,5 +762,5 @@ $('c').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!do
 // a avó é a primeira coisa que se vê: o jogo só abre com ela pronta (ou depois de 15 segundos, se a rede não deixar: aí fica o boneco de código)
 if (vestidos.length) { $('jogar').textContent = 'Chamando a vila…'; await Promise.race([Promise.all(vestidos), new Promise((ok) => setTimeout(ok, 15000))]); }
 $('jogar').disabled = false; $('jogar').textContent = 'Jogar'; voz.carregarVozes();
-if (teste) window.J = { semente, sopro, manga, MANGA, PECAS, empurra, naCasa, trilho, caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
+if (teste) window.J = { visao, lembra, semente, sopro, manga, MANGA, PECAS, empurra, naCasa, trilho, caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
 else requestAnimationFrame(quadro);

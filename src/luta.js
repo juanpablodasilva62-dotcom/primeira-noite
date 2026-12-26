@@ -180,7 +180,7 @@ export function criarLuta(c) {
   const sair = () => { if (P.esc) { som.folhagem(); P.esc = false; } P.parado = -.3; };
   const ocupado = () => L.bebeT >= 0 || L.descT >= 0 || L.ferT >= 0 || P.trava > 0 || j.puxa > 0;
   const golpe = () => L.forte ? B.forte : B.bate;
-  function bater() {
+  function bater() { if (c.pulaVisao()) return false;
     if (!naLuta() || ocupado()) return; if (L.bateT >= 0 || L.desvT >= 0) { L.fila = true; return; } if (L.folego < 5) { som.nao(); return; }
     sair(); L.bateT = 0; L.feito = L.forte = L.pronto = false; L.carga = 0; L.lance = L.combo % 3; L.combo++; gastar(B.bate.custo); som.golpe(L.lance); avanca(B.bate.alcance);
   }
@@ -223,7 +223,7 @@ export function criarLuta(c) {
   }
   const calmo = () => !alvos.some((k) => !k.apagado && k.o.visible && dist(k.o.position, P) < B.perigoPerto && (k.sus > .3 || !SOSSEGADO.has(k.est) && k.est !== 'posto'));
   // o E: descansar na moita ou no pouso, catar pinhão, beber
-  function acaoE() { if (!naVolta() || L.ferT >= 0) return ''; if (noPouso() && !L.ferveu && !j.so) return 'ferver um pedaço da folha'; if (noPouso() && dist(P, pinhaoNoChao) < B.pouso.catar && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < S.vida(B.vida) && L.bebeT < 0 ? L.rem ? `beber do remédio da vó (${L.goles})` : `beber da moringa (${L.goles})` : ''; }
+  function acaoE() { if (!naVolta() || L.ferT >= 0 || j.visao) return ''; if (noPouso() && !L.ferveu && !j.so) return 'ferver um pedaço da folha'; if (noPouso() && dist(P, pinhaoNoChao) < B.pouso.catar && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < S.vida(B.vida) && L.bebeT < 0 ? L.rem ? `beber do remédio da vó (${L.goles})` : `beber da moringa (${L.goles})` : ''; }
   function usar() {
     if (!naVolta()) return false; const a = acaoE(); if (ocupado()) return true;
     if (a === 'ferver um pedaço da folha') { if (!calmo()) { som.nao(); dica(av('alerta'), 2.5); return true; } P.esc = false; L.ferT = 0; L.caiu = false; som.pegar(); dica(av('ferve'), B.remedio.dura - .2); return true; }

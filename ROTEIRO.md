@@ -214,9 +214,9 @@ Escolha: Não dá pra esperar.
 
 Você pega o corta-pavio e para na porta. Pra ter coragem, você lembra de quem?
 
-- **A mão do Ferreiro**. Seu golpe pesa mais.
-- **A teimosia da vó**. Você aguenta mais pancada.
-- **O passo da menina**. Você corre mais, e faz menos barulho.
+- **O peso do martelo**. Seu golpe pesa mais. Na visão: O Ferreiro te ensinou a bater: quem bate é o chão. O braço só leva.
+- **O casco da vó**. Você aguenta mais pancada. Na visão: A vó tosse a noite inteira. E levanta antes de você, pra costurar a sua roupa.
+- **Pisar de quati**. Você corre mais, e faz menos barulho. Na visão: A menina vai na frente no mato, e você pisa onde ela pisa.
 
 ## A ida: a estrada e a mata
 
@@ -312,11 +312,11 @@ _Silêncio._
 
 O lume que você juntou volta pra terra. Ela te devolve uma lembrança. Qual?
 
-- **A mão do Ferreiro**. Seu golpe fica 25% mais forte.
-- **A teimosia da vó**. Você aguenta 30% mais pancada.
-- **O olho do Acauã**. Eles demoram 35% mais pra te ver, e desviar em cima da hora fica mais fácil.
-- **O passo da menina**. Você corre 10% mais rápido, e o barulho cai pela metade.
-- **O barro da Oleira**. A moringa ganha um gole, e cada gole cura mais.
+- **O peso do martelo**. Seu golpe fica 25% mais forte. Na visão: O Ferreiro te ensinou a bater: quem bate é o chão. O braço só leva.
+- **O casco da vó**. Você aguenta 30% mais pancada. Na visão: A vó tosse a noite inteira. E levanta antes de você, pra costurar a sua roupa.
+- **O olho do Acauã**. Eles demoram 35% mais pra te ver, e desviar em cima da hora fica mais fácil. Na visão: O Acauã te ensinou a olhar: primeiro a sombra. O dono vem atrás.
+- **Pisar de quati**. Você corre 10% mais rápido, e o barulho cai pela metade. Na visão: A menina vai na frente no mato, e você pisa onde ela pisa.
+- **A moringa funda**. A moringa ganha um gole, e cada gole cura mais. Na visão: A Oleira te ensinou no barro: pote fundo não tem pressa.
 
 ## O Acendedor, no terreiro velho
 

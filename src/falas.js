@@ -180,11 +180,11 @@ export const MASCARADO = {
 
 // ---------- as lembranças: o que você aprende. Cada uma vem de alguém. Os números estão no quadro LEMBRA, em lembrancas.js ----------
 export const LEMBRANCA = {
-  ferreiro: { nome: 'A mão do Ferreiro', de: 'Do Ferreiro', sente: 'Seu golpe pesa mais.', diz: (f) => `Seu golpe fica ${f} mais forte.` },
-  vo: { nome: 'A teimosia da vó', de: 'Da vó', sente: 'Você aguenta mais pancada.', diz: (f) => `Você aguenta ${f} mais pancada.` },
-  acaua: { nome: 'O olho do Acauã', de: 'Do Acauã', diz: (f) => `Eles demoram ${f} mais pra te ver, e desviar em cima da hora fica mais fácil.` },
-  menina: { nome: 'O passo da menina', de: 'Da menina', sente: 'Você corre mais, e faz menos barulho.', diz: (f) => `Você corre ${f} mais rápido, e o barulho cai pela metade.` },
-  oleira: { nome: 'O barro da Oleira', de: 'Da Oleira', diz: () => 'A moringa ganha um gole, e cada gole cura mais.' },
+  ferreiro: { nome: 'O peso do martelo', de: 'Do Ferreiro', sente: 'Seu golpe pesa mais.', diz: (f) => `Seu golpe fica ${f} mais forte.`, lembra: 'O Ferreiro te ensinou a bater: quem bate é o chão. O braço só leva.' },
+  vo: { nome: 'O casco da vó', de: 'Da vó', sente: 'Você aguenta mais pancada.', diz: (f) => `Você aguenta ${f} mais pancada.`, lembra: 'A vó tosse a noite inteira. E levanta antes de você, pra costurar a sua roupa.' },
+  acaua: { nome: 'O olho do Acauã', de: 'Do Acauã', diz: (f) => `Eles demoram ${f} mais pra te ver, e desviar em cima da hora fica mais fácil.`, lembra: 'O Acauã te ensinou a olhar: primeiro a sombra. O dono vem atrás.' },
+  menina: { nome: 'Pisar de quati', de: 'Da menina', sente: 'Você corre mais, e faz menos barulho.', diz: (f) => `Você corre ${f} mais rápido, e o barulho cai pela metade.`, lembra: 'A menina vai na frente no mato, e você pisa onde ela pisa.' },
+  oleira: { nome: 'A moringa funda', de: 'Da Oleira', diz: () => 'A moringa ganha um gole, e cada gole cura mais.', lembra: 'A Oleira te ensinou no barro: pote fundo não tem pressa.' },
 };
 
 // ---------- o objetivo na tela: [o que fazer, por quê] ----------

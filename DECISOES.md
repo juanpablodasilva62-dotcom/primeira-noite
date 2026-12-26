@@ -707,3 +707,10 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Como ficou** (ideia da IA, sem o sim do Juan), em `src/semente.js`: a folha sai do pé, uma semente cai na palma e ele planta ali do lado, com as cabeças já viradas. São três segundos e meio, sozinho, sem botão. Acontece sempre, como o Juan pediu.
 - **De manhã:** a câmera começa rente ao chão, na cova. Se você devolveu no pouso o lume que tirou, a semente brota na sua frente. Se não, fica a terra fechada. Só depois a câmera sobe e mostra o tamanho do chão cinza.
 - O texto do fim mudou junto: "brotou no chão cinza" ou "ainda dorme no chão cinza".
+
+### 6. As lembranças: quem ensinou aparece
+
+- **O que ele disse:** "queria pôr mais contexto nisso", "o nome das habilidades, por que ele recebe tal habilidade".
+- **Como ficou** (ideia da IA, sem o sim do Juan), em `src/visao.js`: você escolhe, e quem te ensinou aparece feito de lume na sua frente, fazendo o gesto do ofício: o Ferreiro bate, a vó costura, o Acauã olha de lado, a menina anda, a Oleira alisa o pote. Dura menos de cinco segundos e dá pra passar com o clique. É o mesmo boneco da vila, então não gastou crédito.
+- **Nomes novos:** O peso do martelo, O casco da vó, O olho do Acauã, Pisar de quati, A moringa funda. O que cada uma faz não mudou.
+- Cada uma tem uma frase na legenda dizendo de onde veio. Sem voz.

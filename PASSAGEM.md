@@ -56,7 +56,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 3. **FEITO: remédio antes do chefe**, no pouso (`LUTA.remedio`, `ferve` no `luta.js`). **Falta o Juan jogar.**
 4. **FEITO: a cuia na mão da vó** (`cuia.js`). **Falta o Juan jogar.**
 5. **FEITO: a semente** (`semente.js`). **Falta o Juan jogar.**
-6. **Habilidades (lembranças).** "Queria pôr mais contexto nisso", "melhorar as habilidades", "o nome das habilidades, por que ele recebe tal habilidade". Rascunho: cada uma ganha uma frase de memória que diz de onde vem. Ferreiro, "O peso do martelo" ("Quem bate é o chão. O braço só leva."); vó, "O casco da vó" (ela tosse a noite inteira e levanta antes de você); Acauã, "O olho do Acauã" (olhar a sombra antes do dono); menina, "Pisar de quati" (pisar onde ela pisa); Oleira, "A moringa funda". Ficam em `LEMBRANCA` no `falas.js` e `lembrancas.js`.
+6. **FEITO: as lembranças** com nome novo, frase de onde vêm e a pessoa aparecendo feita de lume (`visao.js`). **Falta o Juan jogar.**
 7. **Animação da luta.** "Melhorar a animação da luta, de quando eu derroto os personagens, a movimentação deles, a minha movimentação." O sumir já entrou. Falta o golpe de vocês dois ter peso. Se precisar de animação nova do Meshy, dizer o custo antes.
 8. **Menina-quati.** "Quando a quatizinha usa o poder dela, a animação fica muito esquisita." Não reproduzi; fotografar a cena da moita (`j.men` de 3 a 7).
 9. **Treino.** "Esse treinamento tá muito merda." Ele não disse o quê. Proposta mínima: mostrar "1 de 3, 2 de 3, 3 de 3" no objetivo e pôr o Ferreiro falando a cada etapa (`treino.js`).
