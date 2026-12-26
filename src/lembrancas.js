@@ -29,7 +29,7 @@ export function criarLembrancas({ cena, cam, tx, j, P, dist, onde }) {
   const sobra = () => Object.keys(LEMBRANCA).filter((id) => de(id) < LEMBRA.niveis);
   // três opções: as que você tem menos vêm primeiro, e entre iguais é sorteio
   function opcoes(so) { return (so || sobra().map((id) => [de(id) + Math.random() * .9, id]).sort((a, b) => a[0] - b[0]).map((q) => q[1])).slice(0, 3); }
-  const texto = (id) => [LEMBRANCA[id].nome + (de(id) ? ' (de novo)' : ''), LEMBRANCA[id].diz(conta(id))];
+  const texto = (id, sente) => [LEMBRANCA[id].nome + (de(id) ? ' (de novo)' : ''), sente && LEMBRANCA[id].sente || LEMBRANCA[id].diz(conta(id))]; // sente: sem o número
   function aprende(id, pago) { if (pago) { const c = custo(); j.lume -= c; j.devolveu = (j.devolveu || 0) + c; } j.lembra[id] = de(id) + 1; som.nivel(); }
 
   // ---------- o lume que voa de um lampião apagado até você ----------

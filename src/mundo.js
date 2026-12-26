@@ -348,8 +348,8 @@ export function criarMundo(cena, tx) {
     [1.18, 0x060c2a, 0x1b2c5e, 0x7a2c18, 0x7f9fe8, .6, 0x4a60ac, .95, .0185]];
   const ca = new T.Color(), cb = new T.Color(), mix = (a, b, f, alvo) => alvo.copy(ca.set(a)).lerp(cb.set(b), f);
   const luzCasa = new T.PointLight(0xffab5c, 0, 9, 1.3); cena.add(luzCasa);
-  let sEm = 0, sP = V(1e9, 0, 0), sH = 0, ritmo = .1, pen = 0; // a sombra é a parte mais cara do quadro: refaz de tempo em tempo, ou quando você andou ou o sol mexeu
-  // pen: quanto as casas estão apagadas por dentro, de 0 a 1
+  let sEm = 0, sP = V(1e9, 0, 0), sH = 0, ritmo = .1, pen = 0, esc = 0; // a sombra é a parte mais cara do quadro: refaz de tempo em tempo, ou quando você andou ou o sol mexeu
+  // pen: quanto as casas estão apagadas por dentro, de 0 a 1. esc: quanto a vila inteira apagou (o lampião do Acendedor caiu)
   function luz(h, p, meio) {
     h = Math.min(1.18, h); let i = 0; while (i < fases.length - 2 && h > fases[i + 1][0]) i++;
     const a = fases[i], b = fases[i + 1], f = (h - a[0]) / (b[0] - a[0]), n = (q) => a[q] + (b[q] - a[q]) * f;
@@ -358,12 +358,12 @@ export function criarMundo(cena, tx) {
     for (const [m, c, q] of serras) { m.position.set(p.x, 0, p.z); m.material.color.copy(c).multiplyScalar(1 - .86 * Math.min(1, h * .95)).lerp(cena.fog.color, q); }
     troca.atualiza(p); const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2, 0, -1).normalize(); for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
     ceu.sol.value.set(dir.x * Math.cos(el), Math.sin(el), dir.z * Math.cos(el));
-    { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)) * (1 - pen * .82); }
+    { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)) * (1 - pen * .82) * (1 - esc * .8); }
     const d = (h > 1.02 ? V(.4, .8, .35) : V(dir.x, Math.max(.16, Math.sin(el)), dir.z)).normalize();
     // a sombra anda de ponto em ponto do mapa, pra não tremer quando você anda
     const rx = V(0, 1, 0).cross(d).normalize(), ry = d.clone().cross(rx), pt = 84 / sol.shadow.mapSize.x;
     const al = rx.clone().multiplyScalar(Math.round(p.dot(rx) / pt) * pt).addScaledVector(ry, Math.round(p.dot(ry) / pt) * pt).addScaledVector(d, p.dot(d));
-    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h); mat.mica.color.setScalar((.75 + 1.9 * a) * (1 - pen * .88)); mDentro.emissiveIntensity = (.05 + .3 * a) * (1 - pen * .85); for (const m of halos) m.opacity = .3 * a; lampiao.hora(a * (1 - pen * .85)); }
+    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h), v = 1 - esc; mat.mica.color.setScalar((.75 + 1.9 * a) * (1 - pen * .88) * (.03 + .97 * v)); mDentro.emissiveIntensity = (.05 + .3 * a) * (1 - pen * .85) * v; for (const m of halos) m.opacity = .3 * a * v; lampiao.hora(a * (1 - pen * .85) * v); }
     { const ag = performance.now(); if (!meio && (ag - sEm > ritmo * 1000 || Math.hypot(p.x - sP.x, p.z - sP.z) > 9 || Math.abs(h - sH) > .05)) { sEm = ag; sP.copy(p); sH = h; sol.shadow.needsUpdate = true; } }
     return noite;
   }
@@ -376,5 +376,5 @@ export function criarMundo(cena, tx) {
   cena.add(variosLampioes(detalhados));
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { ramo, tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, ritmo: (v) => { ritmo = v; }, refaz: () => { sEm = -1e9; sol.shadow.needsUpdate = true; }, penumbra: (v) => { pen = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
+  return { ramo, tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, ritmo: (v) => { ritmo = v; }, refaz: () => { sEm = -1e9; sol.shadow.needsUpdate = true; }, penumbra: (v) => { pen = v; }, escurece: (v) => { esc = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
 }

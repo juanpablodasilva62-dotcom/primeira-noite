@@ -37,6 +37,9 @@ const N = {
   prende: 5,                     // segundos preso no cipó (ele não te pega mais de encostar: agora ele golpeia, e os números disso estão no quadro LUTA, em luta.js)
   pega: [1.3, 1.6],              // pegar a folha: quanto espera depois das cabeças virarem, e quanto dura a mão indo e voltando
   puxa: .42, puxaFolha: 1.1,     // segundos puxando o ar antes de soltar (na fuga e na primeira magia)
+  tenta: 2,                      // na folha, quantas vezes sai só ar antes da primeira luz
+  canto: [.16, .6, .5, [1.05, 1.45]], // objeto barrando o rumo: depois de quantos segundos o corpo contorna, a que fração da velocidade, abaixo de que fração do passo conta como barrado, e quanto ele vira de lado pra contornar (primeiro menos, depois mais)
+  vao: .76,                      // vão entre dois objetos menor que isto (o corpo tem .64) é fechado: ninguém passava, e quem tentava encalhava
   alcance: 10, recarga: 8,       // alcance do branco e quanto demora pra soprar de novo
   moita: 1.5, fecha: .16,        // raio da moita e quanto tempo parado até a folha fechar
 };
@@ -151,6 +154,8 @@ const VELHO = { x: curva(-21) - 7.5, z: -21, r: 5.2 };
     mundo.solidos.push([x, z, .2]); }
   const o = new T.Mesh(T.mergeGeometries(geos), m); o.castShadow = true; cena.add(o); }
 function cinza(x, z, raio) { const m = CINZA.value[manchas++ % CINZA.value.length]; m.set(x, z, .5, 1); m.alvo = raio; QUANTAS.value = Math.min(manchas, CINZA.value.length); }
+// a luz amarela também tira a cor do chão, só que devolve: a mesma mancha do branco, num lugar que ninguém tá usando (quanto: de 0 a 1). É assim que se vê a diferença, sem ler
+function empresta(x, z, raio, quanto) { const n = Math.min(manchas, CINZA.value.length - 1), m = CINZA.value[n], on = quanto > .01; if (on) m.set(x, z, raio * (.4 + .6 * quanto), quanto); else if (n === manchas) m.w = 0; m.alvo = 0; QUANTAS.value = on ? n + 1 : Math.min(manchas, CINZA.value.length); }
 
 // ---------- caçadores ----------
 const corpos = await corposOuNada(vemCorpo); await corposOuNada(vemRoupa); const cacs = criarCacadores(cena, 3, tx, corpos && corpos.slice(0, 3)), chefeK = criarCacadores(cena, 1, tx, corpos && corpos.slice(3))[0]; // o quarto corpo é o do Acendedor
@@ -173,7 +178,7 @@ const cacado = () => chefe.ativo() || cacs.some((k) => !k.apagado && ['corre', '
 function arredores() {
   if (j.fase === 'ida') { if (dist(VELHO, P) < VELHO.r + 4) lembrar('velho', av('velho'), 6); if (dist(CARRO, P) < 4) lembrar('carro', av('oleo')); if (dist(PRANCHA, P) < 2.6) lembrar('prancha', av('prancha')); }
   if (j.podeCatar) { if (!j.avisou.lume && lembrancas.NUV.some((n) => !n.foi && dist(n, P) < 9)) lembrar('lume', av('lume'), 5, 12); if (j.lume) lembrar('lume2', av('lume2'), 5, 40); }
-  if (!j.fila.length) return; const livre = j.fase === 'volta' && chefe.K.apagado; j.fila = j.fila.filter((q) => j.t <= q[1] && !(livre && ['mica', 'facho', 'corre'].includes(q[4]))); /* com o Acendedor apagado só falta entrar em casa: o que ensina a fugir não serve mais */ if ($('dica').textContent || conversa || j.escolhe || P.esc) return; const c = calmo(), i = j.fila.findIndex((q) => c || q[3] === 1 || q[3] === 2 && !cacado()); if (i >= 0) { const [t, , s] = j.fila.splice(i, 1)[0]; dica(t, s); }
+  if (!j.fila.length) return; const livre = j.fase === 'volta' && chefe.K.apagado; j.fila = j.fila.filter((q) => j.t <= q[1] && !(livre && ['mica', 'facho', 'corre', 'sopro'].includes(q[4]))); /* com o Acendedor apagado só falta entrar em casa: o que ensina a fugir não serve mais */ if ($('dica').textContent || conversa || j.escolhe || P.esc) return; const c = calmo(), i = j.fila.findIndex((q) => c || q[3] === 1 || q[3] === 2 && !cacado()); if (i >= 0) { const [t, , s] = j.fila.splice(i, 1)[0]; dica(t, s); }
 }
 function usar() { if (j.escolhe) return j.confirma(); if (VILA.includes(j.fase) || DEPOIS.includes(j.fase)) return agir(); if (j.fase === 'volta' && luta.usar()) return; if (['ida', 'volta'].includes(j.fase) && !(j.botao && j.rec <= 0) && dist(CARRO, P) < 4) { som.nao(); dica(av('oleo'), 2.5); return; } soprar(); }
 
@@ -191,6 +196,7 @@ const VOVO = { nome: VO, g: gente.vo, fala: 0, folego: 0, deitada: false, corpo:
 // ---------- a menina mostra a luz dela (j.men): 0 na moita, 1 saindo, 2 esperando no caminho de casa, 3 mostra, 4 a luz acende, 5 espera você soprar, 6 saiu só ar, 7 voltando, 8 de volta na moita ----------
 const MENINA = POVO[2], M_MOITA = MENINA.p.clone(), M_ESPERA = (() => { const f = POVO[0].p, d = Math.hypot(f.x - CASA.x, f.z - CASA.z) || 1, c = Math.hypot(ALDEIA.x - CASA.x, ALDEIA.z - CASA.z), p = V(CASA.x + (f.x - CASA.x) / d * 5 + (ALDEIA.x - CASA.x) / c * 2.4, 0, CASA.z + (f.z - CASA.z) / d * 5 + (ALDEIA.z - CASA.z) / c * 2.4); p.y = altura(p.x, p.z); return p; })(); MENINA.p.alto = 1.75;
 const BREU = 0xb8640f, VERDE_FOLHA = 0xb6da74, luzinha = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(2.7, 1.15, .26), blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })); luzinha.visible = false; cena.add(luzinha);
+const EMP = { raio: 2.6, tira: 1.1, devolve: 2.5, fim: 4 }; // o empréstimo que ela mostra: até onde o chão perde a cor, em quanto tempo, quando começa a voltar e quando acaba (metros e segundos)
 const podeAr = () => j.fase === 'vila' && j.men >= 5 && !conversa && !j.escolhe && (j.men === 5 || !(j.perto && resta(j.perto).length));
 // o sopro antes de aprender: só ar. Não acende, não deixa cinza, não chama ninguém
 function ar() { if (pausado || !podeAr() || j.arT > 0) return; j.arT = 1.2; som.assopra(); P.parado = -.3; if (j.men === 5) { j.men = 6; j.mt = 0; dica(''); } else dica(av('soAr'), 2.5); }
@@ -214,6 +220,8 @@ function menina(dt) {
   if (j.men >= 3 && j.men < 7) { q.ang += giro(q.ang, virado(q.p, P)) * Math.min(1, dt * 5); const dx = P.x - q.p.x, dz = P.z - q.p.z, d = Math.hypot(dx, dz); if (d > 4.2) { P.x = q.p.x + dx / d * 4.2; P.z = q.p.z + dz / d * 4.2; } }
   j.luzM = mix(j.luzM || 0, j.men >= 4 && j.men < 7 ? 1 : 0, Math.min(1, dt * 2.4)); luzinha.visible = j.luzM > .02;
   palma();
+  // a luz sobe do chão até a mão dela e o chão em volta perde a cor; ela devolve, e a cor volta. Na folha, a sua não volta
+  if (j.men >= 4 && j.emp < EMP.fim) { const a = j.emp; j.emp += dt; if (!a) som.lume(1); if (a < EMP.devolve && j.emp >= EMP.devolve) som.lume(2); empresta(q.p.x, q.p.z, EMP.raio, lim(j.emp / EMP.tira, 0, 1) * (1 - lim((j.emp - EMP.devolve) / (EMP.fim - .1 - EMP.devolve), 0, 1))); const s = lim(j.emp / .8, 0, 1); luzinha.position.y = mix(q.p.y + .12, luzinha.position.y, s * s * (3 - 2 * s)); }
 }
 function palma() {
   const q = MENINA;
@@ -293,11 +301,11 @@ function vila(dt) {
 }
 const vem = (cena) => { j.cena = cena; j.tf = 0; };
 // a primeira lembrança é de graça: ela diz quem é quem e já muda o jeito de jogar
-function primeira(fim) { const l = ['ferreiro', 'vo', 'menina']; escolher(ESCOLHA.primeira, l.map((id) => lembrancas.texto(id)), (n) => { lembrancas.aprende(l[n]); fim(); }); }
+function primeira(fim) { const l = ['ferreiro', 'vo', 'menina']; escolher(ESCOLHA.primeira, l.map((id) => lembrancas.texto(id, true)), (n) => { lembrancas.aprende(l[n]); fim(); }); }
 // num lugar de descanso, com lume que chega: devolve pra terra e escolhe o que aprender. Devolve true se abriu a escolha
 function devolve() {
   if (j.lume < lembrancas.custo()) return false; const l = lembrancas.opcoes(); if (!l.length) return false;
-  escolher(ESCOLHA.mais, l.map((id) => lembrancas.texto(id)), (n) => { lembrancas.aprende(l[n], true); luta.enche(); if (!devolve()) dica(av('descansou'), 3); }); return true;
+  j.avisou.lume2 = 1; j.fila = j.fila.filter((q) => q[4] !== 'lume2'); /* a escolha já explica */ escolher(ESCOLHA.mais, l.map((id) => lembrancas.texto(id)), (n) => { lembrancas.aprende(l[n], true); luta.enche(); if (!devolve()) dica(av('descansou'), 3); }); return true;
 }
 // a menina de corpo 3D: agachada na moita até alguém chegar, o rabo sempre em pé dizendo onde ela tá, e a luz na palma virada pra cima
 function corpoMenina(q, dt, fala, luz) {
@@ -368,8 +376,13 @@ const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao,
 const vestidos = []; if (!location.hash.includes('bonecos')) { for (const q of POVO) vestidos.push(vestir(q.g, MODELOS[q.id])); vestidos.push(vestir(gente.vo, MODELOS.vo).then((ok) => { if (!ok) return; VOVO.corpo = corpoDaAvo(gente.vo, tx); poeVo(VOVO.deitada); })); } // modelo pronto no lugar do boneco de código, pra quem tiver um em modelos/ (ver modelo.js). Com #bonecos no fim do link, ficam os bonecos de código: é pra comparar os dois jeitos no mesmo aparelho
 const treino = criarTreino({ cena, mundo, tx, j, P, luta, impacto, dica, lembrar, av, dist, onde: longeDeTudo(POVO[0].p.x - 4.4, POVO[0].p.z + 2.6, 1.5), falando: () => !!conversa,
   fim: (apagou) => { conversar(apagou ? TREINO.cantou : TREINO.chega, () => { som.pegar(); rumo.acende(LINHA.novo); }, POVO[0]); conversa.fica = true; } });
-const abertura = criarAbertura({ cena, j, LARC, noChao, VOVO, vo: gente.vo, dica: escreve, oleira: { p: POVO[3].p, lado: POVO[3].p.lado }, luzinha, luz: luzFolha, acabou: () => tardinha() });
+const abertura = criarAbertura({ cena, j, LARC, noChao, VOVO, vo: gente.vo, dica: escreve, oleira: { p: POVO[3].p, lado: POVO[3].p.lado }, empresta, luzinha, luz: luzFolha, acabou: () => tardinha() });
 // o fogo do terreiro entra maior do que é, por causa dos bancos em volta dele
+// dois objetos com um vão menor que o corpo formam um bolso: quem entra reto fica preso ali, de tecla apertada, andando sem sair do lugar (o robô que só vê a tela
+// encalhou assim, entre o forno e a pedra da forja, e o mapa tinha 36 pares desses). Cada par vira um obstáculo só, liso: uma fila de círculos de um raio ao outro.
+// Quem encosta escorrega pro lado. O quarto número marca o círculo que é só enchimento. O carrinho entra na conta porque nesta noite ele não roda:
+// se um dia voltar a rodar, o sólido dele tem que ficar de fora daqui
+{ const S = mundo.solidos, n = S.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const A = S[a], B = S[b], dx = B[0] - A[0], dz = B[1] - A[1]; if (Math.abs(dx) > 4 || Math.abs(dz) > 4) continue; const d = Math.hypot(dx, dz); if (d - A[2] - B[2] >= N.vao || d < Math.abs(A[2] - B[2]) + .05) continue; const k = Math.ceil(d / (Math.min(A[2], B[2]) * .6 + .06)); for (let i = 1; i < k; i++) { const t = i / k; S.push([A[0] + dx * t, A[1] + dz * t, A[2] + (B[2] - A[2]) * t, 1]); } } }
 const trilho = criarTrilho({ x0: -48, z0: -62, lado: 90, solidos: () => [...mundo.solidos, [ALDEIA.x, ALDEIA.z, 3]], perto: mundo.casas.map((c) => [c.x, c.z, 7]), dentro: (x, z) => mundo.casas.some((c) => Math.hypot(...naCasa(x, z, c)) < 5.8), trilha: CAMINHO });
 const rumo = criarRumo({ cena, j, P, curva, chao: (x, z) => pisoEm(x, z), livre: trilho.livre, lembrancas, lugar: { trilha: CAMINHO.slice(-7), pouso: luta.POUSO, velho: VELHO, moitas: MOITAS, casas: mundo.casas, minha: 4, folha: FOLHA, gente: () => ['casa', 'vila'].includes(j.fase) ? POVO : [] } });
 // ---------- pra onde ir: o objetivo, a marca na tela e o caminho por onde passa a linha da vó ----------
@@ -477,7 +490,7 @@ function crescer(m, u) { if (m.u === u && m.g === m.geometry) return; m.u = u; c
 // ---------- partida ----------
 function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, POSTO[i].z); Object.assign(k, { est: 'olha', cheirou: 0, e: 0, sus: 0, preso: 0, i: 0, visto: null, calma: 0, f: 0, cabeca: 0, ang: atras(k) }); }); }
 function zera() {
-  manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; cinza(VELHO.x, VELHO.z, VELHO.r); CINZA.value[0].z = VELHO.r; Object.assign(j, { fase: 'ida', t: 0, tf: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, fila: [], casco: 0, so: 0, escolhe: null, sei: {}, disse: {}, esperou: 0, falou: 0, quedas: 0, viram: 0, podeCatar: false }); escreve(''); lembrancas.zera(); impacto.zera(); rumo.zera(); document.body.classList.remove('filme', 'caiu'); depois.zera(); luta.zera(); chefe.zera(); treino.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);
+  mundo.escurece(0); manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; cinza(VELHO.x, VELHO.z, VELHO.r); CINZA.value[0].z = VELHO.r; Object.assign(j, { fase: 'ida', t: 0, tf: 0, emp: 0, tenta: 0, vilaE: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, fila: [], casco: 0, so: 0, escolhe: null, sei: {}, disse: {}, esperou: 0, falou: 0, quedas: 0, viram: 0, podeCatar: false }); escreve(''); lembrancas.zera(); impacto.zera(); rumo.zera(); document.body.classList.remove('filme', 'caiu'); depois.zera(); luta.zera(); chefe.zera(); treino.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);
   Object.assign(P, { esc: false, parado: 0, trava: 0, vel: 0, vx: 0, vz: 0, pede: 0, pitch: -.02, baixo: 0, alto: 0, corre: 0, sentado: 0 }); planta.colhe(false); plHalo.visible = true; mao.visible = false; for (const s of nevoa) { s.k = 0; s.visible = false; }
   Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0, costura: 0, aula: 0, chamou: 0, gritou: 0, pega: 0, olhoA: -1 }); document.body.classList.remove('amanhece'); VOVO.tosse = 0; VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
 }
@@ -499,7 +512,10 @@ function pular() { if (j.fase === 'abre' && !pausado) return abertura.passa(); i
 const raizes = Array.from({ length: 3 }, () => { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshStandardMaterial({ color: 0xdfe9ee, emissive: 0x9fb4c4, emissiveIntensity: .9, roughness: 1 })); m.visible = false; m.k = 0; cena.add(m); return m; });
 function corre(m, k, x, z) { const o = k.o.position, d = Math.hypot(o.x - x, o.z - z) || 1, nx = (o.z - z) / d, nz = -(o.x - x) / d, gs = []; for (let f = 0; f < 3; f++) { const p = []; for (let i = 0; i <= 12; i++) { const u = i / 12, q = Math.sin(u * Math.PI) * Math.sin(u * 9 + f * 2.1) * .45 + (f - 1) * .22 * (1 - u * .5), a = x + (o.x - x) * u + nx * q, b = z + (o.z - z) * u + nz * q; p.push(V(a, altura(a, b) + .02 + Math.abs(Math.sin(i * 1.7 + f)) * .05, b)); } gs.push(new T.TubeGeometry(new T.CatmullRomCurve3(p), 40, .035 - f * .006, 5)); } m.geometry.dispose(); m.geometry = gs.length > 1 ? T.mergeGeometries(gs) : gs[0]; m.partes = 3; m.tudo = m.geometry.index.count / 3; m.k = 0; m.dura = N.prende; m.visible = true; }
 // um clique: ele puxa o ar (a tela fecha, treme e a luz do chão corre pra você) e solta sozinho
-function soprar() { if (!j.botao || j.rec > 0 || j.puxa > 0 || P.trava > 0 || pausado || !['folha', 'volta'].includes(j.fase)) return; j.puxaT = j.puxa = j.fase === 'folha' ? N.puxaFolha : N.puxa; if (P.esc) som.folhagem(); P.esc = false; P.parado = -.6; som.puxa(j.puxaT); }
+// na folha ele nunca soprou na vida: duas vezes sai só ar. Na terceira ele puxa com tudo, e é por isso que sai branca
+function soprar() { if (!j.botao || j.rec > 0 || j.puxa > 0 || P.trava > 0 || pausado || !['folha', 'volta'].includes(j.fase)) return;
+  if (j.fase === 'folha' && !j.so) { if (j.tenta < N.tenta) { j.tenta++; P.trava = .9; P.parado = -.6; som.assopra(); dica(av(j.tenta < N.tenta ? 'soAr' : 'soAr2'), 4); return; } dica(av('puxa')); }
+  j.puxaT = j.puxa = j.fase === 'folha' ? N.puxaFolha : N.puxa; if (P.esc) som.folhagem(); P.esc = false; P.parado = -.6; som.puxa(j.puxaT); }
 function soltarAr() {
   if (!j.botao || j.rec > 0 || P.trava > 0 || pausado || !['folha', 'volta'].includes(j.fase)) return; P.trava = .6; j.rec = N.recarga; j.brancos++; P.esc = false; P.parado = -.4; j.sopro = 1; som.solta(); try { navigator.vibrate?.([30, 20, 70]); } catch {}
   const prim = j.fase === 'folha', cx = prim ? FOLHA.x : P.x, cz = prim ? FOLHA.z : P.z; cinza(cx, cz, prim ? 6 : 4.6);
@@ -532,7 +548,7 @@ function contas(brancos) {
 function acabar() { j.fase = 'fim'; botao(false); escreve(''); som.chegou(); $('preto').classList.add('on'); setTimeout(() => { if (document.pointerLockElement) document.exitPointerLock(); $('hud').hidden = $('mov').hidden = true; const b = j.brancos - 1; $('ft').textContent = j.so ? FIM.soFuga : FIM.titulo; $('fp').textContent = !j.so ? depois.resumo() : b ? FIM.soCinza : FIM.soLimpo; $('fn').textContent = j.fuga ? contas(b) : ''; $('fim').hidden = false; $('preto').classList.remove('on'); }, teste ? 0 : 1100); }
 
 // ---------- você ----------
-let soltoAnt = true;
+let soltoAnt = true, naFolha = false;
 function andar(dt) {
   P.trava = Math.max(0, P.trava - dt); P.pede = Math.max(0, (P.pede || 0) - dt); const pode = SOLTO.includes(j.fase) && P.trava <= 0 && !luta.preso() && !j.escolhe;
   P.yaw += ((tecla.ArrowLeft || 0) - (tecla.ArrowRight || 0)) * 1.9 * dt;
@@ -540,11 +556,28 @@ function andar(dt) {
   if (P.alto > 0) { P.sobe -= N.peso * dt; P.alto += P.sobe * dt; if (P.alto <= 0) { P.alto = 0; P.baque = .06 + .05 * lim(-P.sobe / 5, 0, 1); som.passo(true); som.passo(false); if (P.pede > 0) { P.pede = 0; pular(); } } } P.baque = (P.baque || 0) * Math.exp(-11 * dt);
   // o corpo segue a velocidade, não a tecla: arranca, freia e carrega o embalo no pulo
   const leva = (v) => { P.x += P.vx * dt; P.z += P.vz * dt; empurra(P, .32, 0); paredes(); }, para = () => { const k = Math.exp(-(P.alto > 0 ? 1.2 : N.freia) * dt); P.vx *= k; P.vz *= k; if (Math.hypot(P.vx, P.vz) > .06) leva(); else P.vx = P.vz = 0; P.vel = Math.hypot(P.vx, P.vz); };
+  { const na = j.fase === 'folha' || j.fase === 'vira'; if (na !== naFolha) { naFolha = na; document.body.classList.toggle('naFolha', na); } } // a legenda sobe pra não tapar a planta
   if (soltoAnt !== SOLTO.includes(j.fase)) { soltoAnt = !soltoAnt; document.body.classList.toggle('parado', !soltoAnt); } // sem andar, os botões de andar somem
-  if (!pode || m < .18) { P.anda = P.corre = 0; if (!pode) { if (luta.preso() || P.sentado) P.vx = P.vz = P.vel = 0; else para(); return; } para(); P.parado += dt; const q = MOITAS.find((o) => dist(o, P) < N.moita && !(j.fase === 'vila' && o === MOITA_M));
+  if (!pode || m < .18) { P.anda = P.corre = 0; P.canto = P.cantoG = P.cantoV = 0; if (!pode) { if (luta.preso() || P.sentado) P.vx = P.vz = P.vel = 0; else para(); return; } para(); P.parado += dt; const q = MOITAS.find((o) => dist(o, P) < N.moita && !(j.fase === 'vila' && o === MOITA_M));
     if (q && P.parado > N.fecha && !P.alto) { if (!P.esc) { P.esc = true; j.ultima = q; if (j.fase === 'volta') j.escondeu++; som.folhagem(); if (!luta.lendo()) dica(''); if (['vila', 'ida'].includes(j.fase) && !j.viu2 && !conversa) { j.viu2 = 1; dica(av('moita'), 3); } } const k = Math.min(1, dt * 6); P.x = mix(P.x, q.x, k); P.z = mix(P.z, q.z, k); } }
   else { if (P.esc) som.folhagem(); P.esc = false; P.parado = 0; P.anda = 1; if (m > 1) { mx /= m; mz /= m; } P.corre = tecla.ShiftLeft || tecla.ShiftRight || tecla.corre ? 1 : 0; const quer = (P.corre ? N.foge * lembrancas.S.corrida() : N.anda) * (j.puxa > 0 ? .45 : 1) * luta.freio() * (mz > .5 ? .7 : 1), s = Math.sin(P.yaw), c = Math.cos(P.yaw), k = 1 - Math.exp(-(P.alto > 0 ? N.noAr : N.arranca) * dt);
-    P.vx += ((mx * c + mz * s) * quer - P.vx) * k; P.vz += ((-mx * s + mz * c) * quer - P.vz) * k; P.vel = Math.hypot(P.vx, P.vz); const v = P.vel * dt; leva();
+    // a tecla manda pra (wx, wz). Se um objeto barra esse rumo por mais de um instante, o corpo contorna pelo lado, em vez de ficar empurrando parado (N.canto).
+    // Começa pelo lado pra onde já ia escorregando e segue nele até o rumo da tecla ficar livre. Sem saída desse lado, tenta o outro uma vez; sem saída nos dois, para: é beco.
+    // Parede de casa sozinha não conta: de frente pra ela o corpo para, como sempre parou
+    let wx = mx * c + mz * s, wz = -mx * s + mz * c; const wl = Math.hypot(wx, wz) || 1, pas = Math.max(quer * dt, .04), C = N.canto;
+    const sonda = (g, f) => { const ax = P.x, az = P.z, cg = Math.cos(g) * f, sg = Math.sin(g) * f; P.x += (wx * cg - wz * sg) / wl * pas; P.z += (wx * sg + wz * cg) / wl * pas; const bx = P.x, bz = P.z; empurra(P, .32, 0); const tocou = P.x !== bx || P.z !== bz; paredes(); const r = [P.x - ax, P.z - az, tocou]; P.x = ax; P.z = az; return r; };
+    if (!P.alto) { const [fx, fz, tocou] = sonda(0, 1), lado = (wx * fz - wz * fx) / wl, boa = (g) => { const [x, z] = sonda(g, C[1]); return Math.hypot(x, z) > pas * C[1] * .6; }, rumoW = Math.atan2(wx, wz);
+      if (P.cantoV && Math.abs(Math.atan2(Math.sin(rumoW - P.cantoW), Math.cos(rumoW - P.cantoW))) > .45) P.canto = P.cantoG = P.cantoV = 0; // virou o rosto: conta de novo
+      // barrado: o passo da tecla rende menos que C[2] do que devia, ou escorrega de volta pro lado de onde o contorno vem tirando o corpo
+      const barra = tocou && (Math.hypot(fx, fz) < pas * C[2] || P.cantoG && lado * P.cantoG < -pas * .02);
+      P.canto = barra ? Math.min(C[0] + .12, (P.canto || 0) + dt) : Math.max(0, (P.canto || 0) - dt * 3); if (!P.canto) P.cantoV = 0;
+      if (P.canto <= C[0] || P.cantoV >= 2) P.cantoG = 0;
+      else if (!P.cantoG || !boa(P.cantoG)) { if (!P.cantoG) P.cantoF = (P.vel || 0) / (quer || 1) / C[1] + .05; /* entra no contorno com a velocidade que o corpo já tinha escorregando */ const l = P.cantoG ? Math.sign(P.cantoG) : Math.abs(lado) > pas * .02 ? Math.sign(lado) : P.cantoL || 1; let g = C[3].map((q) => q * l).find(boa) || 0;
+        if (!g && !P.cantoV) { g = C[3].map((q) => -q * l).find(boa) || 0; P.cantoV = 1; } if (!g) P.cantoV = 2; P.cantoG = g; P.cantoW = rumoW; if (g) P.cantoL = Math.sign(g); }
+      if (P.cantoG) { P.cantoF = Math.min(1, P.cantoF + dt / .12); const f = C[1] * P.cantoF, cg = Math.cos(P.cantoG) * f, sg = Math.sin(P.cantoG) * f; [wx, wz] = [wx * cg - wz * sg, wx * sg + wz * cg]; } }
+    // contornando, a velocidade é a do contorno e pronto: se fosse crescendo aos poucos, o passo miúdo morria na dobra entre dois objetos e o corpo não saía
+    if (P.cantoG && !P.alto) { P.vx = wx * quer; P.vz = wz * quer; } else { P.vx += (wx * quer - P.vx) * k; P.vz += (wz * quer - P.vz) * k; } const x0 = P.x, z0 = P.z, quis = Math.hypot(P.vx, P.vz) * dt; leva(); const v = Math.hypot(P.x - x0, P.z - z0);
+    /* bateu: fica com a velocidade que sobrou, e o passo e o balanço param junto */ if (dt > 0 && v < quis * .97) { P.vx = (P.x - x0) / dt; P.vz = (P.z - z0) / dt; } P.vel = Math.hypot(P.vx, P.vz);
     { const x = lim(P.x, -50, 46), z = lim(P.z, -70, 30); if (x !== P.x || z !== P.z) { P.x = x; P.z = z; if (!$('dica').textContent) dica(av('fim'), 2.5); } } const a = P.passo; P.passo += v; if (!P.alto && Math.floor(a / 1.9) !== Math.floor(P.passo / 1.9)) som.passo(Math.abs(P.x - curva(P.z)) < 4.8); }
 }
 let bat = 0, tq = 0;
@@ -556,9 +589,11 @@ function atualizar(dt, meio = false) {
     const naVila = VILA.includes(f); if (naVila) vila(dt); if (emCasa) { if (conversa && j.t > conversa.ate) segue(); depois.passo(dt); }
     cacs.forEach((k, i) => { k.o.visible = !naVila && !emCasa && !(chefe.ativo() && dist(k.o.position, P) > 40) || !i && depois.mostraCaca() || !i && f === 'vila' && j.men >= 7; if (naVila) { if (k.o.visible) { k.ang += giro(k.ang, atras(k)) * Math.min(1, dt); corpo(k, dt, dist(k.o.position, P), i); } return; } if (emCasa) { if (k.o.visible) corpo(k, dt, dist(k.o.position, P), i); return; } const d = pensa(k, dt, i); corpo(k, dt, d, i); luta.veste(k, dt, d); if (!k.apagado) min = Math.min(min, d); });
     { const d = chefe.passo(dt), k = chefe.K; if (k.o.visible) { corpo(k, dt, d, 0); luta.veste(k, dt, d); if (chefe.ativo()) min = Math.min(min, d); } }
+    // o Acendedor é quem acende os lampiões da vila: quando o dele apaga, os outros vão junto, e ninguém vê porta nenhuma
+    j.vilaE = mix(j.vilaE, f === 'volta' && chefe.K.apagado ? 1 : 0, Math.min(1, dt * 1.7)); mundo.escurece(j.vilaE);
     j.min = min; arredores(); if (conversa && ['ida', 'folha', 'volta'].includes(f) && j.t > conversa.ate) segue();
     // cada aviso da volta na hora em que serve: o facho quando um chega perto, a pedra quando sobra um respiro
-    if (f === 'volta') { if (min < 16) lembrar('facho', av('facho'), 5, 40); if (j.fuga > 12) lembrar('mica', av('mica'), 6, 240); }
+    if (f === 'volta') { if (min < 16) lembrar('facho', av('facho'), 5, 40); if (j.fuga > 9 && j.brancos < 2) lembrar('sopro', av('sopro'), 6, 240); if (j.fuga > 12) lembrar('mica', av('mica'), 6, 240); }
     const dF = dist(FOLHA, P); planta.visible = dF < 45; // de longe a mata tampa
     if (f === 'ida') { if (dF < 2.4) { j.fase = 'folha'; j.rec = 0; botao(true); dica(av('fechada')); } }
     if (f === 'folha' && dF > 3.4) { j.fase = 'ida'; botao(false); dica(av('volta'), 3); }

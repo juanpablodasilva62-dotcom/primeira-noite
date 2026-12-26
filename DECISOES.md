@@ -203,7 +203,7 @@ O pedido veio num documento, com as falas escritas, em três partes. A ordem das
 - **Quem tenta entrar em casa antes:** entra, a noite não cai, e aparece "A menina quer te mostrar uma coisa."
 - **Durante a cena** você não consegue se afastar mais que quatro passos dela, e os outros moradores não puxam conversa.
 - **O sopro de ar:** mesmo botão da folha (botão direito, E, e o botão Soprar no toque). Na sua vez, o botão esquerdo também sopra, pra ninguém travar. O sopro faz o som de assoprar e balança a luz dela; não acende nada, não deixa cinza, não chama mascarado. Depois da cena, perto de um morador que ainda tem fala, o botão volta a ser "Ouvir mais"; longe deles, sopra.
-- **A luz dela:** âmbar escuro, na palma erguida, e ilumina o chão em volta sem tirar a cor.
+- **A luz dela:** âmbar escuro, na palma erguida. *(No começo o chão nem mudava. Desde a última leva ele perde a cor enquanto ela pede e ganha de volta quando ela devolve.)*
 - **"Ela tosse."** virou linha do narrador com o som da tosse (som novo, feito no código). "Ela costura a sua manga." aproxima você dela e baixa o olhar pra mão dela; a cabeça dela abaixa.
 - **Na folha** as cabeças ficam paradas durante "Saiu. Saiu!", o silêncio e "A da menina não era branca.", e só viram depois. O chão cinza começa a abrir no "Saiu".
 - **O Acendedor:** a luta, o lugar e os números são os mesmos. Mudou o texto e uma coisa pequena: depois que o lampião dele apaga, a porta de casa leva quatro segundos pra abrir, pra dar tempo de ler o aviso (antes, quem corria pra porta não lia).
@@ -268,11 +268,11 @@ Tudo abaixo é **ideia da IA, sem o sim do Juan**. As falas novas são só legen
 | Quem eu sou, onde tô e o que falta | **Abertura** em quatro quadros dentro do jogo: a vila, a Oleira soprando luz, a vó sem ar, o pote vazio |
 | Pra onde eu vou, e por quê | O **objetivo** no canto da tela tem sempre duas linhas: o que fazer e o motivo. O **fio** no chão mostra o caminho, o losango mostra a distância e vira seta quando o lugar tá fora da tela, e o **mapa** (P) mostra tudo junto |
 | O que é o sopro | A abertura mostra; a **Oleira** explica se você pergunta ("É troca. Você pede pra terra, acende e devolve. Aí a luz sai amarela."); a menina ensina |
-| O que é soltar branco | A Oleira ("Quem puxa e não devolve solta luz branca. E o chão em volta morre: fica cinza."), o **cinza velho** na beira do caminho e a primeira linha da volta: "A sua luz saiu branca: tirou da terra e não devolveu. Agora a Vigília caça você." |
-| Quem são os mascarados | O Acauã, numa conversa que ninguém pula: "Hoje tem guará na estrada. É a Vigília." / "Guará? O bicho?" / "É gente. Gente de lampião na mão." Depois ele canta do telhado, e já tem um parado na estrada |
-| Por que eles chegam em mim | Antes do primeiro cheirar: "O mascarado vem ver se você tem cheiro de luz branca. Você não soltou: deixa ele chegar." |
-| Por que é o Potaba que vai, e hoje | O Ferreiro tá com a mão machucada ("com a mão assim eu não sopro") e ia abrir a folha amanhã com a Oleira. De noite o peito da vó para: "Ela não aguenta até amanhã. E com a Vigília na estrada, ninguém mais sai de casa." Aí é uma **escolha** |
-| O que fazer na folha | "É ela. Só abre com luz soprada, e aqui só tem você." e o botão certo |
+| O que é soltar branco | A Oleira ("Quem puxa e não devolve solta luz branca. E o chão em volta morre: fica cinza."), o **cinza velho** na beira do caminho e a primeira linha da volta: "Você puxou da terra e não devolveu: por isso saiu branca. Agora a Vigília caça você." |
+| Quem são os mascarados | O Acauã, numa conversa que ninguém pula: "Hoje tem guará na estrada. É a Vigília." / "Guará? O bicho?" / "É gente. Gente de lampião na mão." E "Quem sopra, mesmo amarelo, eles seguram até clarear." Depois ele canta do telhado, e já tem um parado na estrada |
+| Por que eles chegam em mim | Antes do primeiro cheirar: "Ele vem farejar se você tem luz. Você nunca soprou: deixa ele chegar." |
+| Por que é o Potaba que vai, e hoje | O Ferreiro tá com a mão machucada ("com a mão assim eu não sopro") e ia abrir a folha amanhã com a Oleira. De noite o peito da vó para: "Ela não aguenta até amanhã. Quem sopra luz, a Vigília segura até clarear. Você nunca soprou: só você passa." Aí é uma **escolha** |
+| O que fazer na folha | "É ela. Só abre com luz soprada. Você nunca conseguiu, mas hoje tem que sair" e o botão certo. Sai só ar duas vezes; na terceira ele puxa com tudo |
 | De onde vem a arma | O Ferreiro devolve o corta-pavio de dia, com cabo novo |
 | De onde vem a mica | "Da pedra você trouxe uma lasca de mica: ela devolve luz." (a folha nasce na pedra de mica) |
 | Quem é o Acendedor antes dele aparecer | O Ferreiro, no fim do treino (todo mundo ouve): "Só não o do Acendedor. Aquele só acende quando alguém solta branco." E a 3ª fala da Oleira, pra quem conversa mais: "Soltou branco, a Vigília acorda o Acendedor. E ele bate de porta em porta." |
@@ -560,13 +560,18 @@ O que faltava não era fala bonita, era **motivo**. Cada passo agora responde "p
 - **Do documento do Juan não saiu nenhuma fala.** Comparei o texto de agora com o publicado: saíram dez linhas, todas minhas (quatro do Ferreiro, sobre o cabo e o Acendedor; três da Oleira, sobre o sopro; três do narrador). **Nenhuma gravação foi perdida**: as que tinham voz continuam tocando.
 - **Abertura** (`src/abertura.js`): quatro quadros dentro do próprio jogo. Quem é você, o que é soprar luz (a Oleira faz na sua frente), o que a vó tem, e o pote vazio.
 - **Conversa com pergunta.** Na vila, quem puxa assunto é você: até três perguntas e "Tchau". Só o que faz a história andar é obrigatório; o resto é pra quem quiser saber mais.
-- **Por que é ele que vai:** o Ferreiro não consegue soprar com a mão machucada, e ele e a Oleira iam abrir a folha no dia seguinte. A vó não aguenta até lá, e com a Vigília na estrada ninguém sai. Vira escolha: buscar agora ou esperar clarear.
+- **Por que é ele que vai:** o Ferreiro não consegue soprar com a mão machucada, e ele e a Oleira iam abrir a folha no dia seguinte. A vó não aguenta até lá. E quem sopra luz não passa pela Vigília. Vira escolha: buscar agora ou esperar clarear.
+- **A regra do mundo se vê, não só se lê.** Quando a Oleira (na abertura) e a menina acendem, a luz sobe do chão e a terra em volta perde a cor; elas devolvem, e a cor volta. Na folha, não volta. É a diferença entre amarela e branca sem precisar de texto (`empresta`, em `src/jogo.js`).
+- **Só ele passa pela Vigília.** Um leitor de fora achou o furo: se eles só caçam luz branca, por que a Oleira, que sopra amarelo, não vai no lugar dele? Resposta nova: de noite, quem sopra eles seguram até clarear, mesmo amarelo. O Potaba nunca soprou, então não tem cheiro de luz. Só ele passa, e a folha só abre se ele soprar. O Acauã avisa de dia, e a escolha da noite repete.
+- **A folha em três tentativas.** Com a menina saiu só ar, e na folha saía de primeira, sem porquê. Agora sai só ar duas vezes, e na terceira "Você puxa com tudo". É por isso que sai branca: puxou sem devolver. As falas do documento do Juan vêm depois, iguais. No modo "Só a fuga" abre de primeira.
+- **A vila escurece junto com o lampião grande.** O aviso dizia "no escuro ele não vê em que porta você entra" com todos os postes acesos. Agora os lampiões e as janelas da vila apagam em dois segundos quando o do Acendedor apaga.
+- **O sopro na volta tem explicação:** "prende quem tá perto. Mas mata mais chão, e os outros vêm." Antes o jogo nunca dizia pra que servia soprar de novo.
 - **A resposta certa pro que já existia no mundo:** "guará" é gente de máscara, não o bicho (o Acauã explica); a luz de todo mundo é amarela e devolve; a branca tira e não devolve.
 - **O Acendedor fala o lado dele antes de lutar:** "Achei. É você que tá deixando chão morto pra trás." / "A minha vó precisa da folha." / "A terra também precisava." Os dois têm razão.
 - **O fim conta o que você fez:** primeiro o que ficou lá fora, depois o que ficou das suas escolhas (folha inteira ou pedaço guardado, respondeu ou não o rádio, o chão que brotou se você devolveu).
 - **O roteiro inteiro num arquivo:** `node ferramentas/roteiro.mjs` escreve `ROTEIRO.md` com todas as falas na ordem, dizendo qual tem voz. `node ferramentas/roteiro.mjs falta` lista o que falta gravar.
 
-**Coisas novas do mundo, todas ideia da IA, sem o sim do Juan:** a vó é fraca do peito faz anos e piorou tem três dias; o mapa bordado por dentro da manga, com o fio que acende no chão (é a vó ajudando mesmo deitada); a moringa que a Oleira dá; o lume, que é a luz que solta de lampião apagado e de vaga-lume; as lembranças; a vó ajeitar o casco no seu pescoço toda vez que você sai; quem é pego vai pro conselho e "ninguém volta na mesma noite"; o broto no chão cinza de quem devolve.
+**Coisas novas do mundo, todas ideia da IA, sem o sim do Juan:** a Vigília segurar até clarear quem sopra, mesmo amarelo; os lampiões da vila apagarem com o do Acendedor; a vó é fraca do peito faz anos e piorou tem três dias; o mapa bordado por dentro da manga, com o fio que acende no chão (é a vó ajudando mesmo deitada); a moringa que a Oleira dá; o lume, que é a luz que solta de lampião apagado e de vaga-lume; as lembranças; a vó ajeitar o casco no seu pescoço toda vez que você sai; quem é pego vai pro conselho e "ninguém volta na mesma noite"; o broto no chão cinza de quem devolve.
 
 ### Saber pra onde ir
 
@@ -578,6 +583,14 @@ O que faltava não era fala bonita, era **motivo**. Cada passo agora responde "p
 ### Movimento
 
 O corpo segue a velocidade, não a tecla: arranca, freia e carrega o embalo no pulo, e o pulo pedido um tiquinho antes de pousar vale. Números no quadro `N`, em `src/jogo.js` (`arranca`, `freia`, `noAr`, `pulo`, `peso`, `guarda`). E de dentro de casa ninguém mais conversa com vizinho através da parede.
+
+**O corpo não encalha mais entre dois objetos** (ideia da IA, sem o sim do Juan). O robô de mouse e teclado ficou três vezes parado entre o forno e a pedra da forja, de tecla apertada, com o passo e o balanço da câmera tocando sem sair do lugar. Três consertos, todos em `src/jogo.js`:
+
+- **Vão menor que o corpo vira obstáculo liso.** O mapa tinha 36 pares de objetos com um vão onde o corpo não passa, mas entra e fica. Cada par ganhou uma fila de círculos invisíveis de um raio ao outro (`N.vao`). Nenhum lugar do mapa ficou cortado: conferi pintando o chão inteiro, com e sem o enchimento.
+- **Bateu, parou de verdade.** A velocidade do corpo vira a que sobrou depois da batida. Antes o som de passo e o balanço continuavam com o corpo parado.
+- **Objeto na frente, o corpo contorna** (`N.canto`). Se um objeto barra o rumo da tecla por mais de 0,16 segundo, o corpo vira de lado e segue contornando, pelo lado pra onde já ia escorregando, até o rumo ficar livre. Sem saída de um lado, tenta o outro uma vez; sem saída nos dois, para, que é beco. Parede de casa sozinha não entra nisso: de frente pra ela o corpo para, como sempre parou.
+
+Medida: andando reto pra dentro de cada um dos 36 vãos, de oito jeitos (288 tentativas), antes 228 ficavam presos. Agora 31 param, e nenhum entre dois objetos: são paredes de casa, o fim do mapa e o nicho da forja, que é beco de verdade. O contorno sai liso, sem tranco e sem quadro parado.
 
 ### Luta
 
@@ -597,6 +610,8 @@ Por que não nível e ponto: subir de nível por derrotar gente diria que apagar
 
 - A noite inteira por robô, com o código de agora: lutando e só se escondendo. As duas chegaram no fim, sem erro.
 - A fuga inteira **só no toque**, com o celular em pé (360 por 740) e deitado (740 por 360): da porta até o fim, nos dois.
-- Mouse e teclado de verdade, com o tempo correndo, da abertura até a noite.
+- Mouse e teclado de verdade, com o tempo correndo, da abertura até a folha (os três sopros) e a luta com o Acendedor, passando pela forja onde antes o robô encalhava. Sem erro e sem parar.
+- O contorno medido quadro a quadro contra a forja, um tronco, parede de casa (de frente, a 30 e a 10 graus) e a parede ao lado da porta de casa: nenhum quadro parado onde tinha que andar, e de frente pra parede de casa ele para.
+- **Um leitor que nunca viu o jogo** (outra IA, só com o roteiro) contou a história certa em seis frases e disse que em nenhum momento ficaria sem saber pra onde ir. O que ele achou de ruim virou conserto: os cinco pontos acima, "pouso", "mica" e "moita dourada" explicados na primeira vez, e as lembranças da porta de casa sem porcentagem. Um ponto eu não mexi, porque a escolha é do Juan: a fala "A minha vó precisa da folha." com a cannabis na mão vira piada. A saída que ele sugere é a planta ter nome na boca de quem fala.
 - Fotos de cada tela em pé, deitado e grande. Foi assim que achei o "Descansar" em cima do Bater e a seta em cima da legenda, os dois consertados.
 - **Não testei:** aparelho de verdade, e se a luta e o passo tão gostosos. Isso quem diz é quem joga.

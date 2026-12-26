@@ -76,7 +76,7 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     }
     if (f === 'conta') {
       const v = vo.o.position, d = Math.hypot(P.x - v.x, P.z - v.z);
-      if (j.cena === 0 && d < 2.6 && (j.pronto || t > 6)) { j.cena = 1; j.sentou = t; P.sentado = 1; P.anda = P.corre = 0; conversar([...FALAS.conta, ...(j.brancos > 1 ? FALAS.denovo : []), ...(j.devolveu ? FALAS.devolveu : []), ...(j.chefeCaiu ? FALAS.porta : []), ...(j.apagou ? FALAS.outros : []), ...FALAS.quieta], () => { j.cena = 2; j.tf = 0; som.aperto(); }); }
+      if (j.cena === 0 && d < 2.6 && (j.pronto || t > 6)) { j.cena = 1; j.sentou = t; P.sentado = 1; P.anda = P.corre = 0; conversar([...FALAS.conta, ...(j.brancos > 1 ? FALAS.denovo : []), ...(j.devolveu ? FALAS.devolveu : []), ...(j.chefeCaiu ? FALAS.porta.slice(0, 1) : []), ...(j.apagou ? FALAS.outros : []), ...(j.chefeCaiu ? FALAS.porta.slice(1) : []), ...FALAS.quieta], () => { j.cena = 2; j.tf = 0; som.aperto(); }); }
       if (j.cena >= 1) { const l = noChao(LARC, -.95, .3), kk = Math.min(1, dt * 2.4); P.x = mix(P.x, l.x, kk); P.z = mix(P.z, l.z, kk); P.pitch = mix(P.pitch, -.24, kk); const r = noChao(LARC, -2.55, -.35), k = Math.min(1, dt * 2.2); P.yaw += Math.atan2(Math.sin(olhaPra(r) - P.yaw), Math.cos(olhaPra(r) - P.yaw)) * k * (j.cena === 2 || t - j.sentou < 2.5 ? 1 : 0); }
       if (j.cena === 2 && t > TEMPO.aperto) { escurece(true); if (t > TEMPO.aperto + 1) passa('manha'); }
     }

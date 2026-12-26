@@ -8,10 +8,10 @@ import * as som from './som.js';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
 // o sopro de luz, mostrado enquanto a legenda explica: a luz sobe da terra, acende perto do rosto da Oleira e volta pra terra (segundos dentro do quadro)
-const SOPRO = { sobe: 1, acende: 2.3, desce: 3.9, chega: 5, some: 5.5, alto: 1.22, tam: .36, forca: 5 };
+const SOPRO = { sobe: 1, acende: 2.3, desce: 3.9, chega: 5, some: 5.5, alto: 1.22, tam: .36, forca: 5, chao: 2.1 }; // chao: até onde a terra perde a cor enquanto a luz tá no ar
 const lim = (v) => Math.min(1, Math.max(0, v)), macio = (v) => v * v * (3 - 2 * v);
 
-export function criarAbertura({ cena, j, LARC, noChao, VOVO, vo, dica, oleira, luzinha, luz, acabou }) {
+export function criarAbertura({ cena, j, LARC, noChao, VOVO, vo, dica, oleira, empresta, luzinha, luz, acabou }) {
   // o pote vazio em cima da mesa: escuro por dentro, e do lado o farelo da última folha
   { const c = noChao(LARC, .12, .02), dentro = new T.Mesh(new T.LatheGeometry([[0, .004], [.052, .004], [.112, .045], [.134, .126], [.104, .207], [.055, .243], [.072, .279]].map(([r, y]) => new T.Vector2(r, y)), 22), new T.MeshBasicMaterial({ color: 0x160c07, side: T.BackSide })); dentro.position.set(c.x, c.y + .45, c.z); cena.add(dentro);
     const l = []; for (let i = 0; i < 9; i++) { const a = i * 2.4 + .6, r = .2 + (i % 4) * .035, g = new T.CircleGeometry(.03, 3).scale(1, .32, 1).rotateX(-Math.PI / 2).rotateY(i * 1.9); g.translate(Math.cos(a) * r * .8 + .06, .003 + i * .0006, Math.sin(a) * r * .7 + .1); l.push(g); }
@@ -27,11 +27,11 @@ export function criarAbertura({ cena, j, LARC, noChao, VOVO, vo, dica, oleira, l
   }
   function quadro(k) { n = k; t = 0; if (n >= ABRE.length) { n = -1; dica(''); preto(true); troca = .45; return; } dura = 2 + ABRE[n].length * .052; dica(ABRE[n]); if (n === 2) { som.tosse(); VOVO.tosse = 1.1; } }
   function sopra() {
-    const S = SOPRO, vale = n === 1 ? lim((t - S.sobe) / .4) * (1 - lim((t - S.chega) / (S.some - S.chega))) : 0; luzinha.visible = vale > .01; if (!luzinha.visible) return;
+    const S = SOPRO; if (n !== 1) empresta(0, 0, 1, 0); const vale = n === 1 ? lim((t - S.sobe) / .4) * (1 - lim((t - S.chega) / (S.some - S.chega))) : 0; luzinha.visible = vale > .01; if (!luzinha.visible) return;
     const o = oleira.p, l = oleira.lado, u = macio(lim((t - S.sobe) / (S.acende - S.sobe))), v = macio(lim((t - S.desce) / (S.chega - S.desce))), alto = u * (1 - v), aceso = lim((t - S.acende) / .25) * (1 - v), fora = .6 - .2 * alto + Math.sin(t * 2.1) * .05;
     luzinha.position.set(o.x + l.x * .5 + l.z * fora, altura(o.x, o.z) + .06 + S.alto * alto, o.z + l.z * .5 - l.x * fora); const pulso = 1 + .35 * Math.exp(-Math.max(0, t - S.acende) * 3.5) * (t > S.acende ? 1 : 0) + Math.sin(t * 9) * .05;
     luzinha.scale.setScalar(S.tam * (.45 + .55 * aceso) * pulso); luzinha.material.opacity = vale; luz.position.copy(luzinha.position); luz.distance = 6; luz.intensity = S.forca * vale * (.35 + .65 * aceso) * pulso;
-    if (u > 0 && !Q.som) { Q.som = 1; som.lume(1); } if (v >= 1 && Q.som === 1) { Q.som = 2; som.lume(2); }
+    empresta(luzinha.position.x, luzinha.position.z, S.chao, Math.min(1, u * 1.5) * (1 - v)); if (u > 0 && !Q.som) { Q.som = 1; som.lume(1); } if (v >= 1 && Q.som === 1) { Q.som = 2; som.lume(2); }
   }
   function comecar() { Q.tossiu = Q.som = 0; troca = 0; monta(); quadro(0); }
   function passa() { if (n >= 0 && t > .35) quadro(n + 1); }

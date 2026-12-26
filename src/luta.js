@@ -335,7 +335,7 @@ export function criarLuta(c) {
     if (voo) { voo.t += dt; const u = Math.min(1, voo.t / B.pinhao.voo); semente.position.lerpVectors(voo.de, voo.ate, u); semente.position.y += Math.sin(u * Math.PI) * 2.2; if (u >= 1) { caiu(voo.ate); voo = null; semente.visible = false; } }
     if (clarao.visible) { clarao.k -= dt * 4; clarao.material.opacity = Math.max(0, clarao.k); clarao.scale.setScalar(.25 + (1 - clarao.k) * 1.1); if (clarao.k <= 0) clarao.visible = false; }
     if (naVolta() && !L.ensinou.pouso && dist(P, POUSO) < 17) { L.ensinou.pouso = j.sei.pouso = 1; lembrar('pouso', av('pouso'), 5, 14); }
-    if (naVolta() && noPouso()) ensina('noPouso', av('noPouso'), 5);
+    if (naVolta() && noPouso() && ensina('noPouso', av('noPouso'), 5)) { j.avisou.pouso = 1; j.fila = j.fila.filter((q) => q[4] !== 'pouso'); } // já tá dentro: não precisa mais apontar a brasa
     POUSO.halo.material.opacity = .34 + .1 * Math.sin(j.t * 7) * Math.sin(j.t * 2.3);
     desenha(dt);
   }

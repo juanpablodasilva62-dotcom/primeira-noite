@@ -7,7 +7,7 @@ export const VO = 'Vó Randu', EU = 'Potaba', VOZ = 'Voz', NARRADOR = 'Narrador'
 // ---------- a abertura: quatro quadros, só legenda. Quem é você, onde tá, o que a vó tem e o que falta ----------
 export const ABRE = [
   'Você é o Potaba. Mora com a sua avó, a Vó Randu, nessa vila no meio do pinheiral.',
-  'Aqui todo mundo sopra luz amarela: pede pra terra, acende e devolve. Você nunca aprendeu.',
+  'Aqui todo mundo sopra luz amarela: acende forno, abre folha, alumia caminho. Pede pra terra e devolve. Você nunca aprendeu.',
   'A vó é fraca do peito faz anos. Tem três dias que piorou. O que ajuda é o chá de uma folha, e quem faz o chá é você.',
   'Hoje a folha acabou.',
 ];
@@ -16,10 +16,10 @@ export const FALAS = {
   // ---------- em casa, de tarde ----------
   // o terceiro item de uma fala é o som ou o gesto que acontece junto com ela (ver `mostra` no jogo.js)
   casa: [[VO, 'Essa manga abriu de novo. Vem cá.'], ['', 'Ela costura a sua manga. A mão treme.', 'costura'], [VO, 'Quem te ensinou remédio?'], [EU, 'A senhora.'], [VO, 'Eu, não. Foi a minha panela, de tanto você queimar.'], [EU, 'E a senhora bebia.'], [VO, 'Bebia. E tô aqui.'], ['', 'Ela tosse.', 'tosse'],
-    [VO, 'O pote secou, menino.'], [EU, 'Eu busco mais.'], [VO, 'Pergunta na vila. E volta com sol.'], ['', 'Ela ajeita o casco no seu pescoço. Faz isso toda vez que você sai.']],
+    [VO, 'O pote secou, menino.'], [EU, 'Eu busco mais.'], [VO, 'Pergunta na vila. E volta com sol.'], ['', 'Ela ajeita o casco no cordão do seu pescoço. Faz isso toda vez que você sai.']],
   // ---------- a menina para você no caminho de casa ----------
   some: [[ME, 'Você não me viu!'], [ME, 'Na moita, se eu não mexo, ninguém me acha.'], [ME, 'Se eu corro, todo mundo ouve.']], // só se você ainda não conversou com ela na moita
-  mostra: [[ME, 'Olha o que eu aprendi hoje.']], agora: [['', 'Amarela. Ela devolve, e a grama volta.'], [ME, 'Agora você.']],
+  mostra: [[ME, 'Olha o que eu aprendi hoje.']], agora: [['', 'Amarela. Ela devolve, e a cor do chão volta.'], [ME, 'Agora você.']],
   nunca: [[ME, 'Nem um pouquinho?'], [EU, 'Nunca aprendi. Tinha a vó pra cuidar.'], [ME, 'Amanhã eu te ensino.']],
   grita: [['', 'O Acauã canta do telhado. É o aviso: a Vigília já saiu.']],
   // ---------- a noite ----------
@@ -66,7 +66,7 @@ export const PAPO = {
     { id: 'radio', p: 'E o rádio da vó, tem conserto?', r: [[FE, 'E o rádio da tua vó, desiste. Abri três vezes. Aquilo não fala mais.']] },
   ] },
   acaua: { oi: [[AC, 'Potaba. Aqui em cima.']], perguntas: [
-    { id: 'folha', obrigatoria: 1, p: 'Daí de cima, você vê folha de remédio?', r: [[AC, 'Um pé só, na pedra, do outro lado da estrada. Mas hoje nem eu ia lá.'], [AC, 'Hoje tem guará na estrada. É a Vigília.'], [EU, 'Guará? O bicho?'], [AC, 'É gente. Gente de lampião na mão.'], [AC, 'Máscara de lobo-guará. Nem pediram pro lobo.'], [AC, 'Eles caçam luz branca. Se não tem luz, só olham.']], da: 'marca' },
+    { id: 'folha', obrigatoria: 1, p: 'Daí de cima, você vê folha de remédio?', r: [[AC, 'Um pé só, na pedra, do outro lado da estrada. Mas hoje nem eu ia lá.'], [AC, 'Hoje tem guará na estrada. É a Vigília.'], [EU, 'Guará? O bicho?'], [AC, 'É gente. Gente de lampião na mão.'], [AC, 'Máscara de lobo-guará. Nem pediram pro lobo.'], [AC, 'Eles caçam luz branca. Se não tem luz, só olham.'], [AC, 'Quem sopra, mesmo amarelo, eles seguram até clarear.']], da: 'marca' },
     { id: 'motivo', depois: 'folha', p: 'O que eles têm contra luz branca?', r: [[AC, 'Onde sopram branco, o chão fica cinza.'], [AC, 'O mundo já acabou assim, uma vez.']] },
     { id: 'pegam', depois: 'folha', p: 'E quando eles pegam alguém?', r: [[AC, 'Levam pro conselho. De lá, ninguém volta na mesma noite.'], [AC, 'E o que bate de porta em porta é o Acendedor. O do lampião grande.']] },
   ] },
@@ -84,11 +84,11 @@ export const TREINO = {
 
 // ---------- escolhas ----------
 export const ESCOLHA = {
-  sair: ['Ela não aguenta até amanhã. E com a Vigília na estrada, ninguém mais sai de casa.', [['Buscar a folha agora'], ['Esperar o dia clarear']]],
+  sair: ['Ela não aguenta até amanhã. Quem sopra luz, a Vigília segura até clarear. Você nunca soprou: só você passa.', [['Buscar a folha agora'], ['Esperar o dia clarear']]],
   sair2: ['Não dá pra esperar.', [['Buscar a folha agora']]],
   primeira: 'Você pega o corta-pavio e para na porta. Pra ter coragem, você lembra de quem?',
-  mais: 'Você devolve o lume pra terra. Ela te devolve uma lembrança.',
-  panela: ['Quanto da folha vai pra panela?', [['A folha inteira', 'Ela fica bem por mais dias.'], ['Guardar um pedaço', 'Pra plantar no chão que você deixou cinza.']]],
+  mais: 'O lume que você juntou volta pra terra. Ela te devolve uma lembrança. Qual?',
+  panela: ['Quanto da folha vai pra panela?', [['A folha inteira', 'Ela fica bem por mais dias.'], ['Guardar um pedaço', 'Pra plantar no chão que você deixou cinza. É um jeito de devolver.']]],
   radio: ['', [['Responder'], ['Desligar']]],
 };
 
@@ -110,42 +110,43 @@ export const AVISO = {
   barras: 'No canto: a barra vermelha é a sua vida, a clara é o fôlego de bater e desviar. As bolinhas são os goles da moringa.',
   // a ida
   sai: { mouse: 'Shift corre, Espaço pula. Segue o fio no chão até a folha.', dedo: 'Correr e Pular ficam do lado direito. Segue o fio no chão até a folha.' },
-  vigilia: 'Os mascarados são da Vigília. Você não tem luz nenhuma, então eles só olham.',
-  cheira: 'O mascarado vem ver se você tem cheiro de luz branca. Você não soltou: deixa ele chegar.', cheirou: 'Ele te cheirou e largou. Eles só caçam quem solta branco.',
+  vigilia: 'Os mascarados são da Vigília. Eles farejam luz, e você não tem nenhuma. Por isso só olham.',
+  cheira: 'Ele vem farejar se você tem luz. Você nunca soprou: deixa ele chegar.', cheirou: 'Ele te farejou e largou: você não tem cheiro de luz.',
   velho: 'Aqui o chão é cinza. Alguém soltou branco, faz muito tempo, e nada voltou a nascer.',
-  lume: 'Vaga-lume: encosta neles pra juntar lume.', lume2: 'Lume vira lembrança: devolve pra terra num pouso, onde tem brasa acesa.',
+  lume: 'Vaga-lume: encosta neles pra juntar lume.', lume2: 'Esse brilho é lume: solta de vaga-lume e de lampião apagado. Devolve onde tem brasa acesa, e vira lembrança.',
   moita: 'Aqui dentro ninguém te vê.', fim: 'Daqui pra frente o mato fecha.',
   // a folha
-  fechada: { mouse: 'É ela. Só abre com luz soprada, e aqui só tem você. Botão direito: pede pra terra e sopra.', dedo: 'É ela. Só abre com luz soprada, e aqui só tem você. Aperta Soprar.' },
+  fechada: { mouse: 'É ela. Só abre com luz soprada. Você nunca conseguiu, mas hoje tem que sair: botão direito sopra.', dedo: 'É ela. Só abre com luz soprada. Você nunca conseguiu, mas hoje tem que sair: aperta Soprar.' }, soAr2: 'Só ar. E a vó não tem a noite inteira.', puxa: 'Você puxa com tudo.',
   volta: 'Volta pra folha.', viraram: 'Todas as cabeças viraram.',
   // a volta
-  branco: 'A sua luz saiu branca: tirou da terra e não devolveu. Agora a Vigília caça você.',
+  branco: 'Você puxou da terra e não devolveu: por isso saiu branca. Agora a Vigília caça você.',
   corre: 'Leva a folha pra vó. Andando, eles não te ouvem. Parado numa moita dourada, você some.',
   facho: 'O lampião é o olho deles. Fora do facho, eles não te veem.',
-  percebeu: 'Ele te percebeu. Sai da frente dele ou some numa moita.',
-  viu: { mouse: 'Ele te viu! Some numa moita ou apaga o lampião dele: botão esquerdo bate.', dedo: 'Ele te viu! Some numa moita ou apaga o lampião dele com o botão Bater.' }, viu2: 'Ele te viu!',
+  percebeu: 'Ele te percebeu. Sai da frente dele ou some numa moita dourada.',
+  viu: { mouse: 'Ele te viu! Some numa moita dourada ou apaga o lampião dele: botão esquerdo bate.', dedo: 'Ele te viu! Some numa moita dourada ou apaga o lampião dele com o botão Bater.' }, viu2: 'Ele te viu!',
   fareja: 'Ele tá farejando. Não mexe.', casco: 'Ele viu o casco no seu pescoço. E foi embora.',
   escapou: 'Você se soltou e correu até a última moita. A folha ainda tá na sua mão.',
+  sopro: { mouse: 'Botão direito sopra de novo: prende quem tá perto. Mas mata mais chão, e os outros vêm.', dedo: 'Soprar de novo prende quem tá perto. Mas mata mais chão, e os outros vêm.' },
   mica: { mouse: 'Na pedra da folha você pegou uma lasca de mica. Ela joga a luz do lampião de volta. A rodinha escolhe.', dedo: 'Na pedra da folha você pegou uma lasca de mica. Ela joga a luz do lampião de volta. O botão Trocar escolhe.' },
   prendeu: ['Prendeu! Bate ou corre.', 'Prendeu dois! Bate ou corre.'], naoPrendeu: 'Não prendeu ninguém. E agora eles sabem onde você tá.', prendeuChefe: 'A raiz segura o Acendedor só um instante. Bate agora!',
   // a luta
   golpe: { mouse: 'O lampião cresceu: vem golpe. Sai da marca do chão. Espaço com A ou D desvia.', dedo: 'O lampião cresceu: vem golpe. Sai da marca do chão.' },
   raspou: 'Passou raspando! O próximo golpe vale o dobro.',
   guarda: { mouse: 'O escudo segurou. Segura o botão, espera a lâmina brilhar e solta: golpe forte quebra.', dedo: 'O escudo segurou. Segura o Bater, espera a lâmina brilhar e solta: golpe forte quebra.' }, quebrou: 'Quebrou a guarda! Bate.',
-  apagou: 'Apagou. Sem lampião, ele não te caça mais. Mas o barulho chamou os outros.',
+  apagou: 'Apagou. O lampião é o olho dele: no escuro, ele não te caça. Mas o barulho chamou os outros.',
   bola: { mouse: 'Bola de breu: sai da faixa, ou bate nela na hora. Ela volta.', dedo: 'Bola de breu: sai da faixa.' }, voltou: 'Voltou pra ele!',
   beber: { mouse: 'Doeu. Aperta E pra beber da moringa.', dedo: 'Doeu. Toca em Beber.' }, secou: 'A moringa secou. Ela enche quando você descansa.',
-  usaMica: { mouse: 'A mica cega quem tá pra bater: rodinha escolhe, botão direito usa, de frente pra ele.', dedo: 'A mica cega quem tá pra bater: Trocar escolhe, o botão branco usa, de frente pra ele.' }, cegou: 'Cegou! Bate enquanto ele não enxerga.', micaErrou: 'Não cegou ninguém: a mica só funciona na hora do aviso, de frente. E o brilho foi visto.',
+  usaMica: { mouse: 'Você tem uma lasca de mica: ela cega quem tá pra bater. Rodinha escolhe, botão direito usa, de frente pra ele.', dedo: 'Você tem uma lasca de mica: ela cega quem tá pra bater. Trocar escolhe, o botão branco usa, de frente pra ele.' }, cegou: 'Cegou! Bate enquanto ele não enxerga.', micaErrou: 'Não cegou ninguém: a mica só funciona na hora do aviso, de frente. E o brilho foi visto.',
   // descansar, lume e pouso
   pouso: 'Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.',
-  noPouso: { mouse: 'No pouso ninguém te vê. Com E você descansa e cata o pinhão do lado da brasa.', dedo: 'No pouso ninguém te vê. O botão que aparece descansa ou cata pinhão.' },
+  noPouso: { mouse: 'Isso é um pouso: aqui mascarado não entra. Com E você descansa e cata o pinhão do lado da brasa.', dedo: 'Isso é um pouso: aqui mascarado não entra. O botão que aparece descansa ou cata pinhão.' },
   descansa: 'Descansando…', descansou: 'Descansou: a moringa encheu.', descansou2: 'Descansou: a moringa encheu. E os lampiões apagados acenderam de novo.', alerta: 'Com mascarado alerta por perto não dá pra descansar.',
   falta: (n) => `Falta${n > 1 ? 'm' : ''} ${n} de lume pra próxima lembrança.`,
   pinhao: { mouse: 'Pinhão no bolso. A rodinha escolhe, o botão direito joga longe: eles vão ouvir lá.', dedo: 'Pinhão no bolso. Trocar escolhe, o botão branco joga longe: eles vão ouvir lá.' }, semPinhao: 'Acabou o pinhão. Tem mais no pouso.', ouviram: 'Ele foi ver o barulho. Passa, ou chega pelas costas.',
   // o Acendedor
   semMoita: 'O Acendedor ilumina a moita. Dele não dá pra sumir.', quebrouVidro: 'Ele quebrou o vidro do lampião. Agora a chama tá solta.', voltouTerreiro: 'O Acendedor voltou pro terreiro.',
   anel: { mouse: 'Anel de fogo no chão: Espaço pula por cima.', dedo: 'Anel de fogo no chão: pula por cima.' },
-  escuro: 'O lampião grande apagou. No escuro, ele não vê em que porta você entra. Entra em casa!',
+  escuro: 'O lampião grande apagou, e a vila escureceu junto. Ele não vê em que porta você entra. Entra em casa!',
   // o remédio
   brasa: { mouse: 'Segura o clique pra soprar a brasa. Solta antes da chama subir.', dedo: 'Segura o botão pra soprar a brasa. Solta antes da chama subir.' }, isso: 'Isso. Segura o calor aí.', chamaAlta: 'A chama subiu. Solta e deixa baixar.', ferveu: 'Ferveu.', radio: 'O rádio acendeu sozinho.',
 };
@@ -161,10 +162,10 @@ export const MASCARADO = {
 
 // ---------- as lembranças: o que você aprende. Cada uma vem de alguém. Os números estão no quadro LEMBRA, em lembrancas.js ----------
 export const LEMBRANCA = {
-  ferreiro: { nome: 'A mão do Ferreiro', de: 'Do Ferreiro', diz: (f) => `Seu golpe fica ${f} mais forte.` },
-  vo: { nome: 'A teimosia da vó', de: 'Da vó', diz: (f) => `Você aguenta ${f} mais pancada.` },
+  ferreiro: { nome: 'A mão do Ferreiro', de: 'Do Ferreiro', sente: 'Seu golpe pesa mais.', diz: (f) => `Seu golpe fica ${f} mais forte.` },
+  vo: { nome: 'A teimosia da vó', de: 'Da vó', sente: 'Você aguenta mais pancada.', diz: (f) => `Você aguenta ${f} mais pancada.` },
   acaua: { nome: 'O olho do Acauã', de: 'Do Acauã', diz: (f) => `Eles demoram ${f} mais pra te ver, e desviar em cima da hora fica mais fácil.` },
-  menina: { nome: 'O passo da menina', de: 'Da menina', diz: (f) => `Você corre ${f} mais rápido, e o barulho cai pela metade.` },
+  menina: { nome: 'O passo da menina', de: 'Da menina', sente: 'Você corre mais, e faz menos barulho.', diz: (f) => `Você corre ${f} mais rápido, e o barulho cai pela metade.` },
   oleira: { nome: 'O barro da Oleira', de: 'Da Oleira', diz: () => 'A moringa ganha um gole, e cada gole cura mais.' },
 };
 
@@ -177,7 +178,7 @@ export const RUMO = {
   conta: ['Volta pra casa', 'Conta pra vó que ninguém tem a folha'],
   noite: ['Fica com a vó', ''],
   ida: ['Busca a folha do outro lado da estrada', 'Sem o chá, a vó não aguenta a noite'],
-  folha: ['Abre a folha', 'Ela só abre com luz soprada'],
+  folha: ['Abre a folha', 'Ela só abre com luz soprada. Sopra até sair'],
   vira: ['Pega a folha', ''],
   volta: ['Leva a folha pra vó', 'A sua luz saiu branca, e a Vigília te caça'],
   chefe: ['Apaga o lampião do Acendedor', 'O maior da Vigília tá entre você e a sua porta'],
@@ -196,12 +197,12 @@ export const ATE_AQUI = [
   ['', 'A Vó Randu é fraca do peito faz anos, e tem três dias que piorou. O que ajuda é o chá de uma folha, e a folha acabou.'],
   ['oleira', 'A Oleira não tem a folha. Te deu uma moringa.'],
   ['ferreiro', 'O Ferreiro disse que tem um pé na beira da mata, e que ele só abre com luz soprada. Amanhã ele ia lá com a Oleira.'],
-  ['acaua', 'O Acauã avisou que a Vigília tá na estrada: gente de máscara de guará, que caça quem solta luz branca.'],
-  ['menina', 'A menina te mostrou a luz amarela dela. Você tentou, e saiu só ar.'],
-  ['noite', 'De noite a vó piorou. Ela disse pra não ir. Você foi.'],
-  ['branco', 'Na frente da folha você soprou. A luz saiu branca, e o chão em volta morreu. Agora a Vigília te caça.'],
+  ['acaua', 'O Acauã avisou que a Vigília tá na estrada: gente de máscara de guará, que caça luz branca. Quem sopra, mesmo amarelo, eles seguram até clarear.'],
+  ['menina', 'A menina acendeu a luz dela: o chão perdeu a cor, ela devolveu, e a cor voltou. Você tentou, e saiu só ar.'],
+  ['noite', 'De noite a vó piorou. Ela disse pra não ir. Mas você nunca soprou luz: só você passa pela Vigília. Você foi.'],
+  ['branco', 'Na frente da folha só saía ar. Aí você puxou com tudo: a luz saiu branca, e o chão em volta morreu. Agora a Vigília te caça.'],
   ['chefe', 'O Acendedor tava no terreiro, na frente das casas. Ele quer quem soltou o branco.'],
-  ['escuro', 'Você apagou o lampião grande. No escuro, ele não vê em que porta você entra.'],
+  ['escuro', 'Você apagou o lampião grande, e a vila escureceu. Ele não vê em que porta você entra.'],
   ['cha', 'A vó bebeu o chá. O peito dela soltou.'],
   ['radio', 'O rádio quebrado ligou sozinho e falou com você.'],
 ];

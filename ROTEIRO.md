@@ -6,10 +6,10 @@ Tudo o que o jogo diz, na ordem em que acontece. Este arquivo é gerado: pra mud
 
 ## Abertura
 
-_Quatro quadros, só com legenda: a vila de tarde, a Oleira soprando luz da terra, a vó sentada em casa, o pote vazio._
+_Quatro quadros, só com legenda: a vila de tarde, a Oleira soprando luz (o chão perde a cor e ganha de volta), a vó sentada em casa, o pote vazio._
 
 - *Você é o Potaba. Mora com a sua avó, a Vó Randu, nessa vila no meio do pinheiral.*
-- *Aqui todo mundo sopra luz amarela: pede pra terra, acende e devolve. Você nunca aprendeu.*
+- *Aqui todo mundo sopra luz amarela: acende forno, abre folha, alumia caminho. Pede pra terra e devolve. Você nunca aprendeu.*
 - *A vó é fraca do peito faz anos. Tem três dias que piorou. O que ajuda é o chá de uma folha, e quem faz o chá é você.*
 - *Hoje a folha acabou.*
 
@@ -28,7 +28,7 @@ _Quatro quadros, só com legenda: a vila de tarde, a Oleira soprando luz da terr
 - **Vó Randu:** O pote secou, menino. (voz)
 - **Potaba:** Eu busco mais. (voz)
 - **Vó Randu:** Pergunta na vila. E volta com sol. (voz)
-- *Ela ajeita o casco no seu pescoço. Faz isso toda vez que você sai.*
+- *Ela ajeita o casco no cordão do seu pescoço. Faz isso toda vez que você sai.*
 
 ## A vila
 
@@ -116,6 +116,7 @@ Você pergunta: **Daí de cima, você vê folha de remédio?**
 - **Acauã:** É gente. Gente de lampião na mão.
 - **Acauã:** Máscara de lobo-guará. Nem pediram pro lobo. (voz)
 - **Acauã:** Eles caçam luz branca. Se não tem luz, só olham. (voz)
+- **Acauã:** Quem sopra, mesmo amarelo, eles seguram até clarear.
 
 Você pergunta: **O que eles têm contra luz branca?** (opcional)
 
@@ -156,9 +157,9 @@ Ou: **Tchau.**
 - **Menina-quati:** Na moita, se eu não mexo, ninguém me acha. (voz)
 - **Menina-quati:** Se eu corro, todo mundo ouve. (voz)
 - **Menina-quati:** Olha o que eu aprendi hoje. (voz)
-_Ela pede luz da terra. A luz sai amarela, e a grama volta._
+_A luz sobe do chão até a mão dela, e em volta a terra perde a cor. Ela devolve, e a cor volta._
 
-- *Amarela. Ela devolve, e a grama volta.*
+- *Amarela. Ela devolve, e a cor do chão volta.*
 - **Menina-quati:** Agora você. (voz)
 - na tela: Tenta: botão direito sopra.
 - na tela: Nada. Só ar.
@@ -177,7 +178,7 @@ _Ela pede luz da terra. A luz sai amarela, e a grama volta._
 - **Vó Randu:** De noite, não. (voz)
 - *O peito dela para. Um tempo comprido. Depois volta, curto.*
 
-Escolha: Ela não aguenta até amanhã. E com a Vigília na estrada, ninguém mais sai de casa.
+Escolha: Ela não aguenta até amanhã. Quem sopra luz, a Vigília segura até clarear. Você nunca soprou: só você passa.
 - **Buscar a folha agora**
 - **Esperar o dia clarear**
 
@@ -192,20 +193,18 @@ Escolha: Não dá pra esperar.
 
 Você pega o corta-pavio e para na porta. Pra ter coragem, você lembra de quem?
 
-- **A mão do Ferreiro**. Seu golpe fica 25% mais forte.
-- **A teimosia da vó**. Você aguenta 30% mais pancada.
-- **O olho do Acauã**. Eles demoram 35% mais pra te ver, e desviar em cima da hora fica mais fácil.
-- **O passo da menina**. Você corre 10% mais rápido, e o barulho cai pela metade.
-- **O barro da Oleira**. A moringa ganha um gole, e cada gole cura mais.
+- **A mão do Ferreiro**. Seu golpe pesa mais.
+- **A teimosia da vó**. Você aguenta mais pancada.
+- **O passo da menina**. Você corre mais, e faz menos barulho.
 
 ## A ida: a estrada e a mata
 
 > Objetivo: **Busca a folha do outro lado da estrada**. Sem o chá, a vó não aguenta a noite.
 
 - na tela: Shift corre, Espaço pula. Segue o fio no chão até a folha.
-- na tela: Os mascarados são da Vigília. Você não tem luz nenhuma, então eles só olham.
-- na tela: O mascarado vem ver se você tem cheiro de luz branca. Você não soltou: deixa ele chegar.
-- na tela: Ele te cheirou e largou. Eles só caçam quem solta branco.
+- na tela: Os mascarados são da Vigília. Eles farejam luz, e você não tem nenhuma. Por isso só olham.
+- na tela: Ele vem farejar se você tem luz. Você nunca soprou: deixa ele chegar.
+- na tela: Ele te farejou e largou: você não tem cheiro de luz.
 - na tela: Ele viu o casco no seu pescoço. E foi embora.
 - na tela: O lampião é o olho deles. Fora do facho, eles não te veem.
 - na tela: O carrinho tá sem óleo. Hoje é a pé.
@@ -216,11 +215,14 @@ Você pega o corta-pavio e para na porta. Pra ter coragem, você lembra de quem?
 
 ## A folha
 
-> Objetivo: **Abre a folha**. Ela só abre com luz soprada.
+> Objetivo: **Abre a folha**. Ela só abre com luz soprada. Sopra até sair.
 
-- na tela: É ela. Só abre com luz soprada, e aqui só tem você. Botão direito: pede pra terra e sopra.
+- na tela: É ela. Só abre com luz soprada. Você nunca conseguiu, mas hoje tem que sair: botão direito sopra.
 - na tela: Volta pra folha.
-_A luz sai branca. A folha abre, e o chão em volta fica cinza._
+- na tela: Nada. Só ar.
+- na tela: Só ar. E a vó não tem a noite inteira.
+- na tela: Você puxa com tudo.
+_A luz sai branca. A folha abre, e o chão em volta fica cinza. Dessa vez a cor não volta._
 
 - **Potaba:** Saiu. Saiu! (voz)
 _Silêncio._
@@ -232,11 +234,12 @@ _Silêncio._
 
 > Objetivo: **Leva a folha pra vó**. A sua luz saiu branca, e a Vigília te caça.
 
-- na tela: A sua luz saiu branca: tirou da terra e não devolveu. Agora a Vigília caça você.
+- na tela: Você puxou da terra e não devolveu: por isso saiu branca. Agora a Vigília caça você.
 - na tela: Leva a folha pra vó. Andando, eles não te ouvem. Parado numa moita dourada, você some.
+- na tela: Botão direito sopra de novo: prende quem tá perto. Mas mata mais chão, e os outros vêm.
 - na tela: Na pedra da folha você pegou uma lasca de mica. Ela joga a luz do lampião de volta. A rodinha escolhe.
-- na tela: Ele te percebeu. Sai da frente dele ou some numa moita.
-- na tela: Ele te viu! Some numa moita ou apaga o lampião dele: botão esquerdo bate.
+- na tela: Ele te percebeu. Sai da frente dele ou some numa moita dourada.
+- na tela: Ele te viu! Some numa moita dourada ou apaga o lampião dele: botão esquerdo bate.
 - na tela: Aqui dentro ninguém te vê.
 - na tela: Ele tá farejando. Não mexe.
 - na tela: Prendeu! Bate ou corre. / Prendeu dois! Bate ou corre.
@@ -253,12 +256,12 @@ _Silêncio._
 - na tela: Passou raspando! O próximo golpe vale o dobro.
 - na tela: O escudo segurou. Segura o botão, espera a lâmina brilhar e solta: golpe forte quebra.
 - na tela: Quebrou a guarda! Bate.
-- na tela: Apagou. Sem lampião, ele não te caça mais. Mas o barulho chamou os outros.
+- na tela: Apagou. O lampião é o olho dele: no escuro, ele não te caça. Mas o barulho chamou os outros.
 - na tela: Bola de breu: sai da faixa, ou bate nela na hora. Ela volta.
 - na tela: Voltou pra ele!
 - na tela: Doeu. Aperta E pra beber da moringa.
 - na tela: A moringa secou. Ela enche quando você descansa.
-- na tela: A mica cega quem tá pra bater: rodinha escolhe, botão direito usa, de frente pra ele.
+- na tela: Você tem uma lasca de mica: ela cega quem tá pra bater. Rodinha escolhe, botão direito usa, de frente pra ele.
 - na tela: Cegou! Bate enquanto ele não enxerga.
 - na tela: Não cegou ninguém: a mica só funciona na hora do aviso, de frente. E o brilho foi visto.
 - na tela: Não prendeu ninguém. E agora eles sabem onde você tá.
@@ -273,8 +276,8 @@ _Silêncio._
 ### O pouso: descansar, devolver lume e lembrar
 
 - na tela: Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.
-- na tela: No pouso ninguém te vê. Com E você descansa e cata o pinhão do lado da brasa.
-- na tela: Lume vira lembrança: devolve pra terra num pouso, onde tem brasa acesa.
+- na tela: Isso é um pouso: aqui mascarado não entra. Com E você descansa e cata o pinhão do lado da brasa.
+- na tela: Esse brilho é lume: solta de vaga-lume e de lampião apagado. Devolve onde tem brasa acesa, e vira lembrança.
 - na tela: Descansando…
 - na tela: Com mascarado alerta por perto não dá pra descansar.
 - na tela: Descansou: a moringa encheu.
@@ -283,7 +286,13 @@ _Silêncio._
 - na tela: Ele foi ver o barulho. Passa, ou chega pelas costas.
 - na tela: Acabou o pinhão. Tem mais no pouso.
 
-Você devolve o lume pra terra. Ela te devolve uma lembrança.
+O lume que você juntou volta pra terra. Ela te devolve uma lembrança. Qual?
+
+- **A mão do Ferreiro**. Seu golpe fica 25% mais forte.
+- **A teimosia da vó**. Você aguenta 30% mais pancada.
+- **O olho do Acauã**. Eles demoram 35% mais pra te ver, e desviar em cima da hora fica mais fácil.
+- **O passo da menina**. Você corre 10% mais rápido, e o barulho cai pela metade.
+- **O barro da Oleira**. A moringa ganha um gole, e cada gole cura mais.
 
 ## O Acendedor, no terreiro
 
@@ -309,7 +318,7 @@ Quando você cai:
 Quando o lampião dele apaga:
 
 - **Acendedor:** Você nem sabe o que tirou, menino.
-- na tela: O lampião grande apagou. No escuro, ele não vê em que porta você entra. Entra em casa!
+- na tela: O lampião grande apagou, e a vila escureceu junto. Ele não vê em que porta você entra. Entra em casa!
 
 ## De volta em casa
 
@@ -319,7 +328,7 @@ Quando o lampião dele apaga:
 
 Escolha: Quanto da folha vai pra panela?
 - **A folha inteira**. Ela fica bem por mais dias.
-- **Guardar um pedaço**. Pra plantar no chão que você deixou cinza.
+- **Guardar um pedaço**. Pra plantar no chão que você deixou cinza. É um jeito de devolver.
 
 > Objetivo: **Faz o chá**. Sopra a brasa e segura o calor na faixa.
 
@@ -382,19 +391,22 @@ Só se você soprou branco na fuga:
 
 - **Potaba:** E eu fiz de novo, na volta. (voz)
 
+Só se você devolveu lume pra terra:
+
+- **Potaba:** Depois eu devolvi o que dava, no pouso.
+
 Sempre:
 
 - **Potaba:** O do terreiro era grande. Apaguei o lampião dele. (voz)
-- **Vó Randu:** Ele viu a porta? (voz)
-- **Potaba:** Não. Ficou no escuro. (voz)
 
 Só se você apagou lampião no caminho:
 
 - **Potaba:** E o de outros, no caminho. (voz)
 
-Só se você devolveu lume pra terra:
+Sempre:
 
-- **Potaba:** Depois eu devolvi o que dava, no pouso.
+- **Vó Randu:** Ele viu a porta? (voz)
+- **Potaba:** Não. Ficou no escuro. (voz)
 
 E ela:
 
@@ -405,7 +417,7 @@ E ela:
 ## Amanhece
 
 - **Menina-quati:** Potaba! Hoje eu te ensino. (voz)
-_Do lado dela, ele solta a primeira luz amarela._
+_Ela vem correndo do terreiro até a sua porta e acende a luz amarela na palma. Acaba aí: o que ele vai aprender fica pro próximo capítulo._
 
 **Amanheceu**
 
@@ -431,11 +443,11 @@ _Cada frase entra quando a coisa acontece._
 - A Vó Randu é fraca do peito faz anos, e tem três dias que piorou. O que ajuda é o chá de uma folha, e a folha acabou.
 - A Oleira não tem a folha. Te deu uma moringa.
 - O Ferreiro disse que tem um pé na beira da mata, e que ele só abre com luz soprada. Amanhã ele ia lá com a Oleira.
-- O Acauã avisou que a Vigília tá na estrada: gente de máscara de guará, que caça quem solta luz branca.
-- A menina te mostrou a luz amarela dela. Você tentou, e saiu só ar.
-- De noite a vó piorou. Ela disse pra não ir. Você foi.
-- Na frente da folha você soprou. A luz saiu branca, e o chão em volta morreu. Agora a Vigília te caça.
+- O Acauã avisou que a Vigília tá na estrada: gente de máscara de guará, que caça luz branca. Quem sopra, mesmo amarelo, eles seguram até clarear.
+- A menina acendeu a luz dela: o chão perdeu a cor, ela devolveu, e a cor voltou. Você tentou, e saiu só ar.
+- De noite a vó piorou. Ela disse pra não ir. Mas você nunca soprou luz: só você passa pela Vigília. Você foi.
+- Na frente da folha só saía ar. Aí você puxou com tudo: a luz saiu branca, e o chão em volta morreu. Agora a Vigília te caça.
 - O Acendedor tava no terreiro, na frente das casas. Ele quer quem soltou o branco.
-- Você apagou o lampião grande. No escuro, ele não vê em que porta você entra.
+- Você apagou o lampião grande, e a vila escureceu. Ele não vê em que porta você entra.
 - A vó bebeu o chá. O peito dela soltou.
 - O rádio quebrado ligou sozinho e falou com você.
