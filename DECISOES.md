@@ -511,6 +511,14 @@ O Juan pediu a planta "muito bonita, muito realista", e o modelo já era. O prob
 - **A pedra de mica** tinha umas tábuas pregadas. Mica nasce em livro, folha fina em cima de folha fina: virou um veio desses na pedra, mais umas lascas no chão, que é de onde sai a ferramenta que cega mascarado. O brilho é âmbar de propósito, pra não parecer luz branca.
 - **Peso:** a planta caiu de 4,1 pra 3,7 MB só juntando ponto repetido (`ferramentas/enxugar.mjs`), sem perder nada. Tirar triângulo eu não tirei: a ferramenta parou em 50 mil dos 59 mil, já com 5% de desvio, e por tão pouco não valia o risco. Fora da vista ela deixou de ser desenhada, e isso tira 60 mil triângulos da noite inteira.
 
+### Memória de vídeo (medida em 26/12, no computador sem placa)
+
+Com tudo na placa, as pinturas pedem 371 MB. No começo do jogo são 324, contra 271 na versão publicada.
+
+- **Teto pra aparelho fraco.** Com 4 GB de memória ou menos, nenhuma pintura passa de 1024 (323 MB). Com 2 GB ou menos, ou se o 3D já caiu uma vez com o jogo na tela, nenhuma passa de 512 (130 MB). Comparei as fotos lado a lado e não vi diferença. Antes, quando o 3D caía, o jogo baixava sombra e nitidez e deixava a pintura inteira, que é o que mais pesa.
+- **Sem tranco quando alguém aparece.** Os modelos chegam depois do primeiro ensaio, e a pintura deles subia pra placa bem na hora em que a pessoa via. Agora sobe uma por quadro assim que chega. Medido: da noite até a casa da vó, nada mais sobe no meio do jogo (antes eram 9 pinturas).
+- **Sem internet:** guardou os 174 arquivos, cortei a rede e o jogo abriu com a planta, a lâmina e os quatro corpos.
+
 ### Crédito
 
 **575 dos 1003 gastos, sobram 428** (conferido na conta). O rádio e o fogareiro custaram 60. Os três corpos, 145: cinco formas (100, duas delas recusadas), três cores (30) e três esqueletos (15). A pintura e o encaixe foram de graça, por código.
