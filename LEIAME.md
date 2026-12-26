@@ -94,7 +94,7 @@ Dá vontade de jogar de novo?
 
 As falas ficam em `src/falas.js`. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
 
-- **A abertura.** Antes de dizer que o pote secou, a avó chama, costura a sua manga e brinca que quem te ensinou remédio foi a panela queimada. Você chega perto dela sozinho. Ela tosse, e segue.
+- **A abertura.** Antes de dizer que o pote secou, a avó chama, costura a sua manga e brinca que quem te ensinou remédio foi a panela queimada. Você chega perto dela sozinho. Ela tosse, e segue. A avó olha pra você quando você chega perto, pisca e mexe a boca quando fala; os moradores também (tudo em `src/gente.js`, com o movimento em `src/jogo.js`).
 - **A vila.** Só o Ferreiro e a cena da menina são obrigatórios. Não existe governo neste mundo: existe um conselho dos mais velhos, que manda a Vigília, e o povo chama os mascarados de guarás. Quem conta é o Acauã; a última fala dele diz por que a Vigília caça luz branca.
 - **A menina mostra a luz.** Depois do Ferreiro, a Menina-quati sai da moita e espera no caminho de casa (a marca laranja aponta pra ela, e o objetivo vira "A menina quer te mostrar uma coisa"). Ela acende uma luz cor de breu na palma, e o chão não perde a cor. Na sua vez, o botão de soprar é o mesmo da folha (botão direito, E ou o botão Soprar no toque) e sai só ar: sem luz, sem cinza, sem chamar ninguém. Depois dela ir embora o botão continua, e soprar sozinho mostra "Nada. Só ar.". **A noite só cai depois dessa cena.** O estado da cena é `j.men`, explicado em `src/jogo.js`.
 - **A noite** cai quando Potaba volta pra casa.

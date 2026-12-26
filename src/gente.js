@@ -14,6 +14,11 @@ export function criarGente(cena, tx) {
   const bola = (r) => new T.SphereGeometry(r, 16, 12), tubo = (a, b, h) => new T.CylinderGeometry(a, b, h, 10), roda = (l) => new T.LatheGeometry(V2(l), 18);
   const grupo = (p, x, y, z) => { const g = new T.Group(); g.position.set(x, y, z); p.add(g); return g; };
   const olhos = (cab, x, y, z, r, cor = breu) => { for (const s of [-1, 1]) { me(bola(r), cor, cab, s * x, y, z, [1, 1, .6]); me(bola(r * .28), branco, cab, s * x + r * .3, y + r * .35, z + r * .5); } };
+  // rosto que mexe: pálpebras por cima de cada olho (pisca) e uma boca escura que abre com a fala. Ficam fora da fusão
+  const rosto = (p, cab, [ex, ey, ez, er], mp, [bx, by, bz, bw], aberto = -.95) => {
+    p.palp = [-1, 1].map((s) => { const g = grupo(cab, s * ex, ey, ez); me(new T.SphereGeometry(er * 1.2, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mp, g, 0, 0, 0, [1, 1, .72]); return g; });
+    const b = grupo(cab, bx, by, bz), m = me(bola(bw), breu, b, 0, 0, 0, [1, .22, .5]); p.pisca = (k) => { for (const g of p.palp) g.rotation.x = aberto + k * (.8 - aberto); }; p.boca = (k) => { m.scale.y = .22 + k * .55; m.position.y = -k * bw * .3; }; p.pisca(0);
+  };
   const base = () => { const o = new T.Group(), b = new T.Group(); o.add(b); cena.add(o); return { o, b, cab: null, braco: null, rabo: null }; };
   const fecha = (p, ...gs) => { for (const g of [p.b, ...gs]) junta(g); return p; };
   // corpo de gente em pé: perna, tronco e braços. e = tamanho
@@ -61,7 +66,7 @@ export function criarGente(cena, tx) {
   const ferreiro = (() => {
     const pele = mat(0x7c4a2c), cabelo = mat(0x1d1512), p = pessoa(pele, pano(0x4a4438), pano(0xb08a5c), 1.03), couro = mat(0x5c3822), cab = p.cab;
     me(new T.BoxGeometry(.36, .72, .03), couro, p.b, 0, .98, .185); me(new T.BoxGeometry(.4, .05, .33), couro, p.b, 0, .95, .02);
-    me(bola(.15), pele, cab, 0, .03, 0, [.88, 1.1, .95]); me(bola(.158), cabelo, cab, 0, .075, -.03, [.95, 1, .98]); me(bola(.03), pele, cab, 0, 0, .15, [1, 1.3, 1]); olhos(cab, .055, .035, .128, .02); for (const s of [-1, 1]) me(new T.BoxGeometry(.055, .013, .02), cabelo, cab, s * .055, .075, .136); me(new T.BoxGeometry(.07, .014, .02), mat(0x4a2418), cab, 0, -.07, .126); me(new T.TorusGeometry(.142, .014, 6, 22), cobre, cab, 0, .1, 0).rotation.x = Math.PI / 2;
+    cab.scale.setScalar(1.2); me(bola(.15), pele, cab, 0, .03, 0, [.9, 1.08, .95]); me(bola(.158), cabelo, cab, 0, .075, -.03, [.96, 1, .98]); me(bola(.032), pele, cab, 0, -.005, .148, [1, 1.25, 1]); for (const s of [-1, 1]) { me(bola(.03), branco, cab, s * .058, .04, .122, [1, .8, .6]); me(bola(.017), breu, cab, s * .056, .04, .136, [1, 1, .6]); me(bola(.006), branco, cab, s * .056 + .006, .047, .146); const q = me(new T.BoxGeometry(.066, .016, .024), cabelo, cab, s * .058, .088, .134); q.rotation.z = -s * .12; me(bola(.034), pele, cab, s * .135, .02, 0, [.5, 1, .8]); } rosto(p, cab, [.058, .04, .122, .03], pele, [0, -.076, .13, .03], -.75); me(new T.TorusGeometry(.142, .014, 6, 22), cobre, cab, 0, .1, 0).rotation.x = Math.PI / 2;
     const m = grupo(p.ante, 0, -.3, 0); me(tubo(.016, .018, .34), pau, m, 0, 0, .1).rotation.x = Math.PI / 2; me(new T.BoxGeometry(.075, .15, .075), breu, m, 0, 0, .27); junta(m); return fecha(p, cab);
   })();
 
@@ -72,7 +77,7 @@ export function criarGente(cena, tx) {
     me(bola(.27), creme, b, 0, .66, .02, [.9, 1.5, .85]); me(roda([[.34, .3], [.36, .6], [.3, .92], [.16, 1.08]]), asa, b, 0, 0, -.05, [1.02, 1, .85]).geometry = new T.LatheGeometry(V2([[.5, .2], [.46, .6], [.36, .92], [.15, 1.08]]), 18, .6, Math.PI * 2 - 1.2);
     me(new T.BoxGeometry(.2, .55, .03), asa, b, 0, .22, -.36).rotation.x = .5; for (let i = 0; i < 3; i++) me(new T.BoxGeometry(.205, .05, .034), creme, b, 0, .1 + i * .13, -.43 + i * .07).rotation.x = .5;
     b.scale.setScalar(1.2);
-    const cab = p.cab = grupo(b, 0, 1.16, .02); me(bola(.185), creme, cab, 0, .06, 0); const f = me(new T.SphereGeometry(.19, 20, 8, 0, 6.3, 1.2, .55), breu, cab, 0, .06, 0); f.scale.set(1.01, 1, 1.02); const bi = me(new T.ConeGeometry(.055, .16, 10), breu, cab, 0, .015, .22); bi.rotation.x = Math.PI / 2 + .5; for (const s of [-1, 1]) { me(bola(.034), ama, cab, s * .085, .08, .162, [1, 1, .6]); me(bola(.017), breu, cab, s * .088, .08, .182); } for (const [x, a] of [[0, -.5], [.05, -.65], [-.05, -.65]]) me(new T.ConeGeometry(.035, .17, 6), creme, cab, x, .24, -.09).rotation.x = a;
+    const cab = p.cab = grupo(b, 0, 1.16, .02); me(bola(.185), creme, cab, 0, .06, 0); const f = me(new T.SphereGeometry(.19, 20, 8, 0, 6.3, 1.2, .55), breu, cab, 0, .06, 0); f.scale.set(1.01, 1, 1.02); const bi = me(new T.ConeGeometry(.055, .16, 10), breu, cab, 0, .015, .22); bi.rotation.x = Math.PI / 2 + .5; for (const s of [-1, 1]) { me(bola(.04), ama, cab, s * .085, .08, .16, [1, 1, .6]); me(bola(.02), breu, cab, s * .088, .08, .183); me(bola(.007), branco, cab, s * .088 + .008, .09, .198); } rosto(p, cab, [.085, .08, .16, .04], breu, [0, -.03, .2, .034], -.8); for (const [x, a] of [[0, -.5], [.05, -.65], [-.05, -.65]]) me(new T.ConeGeometry(.035, .17, 6), creme, cab, x, .24, -.09).rotation.x = a;
     return fecha(p, cab);
   })();
 
@@ -80,7 +85,7 @@ export function criarGente(cena, tx) {
   const menina = (() => {
     const pelo = mat(0xa8683c), claro = mat(0xead2a8), p = pessoa(pelo, pelo, pano(0xd8923a), .68), cab = p.cab, esc = mat(0x33211a);
     me(roda([[.33, .5], [.24, .8]]), p.b.children[4].material, p.b, 0, 0, 0, [1, 1, .85]);
-    cab.scale.setScalar(1.3); me(bola(.16), pelo, cab, 0, .03, 0, [1, .95, .95]); const fo = me(new T.CylinderGeometry(.035, .085, .27, 12), pelo, cab, 0, -.03, .22); fo.rotation.x = Math.PI / 2 - .12; me(bola(.032), breu, cab, 0, -.012, .36); for (const s of [-1, 1]) { me(bola(.06), esc, cab, s * .072, .045, .108, [1.15, .8, .6]); me(bola(.045), claro, cab, s * .085, -.05, .1, [1, .9, .7]); me(bola(.036), pelo, cab, s * .12, .15, -.02, [1, 1, .5]); me(bola(.022), claro, cab, s * .12, .15, 0, [1, 1, .5]); me(bola(.022), claro, cab, s * .075, .098, .125, [1.2, .5, .6]); } olhos(cab, .072, .052, .142, .024);
+    cab.scale.setScalar(1.3); me(bola(.16), pelo, cab, 0, .03, 0, [1, .95, .95]); const fo = me(new T.CylinderGeometry(.035, .085, .27, 12), pelo, cab, 0, -.03, .22); fo.rotation.x = Math.PI / 2 - .12; me(bola(.032), breu, cab, 0, -.012, .36); for (const s of [-1, 1]) { me(bola(.06), esc, cab, s * .072, .045, .108, [1.15, .8, .6]); me(bola(.045), claro, cab, s * .085, -.05, .1, [1, .9, .7]); me(bola(.036), pelo, cab, s * .12, .15, -.02, [1, 1, .5]); me(bola(.022), claro, cab, s * .12, .15, 0, [1, 1, .5]); me(bola(.022), claro, cab, s * .075, .098, .125, [1.2, .5, .6]); } olhos(cab, .072, .052, .14, .033); rosto(p, cab, [.072, .052, .14, .033], esc, [0, -.085, .2, .03]);
     const rabo = p.rabo = grupo(p.b, 0, .78, -.16); for (let i = 0; i < 9; i++) { const t = i / 8; me(bola(.095 - t * .035), i % 2 ? esc : claro, rabo, 0, t * 1.15, -.1 - Math.sin(t * 2.6) * .12, [1, .95, 1]); }
     return fecha(p, cab, rabo);
   })();

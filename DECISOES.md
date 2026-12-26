@@ -233,3 +233,17 @@ O que você disse, por escrito, enquanto eu trabalhava: "Não precisa ser um vis
 - Mouse e teclado de verdade (botão direito, E, botão esquerdo) e toque de verdade num tablet imitado (botão Soprar): a cena anda e o sopro sozinho mostra "Nada. Só ar."
 - Busca no projeto: nenhum texto diz "governo" (só este arquivo e o LEIAME, explicando que não existe) nem que o Acendedor guarda a porta.
 - **Não testei:** aparelho de verdade; as vozes de ouvido; se a cena da menina tem o peso que você queria, que isso só gente sente.
+
+## A passada no visual (26/12, o "melhora tudo" que tinha ficado pela metade)
+
+Pedido do Juan, por áudio: "melhora tudo, o mapa, a vila, a floresta, o 3D da avó, os carros… pode apagar tudo e começar do zero. Mas faz bem feito só."
+
+Antes de mexer, fotografei tudo de perto e de longe, de dia e de noite: a casa por dentro, o terreiro, a vila de longe, a estrada, a mata, a folha, o caçador, o Acendedor, o carrinho, a prancha e cada morador.
+
+- **O que eu achei, olhando as fotos:** casa, vila, mata, estrada e carrinho estão num nível bom e não mexi. O pior, com folga, era a gente: a avó de perto era uma bola com pintas e a gente nunca via o rosto dela, justo na história que pede pra gostar dela.
+- **A avó** (`src/gente.js`): cabeça de jabuti refeita, com pescoço enrugado, bico, narina, olho grande cor de âmbar, pálpebra pesada, queixo solto, escamas amarelas e vermelhas na testa. A pata direita ficou solta do corpo e ganhou garras; na costura ela segura uma agulha de cobre com linha, e a pata vai e vem.
+- **Ela olha pra você** (`src/jogo.js`): quando você tá a menos de cinco passos, a cabeça sobe e vira pro seu lado. Na costura ela olha pra agulha, de olho meio fechado. Ela pisca. A boca abre quando fala e na tosse. Dormindo, ou quando a respiração falha, fica de olho fechado.
+- **Os moradores:** o Ferreiro ganhou cabeça maior, olho de gente (branco, íris, brilho), sobrancelha e orelha; a menina e o Acauã ganharam olho maior. Os três piscam e mexem a boca quando falam.
+- **Continuam provisórios:** são figuras feitas de formas simples, no código, até o desenho final ser seu. Gerar modelo fora (Meshy) não estava liberado.
+- **Não recomecei do zero**, pelo motivo já escrito acima: o que existe roda inteiro, com voz e teste.
+- **Testado:** fotos de perto dos quatro, parados, falando e piscando; a abertura, o remédio e a cena da menina de novo, sem erro; a noite inteira mais uma vez por robô.
