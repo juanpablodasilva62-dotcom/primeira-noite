@@ -28,21 +28,14 @@ ELENCO = {
 }
 # quando a voz tropeça num texto, ela lê este aqui no lugar (a legenda não muda)
 DIZ = {'Então amanhã.': 'Então, amanhã.', 'Eu vi a sua luz.': 'Eu vi... a sua luz.'}
-MORADOR = {'ferreiro': 'Ferreiro', 'acaua': 'Acauã', 'menina': 'Menina-quati'}
 
 
 def falas():
-    js = "import('file://%s/src/falas.js').then(m=>console.log(JSON.stringify(m.FALAS)))" % AQUI
-    f = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', js]))
-    for cena, linhas in f.items():
-        if cena in MORADOR:
-            for i, leva in enumerate(linhas, 1):
-                for n, t in enumerate(leva, 1):
-                    yield f'{cena}-{i}-{n}.mp3', MORADOR[cena], t
-        else:
-            for i, (quem, t) in enumerate(linhas, 1):
-                if quem:
-                    yield f'{cena}-{i}.mp3', quem, t
+    """(arquivo, quem, texto) das falas de quem tem voz no ELENCO. Quem lê o src/falas.js é o roteiro.mjs"""
+    import vozes_elenco
+    for arq, quem, texto in vozes_elenco.falas():
+        if quem in ELENCO:
+            yield arq, quem, texto
 
 
 def abre(pasta, voz):

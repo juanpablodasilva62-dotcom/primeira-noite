@@ -7,19 +7,18 @@ As marcas entre colchetes dizem o jeito de falar e não são ditas. Depois de gr
 import json, subprocess
 import os
 AQUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-F = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', "import('file://%s/src/falas.js').then(m=>console.log(JSON.stringify(m.FALAS)))" % AQUI]))
-MOR = {'ferreiro': 'Ferreiro', 'acaua': 'Acauã', 'menina': 'Menina-quati'}
 VOZES = {'Potaba': 'BOYge8jiiI3FDxFbbxQr', 'Vó Randu': 'fs3nd19KF2GO2hLTzkBm', 'Ferreiro': '55IojctutcNBlgKOsGBe', 'Acauã': 'Vo3lgHqRkD6mBfAYzAGm', 'Menina-quati': 'HReOQZPV9tH5iTEnSbGo', 'Voz': 'DteIEjMXUS22aWAXO1zG', 'Narrador': '7BHDQqSJzFMoEVPlKFW8'}
 JEITO = {'Voltei, vó. Aguenta aí.': '[breathless]', 'Bebe. Devagar.': '[softly]', 'Quem é?': '[cautiously]', 'Eu busco mais.': '[calm]', 'O rádio ligou sozinho. Falou comigo.': '[nervous]',
          'O pote secou, menino.': '[tired] [elderly voice]', 'Eu falei o quê?': '[angry]', 'Tá rindo do quê, menino?': '[surprised]', 'Vai dormir.': '[warmly]', 'Com quem você tava falando?': '[curious]', 'Nunca responde essa voz.': '[softly] [slowly]',
          'Você não me viu!': '[whispers] [mischievously]', 'Eu vi a sua luz.': '[whispers] [slowly]', 'Ela bebe. O peito dela solta.': '[softly]'}
 def falas():
-    for cena, linhas in F.items():
-        if cena in MOR:
-            for i, leva in enumerate(linhas, 1):
-                for n, t in enumerate(leva, 1): yield f'{cena}-{i}-{n}.mp3', MOR[cena], t
-        else:
-            for i, l in enumerate(linhas, 1): yield f'{cena}-{i}.mp3', l[0] or 'Narrador', l[1]
+    """(arquivo, quem, texto) de tudo que é dito em voz alta, na ordem do jogo. Quem lê o src/falas.js é o roteiro.mjs"""
+    t_, vistas = tem(), set()
+    for n, f in enumerate(json.loads(subprocess.check_output(['node', AQUI + '/ferramentas/roteiro.mjs', 'json'])), 1):
+        chave = f"{f['quem']}|{f['texto']}"
+        if chave in vistas: continue
+        vistas.add(chave); yield t_.get(chave) or f"{f['onde']}-n{n}.mp3", f['quem'], f['texto']
+# A Oleira e o Acendedor ainda não têm voz escolhida. O que falta gravar, de todo mundo:  node ferramentas/roteiro.mjs falta
 # segunda leva (26/12/2026): as falas da história nova. Só o que ainda não tem arquivo em vozes/lista.json vai pra gravação
 JEITO.update({'Olha o que eu aprendi hoje.': '[excited]', 'Nem um pouquinho?': '[surprised]', 'Amanhã eu te ensino.': '[warmly]', 'Potaba! Hoje eu te ensino.': '[shouting happily]',
               'Nunca aprendi. Tinha a vó pra cuidar.': '[quietly]', 'Saiu. Saiu!': '[excited]', 'A da menina não era branca.': '[quietly] [worried]', 'E a senhora bebia.': '[teasing]', 'Quase.': '[tired]', 'E no terreiro.': '[quietly]',

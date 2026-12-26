@@ -72,6 +72,7 @@ export function criarTreino(c) {
     saco.rotation.z = mix(saco.rotation.z, -Math.min(1.15, K.w * K.w * .012), Math.min(1, dt * 8));
     lamp.rotation.z = mix(lamp.rotation.z, Math.min(.8, K.w * K.w * .008), Math.min(1, dt * 8)); lamp.acende(aceso); // o lampião também abre pra fora no giro
     if (!vivo) return; K.t += dt; K.tT += dt;
+    if (!L.feito) K.fez = 0; else if (!K.fez) { K.fez = 1; if (!(L.alvo === K && L.alvoT > 3.8) && K.est !== 'aviso' && !c.falando()) { K.quieto = 0; dica(av('piaoLonge'), 3); } } // bateu no ar
     if (K.tT > B.desiste && K.est !== 'aviso') return acabar(false);
     if (K.est === 'aviso') { K.marca.por(o.position.x, o.position.z, 0, B.raio, B.raio); K.marca.u.prog.value = Math.min(1, K.t / B.preparo);
       if (K.t >= B.preparo) { som.soltaGolpe('circulo'); const pegou = dentro(K.marca, P.x, P.z), raspou = !pegou && luta.quase(K.marca); solta(); K.est = 'aberto'; K.t = 0;

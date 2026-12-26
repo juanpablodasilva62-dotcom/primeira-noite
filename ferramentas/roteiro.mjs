@@ -1,0 +1,45 @@
+// O roteiro inteiro do jogo, na ordem em que acontece, tirado de src/falas.js.
+//   node ferramentas/roteiro.mjs          escreve o ROTEIRO.md
+//   node ferramentas/roteiro.mjs falta    lista as falas que ainda não têm voz, por personagem, com o tanto de letras (é o que custa crédito)
+//   node ferramentas/roteiro.mjs json     todas as falas ditas em voz alta, pras outras ferramentas: [{ quem, texto, onde, voz }]
+import { readFileSync, writeFileSync } from 'node:fs';
+import * as F from '../src/falas.js';
+const RAIZ = new URL('../', import.meta.url), ler = (a) => readFileSync(new URL(a, RAIZ), 'utf8');
+const VOZES = JSON.parse(ler('vozes/lista.json')), NUM = Object.fromEntries([...ler('src/lembrancas.js').matchAll(/^ {2}(ferreiro|vo|acaua|menina|oleira): ([\d.]+)/gm)].map((m) => [m[1], +m[2]]));
+const quemE = (q) => q || F.NARRADOR, tem = (q, t) => !!VOZES[`${quemE(q)}|${t}`], ditas = [];
+const L = [], tit = (t) => L.push('', `## ${t}`, ''), sub = (t) => L.push('', `### ${t}`, ''), nota = (t) => L.push(`_${t}_`, ''), aviso = (t) => L.push(`- na tela: ${typeof t === 'string' ? t : t.mouse}`);
+const fala = (l, onde) => { for (const [q, t] of l) { ditas.push({ quem: quemE(q), texto: t, onde, voz: tem(q, t) }); L.push(`- ${q ? `**${q}:** ` : ''}${q ? t : `*${t}*`}${tem(q, t) ? ' (voz)' : ''}`); } };
+const cena = (...ids) => { for (const id of ids) fala(F.FALAS[id], id); }, objetivo = (id) => { const [o, p] = F.RUMO[id]; L.push(`> Objetivo: **${o}**${p ? `. ${p}.` : ''}`, ''); };
+const papo = (id) => { const q = F.PAPO[id]; fala(q.oi, id); for (const g of q.perguntas) { L.push('', `Você pergunta: **${g.p}**${g.obrigatoria ? '' : ' (opcional)'}`, ''); fala(g.r, id); } L.push('', `Ou: **${F.TCHAU}**`); };
+const escolha = (e) => { const [p, ops] = F.ESCOLHA[e]; L.push('', p ? `Escolha: ${p}` : 'Escolha:'); for (const [o, d] of ops) L.push(`- **${o}**${d ? `. ${d}` : ''}`); L.push(''); };
+const A = F.AVISO, por = (id) => `${Math.round(NUM[id] * (NUM[id] > 1 ? 1 : 100))}%`;
+
+L.push('# Roteiro', '', 'Tudo o que o jogo diz, na ordem em que acontece. Este arquivo é gerado: pra mudar um texto, mude em `src/falas.js` e rode `node ferramentas/roteiro.mjs`.', '', '"(voz)" quer dizer que a fala já foi gravada. As outras saem só na legenda. No toque, os avisos trocam o nome da tecla pelo do botão.');
+tit('Abertura'); nota('Quatro quadros, só com legenda: a vila de tarde, a Oleira soprando luz da terra, a vó sentada em casa, o pote vazio.'); for (const t of F.ABRE) L.push(`- *${t}*`);
+tit('Em casa, de tarde'); objetivo('casa'); cena('casa');
+tit('A vila'); objetivo('vila'); aviso(A.anda); aviso(A.mapa);
+sub('Oleira'); papo('oleira'); L.push(''); aviso(A.moringa);
+sub('Ferreiro'); papo('ferreiro'); L.push(''); objetivo('treino'); for (const k of ['piao', 'piaoGira', 'piaoPassou', 'barras', 'piaoForte']) aviso(A[k]); fala(F.TREINO.cantou, 'treino'); L.push('', 'Se você demora demais:', ''); fala(F.TREINO.chega, 'treino');
+sub('Acauã'); papo('acaua'); L.push(''); aviso(A.marca);
+sub('Menina-quati, escondida na moita (opcional)'); papo('menina');
+tit('A menina para você no caminho'); objetivo('menina'); aviso(A.menina); cena('some', 'mostra'); nota('Ela pede luz da terra. A luz sai amarela, e a grama volta.'); cena('agora'); aviso(A.tenta); aviso(A.soAr); cena('nunca', 'grita');
+tit('A noite em casa'); objetivo('conta'); cena('noite', 'falha'); escolha('sair'); L.push('Se você espera:', ''); cena('espera'); escolha('sair2');
+sub('Na porta: a primeira lembrança'); L.push(F.ESCOLHA.primeira, ''); for (const [id, l] of Object.entries(F.LEMBRANCA)) L.push(`- **${l.nome}**. ${l.diz(por(id))}`);
+tit('A ida: a estrada e a mata'); objetivo('ida'); for (const k of ['sai', 'vigilia', 'cheira', 'cheirou', 'facho', 'oleo', 'lume', 'velho', 'fim']) aviso(A[k]);
+tit('A folha'); objetivo('folha'); aviso(A.fechada); nota('A luz sai branca. A folha abre, e o chão em volta fica cinza.'); cena('saiu'); nota('Silêncio.'); cena('branca'); aviso(A.viraram);
+tit('A volta: a Vigília caça você'); objetivo('volta'); for (const k of ['branco', 'corre', 'mica', 'percebeu', 'viu', 'fareja']) aviso(A[k]);
+sub('Quem te caça'); for (const id of ['batedor', 'trancado', 'breu']) L.push(`- ${F.MASCARADO[id].quem}`);
+sub('A luta'); for (const k of ['golpe', 'raspou', 'guarda', 'quebrou', 'apagou', 'bola', 'voltou', 'beber', 'secou', 'usaMica', 'cegou', 'micaErrou', 'naoPrendeu']) aviso(A[k]);
+sub('Quando você cai'); for (const id of ['batedor', 'trancado', 'breu']) L.push(`- **${F.MASCARADO[id].causa[0]}** ${F.MASCARADO[id].causa[1]}`); aviso(A.escapou);
+sub('O pouso: descansar, devolver lume e lembrar'); for (const k of ['pouso', 'noPouso', 'lume2', 'descansou', 'pinhao', 'ouviram']) aviso(A[k]); L.push('', F.ESCOLHA.mais);
+tit('O Acendedor, no terreiro'); objetivo('chefe'); cena('duelo'); for (const k of ['semMoita', 'anel', 'quebrouVidro']) aviso(A[k]); L.push('', 'Quando você cai:', ''); for (const c of Object.values(F.MASCARADO.chefe)) L.push(`- **${c[0]}.** ${c[1]}`); L.push('', 'Quando o lampião dele apaga:', ''); cena('caiu'); aviso(A.escuro);
+tit('De volta em casa'); objetivo('entra'); cena('remedio'); escolha('panela'); objetivo('remedio'); for (const k of ['brasa', 'isso', 'chamaAlta', 'ferveu']) aviso(A[k]); cena('bebe', 'panela', 'bronca');
+sub('O rádio'); objetivo('radio'); aviso(A.radio); cena('radio'); escolha('radio'); L.push('Se responde:', ''); cena('responde'); fala([F.FALAS.pergunta[0]], 'pergunta'); L.push('', 'Se desliga:', ''); cena('desliga'); fala([F.FALAS.pergunta[1]], 'pergunta');
+sub('Conta pra vó'); objetivo('contaVo'); cena('conta'); for (const [id, q] of [['denovo', 'Só se você soprou branco na fuga:'], ['porta', 'Sempre:'], ['outros', 'Só se você apagou lampião no caminho:'], ['devolveu', 'Só se você devolveu lume pra terra:'], ['quieta', 'E ela:']]) { L.push('', q, ''); cena(id); }
+tit('Amanhece'); cena('aula'); nota('Do lado dela, ele solta a primeira luz amarela.'); L.push(`**${F.FIM.titulo}**`, '', F.FIM.abre, ''); for (const [q, t] of [['Se desligou', F.FIM.respondeu[0]], ['Se respondeu', F.FIM.respondeu[1]], ['Folha inteira', F.FIM.guardou[0]], ['Guardou um pedaço', F.FIM.guardou[1]], ['Se ficou mascarado aceso', F.FIM.porta], ['Se apagou os lampiões', F.FIM.parado], ['Se devolveu o lume que tirou', F.FIM.broto]]) L.push(`- ${q}: ${t}`);
+tit('A história até aqui, na tela do mapa'); nota('Cada frase entra quando a coisa acontece.'); for (const [, t] of F.ATE_AQUI) L.push(`- ${t}`);
+
+const modo = process.argv[2];
+if (modo === 'json') console.log(JSON.stringify(ditas, null, 1));
+else if (modo === 'falta') { const f = {}; for (const d of ditas) if (!d.voz) (f[d.quem] ||= new Set()).add(d.texto); let n = 0; for (const [q, s] of Object.entries(f)) { const c = [...s].join(' ').length; n += c; console.log(`${q}: ${s.size} falas, ${c} letras`); for (const t of s) console.log(`  ${t}`); } console.log(`total: ${n} letras`); }
+else { writeFileSync(new URL('ROTEIRO.md', RAIZ), L.join('\n').replace(/\n{3,}/g, '\n\n') + '\n'); console.log(`ROTEIRO.md: ${L.length} linhas, ${ditas.length} falas, ${ditas.filter((d) => d.voz).length} com voz`); }

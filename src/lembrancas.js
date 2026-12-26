@@ -19,7 +19,7 @@ export const LEMBRA = {
   menina: .1, barulho: .5,          // corrida mais rápida; quanto do barulho sobra
   oleira: 15,                       // vida a mais por gole (e um gole a mais)
 };
-const conta = (id) => id === 'vo' || id === 'oleira' ? String(LEMBRA[id]) : `${Math.round(LEMBRA[id] * 100)}%`;
+const conta = (id) => `${Math.round(LEMBRA[id] * (LEMBRA[id] > 1 ? 1 : 100))}%`; // a vida cheia é 100, então 30 de vida a mais são 30%
 
 export function criarLembrancas({ cena, cam, tx, j, P, dist, onde }) {
   const de = (id) => j.lembra?.[id] || 0;

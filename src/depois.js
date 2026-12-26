@@ -119,6 +119,7 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
 
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
   // o fim conta o que você escolheu: a voz, a folha, o lume que voltou pra terra e o rastro que você deixou
-  function resumo() { return [FIM.abre, FIM.respondeu[j.respondeu ? 1 : 0], FIM.guardou[j.guardou ? 1 : 0], j.devolveu >= LEMBRA.tirou * j.brancos ? FIM.broto : '', j.brancos > 1 ? FIM.porta : j.apagou > 0 ? FIM.parado : ''].filter(Boolean).join(' '); }
+  // dois parágrafos: o que tem lá fora, e o que ficou do que você escolheu
+  function resumo() { const junta = (...l) => l.filter(Boolean).join(' '); return junta(FIM.abre, j.brancos > 1 ? FIM.porta : j.apagou > 0 ? FIM.parado : '') + '\n' + junta(FIM.guardou[j.guardou ? 1 : 0], j.devolveu >= LEMBRA.tirou * j.brancos ? FIM.broto : '', FIM.respondeu[j.respondeu ? 1 : 0]); }
   return { chegar, zera, passo, camera, hora, mostraCaca, marca, resumo, RADIO, radio, fogo, pronto: Promise.all([radio.pronto, fogo.pronto]) };
 }

@@ -87,7 +87,8 @@ export function criarLuta(c) {
   const SOLTA = { bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false, carga: 0, pronto: false, forte: false, dobro: 0, raspouT: 0, avT: 0, alvo: null, alvoT: 0 };
   const alvos = [...cacs];                     // quem pode levar golpe (o chefão entra aqui depois)
   const cercas = [];                           // círculos onde mascarado comum não entra
-  const ensina = (k, t, s = 5) => { if (L.ensinou[k]) return false; L.ensinou[k] = 1; dica(t, s); return true; };
+  const JA = ['aviso', 'beber', 'noPouso']; // estes não esperam: o primeiro golpe da noite, a primeira dor e o descanso
+  const ensina = (k, t, s = 5) => { if (L.ensinou[k]) return false; if (!JA.includes(k) && $('dica').textContent && j.t - (j.dicaDe ?? -9) < 2.4) return false; /* ainda tem aviso novo na tela: fica pra próxima vez que acontecer */ L.ensinou[k] = 1; dica(t, s); return true; };
   const naVolta = () => j.fase === 'volta', naLuta = () => naVolta() || j.treino === 1; // no treino da vila (treino.js) bater, desviar e apanhar valem como na volta
 
   // ---------- o pouso: brasa, pote d'água e pinhão no chão. Fica do outro lado da estrada, no meio do caminho ----------
@@ -141,7 +142,7 @@ export function criarLuta(c) {
   const semente = new T.Mesh(new T.SphereGeometry(.05, 6, 5), new T.MeshStandardMaterial({ color: 0x7a4a26, emissive: 0x3a2210 })); semente.visible = false; cena.add(semente); let voo = null;
 
   // ---------- vestir cada mascarado do seu tipo: esqueleto e movimento são os mesmos; mudam o corpo, o tamanho e o que ele carrega ----------
-  const corAviso = new T.Color(0xff3a1a), branco = new T.Color(0xffffff);
+  const corAviso = new T.Color(0xff3a1a), quente = new T.Color(0xffd890); // lampião de mascarado nunca pisca branco: luz branca, nesse mundo, é outra coisa
   function vestir(k, nome) {
     const D = B[nome]; Object.assign(k, { tipo: D, tam: D.tam, chama: D.chama, apagado: false, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, foge: 0 }); k.o.scale.setScalar(D.tam);
     k.levar = (dano, volta, forte) => levar(k, dano, volta, forte); carregarRoupa(nome).then((r) => k.veste?.(r)); // o corpo de cada um: cesto, barro ou o couro do Batedor
@@ -240,7 +241,7 @@ export function criarLuta(c) {
   function levar(k, dano, volta = false, forte = false) {
     if (k.apagado) return 'nada'; const D = k.tipo, o = k.o.position, surpresa = SOSSEGADO.has(k.est), aberto = ['recupera', 'preso', 'tonto'].includes(k.est);
     const tapa = D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda;
-    if (tapa && !forte) { k.pisca = .5; if (ensina('guarda', av('guarda'), 5)) lembrar('forte', av('forte'), 5, 14); return 'guarda'; }
+    if (tapa && !forte) { k.pisca = .5; ensina('guarda', av('guarda'), 5); return 'guarda'; }
     k.chama -= dano * (tapa ? B.forte.meio : surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = forte ? 1.7 : 1; { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.emp = (D.pesado ? 2.2 : 5) * (forte ? 1.7 : 1); }
     if (k.chama <= 0) { apagar(k); return 'apagou'; }
     if (tapa) { cegar(k); k.tontoAte = B.forte.quebra; ensina('quebrou', av('quebrou'), 3); return 'quebrou'; }
@@ -310,7 +311,7 @@ export function criarLuta(c) {
     k.incl = mix(k.incl, incl, K(k.est === 'golpe' ? 30 : 12)); k.b.rotation.x = k.incl; k.b.scale.y = mix(k.b.scale.y, k.modelo ? 1 : (k.est === 'avisa' ? 1 + .07 * av : 1) * (k.apagado ? .88 : 1), K(12));
     if (k.est === 'tonto') k.b.rotation.z = Math.sin(j.t * 13) * .09;
     // o lampião cresce e avermelha no aviso; pisca branco quando leva golpe; some quando apaga
-    const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar((1 + 1.05 * k.av) * (k.chefe ? .62 : 1)); h.material.color.lerp(corAviso, k.av).lerp(branco, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .18 * k.av + k.pisca * .3) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)) * .8; if (k.av > .1) k.cor = 0xff4a22; }
+    const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar((1 + 1.05 * k.av) * (k.chefe ? .62 : 1)); h.material.color.lerp(corAviso, k.av).lerp(quente, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .18 * k.av + k.pisca * .3) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)) * .8; if (k.av > .1) k.cor = 0xff4a22; }
     if (k.escudo) { const abre = k.apagado || ['golpe', 'recupera', 'tonto', 'preso'].includes(k.est) || k.est === 'avisa' && av > .5 ? 1 : 0; k.abre = mix(k.abre || 0, abre, K(10)); k.escudo.position.set(.17 + k.abre * .4, 1.08 - k.abre * .14 - (k.desce || 0), .36 - k.abre * .26); k.escudo.rotation.set(-.2 * k.abre, .3 + .95 * k.abre, .3 * k.abre); }
     if (k.vara) { if (k.maoE) { k.maoE.getWorldPosition(vMao); k.vara.position.copy(k.o.worldToLocal(vMao)); } k.varaInc = mix(k.varaInc || 0, k.apagado ? .5 : k.est === 'avisa' ? -.6 * av : k.est === 'golpe' ? 1.05 : k.est === 'recupera' ? .35 : 0, K(k.est === 'golpe' ? 30 : 7)); k.vara.rotation.x = k.varaInc; }
     if (k.fogo) { const f = k.fogo; f.visible = !k.apagado; f.scale.setScalar((1.1 + .12 * Math.sin(j.t * 17 + k.ang)) * (1 + .9 * k.av) * (.5 + Math.min(1.5, d * .06))); f.material.color.set(0xffc85a).lerp(corAviso, k.av * .8); }
@@ -363,7 +364,7 @@ export function criarLuta(c) {
   }
   // o que o botão direito (e o botão branco, no toque) faz agora
   function rotulo() {
-    const t = L.tem[L.sel], mais = L.tem.length > 1 && naVolta() ? noDedo('', ' · rodinha troca') : ''; if (t === 'sopro' || !naVolta()) { const s = Math.ceil(j.rec); return { t: s ? String(s) : 'Soprar', off: !!s, d: (s ? `sopro volta em ${s}` : j.fase === 'folha' ? 'soprar' : 'soprar e prender quem tá perto') + mais }; }
+    const t = L.tem[L.sel], mais = L.tem.length > 1 && naVolta() ? noDedo('', ' · a rodinha troca de ferramenta') : ''; if (t === 'sopro' || !naVolta()) { const s = Math.ceil(j.rec); return { t: s ? String(s) : 'Soprar', off: !!s, d: (s ? `o sopro volta em ${s} s` : j.fase === 'folha' ? 'soprar' : 'soprar e prender quem tá perto') + mais }; }
     if (t === 'mica') return { t: 'Mica', off: false, d: 'mica: cega quem tá avisando' + mais }; return { t: `Pinhão ${L.pinhoes}`, off: !L.pinhoes, d: `pinhão (${L.pinhoes}): joga longe e eles vão ouvir` + mais };
   }
   function zera() { M.limpar(); Object.assign(L, SOLTA, { lerAte: 0, vida: S.vida(B.vida), folego: B.folego, espera: 0, goles: S.goles(B.moringa.goles), dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, causa: null, combo: 0 }); j.apagou = j.raspou = 0; voo = null; semente.visible = false; for (const k of cacs) { k.deu = 0; acender(k); } }
