@@ -9,6 +9,11 @@ export const FALAS = {
   ferreiro: [['Folha? Usei a última na minha mão. Olha o estado dela.', 'Tem um pé na beira da mata. Mas ainda tá fechado.'], ['A curandeira mora a uma noite daqui. A pé, que o carrinho tá sem óleo.'], ['E o rádio da tua vó, desiste. Abri três vezes. Aquilo não fala mais.']],
   acaua: [['Hoje tem mascarado na estrada. Gente do governo.'], ['Eles caçam luz branca. Se não tem luz, só olham.'], ['Máscara de lobo-guará. Nem pediram pro lobo.']],
   menina: [['Você não me viu!'], ['Na moita, se eu não mexo, ninguém me acha.'], ['Se eu corro, todo mundo ouve.']],
+  // a menina mostra a luz dela, depois do Ferreiro: a noite só cai depois desta cena
+  mostra: [['Menina-quati', 'Olha o que eu aprendi hoje.']], agora: [['Menina-quati', 'Agora você.']],
+  nunca: [['Menina-quati', 'Nem um pouquinho?'], [EU, 'Nunca aprendi. Tinha a vó pra cuidar.'], ['Menina-quati', 'Amanhã eu te ensino.']],
+  // na folha: a primeira magia, em dois tempos
+  saiu: [[EU, 'Saiu. Saiu!']], branca: [[EU, 'A da menina não era branca.']],
   // ---------- de volta em casa ----------
   remedio: [[EU, 'Voltei, vó. Aguenta aí.']],
   bebe: [[EU, 'Bebe. Devagar.'], ['', 'Ela bebe. O peito dela solta.']],
