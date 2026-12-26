@@ -52,7 +52,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números da fuga |
 | `src/luta.js` | A luta: abafador, desvio, fôlego, moringa, descanso, mica, pinhão, pouso, os três tipos de mascarado e o quadro `LUTA` com todos os números dela |
 | `src/chefe.js` | O Acendedor: as duas fases e os cinco golpes |
-| `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` diz quem usa modelo: hoje o Ferreiro, a Oleira e o Acauã. Tirar a linha de um deles devolve o boneco de código. Também prende coisa na mão (`pega`: o martelo, o pote) e monta a pose de trabalho osso por osso (`oficio`), que o `src/jogo.js` chama pro Ferreiro e pra Oleira |
+| `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` diz quem usa modelo: hoje o Ferreiro, a Oleira e o Acauã. Tirar a linha de um deles devolve o boneco de código. Também prende coisa na mão (`pega`: o martelo, o pote), faz piscar (`olhos`) e monta a pose de trabalho osso por osso (`oficio`), que o `src/jogo.js` chama pro Ferreiro e pra Oleira |
 | `modelos/` | Os três modelos (Ferreiro, Oleira, Acauã), gerados no Meshy e enxugados: uns 800 KB cada, com os movimentos "parado", "anda" e "fala" dentro |
 | `ferramentas/juntar_modelo.py` | Junta o que o Meshy entrega (um arquivo pro corpo e um por animação, 3,7 MB cada) num arquivo só, com a imagem reduzida |
 | `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com os sinos de abafador pendurados) e o canto da Oleira (forno, tábua com pote secando) |

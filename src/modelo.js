@@ -9,11 +9,11 @@ import { GLTFLoader, AnimationMixer } from '../lib/three.js';
 
 export const MODELOS = {
   // Meshy, por texto, 26/12 (ver DECISOES.md). Juntado e enxugado com ferramentas/juntar_modelo.py
-  ferreiro: { arquivo: 'modelos/ferreiro.glb', altura: 1.72, clipes: { parado: 'parado', anda: 'anda', fala: 'fala' },
+  ferreiro: { arquivo: 'modelos/ferreiro.glb', altura: 1.72, clipes: { parado: 'parado', anda: 'anda', fala: 'fala' }, olhos: { p: [[-.0188, .0681, .0503], [.016, .0707, .048]], a: .0095, b: .0055, cor: 0x653a29 },
     // o martelo de bater cobre: cabo de madeira e cabeça de pedra escura, na mão direita
     pega: { osso: 'RightHand', sai: .05, gira: -1.22, faz: () => { const m = new T.Group(), cabo = new T.Mesh(new T.CylinderGeometry(.016, .019, .34, 8).rotateX(Math.PI / 2).translate(0, 0, .1), new T.MeshStandardMaterial({ color: 0x6b4a2e, roughness: .9 })), cabeca = new T.Mesh(new T.BoxGeometry(.075, .15, .075).translate(0, 0, .27), new T.MeshStandardMaterial({ color: 0x2a2623, roughness: .7 })); cabo.castShadow = cabeca.castShadow = true; m.add(cabo, cabeca); return m; } } },
-  acaua: { arquivo: 'modelos/acaua.glb', altura: 1.7, clipes: { parado: 'parado', fala: 'fala' } },
-  oleira: { arquivo: 'modelos/oleira.glb', altura: 1.5, clipes: { parado: 'parado', anda: 'anda', fala: 'fala' },
+  acaua: { arquivo: 'modelos/acaua.glb', altura: 1.7, clipes: { parado: 'parado', fala: 'fala' }, olhos: { p: [[-.0155, .0459, .0972], [.0361, .0543, .0881]], a: .0086, b: .0086, cor: 0x161515 } },
+  oleira: { arquivo: 'modelos/oleira.glb', altura: 1.5, clipes: { parado: 'parado', anda: 'anda', fala: 'fala' }, olhos: { p: [[.0574, .04, .0701], [.042, .083, .0603]], a: .0145, b: .0112, cor: 0xa06e48 },
     // o pote cru que ela alisa: fica na palma da mão esquerda, de boca pra cima quando o antebraço vem pra frente
     pega: { osso: 'LeftHand', sai: .1, faz: () => { const g = new T.LatheGeometry([[.001, -.07], [.06, -.065], [.098, -.02], [.1, .03], [.07, .075], [.06, .085], [.068, .1]].map(([x, y]) => new T.Vector2(x, y)), 14).rotateX(Math.PI / 2), m = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xa8714a, roughness: .95, side: T.DoubleSide })); m.castShadow = true; const o = new T.Group(); o.add(m); return o; } } },
 };
@@ -55,9 +55,22 @@ export async function vestir(g, m) {
     // oficio(peso, pose): o corpo inteiro sai da animação e vai pra pose de trabalho, montada a partir do boneco de braço aberto (pai antes do filho).
     // pose = { osso: [[eixo, ângulo], ...] }; osso que não está na pose fica reto. Montar em cima da animação pronta não dá: ela torce tronco e ombro, e o braço sai pra onde não devia.
     const oficio = (peso, pose) => { if (peso <= 0) return; for (const nome of ordem) posa(nome, peso, pose[nome] || NADA); };
+    // pálpebra: modelo gerado tem o olho pintado e não pisca. São duas calotas da cor da pele presas no osso da cabeça, que descem por cima do olho.
+    // olhos: { p: os dois olhos, na medida do osso da cabeça; a, b: meia largura e meia altura; cor: a da pele em volta }
+    let pisca = () => {};
+    if (m.olhos && ossos.Head) { const cab = ossos.Head, { a, b, cor } = m.olhos, qi = cab.getWorldQuaternion(new T.Quaternion()).invert().multiply(cena.getWorldQuaternion(new T.Quaternion())), cima = new T.Vector3(0, 1, 0).applyQuaternion(qi), frente = new T.Vector3(0, 0, 1).applyQuaternion(qi);
+      const mat = new T.MeshStandardMaterial({ color: cor, roughness: .9, emissive: cor, emissiveIntensity: m.brilho ?? .14 }), geo = new T.SphereGeometry(1, 10, 8);
+      const tampas = m.olhos.p.map((p) => { const t = new T.Mesh(geo, mat); t.quaternion.copy(qi); t.userData.p = new T.Vector3(...p).addScaledVector(frente, -a * .1); t.visible = false; cab.add(t); return t; });
+      pisca = (v) => { for (const t of tampas) { t.visible = v > .02; if (t.visible) { t.scale.set(a, b * v, a * .5); t.position.copy(t.userData.p).addScaledVector(cima, b * (1 - v)); } } }; }
+    // boca: o modelo gerado tem a boca pintada e fechada. Uma calota escura nasce na linha do lábio e cresce pra baixo quando ele fala: lê como boca abrindo.
+    // boca: { p: o meio da linha do lábio, na medida do osso da cabeça; a: meia largura; b: o quanto abre; cor }
+    let boca = () => {};
+    if (m.boca && ossos.Head) { const cab = ossos.Head, { a, b, cor = 0x2a0f0c } = m.boca, qi = cab.getWorldQuaternion(new T.Quaternion()).invert().multiply(cena.getWorldQuaternion(new T.Quaternion())), cima = new T.Vector3(0, 1, 0).applyQuaternion(qi), frente = new T.Vector3(0, 0, 1).applyQuaternion(qi);
+      const t = new T.Mesh(new T.SphereGeometry(1, 12, 8), new T.MeshStandardMaterial({ color: cor, roughness: 1 })), p0 = new T.Vector3(...m.boca.p).addScaledVector(frente, -a * .25); t.quaternion.copy(qi); t.visible = false; cab.add(t);
+      boca = (v) => { t.visible = v > .05; if (t.visible) { t.scale.set(a * (.75 + v * .25), b * v, a * .5); t.position.copy(p0).addScaledVector(cima, -b * v * .8); } }; }
     // uma coisa na mão: nasce com o boneco ainda de braço aberto, na posição da mão, e daí pra frente anda com o osso
     if (m.pega && ossos[m.pega.osso]) { const peca = m.pega.faz(), mao = ossos[m.pega.osso], onde = new T.Vector3(); g.o.updateWorldMatrix(true, true); mao.getWorldPosition(onde); g.o.worldToLocal(onde); peca.position.copy(onde); peca.position.y -= m.pega.sai || 0; peca.rotation.y = m.pega.gira || 0; g.o.add(peca); g.o.updateWorldMatrix(true, true); mao.attach(peca); }
-    g.modelo = { o, mixer, acoes, toca, ossos, dobra, posa, oficio, passo: (dt, estado) => { toca(estado); mixer.update(dt); } };
+    g.modelo = { o, mixer, acoes, toca, ossos, dobra, posa, oficio, pisca, boca, passo: (dt, estado) => { toca(estado); mixer.update(dt); } };
     return true;
   } catch (e) { console.warn('modelo não carregou, fica o boneco de código:', m.arquivo, e); return false; }
 }
