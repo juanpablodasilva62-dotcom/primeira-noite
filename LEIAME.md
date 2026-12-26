@@ -60,6 +60,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `ferramentas/juntar_modelo.py` | Junta o que o Meshy entrega (um arquivo pro corpo e um por animação, 3,7 MB cada) num arquivo só, com a imagem reduzida |
 | `ferramentas/preparar_objeto.py` | Põe um objeto do Meshy no tamanho e no eixo do jogo e reduz as imagens |
 | `ferramentas/simplificar.mjs` | Tira triângulo de um objeto ou de um corpo com esqueleto, sem desmanchar a pintura |
+| `ferramentas/enxugar.mjs` | Junta ponto repetido e tira triângulo de um objeto que já tá pronto, sem mexer no resto |
 | `ferramentas/pintar_objeto.py` | Acerta a cor do rádio e do fogareiro pelo lugar da peça |
 | `ferramentas/pintar_mascarado.py` | Acerta a pintura do Trançado, do Lança-breu e do Acendedor pelo lugar no corpo: máscara com furo no olho, capuz, barro rachado, pavio queimado |
 | `ferramentas/vestir_esqueleto.py` | Veste um corpo do Meshy no esqueleto do Batedor, pra ele usar os mesmos movimentos |

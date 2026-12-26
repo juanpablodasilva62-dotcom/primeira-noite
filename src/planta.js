@@ -8,6 +8,8 @@ export const PLANTA = {
   altura: .95,        // o pé de código, do chão à ponta da flor, em metros (o do Meshy já vem com 1,10 no arquivo)
   brilho: [.45, 1],   // quanto o pé de código acende sozinho: fechado, aberto
   luz: [.4, .85],     // o mesmo pro pé do Meshy
+  deFora: .22,        // quanto o pé do Meshy pega de luz de fora: com 1, a luz dele mesmo e o lampião do mascarado lavavam o desenho da folha e da flor
+  lume: { altura: 1.8, forca: [8, 16], alcance: 8 }, // a luz que ele joga no chão em volta (fechado, aberto). Mora acima da ponta: dentro da flor, queimava ela de branco
   colhida: .5,        // depois de colhida a folha, o pé acende só isso do que acendia
   // fechado, o pé do Meshy cai como guarda-chuva: do talo pra fora, cada palmo de folha dobra mais um pouco pra baixo
   cai: { raio: .05, dobra: 3.6, maximo: 1.45 }, // a partir de que distância do talo (m), quantos radianos por metro, e o teto da dobra
@@ -85,13 +87,13 @@ function peDeCodigo() {
 function peDoMeshy(arqPe) {
   const o = new T.Group(), pecas = [], C = PLANTA.cai; let mat = null;
   arqPe.scene.traverse((q) => { if (q.isMesh) pecas.push(q); });
-  for (const m of pecas) { const g = m.geometry, p = g.attributes.position, f = new Float32Array(p.count * 3); mat ||= acende(m.material, PLANTA.luz[0]); m.material = mat;
+  for (const m of pecas) { const g = m.geometry, p = g.attributes.position, f = new Float32Array(p.count * 3); if (!mat) { mat = acende(m.material, PLANTA.luz[0]); mat.color.setScalar(PLANTA.deFora); } m.material = mat;
     // fechado: a mesma malha com tudo que sai do talo dobrado pra baixo (o comprimento da folha não muda, só a curva)
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z), s = r - C.raio;
       if (s <= 0) { f[i * 3] = x; f[i * 3 + 1] = y; f[i * 3 + 2] = z; continue; }
       const sm = C.maximo / C.dobra, th = Math.min(s, sm) * C.dobra, resto = Math.max(0, s - sm), r2 = C.raio + Math.sin(th) / C.dobra + resto * Math.cos(th), y2 = Math.max(.012, y - (1 - Math.cos(th)) / C.dobra - resto * Math.sin(th));
       f[i * 3] = x / r * r2; f[i * 3 + 1] = y2; f[i * 3 + 2] = z / r * r2; }
-    g.morphAttributes.position = [new T.BufferAttribute(f, 3)]; m.updateMorphTargets(); m.morphTargetInfluences[0] = 1; m.castShadow = false; m.frustumCulled = false; }
+    g.morphAttributes.position = [new T.BufferAttribute(f, 3)]; m.updateMorphTargets(); m.morphTargetInfluences[0] = 1; m.castShadow = false; g.computeBoundingSphere(); m.frustumCulled = true; } // são 60 mil triângulos: fora da vista não desenha (a esfera conta a planta aberta e a fechada)
   for (const m of pecas) o.add(m);
   // as folhas soltas, cada uma com o lado pra onde aponta (visto de cima)
   const soltas = pecas.filter((m) => /^solto/.test(m.name)).map((m) => { m.geometry.computeBoundingBox(); const c = m.geometry.boundingBox.getCenter(new T.Vector3()); return { m, a: Math.atan2(c.x, c.z) }; });

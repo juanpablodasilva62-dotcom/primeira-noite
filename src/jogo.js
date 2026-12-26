@@ -3,7 +3,7 @@ import * as T from '../lib/three.js';
 import { criarMundo, altura, curva, LUGAR, ALDEIA, LAR, CINZA, QUANTAS } from './mundo.js';
 import { carregarTexturas } from './pintura.js';
 import { criarMateriais, fazMao } from './mao.js';
-import { fazPlanta, fazFolha } from './planta.js';
+import { fazPlanta, fazFolha, PLANTA } from './planta.js';
 import { lampiao } from './lampiao.js';
 import { criarImagem } from './imagem.js';
 import { arbusto, roseta } from './mata.js';
@@ -87,11 +87,14 @@ const pingos = (() => { const p = []; for (const m of MOITAS) for (let i = 0; i 
 // (pedido do Juan) é um pé de cannabis de verdade, com a flor no topo: o modelo veio do Meshy e mora em planta.js. Fechado, as folhas caem; no branco, sobem e abrem
 const planta = fazPlanta(); planta.position.set(FOLHA.x, FOLHA.y, FOLHA.z); planta.rotation.y = -1.46; cena.add(planta); // virado pra as duas folhas soltas ficarem do lado de quem chega (a pedra fecha o outro lado)
 // uma luz só: fica na planta até você pegar a folha, depois anda na sua mão
-const luzFolha = new T.PointLight(0xb6da74, 0, 8, 1.5); cena.add(luzFolha);
+const luzFolha = new T.PointLight(0xb6da74, 0, 8, 1.5); cena.add(luzFolha); let veio = 0;
 const plHalo = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xa8e070, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .5 })); plHalo.position.set(FOLHA.x, FOLHA.y + .72, FOLHA.z); plHalo.scale.setScalar(2.5); cena.add(plHalo);
+// o brilho é um cartão virado pra você: onde ele entrava na terra aparecia um risco reto no chão. Agora ele some devagar antes de encostar
+plHalo.material.onBeforeCompile = (s) => { s.uniforms.chao = { value: plHalo.position.y - .72 }; s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vAlto; uniform float chao;\nvoid main() {').replace('gl_Position = projectionMatrix * mvPosition;', 'gl_Position = projectionMatrix * mvPosition; vAlto = (inverse(viewMatrix) * mvPosition).y - chao;'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vAlto;\nvoid main() {').replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= smoothstep(.02, .5, vAlto);'); };
 
 // mão com a folha, depois que ele pega
-const mao = new T.Group(); { const h = fazMao(mats); h.position.y = -.05; mao.add(h); const l = fazFolha(); l.position.set(0, -.035, 0); l.rotation.y = -.35; mao.add(l); mao.talo = mao.lamina = l; mao.position.set(.3, -.27, -.56); mao.rotation.set(-.12, .15, -.16); mao.visible = false; cam.add(mao); }
+const mao = new T.Group(); { const h = fazMao(mats, 1.8); h.position.y = -.05; mao.add(h); // o braço comprido: na colheita ele estica, e o cotovelo cortado aparecia na tela
+  const l = fazFolha(); l.position.set(0, -.035, 0); l.rotation.y = -.35; mao.add(l); mao.talo = mao.lamina = l; mao.position.set(.3, -.27, -.56); mao.rotation.set(-.12, .15, -.16); mao.visible = false; cam.add(mao); }
 
 // ---------- folhagem que fecha na frente do rosto ----------
 const folhas = new T.Group(); cam.add(folhas); const FP = [], sem = ((s) => () => (s = s * 16807 % 2147483647) / 2147483647)(91);
@@ -456,13 +459,13 @@ function atualizar(dt, meio = false) {
     const naVila = VILA.includes(f); if (naVila) vila(dt); if (emCasa) { if (conversa && j.t > conversa.ate) segue(); depois.passo(dt); }
     cacs.forEach((k, i) => { k.o.visible = !naVila && !emCasa && !(chefe.ativo() && dist(k.o.position, P) > 40) || !i && depois.mostraCaca() || !i && f === 'vila' && j.men >= 7; if (naVila) { if (k.o.visible) { k.ang += giro(k.ang, atras(k)) * Math.min(1, dt); corpo(k, dt, dist(k.o.position, P), i); } return; } if (emCasa) { if (k.o.visible) corpo(k, dt, dist(k.o.position, P), i); return; } const d = pensa(k, dt, i); corpo(k, dt, d, i); luta.veste(k, dt, d); if (!k.apagado) min = Math.min(min, d); });
     { const d = chefe.passo(dt), k = chefe.K; if (k.o.visible) { corpo(k, dt, d, 0); luta.veste(k, dt, d); if (chefe.ativo()) min = Math.min(min, d); } }
-    arredores(); const dF = dist(FOLHA, P);
+    arredores(); const dF = dist(FOLHA, P); planta.visible = dF < 45; // de longe a mata tampa
     if (f === 'ida') { if (dF < 2.4) { j.fase = 'folha'; j.rec = 0; botao(true); dica('Tá fechada: só abre com luz. Faz como a menina: mão na terra, pede, e sopra. ' + noDedo('Aperta Soprar.', 'Botão direito sopra.')); } }
     if (f === 'folha' && dF > 3.4) { j.fase = 'ida'; botao(false); dica('Volta pra folha.', 3); }
     // a folha abre e ele comemora; um segundo de silêncio com o chão ficando cinza; ele entende; só aí as cabeças viram
     if (f === 'vira') { j.tf += dt; j.abriu = mix(j.abriu, 1, Math.min(1, dt * 2.2)); if (conversa && j.t > conversa.ate) segue(); if (j.vira === 1 && j.tf > 1) { j.vira = 2; conversar(FALAS.branca, () => { j.vira = 3; j.tf = 0; j.alarme = 1; som.alarme(); dica('Todas as cabeças viraram.'); }); } // a mão desce até o pé, fecha no talo e volta com a folha
       if (j.vira === 3) { const u = j.pega = lim((j.tf - N.pega[0]) / N.pega[1], 0, 1); if (u > 0) { const k = Math.min(1, dt * 5), dx = P.x - FOLHA.x, dz = P.z - FOLHA.z, d = Math.hypot(dx, dz) || 1, q = mix(d, .95, k * .6); P.x = FOLHA.x + dx / d * q; P.z = FOLHA.z + dz / d * q; P.yaw += giro(P.yaw, Math.atan2(dx, dz)) * k; P.pitch = mix(P.pitch, u < .8 ? -.82 : -.1, k); mao.visible = true; mao.lamina.visible = u > .5; }
-        if (u > .5 && !planta.colhida) { planta.mira(P.x, P.z); planta.colhe(true); plHalo.visible = false; som.pegar(); try { navigator.vibrate?.(25); } catch {} }
+        if (u > .5 && !planta.colhida) { planta.mira(P.x, P.z); planta.colhe(true); plHalo.visible = false; veio = 1; som.pegar(); try { navigator.vibrate?.(25); } catch {} }
         if (u >= 1) { j.alarme = 0; j.pega = 0; comecaVolta(true); } } }
     if (f === 'pego') { j.tf += dt; if (j.tf > .75) $('preto').classList.add('on'); if (j.tf > 1.9) { comecaVolta(false); $('preto').classList.remove('on'); } }
     if (f === 'volta' && dist(CASA, P) < 2 && chefe.livre()) j.so ? acabar() : depois.chegar();
@@ -481,7 +484,8 @@ function atualizar(dt, meio = false) {
   if (f === 'manha' || f === 'fim' && !j.so) depois.camera(cam);
   if (f === 'inicio') { const x = curva(6) - 1; cam.position.set(x, altura(x, 6) + 1.65, 6); cam.rotation.set(.015, .05 + Math.sin(j.t * .08) * .08, 0); }
   { const fv = (cam.aspect < 1 ? 84 : 70) + (P.abre = mix(P.abre || 0, P.corre ? 5 : 0, Math.min(1, dt * 4))) - j.ar * 13 + so * so * 15; if (Math.abs(cam.fov - fv) > .05) { cam.fov = fv; cam.updateProjectionMatrix(); } } balX *= Math.exp(-7 * dt); balY *= Math.exp(-7 * dt); mexerFolhas(dt); mao.position.y = -.27 - P.baixo * .22 - Math.abs(Math.sin(fx)) * .014 * P.bal; mao.position.x = .3 + Math.cos(fx) * .009 * P.bal; mao.position.z = -.56 + j.ar * .12 - so * .16; mao.position.x -= j.ar * .09; mao.position.y += j.ar * .06; mao.rotation.x = -.12 + j.ar * .25 - so * .5 + Math.sin(j.t * 47) * j.ar * .03; if (j.pega > 0) { const u = j.pega, g = u < .5 ? suave(u / .5) : 1 - suave((u - .5) / .5); mao.position.z -= g * .42; mao.position.y += g * .1; mao.position.x -= g * .16; mao.rotation.x -= g * .55; } ponhaAr(dt); for (const m of raizes) if (m.visible) { m.k += dt; const u = lim(m.k / .28, 0, 1), some = lim((m.dura - m.k) / .5, 0, 1); m.geometry.setDrawRange(0, Infinity); m.material.emissiveIntensity = .9 * some; m.scale.y = 1; crescer(m, u); if (m.k > m.dura) m.visible = false; }
-  if (emCasa || f === 'fim' && !j.so) ; else if (mao.visible) { cam.updateMatrixWorld(); luzFolha.position.set(.1, .1, -.35).applyMatrix4(cam.matrixWorld); luzFolha.distance = 5; luzFolha.intensity = .5 * (1 - fechou * .8); } else { luzFolha.position.set(FOLHA.x, FOLHA.y + 1, FOLHA.z); luzFolha.distance = 8; luzFolha.intensity = 5 + 9 * (j.abriu || 0); }
+  if (emCasa || f === 'fim' && !j.so) ; else if (mao.visible && (j.fase !== 'vira' || planta.colhida)) { cam.updateMatrixWorld(); veio *= Math.exp(-dt * 2.4); // até ele pegar, a luz fica no pé; pegou, ela vem pra mão num clarão que assenta
+    luzFolha.position.set(.1, .1, -.35).applyMatrix4(cam.matrixWorld); luzFolha.distance = 5; luzFolha.intensity = (.5 + 2 * veio) * (1 - fechou * .8); } else { const l = PLANTA.lume; luzFolha.position.set(FOLHA.x, FOLHA.y + l.altura, FOLHA.z); luzFolha.distance = l.alcance; luzFolha.intensity = mix(...l.forca, j.abriu || 0); }
   if (f === 'vila') { const l = j.luzM || 0; luzFolha.color.set(l > .02 ? BREU : VERDE_FOLHA); if (l > .02) { luzFolha.position.copy(luzinha.position); luzFolha.position.y += .25; luzFolha.distance = 4.5; luzFolha.intensity = 2.6 * l; } }
   { const al = VILA.includes(f) && !(f === 'noite' && j.cena > 0) ? f === 'casa' ? .84 : j.soube ? .95 : .9 : 1.18; j.h = f === 'fim' && !j.so ? j.h : al === 1.18 || !vivo ? 1.18 : j.h + lim(al - j.h, -dt * .012, dt * .012); if (emCasa) j.h = depois.hora(); } mundo.luz(j.h, cam.position, meio); mundo.anima(j.t); acende();
   if (!vivo) return;

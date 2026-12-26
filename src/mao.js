@@ -27,7 +27,8 @@ function assarMao(cena) {
 export function fazMao(m, braco = 1) {
   const g = new T.Group(), h = new T.Group(); h.add(new T.Mesh(m.punho, m.mao)); g.add(h);
   const de = new T.Vector3(.035, -.004, .098), ate = new T.Vector3(.1, -.2, .5).multiplyScalar(braco), d = ate.clone().sub(de), len = d.length(), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, -1, 0), d.clone().normalize());
-  const br = new T.LatheGeometry([[.046, -len], [.045, -.34], [.04, -.2], [.031, -.06], [.0285, 0], [.0283, .004]].map(([r, y]) => new T.Vector2(r, y)), 22); const a = new T.Mesh(br, m.pele); a.position.copy(de); a.quaternion.copy(q); a.scale.set(1.12, 1, .92); h.add(a);
+  // do pulso pra trás: o antebraço engrossa no meio, afina no cotovelo (uns 27 cm) e volta a engrossar no braço. Reto, parecia cabo de vassoura quando ele esticava
+  const br = new T.LatheGeometry([[.056, -len], ...[[.054, -.56], [.05, -.44], [.043, -.35], [.0395, -.285], [.043, -.225], [.0445, -.17], [.0405, -.11], [.0325, -.055], [.0285, 0], [.0283, .004]].filter(([, y]) => y > .02 - len)].map(([r, y]) => new T.Vector2(r, y)), 22); const a = new T.Mesh(br, m.pele); a.position.copy(de); a.quaternion.copy(q); a.scale.set(1.12, 1, .92); h.add(a);
   // a corda do pulso fica bem em cima da emenda da mão com o antebraço (antes o tubo do braço subia por cima da mão e aparecia feito punho de camisa)
   for (let i = 0; i < 5; i++) { const t = new T.Mesh(new T.TorusGeometry(.031 + i * .0005, .0058, 8, 34), m.corda); t.position.copy(de).addScaledVector(d, (.004 + i * .0105) / len); t.quaternion.copy(q).multiply(new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, i % 2 * .12 - .06, 0))); t.scale.set(1.12, .95, 1); h.add(t); }
   h.rotation.y = .5; return g;

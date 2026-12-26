@@ -500,6 +500,17 @@ Cada corpo tem 12 mil triângulos e de 560 a 680 KB (o de antes tem 11 mil).
 - **Mascarado colado em você** passava por cima da folha e cortava a lâmina. O que você segura agora se desenha numa faixa só dele, na frente do mundo (`naFrente`, em `src/jogo.js`). Só na hora de colher é que não vale, porque ali a mão entra no meio das folhas.
 - **O saco de areia do pião** era um ovo branco, e é ele que te acerta no treino. Virou saco de algodão cru franzido no nó, com remendo e a barra suja de terra. Feito em código, sem crédito.
 
+### A hora da folha (ideia da IA, sem o sim do Juan)
+
+O Juan pediu a planta "muito bonita, muito realista", e o modelo já era. O problema é que ninguém via: a luz dela morava dentro da flor e queimava tudo de branco. Tudo aqui foi em código, sem crédito.
+
+- **A planta aparece.** A luz subiu pra cima da ponta, e a planta pega menos luz de fora (`deFora` e `lume`, no quadro `PLANTA`). Agora dá pra ver flor, folha de sete pontas e talo.
+- **A luz fica nela até ele pegar.** Antes pulava pra mão assim que a mão aparecia, e o lugar escurecia cedo. Agora a folha sai, o lugar apaga e vem um clarão curto na mão.
+- **O braço da colheita** acabava num corte seco no meio da tela. Ficou comprido, com antebraço, cotovelo e braço.
+- **O brilho em volta** fazia um risco reto no chão. Agora some antes de encostar.
+- **A pedra de mica** tinha umas tábuas pregadas. Mica nasce em livro, folha fina em cima de folha fina: virou um veio desses na pedra, mais umas lascas no chão, que é de onde sai a ferramenta que cega mascarado. O brilho é âmbar de propósito, pra não parecer luz branca.
+- **Peso:** a planta caiu de 4,1 pra 3,7 MB só juntando ponto repetido (`ferramentas/enxugar.mjs`), sem perder nada. Tirar triângulo eu não tirei: a ferramenta parou em 50 mil dos 59 mil, já com 5% de desvio, e por tão pouco não valia o risco. Fora da vista ela deixou de ser desenhada, e isso tira 60 mil triângulos da noite inteira.
+
 ### Crédito
 
 **575 dos 1003 gastos, sobram 428** (conferido na conta). O rádio e o fogareiro custaram 60. Os três corpos, 145: cinco formas (100, duas delas recusadas), três cores (30) e três esqueletos (15). A pintura e o encaixe foram de graça, por código.
