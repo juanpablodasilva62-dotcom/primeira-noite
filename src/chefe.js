@@ -13,7 +13,7 @@ export function criarChefe(c) {
   const { K, tx, mundo, j, P, N, luta, dica, diz, noDedo, rumoDe, giro, dist, empurra, vai, atras } = c, C = LUTA.chefe, M = luta.M;
   const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, POSTO = V(LAR.x + ux * 9.2, 0, LAR.z + uz * 9.2), ARENA = V(LAR.x + ux * 14, 0, LAR.z + uz * 14);
   const causa = (g) => [`${g.oque} do Acendedor te pegou.`, g.saida];
-  // ---------- a figura: o mesmo corpo, bem maior, lampião grande e uma vara de lampiões apagados nas costas ----------
+  // ---------- a figura: o mesmo corpo, o mais alto de todos, lampião grande e uma vara de lampiões apagados nas costas ----------
   Object.assign(K, { chefe: true, tam: C.tam, tipo: { nome: C.nome, raio: C.raio, pesado: true, chama: C.chamas[0], golpe: C.varrida }, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, sus: 0 });
   K.o.scale.setScalar(C.tam); const lamp = K.halo.parent; lamp.scale.multiplyScalar(1.5); { const v = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (v) { v.material = v.material.clone(); K.vidro = v; } }
   const vara = new T.Group(); { const m = mundo.mat.madeira, l = [new T.CylinderGeometry(.022, .022, 1.5, 6).rotateZ(Math.PI / 2).translate(0, 1.42, -.2)], cs = []; for (const x of [-.66, -.36, .36, .66]) { l.push(new T.CylinderGeometry(.006, .006, .06, 4).translate(x, 1.39, -.2)); cs.push(new T.Matrix4().makeRotationY(x * 5).scale(V(.5, .5, .5)).setPosition(x, 1.36, -.2)); } vara.add(new T.Mesh(T.mergeGeometries(l), m), variosLampioes(cs, MATERIAL.apagado)); K.b.add(vara); }
@@ -79,7 +79,7 @@ export function criarChefe(c) {
     if (K.est === 'preso') { K.preso -= dt; if (K.preso <= 0) { muda('anda'); K.pausaT = .3; } return d; }
     if (K.est === 'tonto') { if (K.t > K.tontoAte) { muda('anda'); K.pausaT = .3; } return d; }
     if (K.est === 'recupera') { K.abaixa = 1; K.pose = 'levantar'; if (K.t > G.recupera) { muda('anda'); const p = C.pausa[K.fase2 ? 1 : 0]; K.pausaT = mix(p[0], p[1], Math.random()); } return d; }
-    if (K.est === 'anda') { K.pausaT -= dt; if (d > 3.1) vai(K, P, vel, dt); else vira(6); if (K.pausaT <= 0 && Math.abs(giro(K.ang, al)) < .5) escolher(d); return d; }
+    if (K.est === 'anda') { K.pausaT -= dt; if (d > 2.15 + C.raio) vai(K, P, vel, dt); else vira(6); if (K.pausaT <= 0 && Math.abs(giro(K.ang, al)) < .5) escolher(d); return d; }
     if (K.est === 'avisa') {
       const u = K.t / K.preparo; if (u < G.mira) vira(5); poeMarca(u); if (K.t > .15) c.ladoDe(o, 0, .9, true);
       if (K.t >= K.preparo) { muda('golpe'); K.pose = { varrida: 'varrida', batida: 'batida', bote: 'bote', anel: 'anel', breu: 'lancar' }[K.nomeGolpe]; som.soltaGolpe(G.marca); if (G.marca === 'onda') som.anel(); K.r = G.de; K.ts = G.intervalo || 0; }

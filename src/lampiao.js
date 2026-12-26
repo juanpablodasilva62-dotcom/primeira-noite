@@ -37,15 +37,15 @@ function vidro() {
 
 // ---------- o corpo do Meshy, trocado no lugar quando chega ----------
 const lista = []; let forma = null; // forma: { geometry, pintura } depois de carregado
-const COBRE = new T.Color(0xa8623a), BARRO = new T.Color(0xd9cdb6), CHAMA = new T.Color(1, .74, .44);
+const COBRE = new T.Color(0xa8623a), BARRO = new T.Color(0xa98a68), RESERVA = .16 /* sem a pintura do Meshy o brilho pega o corpo inteiro por igual: tem que ser pouco */, CHAMA = new T.Color(1, .74, .44);
 const reservaG = (() => { let g = null; return () => { if (g) return g; const pinta = (q, c) => { const p = q.toNonIndexed(), n = p.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.toArray(a, i * 3); p.setAttribute('color', new T.BufferAttribute(a, 3)); return p; }; const P = pecas(); return g = T.mergeGeometries([pinta(P.tampa, COBRE), pinta(P.barro, BARRO)]); }; })();
-const faz = (brilho) => Object.assign(new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: .15, emissive: CHAMA.clone(), emissiveIntensity: brilho * .5 }), { quanto: brilho });
+const faz = (brilho) => Object.assign(new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, metalness: .15, emissive: CHAMA.clone(), emissiveIntensity: brilho * RESERVA }), { quanto: brilho });
 export const MATERIAL = { aceso: faz(LAMPIAO.barro[0]), apagado: faz(LAMPIAO.barro[1]), vila: faz(LAMPIAO.vila[0]) };
 const veste = (m) => { Object.assign(m, { vertexColors: false, map: forma.map, normalMap: forma.normalMap, roughnessMap: forma.roughnessMap, metalnessMap: forma.metalnessMap, roughness: 1, metalness: .55, side: T.DoubleSide, emissiveMap: forma.map, emissiveIntensity: m.quanto }); m.needsUpdate = true; };
 export const lampiao = { pronto: new T.GLTFLoader().loadAsync('modelos/lampiao.glb').then((arq) => { let q = null; arq.scene.traverse((o) => { if (o.isMesh && !q) q = o; }); const m = q.material; forma = { geometry: q.geometry, map: m.map, normalMap: m.normalMap, roughnessMap: m.roughnessMap, metalnessMap: m.metalnessMap }; m.map.anisotropy = 4;
   for (const k in MATERIAL) veste(MATERIAL[k]); for (const o of lista) { o.geometry = forma.geometry; if (o.isInstancedMesh) o.computeBoundingSphere(); } return true; }).catch((e) => { console.warn('lampião: fica o de código', e); return false; }),
   // de dia o barro quase não acende; de noite a chama clareia ele por dentro. k: 0 dia, 1 noite
-  hora(k) { const m = MATERIAL.vila; m.quanto = LAMPIAO.vila[0] + (LAMPIAO.vila[1] - LAMPIAO.vila[0]) * k; m.emissiveIntensity = m.quanto * (forma ? 1 : .5); } };
+  hora(k) { const m = MATERIAL.vila; m.quanto = LAMPIAO.vila[0] + (LAMPIAO.vila[1] - LAMPIAO.vila[0]) * k; m.emissiveIntensity = m.quanto * (forma ? 1 : RESERVA); } };
 const registra = (o) => { o.castShadow = false; lista.push(o); return o; };
 
 // um lampião solto (mascarado, Acendedor, pião): grupo com .corpo, .vidro e .acende(sim). O vidro vem com material próprio, pra piscar e avermelhar sozinho

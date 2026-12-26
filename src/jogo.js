@@ -314,6 +314,7 @@ function paredes() {
       { const x = Math.abs(A) - 1.95, z = 1.5 - B; if (x > 0 && z > 0) { if (x < z) A = 1.95 * Math.sign(A); else B = 1.5; } } // redes, e o canto atrás delas
       tira(0, .1, .85); for (const x of [-2.1, 2.1]) for (const z of [-1.9, 1.7]) tira(x, z, .42);   // mesa e esteios
       if (minha && !VOVO.deitada) tira(-1.07, -1.25, .6);                                             // a vó no banco
+      if (minha && depois.fogo.visible && j.fase !== 'remedio') tira(-1.05, 1.5, .55);                  // o fogareiro, depois de servido o remédio
     }
     if (A !== a || B !== b) { const p = noChao(c, A, B); P.x = p.x; P.z = p.z; }
   }
@@ -469,9 +470,9 @@ function atualizar(dt, meio = false) {
   for (const L of LADOS) { L.k = Math.max(0, L.k - dt * 1.5); L.e.style.opacity = L.k.toFixed(2); }
   pingos.material.opacity = (.62 + .25 * Math.sin(j.t * 2.4)) * (1 - fechou);
   // câmera de gente: respira, balança andando, abaixa na moita
-  P.y = mix(P.y, pisoEm(P.x, P.z), Math.min(1, 12 * dt)); P.baixo = mix(P.baixo, P.esc ? 1 : j.fase === 'vira' ? .45 : P.sentado ? .5 : 0, 1 - Math.exp(-7 * dt)); P.bal = mix(P.bal || 0, P.anda, Math.min(1, 8 * dt)); j.susto = Math.max(0, (j.susto || 0) - dt * .8); j.sopro = Math.max(0, (j.sopro || 0) - dt * 1.6);
+  P.y = mix(P.y, pisoEm(P.x, P.z), Math.min(1, 12 * dt)); P.baixo = mix(P.baixo, P.esc ? 1 : j.fase === 'vira' ? .45 : .5 * (P.sentado || 0), 1 - Math.exp(-7 * dt)); P.bal = mix(P.bal || 0, P.anda, Math.min(1, 8 * dt)); j.susto = Math.max(0, (j.susto || 0) - dt * .8); j.sopro = Math.max(0, (j.sopro || 0) - dt * 1.6);
   const fx = P.passo * Math.PI / 1.9; cam.position.set(P.x + Math.cos(fx) * .025 * P.bal, P.y + 1.62 + (P.alto || 0) - (P.baque || 0) - P.baixo * .72 + Math.abs(Math.sin(fx)) * .055 * P.bal, P.z); const ar = j.puxa > 0 ? 1 - j.puxa / j.puxaT : 0, so = j.sopro || 0; j.ar = mix(j.ar || 0, ar, Math.min(1, dt * 14)); const tr = j.susto * .03 + j.ar * j.ar * .011 + so * so * .03; cam.position.y += j.ar * .07 - so * .05;
-  if (f === 'pego' && j.quem) { const o = j.quem.o.position, k = Math.min(1, dt * 11); P.yaw += giro(P.yaw, Math.atan2(-(o.x - P.x), -(o.z - P.z))) * k; P.pitch = mix(P.pitch, .15, k); const d = dist(o, P) || 1; o.x = P.x + (o.x - P.x) / d * 1.15; o.z = P.z + (o.z - P.z) / d * 1.15; j.quem.ang = atras(j.quem); j.quem.o.rotation.y = j.quem.ang; }
+  if (f === 'pego' && j.quem) { const o = j.quem.o.position, k = Math.min(1, dt * 11); P.yaw += giro(P.yaw, Math.atan2(-(o.x - P.x), -(o.z - P.z))) * k; P.pitch = mix(P.pitch, Math.atan2(1.81 * (j.quem.tam || 1) - 1.62, 1.15), k); const d = dist(o, P) || 1; o.x = P.x + (o.x - P.x) / d * 1.15; o.z = P.z + (o.z - P.z) / d * 1.15; j.quem.ang = atras(j.quem); j.quem.o.rotation.y = j.quem.ang; }
   cam.rotation.set(P.pitch + j.ar * .07 - Math.sin(Math.min(1, so * 1.3) * Math.PI) * .06 + Math.sin(j.t * 1.5) * .003 + Math.sin(fx * 2) * .004 * P.bal + Math.sin(j.t * 51) * tr, P.yaw + Math.sin(j.t * .47) * .0022, Math.cos(fx) * .005 * P.bal + Math.sin(j.t * 43) * tr);
   if (f === 'manha' || f === 'fim' && !j.so) depois.camera(cam);
   if (f === 'inicio') { const x = curva(6) - 1; cam.position.set(x, altura(x, 6) + 1.65, 6); cam.rotation.set(.015, .05 + Math.sin(j.t * .08) * .08, 0); }

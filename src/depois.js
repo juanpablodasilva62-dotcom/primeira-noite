@@ -4,6 +4,8 @@ import * as T from '../lib/three.js';
 import { altura, LAR, ALDEIA } from './mundo.js';
 import { FALAS } from './falas.js';
 import * as som from './som.js';
+import { fazRadio, POTE } from './radio.js';
+import { fazFogareiro } from './fogareiro.js';
 
 export const DEPOIS = ['remedio', 'bebe', 'quieto', 'radio', 'conta', 'manha'];
 // a brasa: segura pra soprar, solta pra baixar. O calor vai de 0 a 1
@@ -22,29 +24,13 @@ const TEMPO = {
 const V = (x, y, z) => new T.Vector3(x, y, z), $ = (i) => document.getElementById(i), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 
 export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo, poeVo, tecla, dica, conversar, escolher, noDedo, acabar }) {
-  const mat = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .85, ...o }), me = (g, m, pai, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.receiveShadow = true; pai.add(o); return o; };
-  const cobre = mat(0xb8733a, { roughness: .38, metalness: .55 }), madeira = mundo.mat.madeira;
-
-  // ---------- o rádio: caixa de madeira, cobre enrolado e um cristal de quartzo em cima ----------
-  const radio = new T.Group(); { const p = noChao(LARC, -.02, -4.02); radio.position.set(p.x, p.y - .22 + 1.385, p.z); radio.rotation.y = LARC.t; cena.add(radio); }
-  me(new T.BoxGeometry(.5, .3, .24), madeira, radio, 0, .15); for (const x of [-.235, .235]) me(new T.BoxGeometry(.035, .32, .255), cobre, radio, x, .16);
-  { const t = me(new T.CircleGeometry(.105, 28), new T.MeshStandardMaterial({ map: tx.trama || null, color: 0xc9a86a, roughness: 1 }), radio, -.09, .15, .122), a = me(new T.TorusGeometry(.108, .011, 6, 28), cobre, radio, -.09, .15, .122); t.receiveShadow = a.receiveShadow = false; }
-  for (const y of [.09, .2]) { const b = me(new T.CylinderGeometry(.03, .034, .03, 14), cobre, radio, .125, y, .13); b.rotation.x = Math.PI / 2; }
-  { const pts = []; for (let i = 0; i <= 70; i++) { const u = i / 70, a = u * 6.283 * 4.5; pts.push(V(Math.cos(a) * .058, u * .15, Math.sin(a) * .058)); } me(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 110, .006, 5), cobre, radio, .06, .3); }
-  const quartzo = new T.MeshStandardMaterial({ color: 0xd8d0c4, roughness: .2, emissive: 0xffb866, emissiveIntensity: 0 }), cristal = me(new T.CylinderGeometry(.012, .034, .17, 6), quartzo, radio, .06, .385); cristal.rotation.z = .1;
-  const brilho = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffb866, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })); brilho.position.set(.06, .4, .06); brilho.scale.setScalar(.75); radio.add(brilho);
-  const ondeRadio = noChao(LARC, -.02, -3.3); ondeRadio.alto = 2;
+  // ---------- o rádio: o pote que fala (radio.js), na prateleira do fundo ----------
+  const radio = fazRadio(tx, mundo.mat); { const p = noChao(LARC, -.02, -4.02); radio.position.set(p.x, p.y - .22 + 1.385, p.z); radio.rotation.y = LARC.t; cena.add(radio); radio.updateMatrixWorld(true); }
+  const luzRadio = radio.localToWorld(V(...POTE.luz)), ondeRadio = noChao(LARC, -.02, -3.3); ondeRadio.alto = 2;
   const RADIO = { p: radio.position };
 
-  // ---------- o fogareiro de barro, com a panelinha ----------
-  const fogo = new T.Group(), LF = noChao(LARC, -1.05, 1.5); fogo.position.copy(LF); fogo.visible = false; cena.add(fogo);
-  me(new T.CylinderGeometry(.27, .2, .2, 20, 1, true), Object.assign(mundo.mat.barro.clone(), { side: T.DoubleSide }), fogo, 0, .1); me(new T.TorusGeometry(.27, .028, 8, 26), mundo.mat.barro, fogo, 0, .2).rotation.x = Math.PI / 2;
-  const mBrasa = new T.MeshStandardMaterial({ color: 0x241512, roughness: 1, emissive: 0xff5a1c, emissiveIntensity: .4 }), mCarvao = mBrasa.clone(); for (let i = 0; i < 20; i++) { const a = i * 2.4, r = .058 * Math.sqrt(i), b = me(new T.DodecahedronGeometry(.048 + (i % 3) * .012), i % 3 ? mBrasa : mCarvao, fogo, Math.cos(a) * r, .185 + (i % 4) * .014, Math.sin(a) * r); b.rotation.set(i, i * 2, 0); }
-  for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + .5; me(new T.SphereGeometry(.06, 10, 8), mundo.mat.cer, fogo, Math.cos(a) * .2, .25, Math.sin(a) * .2); }
-  const panela = new T.Group(); panela.position.y = .32; panela.scale.setScalar(.82); fogo.add(panela); { const pf = [[0, 0], [.1, .005], [.165, .06], [.175, .12], [.15, .165], [.16, .185]].map(([x, y]) => new T.Vector2(x, y)); me(new T.LatheGeometry(pf, 24), Object.assign(mundo.mat.cer.clone(), { side: T.DoubleSide }), panela); }
-  const agua = me(new T.CircleGeometry(.155, 24), new T.MeshStandardMaterial({ color: 0x24360f, roughness: .3 }), panela, 0, .13); agua.rotation.x = -Math.PI / 2;
-  const chamas = Array.from({ length: 7 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xff7a26, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 })); s.a = i / 7 * 6.283; fogo.add(s); return s; });
-  const vapor = Array.from({ length: 9 }, (_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tx.suave, color: 0xe8e2d4, transparent: true, depthWrite: false, fog: false, opacity: 0 })); s.f = i / 9; fogo.add(s); return s; });
+  // ---------- o fogareiro da vó (fogareiro.js). O bico vira pra onde você ajoelha ----------
+  const LF = noChao(LARC, -1.05, 1.5), JOELHO = noChao(LARC, -.52, 1.99), fogo = fazFogareiro(tx, mundo.mat); fogo.position.copy(LF); fogo.rotation.y = Math.atan2(JOELHO.x - LF.x, JOELHO.z - LF.z); fogo.visible = false; cena.add(fogo);
 
   // ---------- o amanhecer ----------
   const cam = { p: V(0, 0, 0), alvo: V(0, 0, 0), de: V(0, 0, 0), ate: V(0, 0, 0) }; let preto = false;
@@ -55,25 +41,25 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   function doLado() { const q = noChao(LARC, -.95, .3), r = noChao(LARC, -2.55, -.35); P.x = q.x; P.z = q.z; P.yaw = olhaPra(r); P.pitch = -.3; P.esc = false; P.sentado = 1; P.anda = P.corre = 0; }
 
   function chegar() { passa('remedio'); preto = false; escurece(true); $('mov').hidden = true; som.chegou(); for (const k of cacs) k.forca = 0; }
-  function zera() { fogo.visible = false; j.aceso = 0; j.guardou = j.respondeu = 0; j.calor = j.agua = 0; $('fogo').hidden = true; preto = false; j.pen = 0; mundo.penumbra(0); som.chiado(0); }
+  function zera() { fogo.visible = false; j.aceso = 0; j.guardou = j.respondeu = 0; j.calor = j.agua = 0; j.soprando = false; $('fogo').hidden = true; preto = false; j.pen = 0; mundo.penumbra(0); som.chiado(0); }
 
   function passo(dt) {
     const f = j.fase; j.tf += dt; const t = j.tf;
     if (f === 'remedio') {
       if (j.cena === 0 && t > .8) {
         j.cena = 1; mao.visible = false; fogo.visible = true; j.calor = .12; j.agua = 0; if (!VOVO.deitada) poeVo(true); VOVO.falha = 9;
-        const q = noChao(LARC, -.1, 2.3); P.x = q.x; P.z = q.z; P.yaw = olhaPra(LF) + .1; P.pitch = -.42; P.esc = false; P.sentado = 1; P.anda = P.corre = 0;
+        P.x = JOELHO.x; P.z = JOELHO.z; P.yaw = olhaPra(LF) - .06; P.pitch = -.57; P.esc = false; P.sentado = 1.5; P.anda = P.corre = 0; // 1.5: de joelho, mais baixo que sentado
       }
       if (j.cena === 1 && t > 1.5) { j.cena = 2; escurece(false); conversar(FALAS.remedio, () => escolher('Quanto da folha vai pra panela?', [['A folha inteira', 'Ela fica bem por mais dias.'], ['Guardar um pedaço', 'Dá pra plantar depois.']], (n) => { j.guardou = n; j.cena = 3; som.folhagem(); $('fogo').hidden = false; j.fala = 0; $('faixa').style.left = `${BRASA.de * 100}%`; $('faixa').style.width = `${(BRASA.ate - BRASA.de) * 100}%`; dica(noDedo('Segura o botão pra soprar a brasa. Solta antes da chama subir.', 'Segura o clique pra soprar a brasa. Solta antes da chama subir.')); })); }
       if (j.cena === 3) {
-        const sopra = !!(tecla.KeyE || tecla.clique || tecla.sopra); j.sp = (j.sp || 0) - dt; if (sopra && j.sp <= 0) { j.sp = .42; som.assopra(); }
+        const sopra = j.soprando = !!(tecla.KeyE || tecla.clique || tecla.sopra); j.sp = (j.sp || 0) - dt; if (sopra && j.sp <= 0) { j.sp = .42; som.assopra(); }
         j.calor = lim(j.calor + (sopra ? BRASA.sobe : -BRASA.desce) * dt, .05, 1); const boa = j.calor >= BRASA.de && j.calor <= BRASA.ate; if (boa) j.agua = Math.min(1, j.agua + dt / BRASA.ferve);
         if (j.calor > BRASA.ate && !j.alta) { j.alta = 1; som.chama(); dica('A chama subiu. Solta e deixa baixar.', 2.5); } if (j.calor < BRASA.ate - .1) j.alta = 0;
         if (j.agua > .12 && !j.fala) { j.fala = 1; dica('Isso. Segura o calor aí.', 3); }
-        if (j.agua >= 1) { j.cena = 4; j.tf = 0; $('fogo').hidden = true; dica('Ferveu.'); }
+        if (j.agua >= 1) { j.cena = 4; j.tf = 0; j.soprando = false; $('fogo').hidden = true; dica('Ferveu.'); }
       }
       if (j.agua > .35) { j.bo = (j.bo || 0) - dt; if (j.bo <= 0) { j.bo = .34 - j.agua * .24; som.borbulha(j.agua); } }
-      if (j.cena === 4) { j.calor = mix(j.calor, .35, dt); if (t > 1.7) escurece(true); if (t > 2.4) { dica(''); passa('bebe'); fogo.visible = false; doLado(); } }
+      if (j.cena === 4) { j.calor = mix(j.calor, .35, dt); if (t > 1.7) escurece(true); if (t > 2.4) { dica(''); passa('bebe'); doLado(); } }
       $('calor').style.left = `${(j.calor * 100).toFixed(1)}%`; $('agua').style.width = `${(j.agua * 100).toFixed(1)}%`; $('fogo').classList.toggle('boa', j.calor >= BRASA.de && j.calor <= BRASA.ate);
     }
     if (f === 'bebe') {
@@ -103,13 +89,13 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     }
     j.pen = mix(j.pen || 0, f === 'quieto' || f === 'radio' ? .95 : f === 'conta' ? .6 : 0, f === 'manha' ? 1 : 1 - Math.exp(-.7 * dt)); mundo.penumbra(j.pen);
     // luz: uma só, do lugar que importa agora
-    const q = j.aceso ? 1 : 0; quartzo.emissiveIntensity = mix(quartzo.emissiveIntensity, q * (1.7 + .5 * Math.sin(j.t * 23) * Math.sin(j.t * 3.3)), Math.min(1, dt * (q ? 9 : 1.6))); brilho.material.opacity = quartzo.emissiveIntensity * .28;
-    if (fogo.visible) {
-      const c = j.calor, alta = lim((c - BRASA.ate) / .2, 0, 1); mBrasa.emissiveIntensity = .25 + c * c * 1.9 + Math.sin(j.t * 9) * .12 * c; mCarvao.emissiveIntensity = c * c * .5;
-      chamas.forEach((s, i) => { const k = (j.t * 1.7 + i * .37) % 1, h = .14 + alta * .5; s.position.set(Math.cos(s.a) * .19, .16 + k * h, Math.sin(s.a) * .19); s.scale.set(.16 + alta * .12, .2 + alta * .3, 1); s.material.opacity = (1 - k) * lim((c - .3) * 1.1, 0, .8); });
-      vapor.forEach((s) => { const k = (j.t * .3 + s.f) % 1; s.position.set(Math.sin(k * 5 + s.f * 9) * .06, .46 + k * .75, Math.cos(k * 4 + s.f * 7) * .05); s.scale.setScalar(.1 + k * .42); s.material.opacity = Math.sin(k * Math.PI) * .2 * lim(j.agua * 1.6 - .2, 0, 1); });
-      if (j.agua > .5) { panela.position.x = Math.sin(j.t * 37) * .003 * j.agua; } luz.position.set(fogo.position.x, fogo.position.y + .55, fogo.position.z); luz.color.set(0xff8a3c); luz.distance = 6; luz.intensity = .8 + c * 2.6 + alta * 4 * (1 + .3 * Math.sin(j.t * 21));
-    } else { luz.position.copy(radio.position); luz.position.y += .5; luz.color.set(0xffb866); luz.distance = 5; luz.intensity = quartzo.emissiveIntensity * 2.2; }
+    const q = j.aceso ? 1 : 0, falando = f === 'radio' && j.cena === 1 ? .5 + .5 * Math.sin(j.t * 17) * Math.sin(j.t * 5.3) : 0; radio.acende(mix(radio.luz, q * (1.7 + .5 * Math.sin(j.t * 23) * Math.sin(j.t * 3.3)), Math.min(1, dt * (q ? 9 : 1.6))), falando);
+    if (fogo.visible) { // depois de servido o remédio, a brasa fica morrendo no canto
+      if (f !== 'remedio') { j.calor = mix(j.calor, .16, 1 - Math.exp(-.12 * dt)); j.agua = mix(j.agua, .2, 1 - Math.exp(-.25 * dt)); }
+      const c = j.calor, alta = lim((c - BRASA.ate) / .2, 0, 1); fogo.passo(dt, { t: j.t, calor: c, agua: j.agua, sopra: !!j.soprando, alta, folha: f === 'remedio' && j.cena < 3 ? 0 : j.guardou ? .62 : 1 });
+      if (f === 'remedio') { luz.position.set(fogo.position.x, fogo.position.y + .62, fogo.position.z); luz.color.set(0xff8a3c); luz.distance = 6; luz.intensity = .8 + c * 2.6 + alta * 4 * (1 + .3 * Math.sin(j.t * 21)); }
+    }
+    if (!fogo.visible || f !== 'remedio') { luz.position.copy(luzRadio); luz.color.set(0xffb866); luz.distance = 5; luz.intensity = radio.luz * 2.2; }
   }
   function apaga() { j.aceso = 0; som.chiado(0); }
 
@@ -132,5 +118,5 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   const META = { remedio: 'Ferve o remédio', bebe: 'Fica com a vó', quieto: 'Fica com a vó', radio: 'Chega perto do rádio', conta: 'Conta pra vó' };
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
   function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado na vila, indo de porta em porta.' : j.apagou > 0 ? 'E tem mascarado de lampião apagado, parado, olhando as casas.' : ''].filter(Boolean).join(' '); }
-  return { chegar, zera, passo, camera, hora, mostraCaca, META, marca, resumo, RADIO, radio, fogo };
+  return { chegar, zera, passo, camera, hora, mostraCaca, META, marca, resumo, RADIO, radio, fogo, pronto: Promise.all([radio.pronto, fogo.pronto]) };
 }

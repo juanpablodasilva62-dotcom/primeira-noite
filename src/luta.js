@@ -37,21 +37,22 @@ export const LUTA = {
   pouso: { catar: 3.2, raio: 5.5, clareira: 4 },                        // dentro dele nenhum mascarado entra nem te vê
   devagar: .4,                                 // o primeiro aviso da noite passa em câmera lenta
   // ---------- os mascarados: a "vida" é a chama do lampião ----------
-  batedor: { nome: 'Batedor', tam: 1, chama: 40, raio: .45, vel: 1, alcance: 4.3,
+  // tam: o tamanho do corpo. 1 dá 2,07 m do chão à ponta da orelha da máscara, com o olho a 1,81 (o seu fica a 1,62). (o Juan) "eles estão gigantescos": agora é tamanho de gente
+  batedor: { nome: 'Batedor', tam: .9, chama: 40, raio: .45, vel: 1, alcance: 4.3,
     golpe: { marca: 'faixa', preparo: .8, mira: .62, dura: .4, salto: 5.4, meia: .8, recupera: 1.3, dano: 24 },
     quem: 'O Batedor: o que corre na frente da Vigília. Ele dá o bote em linha reta.',
     causa: ['O bote do Batedor te pegou.', 'Ele vem em linha reta. Quando o lampião crescer, sai pro lado e bate enquanto ele se levanta.'] },
-  trancado: { nome: 'Trançado', tam: 1.28, chama: 64, raio: .6, vel: .72, alcance: 2.7, pesado: true,
+  trancado: { nome: 'Trançado', tam: .98, chama: 64, raio: .52, vel: .72, alcance: 2.7, pesado: true,
     guarda: 1.75,                              // meio-ângulo, na frente dele, em que o escudo segura o corta-pavio
     golpe: { marca: 'circulo', preparo: 1, mira: .7, dura: .14, frente: 1.7, raio: 1.85, recupera: 1.7, dano: 30 },
     quem: 'O Trançado: o do escudo de fibra. De frente ele segura tudo; o golpe dele é um círculo no chão.',
     causa: ['O Trançado desceu o lampião em você.', 'Escudo abrindo é aviso: sai do círculo. Depois bate, que ele fica aberto.'] },
-  breu: { nome: 'Lança-breu', tam: .88, chama: 36, raio: .42, vel: .9, alcance: 12, longe: 7.5, perto: 4.2,
+  breu: { nome: 'Lança-breu', tam: .84, chama: 36, raio: .42, vel: .9, alcance: 12, longe: 7.5, perto: 4.2,
     golpe: { marca: 'bola', preparo: .95, mira: .9, dura: .12, recupera: 1.4, dano: 20, bola: 8.5, raio: .7, volta: 17, danoVolta: 40 },
     quem: 'O Lança-breu: o da vara com o pote aceso. Fica longe e joga bola de breu.',
     causa: ['A bola de breu te pegou.', 'Sai da faixa, ou bate na bola quando ela chegar: ela volta pra ele.'] },
   // ---------- o chefão: duas chamas (vidro inteiro, depois vidro quebrado) ----------
-  chefe: { nome: 'O Acendedor', tam: 1.55, raio: .95, chamas: [300, 340], vel: [2.4, 3.3],
+  chefe: { nome: 'O Acendedor', tam: 1.1, raio: .8, chamas: [300, 340], vel: [2.4, 3.3],
     acorda: 11, larga: 27, arena: 13,          // de quão perto ele acorda; de quão longe ele desiste e volta pro terreiro; o chão onde os outros não entram
     pausa: [[.6, 1.1], [.3, .7]],              // respiro entre um golpe e outro, em cada fase
     pressa: .88,                               // na fase 2 o aviso dura isso do tempo normal
