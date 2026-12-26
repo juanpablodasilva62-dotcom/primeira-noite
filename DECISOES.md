@@ -790,3 +790,15 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
   - **A folha não some:** o talo vai pra debaixo da corda do pulso enquanto a mão tá ocupada.
 - Não mudou nada de regra: tempo, alcance e quantidade são os mesmos. Números em `NAMAO` (`namao.js`).
 - De tela em pé, a mão direita vem um pouco mais pro meio (antes ficava quase fora do quadro), e a dica do E subiu: ela ficava em cima da dica do botão direito.
+
+### 15. A menina espia e o Acauã vigia
+
+- Continuação de "Os NPC estão meio merda." (ideia da IA, sem o sim do Juan).
+- **Menina-quati:** antes de vocês se falarem, ela sobe da moita pra te espiar quando você não olha. Você vira, dá tempo de ver, e ela abaixa. Números em `ESPIA`.
+- **Acauã:** do telhado, varre a estrada com o corpo e de vez em quando para e te encara. Números em `RONDAR`.
+- Nenhuma fala nova e nenhuma regra mudou (`espreita()`, `jogo.js`).
+
+### 16. O mapa que incomoda é o mundo
+
+- **O que ele disse:** "Quando eu digo que o mapa tá uma bosta, eu não tô falando só do minimapa, eu tô falando do mapa em geral. As casas, as florestas."
+- Ainda não mexi. Ele passou outra tarefa na frente (desempenho das plantas, no ramo `primeira-noite-historia`).

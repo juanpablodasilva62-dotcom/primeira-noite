@@ -60,12 +60,12 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 7. **FEITO: o peso do golpe** (`LUTA.peso`, poses `apagado` e `LEVAR` no `cacador.js`). A sua movimentação (desvio, ombro, lâmina com peso, fôlego) é o quadro `LUTA.corpo`. **Falta o Juan jogar.**
 8. **FEITO: a menina-quati** agacha, pega a luz com as duas mãos e devolve (quadro `EMP` e `corpoMenina()` no `jogo.js`). **Falta o Juan jogar.**
 9. **FEITO: o treino em três etapas**, com o número no canto e o Ferreiro falando na virada (`treino.js`, `LUTA.treino`). Ele não disse o que era ruim: se continuar ruim, perguntar o quê. **Falta o Juan jogar.**
-10. **Mapa.** "O mapa tá uma bosta." Dito logo depois de pausar: palpite de que é o desenho do mapa na tela de pausa, não o mundo. Perguntar o que nele incomoda.
+10. **Mapa. Respondido, falta fazer:** é o mundo inteiro, não só o desenho do P: "As casas, as florestas."
 11. **Gráficos.** "E foca em melhorar os gráficos também." Sem alvo dito. Perguntar o que ele olhou e achou feio antes de sair mexendo em tudo.
 12. **"Essa fita das camas."** Não entendi qual é. Perguntar (palpite: a faixa vermelha das redes ou das esteiras dentro de casa).
 13. **FEITO: roça de fumo, varal e cachimbo da vó** (`fumo.js`). O cachimbo emborca na hora do remédio. **Falta o Juan jogar.**
 14. **FEITO: mascarado que dá medo** (`VIGIA`, `vigia()` e `chamaOutros()` no `jogo.js`): na ida ele vem atrás quando você não olha, e na volta eles se respondem. **Falta o Juan jogar.**
-15. **COMEÇADO: NPCs com vida** (`VISITA`, `passeia()` no `jogo.js`): a Oleira visita o Ferreiro. Falta a menina e o Acauã. **Falta o Juan jogar.**
+15. **COMEÇADO: NPCs com vida** (`VISITA`, `passeia()` no `jogo.js`): a Oleira visita o Ferreiro. A menina espia e o Acauã vigia (`espreita()`). **Falta o Juan jogar.**
 16. **FEITO: ferramenta na mão** (`namao.js`): mica, pinhão e moringa não apareciam. Perguntar se era isso que ele via. **Falta o Juan jogar.**
 17. De antes e ainda aberto: a conversa da vó como um todo, vozes das falas novas (`node ferramentas/roteiro.mjs falta`, 2157 letras).
 
@@ -75,7 +75,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 
 - Pra onde levar a luta do Acendedor (meu palpite: uma clareira no caminho de volta).
 - O que não faz sentido no sopro e na hora de aprender.
-- O mapa ruim é o desenho da tela de pausa ou o mundo, e o que nele incomoda.
+- No mundo (casas e florestas), o que mais incomoda: a forma, a repetição ou o vazio.
 - Qual é "a fita das camas".
 - Se a ferramenta fora da mão era a mica, o pinhão e a moringa (não apareciam; agora aparecem).
 - O que incomodou no treino e na luta.
