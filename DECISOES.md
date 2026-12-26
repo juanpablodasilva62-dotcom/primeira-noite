@@ -772,3 +772,9 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - Se você chega perto, ela para e te atende. Depois que você já perguntou tudo, ela segue a vida com você do lado.
 - Só anda de dia, na vila, e nunca durante conversa ou treino. Números em `VISITA` (`jogo.js`).
 - Fica pra depois, se ele gostar: a menina-quati e o Acauã com vida própria, e som de prosa ao longe (voz é com ele).
+
+### 13. A manga virou pano
+
+- Era pendência minha: na cena da costura o braço aparecia, mas a manga parecia um cano liso.
+- **Como ficou** (ideia da IA, sem o sim do Juan): algodão cru com trama à vista, dobra irregular, barra no punho e pano caindo embaixo do braço. Em volta do rasgo ele franze. Uma agulha de cobre entra, some e sai a cada ponto, puxando a linha vermelha.
+- A cena, as falas e o tempo dos pontos são os mesmos. Tudo no código (`MANGA`, `jogo.js`).

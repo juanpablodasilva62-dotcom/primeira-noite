@@ -41,7 +41,7 @@ Leitura da conversa anterior: **explicação em conversa não entra**. Ele ouviu
 
 O Juan jogou a versão publicada e foi falando por voz. Feito e gravado:
 
-- **Manga na cena da costura** (`MANGA` no `jogo.js`): braço esquerdo com manga, rasgo e pontos vermelhos. Fotografei: dá pra ver o braço, a manga, o rasgo e os pontos, na frente do colo da vó. **O pano ainda parece um tubo duro** e a mão dela não encosta nele: vale amolecer (dobra, caimento) e trazer a agulha dela pra cima do rasgo.
+- **Manga na cena da costura** (`MANGA` no `jogo.js`): braço esquerdo com manga, rasgo e pontos vermelhos. Fotografei: dá pra ver o braço, a manga, o rasgo e os pontos, na frente do colo da vó. O pano era um tubo duro e foi refeito com dobra, trama e agulha.
 - **Rancho da forja** (`RANCHO` no `oficios.js`): o Ferreiro não fica mais em chão aberto.
 - **Missão das três peças** (`PECAS`, `MONTOU`, `PECA`, `j.pecas`): o Ferreiro manda buscar cabo, olho e corda; com as três ele monta o corta-pavio e só aí vem o pião. As duas falas com voz dele foram preservadas, só mudaram de lugar.
 - **Vó fumante** (dito pelo Juan): só no texto. A roça e o cachimbo entraram depois (`fumo.js`).
