@@ -6,6 +6,7 @@ import * as T from '../lib/three.js';
 import { altura } from './mundo.js';
 import * as som from './som.js';
 import { dentro } from './marcas.js';
+import { fazLampiao, LAMPIAO } from './lampiao.js';
 
 export function criarTreino(c) {
   const { cena, mundo, tx, j, P, luta, dica, lembrar, noDedo, dist, onde } = c, B = luta.B.treino, L = luta.L, mix = T.MathUtils.lerp;
@@ -20,9 +21,8 @@ export function criarTreino(c) {
     gira.add(som_(new T.Mesh(new T.LatheGeometry(perfil, 16), tr)), som_(new T.Mesh(new T.CylinderGeometry(.026, .032, 2.2, 7).rotateZ(Math.PI / 2).translate(0, 1.42, 0), mundo.mat.madeira)),
       new T.Mesh(T.mergeGeometries([new T.TorusGeometry(.3, .014, 5, 20).rotateX(Math.PI / 2).translate(0, 1.3, 0), new T.TorusGeometry(.2, .012, 5, 16).rotateX(Math.PI / 2).translate(0, .93, 0), new T.SphereGeometry(.05, 8, 6).translate(0, 1.79, 0)]), cobre)); }
   // o lampião velho, pendurado num braço
-  const vidro = new T.Mesh(new T.CylinderGeometry(.075, .085, .16, 10).translate(1.05, 1.12, 0), new T.MeshBasicMaterial({ color: 0xfff1c4 }));
-  const halo = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc873, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .7 })); halo.position.set(1.05, 1.12, 0); halo.scale.setScalar(.9);
-  gira.add(vidro, halo, som_(new T.Mesh(T.mergeGeometries([new T.ConeGeometry(.11, .09, 10).translate(1.05, 1.25, 0), new T.CylinderGeometry(.095, .095, .03, 10).translate(1.05, 1.03, 0), new T.CylinderGeometry(.006, .006, .14, 4).translate(1.05, 1.35, 0), ...[0, 1, 2, 3].map((n) => new T.CylinderGeometry(.006, .006, .17, 4).translate(1.05 + Math.cos(n * 1.571) * .088, 1.12, Math.sin(n * 1.571) * .088))]), cobre)));
+  const lamp = fazLampiao(), vidro = lamp.vidro; lamp.position.set(1.05, 1.42, 0); lamp.scale.setScalar(1.05); gira.add(lamp);
+  const halo = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc873, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .7 })); halo.position.y = -LAMPIAO.luz; halo.scale.setScalar(.9); lamp.add(halo);
   // o saco de areia no outro braço: algodão cru amarrado, que abre pra fora quando o pião gira
   saco.position.set(-1.05, 1.42, 0); gira.add(saco);
   saco.add(new T.Mesh(new T.CylinderGeometry(.008, .008, .34, 4).translate(0, -.17, 0), fio), som_(new T.Mesh(new T.SphereGeometry(.17, 10, 8).scale(1, 1.35, 1).translate(0, -.56, 0), pano)), new T.Mesh(new T.TorusGeometry(.06, .016, 5, 10).rotateX(Math.PI / 2).translate(0, -.36, 0), fio));
@@ -51,6 +51,7 @@ export function criarTreino(c) {
     if (K.est === 'aviso') K.w = mix(K.w, 11, Math.min(1, dt * 2.2)); else K.w *= Math.exp(-1.6 * dt);
     gira.rotation.y += K.w * dt; if (Math.abs(K.w) < .8 && vivo) { const al = Math.atan2(-(P.z - o.position.z), P.x - o.position.x) + .5, d = Math.atan2(Math.sin(al - gira.rotation.y), Math.cos(al - gira.rotation.y)); gira.rotation.y += d * Math.min(1, dt * 2.5); }
     saco.rotation.z = mix(saco.rotation.z, -Math.min(1.15, K.w * K.w * .012), Math.min(1, dt * 8));
+    lamp.rotation.z = mix(lamp.rotation.z, Math.min(.8, K.w * K.w * .008), Math.min(1, dt * 8)); lamp.acende(aceso); // o lampião também abre pra fora no giro
     if (!vivo) return; K.t += dt; K.tT += dt;
     if (K.tT > B.desiste && K.est !== 'aviso') return acabar(false);
     if (K.est === 'aviso') { K.marca.por(o.position.x, o.position.z, 0, B.raio, B.raio); K.marca.u.prog.value = Math.min(1, K.t / B.preparo);

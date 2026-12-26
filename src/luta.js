@@ -126,7 +126,7 @@ export function criarLuta(c) {
       const f = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc85a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .9 })); f.position.set(0, 2.28, 0); v.add(f); k.fogo = f; }
   }
   cacs.forEach((k, i) => vestir(k, QUEM[i]));
-  function acender(k) { k.apagado = false; k.chama = k.tipo.chama; k.pose = null; k.av = 0; k.emp = 0; k.pausa = 0; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0xfff1c4); }
+  function acender(k) { k.apagado = false; k.chama = k.tipo.chama; k.pose = null; k.av = 0; k.emp = 0; k.pausa = 0; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0xfff1c4); k.lamp?.acende(true); }
 
   // ---------- você ----------
   const gastar = (q) => { L.folego = Math.max(0, L.folego - q); L.espera = B.folegoEspera; };
@@ -197,7 +197,7 @@ export function criarLuta(c) {
     cantar(k); return 'acertou';
   }
   // lampião apagado: ele ajoelha no escuro e só olha. Ninguém morre
-  function apagar(k) { k.apagado = true; k.chama = 0; k.est = 'apagado'; k.t = 0; k.sus = 0; k.pose = 'apagado'; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0x3a2a1c); j.apagou = (j.apagou || 0) + 1; som.apagou(); cantar(k, 30); ensina('apagou', 'O lampião apagou. Sem luz, ele só olha. Mas o cobre cantou: os outros ouviram.', 5); }
+  function apagar(k) { k.apagado = true; k.chama = 0; k.est = 'apagado'; k.t = 0; k.sus = 0; k.pose = 'apagado'; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0x3a2a1c); k.lamp?.acende(false); j.apagou = (j.apagou || 0) + 1; som.apagou(); cantar(k, 30); ensina('apagou', 'O lampião apagou. Sem luz, ele só olha. Mas o cobre cantou: os outros ouviram.', 5); }
   function cegar(k) { k.est = 'tonto'; k.t = 0; k.pose = 'tonto'; if (k.marca) { k.marca.soltar(); k.marca = null; } }
   for (const k of cacs) k.cegar = () => cegar(k);
   function comecar(k, d) {

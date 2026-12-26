@@ -1,6 +1,7 @@
 // O corpo do caçador. O modelo 3D vem de arte/cacador-vigilia-andando.glb; se ele não carregar, entra o boneco antigo, feito de peças.
 import * as T from '../lib/three.js';
 import { mergeGeometries } from '../lib/three.js';
+import { fazLampiao, LAMPIAO } from './lampiao.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), mix = (a, b, k) => a + (b - a) * k;
 
 // números do corpo novo
@@ -90,21 +91,21 @@ export function criarCacadores(cena, quantos, tx, corpos) {
   const fazCipo = () => { const vin = new T.Group(), mv = mat(0xcfdad6, { emissive: 0x7f9296, emissiveIntensity: .8 }); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; vin.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.8, 0, 0], [.52, .5, .9], [.42, 1, 1.8], [.32, 1.45, 2.7]].map(([d, y, t]) => V(Math.cos(a + t) * d, y, Math.sin(a + t) * d))), 14, .032, 5), mv)); } vin.visible = false; return vin; };
 
   // ---------- corpo novo: o modelo 3D ----------
-  const gLamp = (() => { const c = (a, b, h, y) => new T.CylinderGeometry(a, b, h, 12).translate(0, y, 0); return { cobre: mergeGeometries([c(.03, .09, .05, -.1), c(.09, .1, .03, -.31), new T.TorusGeometry(.06, .008, 5, 14).translate(0, -.03, 0)]), vidro: c(.065, .065, .17, -.21) }; })(), mVidro = new T.MeshBasicMaterial({ color: 0xfff1c4 });
+// o lampião vem de lampiao.js: o mesmo objeto da vila
   const fazModelo = ({ cena: corpo, malha, clipes }) => {
     const o = new T.Group(), b = new T.Group(), vira = new T.Group(); o.add(b); b.add(vira); vira.rotation.y = -Math.PI / 2; corpo.scale.setScalar(CORPO.escala); vira.add(corpo);
     // caixa fixa que cabe qualquer movimento: fora da tela ele não é desenhado
     malha.castShadow = true; malha.boundingSphere = new T.Sphere(V(0, .5, 0), .85);
-    const mao = corpo.getObjectByName('R_Hand'), lamp = new T.Group(), halo = fazHalo(), facho = fazFacho(), vin = fazCipo(); lamp.scale.setScalar(1 / CORPO.escala); lamp.position.set(0, .075, 0); mao.add(lamp);
-    const vidro = new T.Mesh(gLamp.vidro, mVidro), cobre = new T.Mesh(gLamp.cobre, mCobre); cobre.castShadow = true; lamp.add(cobre, vidro); halo.position.y = -.21; lamp.add(halo); facho.rotation.order = 'YXZ'; facho.rotation.x = .055; o.add(facho, vin);
+    const mao = corpo.getObjectByName('R_Hand'), lamp = fazLampiao(), halo = fazHalo(), facho = fazFacho(), vin = fazCipo(); lamp.scale.setScalar(1 / CORPO.escala); lamp.position.set(0, .075, 0); mao.add(lamp);
+    halo.position.y = -LAMPIAO.luz; lamp.add(halo); facho.rotation.order = 'YXZ'; facho.rotation.x = .055; o.add(facho, vin);
     const mx = new T.AnimationMixer(corpo), ac = (c) => { const a = mx.clipAction(c); a.setEffectiveWeight(0); return a; };
     // cada movimento: as ações que ele toca e a força dele agora. Farejar andando usa as pernas de um e o tronco do outro, pro pé não patinar
     const MOV = Object.fromEntries(Object.entries({ andar: ['andar'], correr: ['correr'], encarar: ['encarar'], farejar: ['farejar'], 'farejar-andando': ['pernas', 'tronco'], 'travar-esquerda': ['travar-esquerda'], 'travar-direita': ['travar-direita'] }).map(([n, l]) => [n, { l: l.map((x) => ac(clipes[x])), p: 0 }]));
     for (const n in RESERVA) if (clipes[n]) MOV[n] = { l: [ac(clipes[n])], p: 0 }; // movimento de luta que já veio no arquivo entra sozinho
-    const q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(0, 0, 0), eixo = V(0, 1, 0), LUZ = V(0, -.21, 0);
+    const q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(0, 0, 0), eixo = V(0, 1, 0), LUZ = V(0, -LAMPIAO.luz, 0);
     const OSSO = {}, agora = {}, salvo = {}; for (const n of ORDEM) { OSSO[n] = corpo.getObjectByName(n); agora[n] = [0, 0, 0]; salvo[n] = OSSO[n] ? OSSO[n].quaternion.clone() : null; }
     const qb = new T.Quaternion(), qbi = new T.Quaternion(), qp = new T.Quaternion(), qd = new T.Quaternion(), qt = new T.Quaternion(), eu = new T.Euler(), VAZIA = {}; let poseQual = null, poseT = 0, desce = 0, mexida = false;
-    const k = { o, b, malha, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV, osso: (n) => corpo.getObjectByName(n), desce: 0 };
+    const k = { o, b, malha, lamp, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV, osso: (n) => corpo.getObjectByName(n), desce: 0 };
     k.naPassada = () => { const f = MOV.andar.l[0].time % CORPO.passada - CORPO.casa; return MOV.andar.p > .9 && f > -.03 && f < .06; };
     k.mexe = (dt) => {
       if (mexida) { for (const n of ORDEM) if (OSSO[n]) OSSO[n].quaternion.copy(salvo[n]); mexida = false; } // devolve os ossos como o movimento deixou, antes de ele andar mais um quadro

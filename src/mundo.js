@@ -2,7 +2,8 @@
 import * as T from '../lib/three.js';
 import { mergeGeometries } from '../lib/three.js';
 import { rnd, entre, um } from './pintura.js';
-import { copada, embaubeira, araucaria, arbusto, roseta, florHeliconia, criarTroca } from './mata.js';
+import { copada, embaubeira, araucaria, arbusto, roseta, florHeliconia, criarTroca, tubo } from './mata.js';
+import { pecas, variosLampioes, lampiao, LAMPIAO } from './lampiao.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z);
 // neblina que acende quando você olha na direção do sol (só nos materiais iluminados)
@@ -132,6 +133,9 @@ export function criarMundo(cena, tx) {
   const mFranja = L({ map: tx.franja, alphaTest: .4, side: T.DoubleSide }), gFranja = (r) => { const g = new T.CylinderGeometry(r, r + .16, .5, 48, 1, true), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * Math.round(r * 2.4)); return g.translate(0, -.2, 0); };
   const casas = [], mDentro = R('parede', .9, { side: T.BackSide, color: 0xffe9cc, emissive: 0xff9448, emissiveMap: tx.parede, emissiveIntensity: 0 }), mRede = L({ map: tx.rede, side: T.DoubleSide }), mEsteira = L({ map: tx.trama }), mCesto = L({ map: tx.trama, color: 0xffe0b0 });
   const mMicaDentro = mat.mica.clone(); mMicaDentro.side = T.BackSide; mMicaDentro.color = mat.mica.color;
+  // os lampiões da vila (lampiao.js). O de código se junta com as outras peças; o do Meshy vai pra uma lista e sai desenhado de uma vez. x, y, z: onde o cordão prende
+  const detalhados = [], deCodigo = (pai, x, y, z, e, mi) => { const p = pecas(); poe(p.tampa, mat.ouro, pai, x, y, z).scale.setScalar(e); poe(p.barro, mat.cer, pai, x, y, z).scale.setScalar(e); const v = poe(p.vidro, mi, pai, x, y, z); v.scale.setScalar(e); v.castShadow = false; };
+  const deMeshy = (pai, x, y, z, e, mi) => { const v = poe(pecas().vidro, mi, pai, x, y, z); v.scale.setScalar(e); v.castShadow = false; pai.updateWorldMatrix(true, false); const q = new T.Quaternion(), s = V(0, 0, 0), o = V(0, 0, 0); pai.matrixWorld.decompose(o, q, s); detalhados.push(new T.Matrix4().compose(pai.localToWorld(V(x, y, z)), q, V(e, e, e))); };
   // dentro da casa: esteios, redes, esteiras, prateleira, potes e uma luz no meio
   const mobiliar = (f, k, mi) => {
     for (const [x, z] of [[-2.1, -1.9], [2.1, -1.9], [-2.1, 1.7], [2.1, 1.7]]) { poe(new T.CylinderGeometry(.11, .14, 5, 9), mat.madeira, f, x, 2.6, z); for (const y of [1.1, 2.6]) poe(new T.CylinderGeometry(.15, .15, .08, 10), mat.ouro, f, x, y, z); }
@@ -146,7 +150,7 @@ export function criarMundo(cena, tx) {
     for (const y of [.75, 1.35, 1.95]) { const p = poe(new T.BoxGeometry(2.9, .07, .42), mat.madeira, f, 0, y, -4.05); p.castShadow = false; for (let i = 0; i < 6; i++) { if (k === 5 && y === 1.35 && (i === 2 || i === 3)) continue; /* lugar do rádio */ const x = -1.2 + i * .48, q = (i * 7 + k * 3 + y * 20 | 0) % 4; if (q === 0) poe(gPote, mat.cer, f, x, y + .035, -4.05).scale.setScalar(.5); else if (q === 1) poe(gPote, mat.barro, f, x, y + .035, -4.05).scale.setScalar(.62); else if (q === 2) poe(new T.CylinderGeometry(.17, .13, .24, 12), mCesto, f, x, y + .16, -4.05); } }
     for (const x of [-1.42, 1.42]) poe(new T.BoxGeometry(.08, 2, .4), mat.madeira, f, x, 1.2, -4.05);
     for (const [x, z, e] of [[-3.3, 2.4, 1.15], [-3.75, 1.75, .8], [3.5, 2.2, 1]]) poe(gPote, e < 1 ? mat.barro : mat.cer, f, x, .22, z).scale.setScalar(e);
-    poe(new T.CylinderGeometry(.012, .012, 1.9, 5), mat.madeira, f, 0, 4.1, .1); poe(new T.CylinderGeometry(.24, .17, .42, 14), mi, f, 0, 2.95, .1).castShadow = false; poe(new T.ConeGeometry(.34, .22, 14), mat.cer, f, 0, 3.27, .1); poe(new T.TorusGeometry(.2, .02, 6, 24), mat.ouro, f, 0, 2.74, .1).rotation.x = Math.PI / 2;
+    poe(new T.CylinderGeometry(.012, .012, 1.55, 5), mat.madeira, f, 0, 4.29, .1); if (k === 5) deMeshy(f, 0, 3.52, .1, 1.9, mi); else deCodigo(f, 0, 3.52, .1, 1.9, mi); // na sua casa você olha de perto: ali vai o lampião detalhado
   };
   for (const c of CASAS) {
     const h = new T.Group(); h.position.set(c.x, altura(c.x, c.z), c.z); h.rotation.y = -c.a - Math.PI / 2; cena.add(h); // +z local aponta pro terreiro
@@ -157,7 +161,7 @@ export function criarMundo(cena, tx) {
     for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; poe(new T.BoxGeometry(.12, .8, .12), mat.madeira, f, Math.cos(a) * 2.36, 6.36, Math.sin(a) * 2.36).rotation.y = -a; }
     for (const [r, y, e] of [[2.42, 6.03, .03], [2.42, 6.68, .03]]) { const a = poe(new T.TorusGeometry(r, e, 6, 60), mat.ouro, f, 0, y); a.rotation.x = Math.PI / 2; }
     poe(new T.ConeGeometry(.12, .8, 8), mat.ouro, f, 0, 9.5);
-    for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < .06) continue; const e = poe(new T.CylinderGeometry(.13, .17, 2.75, 7), mat.madeira, f, Math.cos(a) * 6.25, 1.3, Math.sin(a) * 6.25); { const t = -c.a - Math.PI / 2, lx = Math.cos(a) * 7, lz = Math.sin(a) * 5.75; solidos.push([c.x + lx * Math.cos(t) + lz * Math.sin(t), c.z - lx * Math.sin(t) + lz * Math.cos(t), .16]); } e.rotation.set(Math.sin(a) * -.05, 0, Math.cos(a) * .05); for (const y of [.55, 2.2]) poe(new T.CylinderGeometry(.19, .19, .09, 10), mat.ouro, f, Math.cos(a) * 6.25, y, Math.sin(a) * 6.25); if (i % 3 === 1) { const l = poe(new T.CylinderGeometry(.13, .1, .3, 10), mMi, f, Math.cos(a) * 5.75, 2.1, Math.sin(a) * 5.75); l.castShadow = false; poe(new T.ConeGeometry(.19, .16, 10), mat.cer, f, Math.cos(a) * 5.75, 2.32, Math.sin(a) * 5.75); } }
+    for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < .06) continue; const e = poe(new T.CylinderGeometry(.13, .17, 2.75, 7), mat.madeira, f, Math.cos(a) * 6.25, 1.3, Math.sin(a) * 6.25); { const t = -c.a - Math.PI / 2, lx = Math.cos(a) * 7, lz = Math.sin(a) * 5.75; solidos.push([c.x + lx * Math.cos(t) + lz * Math.sin(t), c.z - lx * Math.sin(t) + lz * Math.cos(t), .16]); } e.rotation.set(Math.sin(a) * -.05, 0, Math.cos(a) * .05); for (const y of [.55, 2.2]) poe(new T.CylinderGeometry(.19, .19, .09, 10), mat.ouro, f, Math.cos(a) * 6.25, y, Math.sin(a) * 6.25); if (i % 3 === 1) deCodigo(f, Math.cos(a) * 5.75, 2.74, Math.sin(a) * 5.75, 1.15, mMi); }
     { const s = Math.sin(-c.a - Math.PI / 2), k = Math.cos(-c.a - Math.PI / 2); [[1.5, 5.15, 1], [1.95, 5.05, .7], [-1.6, 5.1, .85]].forEach(([u, w, e], i) => pote(c.x + u * k + w * s, altura(c.x, c.z) + .2, c.z - u * s + w * k, e, i % 2 ? mat.barro : mat.cer)); }
     // porta e janelas altas de mica
     const furo = (ang, w, alt, m, y) => { const g = new T.CylinderGeometry(5, 5, alt, 10, 1, true, ang - w / 2, w); const o = poe(g, m, f, 0, y); o.castShadow = false; return o; };
@@ -214,11 +218,12 @@ export function criarMundo(cena, tx) {
   };
   const fogos = [fogueira(ALDEIA.x, ALDEIA.z, 1.1), fogueira(LUGAR.fogueira.x, LUGAR.fogueira.z, 1.5)];
 
-  // postes de luz da aldeia: cerâmica, cobre e mica
-  const poste = (x, z) => { const y = altura(x, z), g = new T.Group(); g.position.set(x, y, z); cena.add(g); poe(new T.CylinderGeometry(.06, .1, 2.5, 9), mat.madeira, g, 0, 1.25); poe(perfil([[.16, 0], [.2, .1], [.12, .3], [.09, .5]]), mat.cer, g); poe(new T.CylinderGeometry(.17, .13, .42, 12), mat.mica, g, 0, 2.68).castShadow = false; poe(perfil([[.36, 0], [.24, .12], [.08, .24], [0, .34]]), mat.cer, g, 0, 2.88); poe(new T.TorusGeometry(.18, .02, 6, 22), mat.ouro, g, 0, 2.47).rotation.x = Math.PI / 2; const b = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 })); b.scale.setScalar(3.2); b.position.y = 2.68; g.add(b); halos.push(b.material); solidos.push([x, z, .2]); };
-  const halos = [];
-  for (const a of [-.42, .42, 1.62, 2.77, 3.84, 4.92]) poste(ALDEIA.x + Math.cos(a) * 12.4, ALDEIA.z + Math.sin(a) * 12.4);
-  poste(ALDEIA.x + 21, ALDEIA.z - 5); poste(ALDEIA.x + 21, ALDEIA.z + 2.6);
+  // postes de luz da aldeia: uma vara verde vergada e posta pra secar assim, com pé de cerâmica, e o lampião pendurado na ponta. (px, pz): pra onde ela se curva
+  const halos = [], gVara = tubo([[0, -.1], [.03, .8], [.0, 1.7], [.03, 2.3], [.13, 2.68], [.3, 2.88], [.48, 2.92], [.62, 2.86]].map(([x, y]) => V(x, y, 0)), .085, .026, 9);
+  const poste = (x, z, px, pz) => { const g = new T.Group(), X = .6, Y = 2.87, e = 1.6; g.position.set(x, altura(x, z), z); g.rotation.y = Math.atan2(-(pz - z), px - x); cena.add(g); poe(gVara, mat.madeira, g); poe(perfil([[.16, 0], [.2, .1], [.12, .3], [.09, .5]]), mat.cer, g); deMeshy(g, X, Y, 0, e, mat.mica);
+    const b = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 })); b.scale.setScalar(2.8); b.position.set(X, Y - LAMPIAO.luz * e, 0); g.add(b); halos.push(b.material); solidos.push([x, z, .2]); };
+  for (const a of [-.42, .42, 1.62, 2.77, 3.84, 4.92]) poste(ALDEIA.x + Math.cos(a) * 12.4, ALDEIA.z + Math.sin(a) * 12.4, ALDEIA.x, ALDEIA.z);
+  poste(ALDEIA.x + 21, ALDEIA.z - 5, ALDEIA.x + 21, ALDEIA.z); poste(ALDEIA.x + 21, ALDEIA.z + 2.6, ALDEIA.x + 21, ALDEIA.z);
   for (const a of [.6, 2, 3.3, 4.5]) { const b = new T.Group(); b.position.set(ALDEIA.x + Math.cos(a) * 3, altura(ALDEIA.x, ALDEIA.z) + .2, ALDEIA.z + Math.sin(a) * 3); b.rotation.y = -a + Math.PI / 2; cena.add(b); poe(new T.BoxGeometry(1.6, .09, .44), mat.madeira, b, 0, .45); for (const q of [-.55, .55]) poe(new T.CylinderGeometry(.15, .17, .42, 9), mat.casca, b, q, .21); solidos.push([b.position.x, b.position.z, .6]); }
 
   // fitas laranja: marcam a entrada e o rumo de cada trilha
@@ -346,7 +351,7 @@ export function criarMundo(cena, tx) {
     // a sombra anda de ponto em ponto do mapa, pra não tremer quando você anda
     const rx = V(0, 1, 0).cross(d).normalize(), ry = d.clone().cross(rx), pt = 84 / sol.shadow.mapSize.x;
     const al = rx.clone().multiplyScalar(Math.round(p.dot(rx) / pt) * pt).addScaledVector(ry, Math.round(p.dot(ry) / pt) * pt).addScaledVector(d, p.dot(d));
-    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h); mat.mica.color.setScalar((.75 + 1.9 * a) * (1 - pen * .88)); mDentro.emissiveIntensity = (.05 + .3 * a) * (1 - pen * .85); for (const m of halos) m.opacity = .3 * a; }
+    sol.position.copy(al).addScaledVector(d, 80); sol.target.position.copy(al); domo.position.copy(p); { const a = suave(.62, 1, h); mat.mica.color.setScalar((.75 + 1.9 * a) * (1 - pen * .88)); mDentro.emissiveIntensity = (.05 + .3 * a) * (1 - pen * .85); for (const m of halos) m.opacity = .3 * a; lampiao.hora(a * (1 - pen * .85)); }
     { const ag = performance.now(); if (!meio && (ag - sEm > ritmo * 1000 || Math.hypot(p.x - sP.x, p.z - sP.z) > 9 || Math.abs(h - sH) > .05)) { sEm = ag; sP.copy(p); sH = h; sol.shadow.needsUpdate = true; } }
     return noite;
   }
@@ -356,6 +361,7 @@ export function criarMundo(cena, tx) {
     for (const f of faiscas) { f.par.forEach(([f0, v, a, q], i) => { const k = (t * v + f0) % 1, w = q * (.12 + k * .5); f.pos[i * 3] = Math.cos(a + k * 3) * w; f.pos[i * 3 + 1] = .6 + k * 3.4; f.pos[i * 3 + 2] = Math.sin(a + k * 3) * w; }); f.at.needsUpdate = true; }
     for (const f of fogos) { f.fogo.visible = f.aceso; f.luz.intensity = f.aceso ? f.base * (.85 + .1 * Math.sin(t * 13) + .08 * Math.sin(t * 7.1)) : 0; }
   }
+  cena.add(variosLampioes(detalhados));
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
   return { ramo, tx, mat, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, ritmo: (v) => { ritmo = v; }, refaz: () => { sEm = -1e9; sol.shadow.needsUpdate = true; }, penumbra: (v) => { pen = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };

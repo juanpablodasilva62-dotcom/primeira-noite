@@ -101,7 +101,8 @@ def main():
                 grupo = np.array([raiz(x) for x in T[:, 0]]); ids, cont = np.unique(grupo, return_counts=True)
                 for k in np.argsort(-cont):
                     if soltos[0] <= cont[k] <= soltos[1]: q = grupo == ids[k]; resto &= ~q; pecas.append((f'solto{len(pecas) + 1}', mat, corta(P, N, U, I, q)))
-            pecas.insert(0, ('corpo', mat, corta(P, N, U, I, resto)))
+            if m.get('name', '').startswith('nivel'): pecas.append((m['name'], mat, corta(P, N, U, I, resto)))   # os níveis do simplificar.mjs
+            else: pecas.insert(0, ('corpo', mat, corta(P, N, U, I, resto)))
     g['meshes'], g['nodes'] = [], []
     for nome, mat, (P, N, U, I) in pecas:
         pr = peca(P, N, U, I)

@@ -265,9 +265,9 @@ Tudo abaixo é **ideia da IA, sem o sim do Juan**. As falas novas são só legen
 | O que é soltar branco | 2ª fala da Oleira; o **cinza velho** na beira do caminho da folha (chão sem cor e troncos secos, com um aviso); e a primeira linha da volta: "O seu sopro saiu branco: tirou da terra e não devolveu. É isso que a Vigília caça." |
 | Quem são os mascarados | O Acauã **canta do telhado**, pra vila toda, as duas primeiras falas dele (as que já tinham voz) depois da cena da menina. Um mascarado já fica parado na estrada no fim da tarde. Ao sair de casa: "A Vigília tá na estrada: os de máscara de guará." |
 | Por que eles chegam em mim | Antes do primeiro cheirar: "Ele vem te cheirar. Você não soltou branco: deixa ele chegar." |
-| Por que sair de noite se a vó disse não | Depois da respiração dela falhar: "Amanhã pode ser tarde." / "Você pega o abafador e sai sem fazer barulho." |
+| Por que sair de noite se a vó disse não | Depois da respiração dela falhar: "Amanhã pode ser tarde." / "Você pega o corta-pavio e sai sem fazer barulho." |
 | O que fazer na folha | "Tá fechada: só abre com luz. Faz como a menina: mão na terra, pede, e sopra." |
-| De onde vem a arma | O Ferreiro devolve o abafador de dia, com cabo novo |
+| De onde vem a arma | O Ferreiro devolve o corta-pavio de dia, com cabo novo |
 | De onde vem a mica | "Da pedra você trouxe uma lasca de mica: ela devolve luz." (a folha nasce na pedra de mica) |
 | Quem é o Acendedor antes dele aparecer | O Ferreiro, no fim do treino (todo mundo ouve): "Só não o do Acendedor. Aquele só acende quando alguém solta branco." E a 3ª fala da Oleira, pra quem conversa mais: "Soltou branco, a Vigília acorda o Acendedor. E ele bate de porta em porta." |
 | Quando me viram | O **olho** no alto da tela, e cada tipo de mascarado se apresenta em uma linha na primeira vez que te vê |
@@ -275,6 +275,8 @@ Tudo abaixo é **ideia da IA, sem o sim do Juan**. As falas novas são só legen
 Nada disso diz ou sugere que luz branca vem de fora, nem de onde o Potaba veio.
 
 ### O abafador (no lugar da clava)
+
+*(Durou um dia. O Juan pediu uma arma mais agressiva e ela virou o **corta-pavio**: ver "Objetos em 3D", no fim. O resto desta parte fica como registro do porquê.)*
 
 Pelas cinco perguntas:
 1. **Pra que serve:** apagar lampião. De manhã, na vila, de boca pra baixo em cima da chama; o gancho levanta o vidro.
@@ -354,8 +356,71 @@ O Ferreiro e a Oleira estavam parados no terreiro sem nada em volta. Agora cada 
 
 ### Nome "Acendedor"
 
-O Juan achou ruim. Não troquei: há fala com voz que depende do personagem ("O do terreiro era grande") e o nome agora faz par com o abafador. Sugestões pra ele escolher: **o Candeeiro**, **o Lume**, **o Guará-velho**, **o Mestre da Vigília**.
+O Juan achou ruim. Não troquei: há fala com voz que depende do personagem ("O do terreiro era grande") e o nome faz par com a ferramenta de apagar (era o abafador, agora é o corta-pavio). Sugestões pra ele escolher: **o Candeeiro**, **o Lume**, **o Guará-velho**, **o Mestre da Vigília**.
 
 ### O que testei desta leva
 
 Ver o fim da conversa de 26/12 e "O que foi testado" no LEIAME.
+
+## Objetos em 3D: planta, lâmina, mãos e lampião (26/12, pedidos do Juan por escrito, enquanto eu trabalhava)
+
+**O que o Juan disse, palavra por palavra:**
+
+- "Quero que você faça os modelos também dos objetos 3D, das coisas mais importantes 3D, tipo modelo da planta em 3D, da maconha em 3D, o que for pra fazer em 3D pra ficar legal. Dos objetos importantes, né, pra economizar."
+- "E sobre a arma dele, eu acho que dá pra ser, sei lá, uma espada, alguma adaga, uma coisa mais agressiva, mas daí faz o modelo dela em 3D bem legal, bem detalhado, pá. E das mãos dele também, né?"
+- "E a flor pode ser bem uma cannabis, uma maconha bem bonita."
+- "Eu quero que você use o mesh para fazer a maconha. Eu quero que ela fique muito bonita, muito realista."
+
+**Tudo daqui pra baixo é ideia da IA, sem o sim do Juan**, a não ser onde eu digo o contrário. Está no ramo de trabalho, não publicado.
+
+### A planta (`src/planta.js`, `modelos/planta.glb`, `modelos/folha.glb`)
+
+- É um pé de cannabis do Meshy, com a flor no topo. **Pedido dele**, inclusive ser feito no Meshy.
+- Fechada, as folhas caem como guarda-chuva; no branco, sobem e abrem. A folha que você leva é um pedaço solto do próprio pé: depois de colhida, falta mesmo naquele lugar.
+- Eu tinha feito um pé folha por folha no código. Ele ficou de reserva, se o arquivo não carregar.
+- É o arquivo mais pesado do jogo (4,2 MB, 59 mil triângulos).
+
+### O corta-pavio (`src/arma.js`, `modelos/lamina.glb`)
+
+**Onde o filtro pegou:** espada e adaga, do jeito que a gente imagina, são de outro lugar (teste do "outro lugar"). Fiquei com o que ele queria delas, que é a agressividade, e tirei a forma daqui. Quem decide é ele.
+
+1. **Pra que serve:** cortar pavio de lampião. O bico engancha o vidro e puxa.
+2. **De que é feito:** lâmina larga de cobre batido, cabo de madeira com volta de algodão cru, um olho de quartzo e uma tampa em forma de sino na ponta do cabo.
+3. **Quem fez:** o Ferreiro. No varal da forja tem lâmina esperando cabo, ao lado dos sinos.
+4. **Como ficou avançado do jeito deles:** três furos que assobiam no golpe. O cobre canta quando bate, e por isso bater chama quem tá perto (regra que a luta já tinha).
+5. **O que diz de quem usa:** continua sendo ferramenta de serviço, só que essa mete medo.
+
+- A regra não mudou: você corta o pavio, o lampião apaga, **ninguém morre**.
+- Três golpes diferentes, desenhados quadro a quadro. Os números ficam em `LUTA.arma`.
+- Falas do Ferreiro trocadas (nenhuma tinha voz gravada): "Teu corta-pavio tá pronto. Troquei o cabo." e "Testa no pião, que eu quero ouvir o cobre."
+- **Pra ele olhar:** a cabeça da lâmina, com bico e olho, lembra cabeça de pássaro. Num mundo de povo-bicho isso pode ser bonito ou pode ser estranho.
+
+### As mãos (`src/mao.js`, `arte/mao_cor.jpg`)
+
+- **Pedido dele.** A forma da mão já era boa, faltava pintura: unha, junta, dobra. Mandei a mão do jogo pro Meshy só pra pintar; ele devolve a mesma malha, então coube sem ajuste.
+- A palma veio rosa-clara, e em primeira pessoa é ela que aparece. `ferramentas/pintar_mao.py` escurece e tira o rosa, sem gastar crédito.
+- O antebraço parecia punho de camisa por cima da mão. Agora começa no pulso, e a corda cobre a emenda.
+
+### O lampião (`src/lampiao.js`, `modelos/lampiao.glb`)
+
+É o objeto que você apaga o jogo inteiro, e era um cilindro. Olhando as fotos vi outra coisa: os postes e as varandas da vila tinham **telhadinho pontudo de lanterna europeia**, erro que a régua do projeto já listava.
+
+- **Pra que serve:** luz de óleo que aguenta vento e caminhada.
+- **De que é feito e quem fez:** a Oleira queima a tigela e as três hastes numa peça só de barro; o Ferreiro bate a tampa de cobre em **escama de pinha**, que é a árvore daqui, com fresta pra fumaça. Pendura por cordão de algodão.
+- **O que o gerador mudou e eu deixei:** pedi as hastes de cobre, vieram de barro. Ficou melhor: junta os dois ofícios da vila num objeto só.
+- **É o mesmo lampião em todo lugar:** na mão dos mascarados, no pião, nos postes, nas varandas e no meio da sala. O poste agora é uma vara verde vergada e posta pra secar assim, com o lampião na ponta.
+- **Apagado, dá pra ver:** o barro escurece e o vidro fica fumê. No Acendedor, quando ele quebra o vidro, a chama aparece solta. Os quatro lampiões apagados nas costas dele também são este.
+- O vidro é feito no código, porque ele precisa apagar, avisar golpe e quebrar.
+- **Peso:** 174 KB. `ferramentas/simplificar.mjs` tirou de 10 mil pra 2.500 triângulos sem mudar o desenho (abaixo disso as hastes entortam). As varandas usam uma versão simples de código. A vila inteira ficou 5% mais pesada em triângulos e com uma chamada de desenho a mais.
+
+### O que aprendi do Meshy nesta leva
+
+- **O modelo de malha leve não obedece desenho.** A lâmina saiu faca de caça com rebite, e a planta saiu um pé ralo parecendo milho. O modelo `latest` fez o desenho pedido nas quatro vezes. Custa o dobro e compensa.
+- **Repintar um modelo que já é seu mantém a malha e o mapa de pintura.** Serve pra qualquer peça do jogo que tenha boa forma e pintura pobre.
+- Ele continua sem obedecer "sem isso". Descrever o que tem funciona melhor que proibir.
+
+### Crédito
+
+**370 dos 1003 gastos, sobram 633.** Nesta leva foram 165: lâmina 30, planta 35, folha 35, lampião 35, pintura das mãos 10, e 20 das duas formas recusadas.
+
+Tarefas na conta do Meshy, pra baixar os originais: lâmina `01a2b0ed-2313-7587-b4a9-83b56a407ffa` (cor `01a2b0f0-341d-764b-830d-69b02b64bed6`); planta `01a2b0f8-f897-7233-b4a1-480237b58c52` (cor `01a2b0fb-8268-7416-a0a6-98459ba483c5`); folha `01a2b0f9-27c9-7187-b913-55314c1d3e2e` (cor `01a2b0fb-d568-758a-9a15-49ab02717ac2`); mãos `01a2b17f-0379-771f-9816-f7d645db2f22`; lampião `01a2b1b9-7f07-7241-b506-f314ad8da1c0` (cor `01a2b253-f74a-7529-9f51-6c0d49e474ee`).

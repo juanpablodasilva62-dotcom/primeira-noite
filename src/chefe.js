@@ -5,6 +5,7 @@ import { altura, LAR, ALDEIA } from './mundo.js';
 import * as som from './som.js';
 import { LUTA } from './luta.js';
 import { dentro } from './marcas.js';
+import { variosLampioes, MATERIAL, LAMPIAO } from './lampiao.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, $ = (i) => document.getElementById(i);
 
@@ -14,20 +15,22 @@ export function criarChefe(c) {
   const causa = (g) => [`${g.oque} do Acendedor te pegou.`, g.saida];
   // ---------- a figura: o mesmo corpo, bem maior, lampião grande e uma vara de lampiões apagados nas costas ----------
   Object.assign(K, { chefe: true, tam: C.tam, tipo: { nome: C.nome, raio: C.raio, pesado: true, chama: C.chamas[0], golpe: C.varrida }, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, sus: 0 });
-  K.o.scale.setScalar(C.tam); const lamp = K.halo.parent; lamp.scale.multiplyScalar(1.75); { const v = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (v) { v.material = v.material.clone(); K.vidro = v; } }
-  const vara = new T.Group(); { const m = mundo.mat.madeira, cb = new T.MeshStandardMaterial({ color: 0xb98345, metalness: .4, roughness: .5 }), l = [new T.CylinderGeometry(.022, .022, 1.5, 6).rotateZ(Math.PI / 2).translate(0, 1.42, -.2)], cs = []; for (const x of [-.66, -.36, .36, .66]) { l.push(new T.CylinderGeometry(.006, .006, .22, 4).translate(x, 1.3, -.2)); cs.push(new T.CylinderGeometry(.045, .05, .12, 8).translate(x, 1.14, -.2)); } vara.add(new T.Mesh(T.mergeGeometries(l), m), new T.Mesh(T.mergeGeometries(cs), cb)); K.b.add(vara); }
-  const brasinhas = [-.66, -.36, .36, .66].map((x) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffb45e, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .25 })); s.position.set(x, 1.14, -.2); s.scale.setScalar(.3); K.b.add(s); return s; });
+  K.o.scale.setScalar(C.tam); const lamp = K.halo.parent; lamp.scale.multiplyScalar(1.5); { const v = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (v) { v.material = v.material.clone(); K.vidro = v; } }
+  const vara = new T.Group(); { const m = mundo.mat.madeira, l = [new T.CylinderGeometry(.022, .022, 1.5, 6).rotateZ(Math.PI / 2).translate(0, 1.42, -.2)], cs = []; for (const x of [-.66, -.36, .36, .66]) { l.push(new T.CylinderGeometry(.006, .006, .06, 4).translate(x, 1.39, -.2)); cs.push(new T.Matrix4().makeRotationY(x * 5).scale(V(.5, .5, .5)).setPosition(x, 1.36, -.2)); } vara.add(new T.Mesh(T.mergeGeometries(l), m), variosLampioes(cs, MATERIAL.apagado)); K.b.add(vara); }
+  // a chama solta: só aparece quando ele quebra o vidro, no lugar onde o vidro tava
+  const chama = new T.Sprite(new T.SpriteMaterial({ map: tx.fogo, color: new T.Color(1.9, .85, .32), blending: T.AdditiveBlending, depthWrite: false, fog: false })); chama.position.y = -LAMPIAO.luz + .03; chama.visible = false; if (K.lamp) lamp.add(chama);
+  const brasinhas = [-.66, -.36, .36, .66].map((x) => { const s = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffb45e, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .25 })); s.position.set(x, 1.36 - LAMPIAO.luz / 2, -.2); s.scale.setScalar(.3); K.b.add(s); return s; });
   luta.alvos.push(K); luta.cercas.push({ x: ARENA.x, z: ARENA.z, r: C.arena, on: () => ativo() });
   const ativo = () => j.fase === 'volta' && !K.apagado && !['posto', 'volta'].includes(K.est);
   const solta = () => { if (K.marca) { K.marca.soltar(); K.marca = null; } };
   const muda = (e) => { K.est = e; K.t = 0; K.feito = false; };
-  function zera() { solta(); Object.assign(K, { est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, pose: null, av: 0, emp: 0, preso: 0, pausaT: 1, duplo: 0, ultimo: '', disse: 0 }); K.tipo.chama = C.chamas[0]; K.o.position.set(POSTO.x, 0, POSTO.z); K.ang = Math.atan2(ux, uz); if (K.vidro) { K.vidro.material.color.set(0xfff1c4); K.vidro.visible = true; } barra(false); }
+  function zera() { solta(); Object.assign(K, { est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, pose: null, av: 0, emp: 0, preso: 0, pausaT: 1, duplo: 0, ultimo: '', disse: 0 }); K.tipo.chama = C.chamas[0]; K.o.position.set(POSTO.x, 0, POSTO.z); K.ang = Math.atan2(ux, uz); if (K.vidro) { K.vidro.material.color.set(0xfff1c4); K.vidro.visible = true; } K.lamp?.acende(true); barra(false); }
   let barraOn = null, bAnt = -1;
   function barra(on) { if (on !== barraOn) { barraOn = on; $('chefe').hidden = !on; $('chefe').firstElementChild.textContent = C.nome; } if (!on) return; const v = Math.round((K.fase2 ? K.chama / C.chamas[1] : K.chama / C.chamas[0]) * 100); if (v !== bAnt) { bAnt = v; $('chefe').lastElementChild.firstElementChild.style.width = `${Math.max(0, v)}%`; $('chefe').lastElementChild.firstElementChild.style.background = K.fase2 ? '#ff5a34' : ''; } }
   function acordar() { muda('acorda'); som.viu(); dica('O Acendedor. Ele procura de casa em casa quem soltou o branco. A próxima é a sua.', 5.5); }
   // fase 2: ele quebra o vidro do lampião. Chama solta, mais rápido, golpes novos
   function virar() { solta(); muda('vira'); K.fase2 = true; K.chama = K.tipo.chama = C.chamas[1]; K.pose = 'quebrar'; }
-  function apagar() { solta(); muda('apagado'); K.apagado = true; K.chama = 0; K.pose = 'apagado'; M.limpar(); if (K.vidro) K.vidro.material.color.set(0x2a1c12); j.chefeCaiu = 1; som.apagou(); som.venceu(); barra(false); K.disse = 1; diz('Acendedor', 'Você nem sabe o que tirou, menino.', FALA_DELE); } // a única fala dele: o motivo da Vigília, na boca de quem caça
+  function apagar() { solta(); muda('apagado'); K.apagado = true; K.chama = 0; K.pose = 'apagado'; M.limpar(); if (K.vidro) K.vidro.material.color.set(0x2a1c12); K.lamp?.acende(false); j.chefeCaiu = 1; som.apagou(); som.venceu(); barra(false); K.disse = 1; diz('Acendedor', 'Você nem sabe o que tirou, menino.', FALA_DELE); } // a única fala dele: o motivo da Vigília, na boca de quem caça
   const FALA_DELE = 2.6, APAGOU = 'O lampião grande apagou. No escuro, ele não vê em que porta você entra.';
   K.levar = (dano, volta) => {
     if (K.apagado || K.est === 'vira' || j.fase !== 'volta') return 'nada'; const surpresa = K.est === 'posto', aberto = ['recupera', 'tonto', 'preso'].includes(K.est); if (surpresa) acordar();
@@ -63,6 +66,7 @@ export function criarChefe(c) {
     const f = j.fase, emCena = (f === 'volta' || f === 'pego') && dist(P, POSTO) < 45; K.o.visible = emCena; if (!emCena) { barra(false); return 99; }
     const o = K.o.position, d = dist(o, P), al = atras(K), vira = (v) => { K.ang += giro(K.ang, al) * Math.min(1, dt * v); }; K.vel = 0; K.abaixa = 0; K.t += dt; barra(ativo() || K.est === 'vira');
     for (const s of brasinhas) { s.visible = K.fase2 && !K.apagado; s.material.opacity = .7 + .2 * Math.sin(j.t * 11 + s.position.x * 9); } // só acendem com o vidro quebrado
+    if (chama.visible = K.fase2 && !K.apagado && !!K.vidro && !K.vidro.visible) chama.scale.set(.2 + .03 * Math.sin(j.t * 23), .34 + .06 * Math.sin(j.t * 17 + 1), 1);
     if (f !== 'volta') return d;
     if (K.apagado) { K.abaixa = 1; vira(1); if (K.disse === 1 && K.t > FALA_DELE) { K.disse = 2; dica(APAGOU, 7); } return d; }
     const G = K.golpeAgora, fx = Math.sin(K.ang), fz = Math.cos(K.ang), vel = C.vel[K.fase2 ? 1 : 0];
