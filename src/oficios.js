@@ -24,8 +24,8 @@ export function criarOficios({ cena, mundo, tx, forja, oleira }) {
     poe(brasa, new T.CircleGeometry(.22, 12, 0, Math.PI).rotateY(-Math.PI / 2), -.635, .12, 0); poe(brasa, new T.CircleGeometry(.1, 10).rotateX(-Math.PI / 2), 0, 1.16, 0);
     pedras(9, .15, .07, .74, .3);
     // o toco com a pedra de bater, e um sino pela metade em cima
-    poe(M.madeira, new T.CylinderGeometry(.21, .25, .62, 10), -1.35, .31, .25); { const g = new T.DodecahedronGeometry(.2); g.scale(1.15, .42, 1); poe(M.pedra, g, -1.35, .68, .25); }
-    poe(cobre, sino(.9).rotateZ(Math.PI / 2 + .25), -1.3, .81, .27);
+    poe(M.madeira, new T.CylinderGeometry(.21, .25, .62, 10), -2.35, .31, .25); { const g = new T.DodecahedronGeometry(.2); g.scale(1.15, .42, 1); poe(M.pedra, g, -2.35, .68, .25); }
+    poe(cobre, sino(.9).rotateZ(Math.PI / 2 + .25), -2.3, .81, .27);
     // o varal: dois esteios e uma travessa, com sino de abafador esperando cabo, aro de carro e gancho
     for (const s of [-1, 1]) poe(M.madeira, new T.CylinderGeometry(.045, .06, 1.75, 7), .15 + s * .95, .875, 1.35); poe(M.madeira, new T.CylinderGeometry(.035, .035, 2.2, 6).rotateZ(Math.PI / 2), .15, 1.68, 1.35);
     for (const [x, e, h] of [[-.55, 1, .16], [-.2, 1.15, .22], [.18, .9, .14], [.52, 1.05, .2]]) { poe(cobre, sino(e), x + .15, 1.66 - h, 1.35); poe(M.madeira, new T.CylinderGeometry(.006, .006, h, 4), x + .15, 1.66 - h / 2, 1.35); }
@@ -33,7 +33,7 @@ export function criarOficios({ cena, mundo, tx, forja, oleira }) {
     // cesto de carvão e o pote d'água de esfriar o cobre
     { const tr = M.trama; poe(tr, roda([[.2, 0], [.27, .14], [.3, .36], [.27, .4]], 12), .95, 0, -.75); for (let i = 0; i < 7; i++) { const g = new T.DodecahedronGeometry(.075); g.rotateY(i); poe(M.carvao, g, .95 + Math.cos(i * 2.4) * .13, .36 + (i % 2) * .04, -.75 + Math.sin(i * 2.4) * .13); } }
     poe(M.cer, roda([[.0, 0], [.16, 0], [.25, .14], [.27, .3], [.2, .44], [.15, .48], [.17, .52]], 14), -1.2, 0, -.7);
-    const sol = fecha(forja, forja.ang); sol(0, 0, .78); sol(-1.35, .25, .3); sol(.15, 1.35, .25); sol(-.8, 1.35, .12); sol(1.1, 1.35, .12); sol(.95, -.75, .34); sol(-1.2, -.7, .3);
+    const sol = fecha(forja, forja.ang); sol(0, 0, .78); sol(-2.35, .25, .3); sol(.15, 1.35, .25); sol(-.8, 1.35, .12); sol(1.1, 1.35, .12); sol(.95, -.75, .34); sol(-1.2, -.7, .3);
     halo(new T.Vector3(-.75, 0, 0).applyMatrix4(new T.Matrix4().makeRotationY(forja.ang).setPosition(forja.x, 0, forja.z)), .2, 1.5, 0xff7a2a); }
 
   // ---- o canto da Oleira: forno de queimar, tábua com pote secando, monte de barro e os potes prontos ----

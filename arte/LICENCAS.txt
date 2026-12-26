@@ -57,3 +57,8 @@ ambientCG Bark002 e Bark015: CC0 1.0, https://ambientcg.com
 Vozes (pasta vozes/)
 Geradas com Piper, modelos pt_BR-cadu-medium e pt_BR-faber-medium. O MODEL_CARD dos dois diz: License CC0.
 Os modelos não vão junto com o jogo, só o áudio pronto.
+
+------------------------------------------------------------
+Modelos de gente (pasta modelos/)
+Ferreiro, Oleira e Acauã: gerados no Meshy (meshy.ai) a partir de texto, na conta do Juan, com plano pago, em 26/12/2026.
+Esqueleto e movimentos (parado, anda, fala) também do Meshy. Conferir os termos do plano antes de vender o jogo.

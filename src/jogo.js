@@ -263,6 +263,12 @@ function mexeGente(dt) {
     if (q.id === 'ferreiro') { const k = (j.t * 1.15) % 1, bate = k < .7 ? suave(k / .7) : 1 - suave((k - .7) / .3), w = 1 - q.olha; if (w > .6 && k < (q.k || 0) && d < 26) som.martelo(d); q.k = k; g.braco.rotation.x = -(.5 + bate * 1.1) * w - (fala ? .5 + Math.sin(j.t * 5) * .16 : .1) * q.olha; g.ante.rotation.x = -.9 * w - .7 * q.olha; g.outro.rotation.x = -.7 * w; }
     if (q.id === 'oleira') { const k = Math.sin(j.t * 2.3) * (1 - fala); g.braco.rotation.x = -.42 + k * .07; g.outro.rotation.x = -.42 - k * .07; g.ante.rotation.z = -.42 + k * .06; }
     g.modelo?.passo(dt, q.anda ? 'anda' : fala ? 'fala' : 'parado');
+    // os modelos trabalham: o corpo sai da animação de parado e vai pra pose do ofício, osso por osso (como as POSES do caçador); perto do jogador, volta pra animação
+    if (q.id === 'ferreiro' && g.modelo) { const w = 1 - q.olha, k = (j.t * 1.15) % 1, bate = k < .7 ? suave(k / .7) : 1 - suave((k - .7) / .3); // bate o martelo no mesmo compasso do som
+      g.modelo.oficio(w, { Spine: [['x', .12]], Spine1: [['x', .2 + (1 - bate) * .18]], Neck: [['x', .2]], RightArm: [['z', 1.37], ['x', -(.55 + bate * .35)]], RightForeArm: [['x', -(.4 + bate * 1.1)]], RightHand: [['x', -.7 * bate]], LeftArm: [['z', -1.37], ['x', -.5]], LeftForeArm: [['x', -.8], ['y', -.3]] }); }
+    if (q.id === 'acaua' && g.modelo) { g.modelo.dobra('Neck', 'x', .3 * q.olha); g.modelo.dobra('Head', 'x', .28 * q.olha); } // do telhado, ele baixa a cabeça pra olhar quem chega
+    if (q.id === 'oleira' && g.modelo) { q.trab = L(q.trab ?? 1, fala ? 0 : 1, 5); const k = Math.sin(j.t * 2.3); // segura o pote na palma e alisa com a outra mão; quando fala, solta o gesto
+      g.modelo.oficio(q.trab, { Spine1: [['x', .1 + Math.sin(j.t * 1.1) * .015]], Neck: [['x', .3 * (1 - q.olha)]], LeftArm: [['z', -1.32], ['x', -.35]], LeftForeArm: [['x', -1.15], ['y', -.35]], LeftHand: [['z', -1.3]], RightArm: [['z', 1.32], ['x', -(.35 + k * .05)]], RightForeArm: [['x', -(1.1 - k * .1)], ['y', .5]] }); }
     if (q.id === 'menina') { const fora = j.men >= 1 && j.men < 8 || veio, luz = j.luzM || 0; q.sobe = L(q.sobe, com || q.n || fora ? 1 : 0, 6); g.o.position.y = q.p.y - .5 * (1 - q.sobe) + (q.anda ? Math.abs(Math.sin(j.t * 10)) * .07 : 0); g.rabo.rotation.z = -.42 + Math.sin(j.t * (fala || q.anda ? 7 : 2.4)) * .2; g.braco.rotation.z = (.12 + fala * (.9 + Math.sin(j.t * 8) * .2)) * (1 - luz); g.braco.rotation.x = -.95 * luz; g.ante.rotation.x = mix(-.35, -1.15, luz); }
   }
   const v = gente.vo, perto = dist(LARC, cam.position) < 13; v.o.visible = perto; if (!perto) return;
@@ -287,7 +293,7 @@ const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao,
 // o pião do Ferreiro fica no chão batido entre a bancada dele e o terreiro
 { const f = POVO[0].p, o = POVO[3].p, fj = { x: f.x + 2.5, z: f.z - 1.5 }, fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };
   const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); criarOficios({ cena, mundo, tx, forja: { ...fj, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
-  POVO[0].ang = virado(f, { x: fj.x - 1.35 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 1.35 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater
+  POVO[0].ang = virado(f, { x: fj.x - 2.35 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 2.35 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater, que fica a um braço dele
 for (const q of POVO) vestir(q.g, MODELOS[q.id]); // modelo pronto no lugar do boneco de código, pra quem tiver um em modelos/ (ver modelo.js)
 const treino = criarTreino({ cena, mundo, tx, j, P, luta, dica, lembrar, noDedo, dist, onde: longeDeTudo(POVO[0].p.x - 4.4, POVO[0].p.z + 2.6, 1.5), falando: () => !!conversa,
   fim: (apagou) => conversar(apagou ? FALAS.cantou : FALAS.chega, () => { j.soube = 1; som.pegar(); }, POVO[0]) });

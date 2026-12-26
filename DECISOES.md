@@ -315,15 +315,29 @@ O Ferreiro e a Oleira estavam parados no terreiro sem nada em volta. Agora cada 
 - **Onde:** a Oleira saiu do meio do terreiro e foi pro outro lado do caminho, perto da beira da varanda. Motivo técnico: o terreiro é o chão da luta com o Acendedor, e forno ali viraria obstáculo de noite. Ela continua na passagem entre a sua porta e o Ferreiro.
 - **Peso:** peça parada, uma malha por material, nenhuma luz nova (a brasa é cor acesa com um brilho por cima).
 
-### Modelo 3D do Meshy: primeiro teste (26/12)
+### Modelo 3D do Meshy (26/12)
 
-**O que o Juan disse:** assinou o Meshy Plus (R$ 52 no primeiro mês) e liberou o uso. Pediu lembrete pra tirar o Pix automático: tá na agenda dele em 20/01/2027.
+**O que o Juan disse:** assinou o Meshy Plus (R$ 52 no primeiro mês) e liberou o uso ("Já tá liberado pra você o modelo 3D então"). Pediu lembrete pra tirar o Pix automático: tá na agenda dele em 20/01/2027. Antes disso tinha dito: "Vamos fazer os modelos 3D. Mas só usa porque foi essencial pra ficar bom."
 
-- **A conta ligada aqui ainda aparecia como plano grátis** na hora do teste (13 créditos, nenhum download). Sem o plano não dá pra texturizar, pôr esqueleto nem baixar.
-- **Gastei 10 dos 13 créditos grátis** em duas formas da Menina-quati por texto (`meshy-t2.5`, braços abertos, 9 mil faces). **As duas saíram rato**: orelha grande, focinho curto, rabo fino caído. Por texto, o gerador não conhece quati. Pra bicho e pra gente deste mundo, o caminho é partir de desenho (imagem pra 3D), de preferência do Juan.
-- **O encaixe no jogo tá pronto e testado** (`src/modelo.js`), com um modelo de mentira de dois ossos: carrega, troca o boneco de código, toca "parado" e "anda" e, se o arquivo faltar, o boneco de código fica. O quadro `MODELOS` tá vazio, então hoje nada muda no jogo.
-- **Falta pra quando vier o primeiro modelo de verdade:** enxugar o arquivo (textura menor, animação sem repetir a malha), o rosto que pisca e fala (modelo gerado não tem), e cópia do mesmo modelo pra três mascarados (a biblioteca local não traz a função de copiar esqueleto).
-- A rede do ambiente "Padrão" ganhou `api.meshy.ai` e `assets.meshy.ai`, com o ok do Juan no cartão.
+**O que tá no jogo agora (ramo de trabalho, não publicado):** o Ferreiro, a Oleira e o Acauã são modelo do Meshy, com esqueleto e três movimentos (parado, anda, fala; o Acauã não anda). A Vó Randu e a Menina-quati continuam boneco de código. Pra voltar um deles pro boneco de código, é tirar a linha dele do quadro `MODELOS` em `src/modelo.js`.
+
+**Tudo daqui pra baixo é decisão da IA, sem o sim do Juan** (ele ainda não viu nenhum dos três):
+
+- **Caminho que funcionou:** forma por texto no modelo de malha leve (10 mil triângulos, braço aberto), depois cor, checagem, esqueleto e duas animações da biblioteca deles. 32 créditos por personagem quando sai de primeira. `ferramentas/juntar_modelo.py` junta tudo num arquivo de uns 800 KB (o Meshy entrega 3,7 MB por animação, repetindo malha e imagem).
+- **Por texto, gente sai de primeira; povo-bicho depende do bicho.** A Oleira e o Ferreiro saíram na 1ª. O Acauã saiu na 3ª. **O quati não saiu em 5 tentativas** (rato, rato, rato, guaxinim, e rato de novo quando descrevi o bicho sem usar o nome: focinho de tamanduá, rabo de lêmure): o gerador não conhece quati e puxa pro rato. Pra ela o caminho é imagem pra 3D a partir de desenho, de preferência do Juan. Testei tirar foto do boneco de código pra servir de referência e não gastei nisso: a foto é tosca demais, o modelo ia sair um boneco tosco alisado.
+- **Onde o filtro entrou e o que fiz:**
+  - O 1º Acauã veio com cinto de couro com argola, bolsa e barra de losango: é o "couro com fivela de aventureiro" que a gente já tinha anotado como erro. Joguei fora. O 2º veio um pássaro sem braço e sem roupa. No 3º tirei do pedido as palavras "cordão" e "aro de cobre" (era delas que saía cinto e colar) e pedi só o pano enrolado e amarrado: saiu com a asa no braço (a "asa de manto" do boneco antigo), pano cru amarrado no quadril, cabeça creme com a faixa preta do acauã de verdade.
+  - **O Ferreiro tem coisa nossa que eu não pedi:** barba rala, uma camisa por baixo e o avental com alça de ombro (lê como avental de oficina nosso). Pedi sem barba e sem fivela; o gerador não obedece "sem". Deixei porque é teste; se o Juan quiser, refaço ou parto de desenho.
+  - **A Oleira:** o pano cru de um ombro só pode lembrar sári ou toga (teste do "outro lugar"). A faixa saiu vermelha, não cor de urucum. Tem um pontinho claro no rosto que é brilho da pintura, não pintura de rosto.
+- **O que se perdeu na troca:** o rosto não pisca nem mexe a boca (modelo gerado não tem); quem fala mexe o corpo e a mão. O Acauã baixa a cabeça pra quem chega (giro de osso no código).
+- **O ofício voltou, feito no código:** a biblioteca de movimentos do Meshy não tem trabalho de ofício, e sem isso ficava som de martelo com o homem parado. Agora o Ferreiro bate o martelo (cabo de madeira, cabeça de pedra escura) na pedra, no compasso do som, e a Oleira segura um pote cru na palma e alisa com a outra mão; quando o jogador chega perto ou ela fala, o corpo volta pra animação pronta. O martelo e o pote são peça de código presa no osso da mão (`pega` em `src/modelo.js`). A pose é montada a partir do boneco de braço aberto, osso por osso (`oficio`): por cima da animação pronta não dá, ela torce o tronco e o braço sai torto (gastei umas rodadas nisso). **Limite:** é pose de código, mais dura que animação de verdade; a mão não tem dedo, então o martelo e o pote ficam encostados na mão, não agarrados.
+- **Mexi no cenário por causa disso:** o toco com a pedra de bater ficava a 1,4 m do Ferreiro, longe demais pra bater; trouxe pra uns 55 cm na frente dele.
+- **Estilo misturado:** três moradores agora são modelo "de jogo" e a vó e a menina são boneco de forma simples. Juntos na vila dá pra notar. É o preço de mostrar o teste antes de fazer os cinco.
+- **No código:** `src/modelo.js` tira da animação o deslize do quadril (quem leva o boneco pelo chão é o jogo) e dá um pouco de luz própria à imagem do modelo, pra ele não virar vulto no fim da tarde.
+
+**Crédito gasto no Meshy: 166 dos 1003 do plano** (sobram 837), mais 10 dos 13 grátis de antes do plano aparecer. Por personagem: Menina-quati 50 (cinco formas, nenhuma serviu), Oleira 32, Ferreiro 32, Acauã 62 (três formas, duas cores, um esqueleto, duas animações).
+
+**Falta, se o Juan aprovar o estilo:** a menina e a vó (as duas pedem desenho; a vó ainda tem costura, cama e remédio, que são movimentos próprios), o Acendedor, e ver se os três mascarados (hoje um modelo de outra ferramenta) ficam ou são refeitos. A rede do ambiente "Padrão" ganhou `api.meshy.ai` e `assets.meshy.ai`, com o ok do Juan no cartão.
 
 ### Nome "Acendedor"
 

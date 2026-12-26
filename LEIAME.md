@@ -52,7 +52,9 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números da fuga |
 | `src/luta.js` | A luta: abafador, desvio, fôlego, moringa, descanso, mica, pinhão, pouso, os três tipos de mascarado e o quadro `LUTA` com todos os números dela |
 | `src/chefe.js` | O Acendedor: as duas fases e os cinco golpes |
-| `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` tá vazio: hoje nada usa |
+| `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` diz quem usa modelo: hoje o Ferreiro, a Oleira e o Acauã. Tirar a linha de um deles devolve o boneco de código. Também prende coisa na mão (`pega`: o martelo, o pote) e monta a pose de trabalho osso por osso (`oficio`), que o `src/jogo.js` chama pro Ferreiro e pra Oleira |
+| `modelos/` | Os três modelos (Ferreiro, Oleira, Acauã), gerados no Meshy e enxugados: uns 800 KB cada, com os movimentos "parado", "anda" e "fala" dentro |
+| `ferramentas/juntar_modelo.py` | Junta o que o Meshy entrega (um arquivo pro corpo e um por animação, 3,7 MB cada) num arquivo só, com a imagem reduzida |
 | `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com os sinos de abafador pendurados) e o canto da Oleira (forno, tábua com pote secando) |
 | `src/treino.js` | O pião do Ferreiro: o treino de dia, onde se aprende a bater, desviar e ler a marca no chão |
 | `src/marcas.js` | A marca de perigo no chão e a conta de quem tá dentro dela (`dentro`), as bolas de breu e as faíscas |
@@ -60,7 +62,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/voz.js` | Toca a voz de cada fala; o quadro `FALA` tem volume, distância e pausa |
 | `vozes/` | Um mp3 por fala, e `lista.json`, que diz qual arquivo é de qual fala |
 | `src/depois.js` | De volta em casa: remédio, bronca, rádio, conversa e amanhecer |
-| `src/gente.js` | Vó Randu, Ferreiro, Acauã e Menina-quati: figuras provisórias |
+| `src/gente.js` | Os bonecos feitos no código: Vó Randu e Menina-quati (em uso), e Ferreiro, Oleira e Acauã (de reserva, se o modelo não carregar) |
 | `src/cacador.js` | O corpo do caçador: o modelo 3D, os movimentos e o boneco antigo de reserva (o jeito dele pensar fica em `pensa`, em `src/jogo.js`) |
 | `arte/cacador-vigilia-andando.glb` | O modelo 3D do caçador, com os seis movimentos |
 | `src/mundo.js` | Relevo, chão, casas por dentro e por fora, carrinho, mata, céu, luz e terra cinza |
@@ -84,6 +86,7 @@ Ficam em `arte/`. Pra trocar uma, salve a imagem nova com o mesmo nome (ela prec
 | Folhas, grão da terra e grama | projeto EZ-Tree, de Daniel Greenheck | MIT, precisa manter o crédito |
 | Mão | WebXR Input Profiles | MIT, precisa manter o crédito |
 | Caçador (`cacador-vigilia-andando.glb`) | o nome do material dentro do arquivo indica Tripo | conferir o plano da conta que gerou |
+| Ferreiro, Oleira e Acauã (`modelos/`) | gerados no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026 | conferir os termos do plano antes de vender |
 | Vozes (`vozes/`) | geradas no ElevenLabs, na conta do Juan (vozes da biblioteca deles) | conferir a licença do plano antes de vender |
 | Palha, madeira, trançado, parede, cerâmica, pedra, rede | geradas pra este jogo | do projeto |
 
