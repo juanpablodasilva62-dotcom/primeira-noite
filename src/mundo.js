@@ -120,11 +120,15 @@ export function criarMundo(cena, tx) {
   };
   const poe = (geo, m, pai, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; pai.add(o); return o; };
   const janelas = [], serras = [];
+  // vara(): uma peça reta entre dois pontos (corda, perna de móvel, ripa). uv(): quantas vezes a pintura repete na peça. deCima(): pintura posta de cima, pro veio correr reto num tampo
+  const vara = (pai, m, a, b, r0 = .02, r1 = r0, n = 6) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), o = poe(new T.CylinderGeometry(r1, r0, d.length(), n), m, pai, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return o; };
+  const uv = (g, su, sv = su) => { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * su, u.getY(i) * sv); return g; };
+  const deCima = (g, k) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * k, p.getZ(i) * k); return g; };
   // casa grande: parede de terra, esteios, telhado curvo de palha com saia de telha
-  const perfil = (p) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), 40);
+  const perfil = (p, n = 40) => new T.LatheGeometry(p.map(([r, y]) => new T.Vector2(r, y)), n);
   const gPal = perfil([[6.35, 2.75], [5.4, 3.25], [4.3, 4.05], [3.2, 5.1], [2.45, 5.98]]);
   // lanternim: anel de mica no alto, que deixa a fumaça sair e a luz entrar
-  const gLan = new T.CylinderGeometry(2.3, 2.3, .72, 30, 1, true), gTopo = perfil([[3.15, 6.62], [2.5, 6.92], [1.7, 7.5], [.95, 8.15], [.42, 8.6], [.1, 9.2]]), gDeck = new T.CylinderGeometry(7.02, 7.1, .7, 44).translate(0, -.13, 0), gPote = perfil([[.12, 0], [.26, .1], [.31, .28], [.24, .46], [.13, .54], [.17, .62]]);
+  const gLan = new T.CylinderGeometry(2.3, 2.3, .72, 30, 1, true), gTopo = perfil([[3.15, 6.62], [2.5, 6.92], [1.7, 7.5], [.95, 8.15], [.42, 8.6], [.1, 9.2]]), gDeck = (() => { const g = new T.CylinderGeometry(7.02, 7.1, .7, 44).translate(0, -.13, 0), u = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < u.count; i++) { if (Math.abs(n.getY(i)) > .5) u.setXY(i, u.getX(i) * 2.2, u.getY(i) * 2.2); else u.setXY(i, u.getX(i) * 6, u.getY(i) * .1); } return g; })() /* a régua do assoalho com um palmo e meio de largura; antes tinha quase 60 cm e o veio borrava */, gPote = perfil([[.12, 0], [.26, .1], [.31, .28], [.24, .46], [.13, .54], [.17, .62]]);
   const pote = (x, y, z, e, m) => poe(gPote, m || mat.cer, cena, x, y, z).scale.setScalar(e);
   const gTel = perfil([[7.15, 2.42], [6.7, 2.62], [6.2, 2.9]]), gFor = perfil([[7.05, 2.38], [5, 2.95]]);
   const gPar = new T.CylinderGeometry(4.75, 4.95, 3.3, 44, 1, true, .18, Math.PI * 2 - .36), gVerga = new T.CylinderGeometry(4.75, 4.79, .72, 6, 1, true, -.18, .36);
@@ -132,6 +136,12 @@ export function criarMundo(cena, tx) {
   const gRede = (() => { const g = new T.PlaneGeometry(2.7, 1.15, 16, 6), p = g.attributes.position; g.rotateX(-Math.PI / 2); for (let i = 0; i < p.count; i++) { const x = p.getX(i) / 1.35, z = p.getZ(i), a = 1 - .75 * Math.pow(Math.abs(x), 3); p.setXYZ(i, x * 1.35, .75 * x * x - .75 + (z * z) * .7 * (1 - x * x), z * a); } g.computeVertexNormals(); return g; })();
   const mFranja = L({ map: tx.franja, alphaTest: .4, side: T.DoubleSide }), gFranja = (r) => { const g = new T.CylinderGeometry(r, r + .16, .5, 48, 1, true), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * Math.round(r * 2.4)); return g.translate(0, -.2, 0); };
   const casas = [], mDentro = R('parede', .9, { side: T.BackSide, color: 0xffe9cc, emissive: 0xff9448, emissiveMap: tx.parede, emissiveIntensity: 0 }), mRede = L({ map: tx.rede, side: T.DoubleSide }), mEsteira = L({ map: tx.trama }), mCesto = L({ map: tx.trama, color: 0xffe0b0 });
+  const mCorda = R('corda', 1), mErva = L({ map: tx.palha, color: 0xb9d27c, emissive: 0x1c2410 }), mPalhaClara = L({ map: tx.palha, color: 0xffe2a8, emissive: 0x2a1c0c });
+  const gMaco = uv(perfil([[0, -.47], [.03, -.45], [.085, -.36], [.1, -.24], [.07, -.1], [.03, -.03], [.022, 0], [.03, .03], [0, .04]], 8), .15, .5); // um maço de erva pendurado pelo pé: amarrado em cima, aberto embaixo
+  // os móveis (ideia da IA, sem o sim do Juan): mesa baixa de tampo inteiro com aro de cobre embutido, banco trançado de cintura fina, cesto com tampa, baú trançado
+  const gTampo = deCima(perfil([[0, .575], [.56, .59], [.635, .612], [.65, .64], [.635, .67], [0, .67]], 30), 1.05), gBanco = uv(perfil([[0, .23], [.235, .23], [.262, .255], [.25, .3], [.19, .365], [.245, .43], [.268, .462], [.258, .49], [0, .49]], 18), 1.5, .5);
+  const gCesto = uv(perfil([[0, 0], [.118, 0], [.15, .08], [.168, .19], [.162, .232], [.15, .24]], 12), 1, .4), gTampa = uv(perfil([[.172, .228], [.168, .258], [.1, .305], [.04, .325], [.032, .352], [0, .362]], 12), 1, .3);
+  const gBau = uv(perfil([[0, 0], [.39, 0], [.43, .07], [.44, .3], [.42, .36]], 22), 2, .5), gBauT = uv(perfil([[.455, .35], [.44, .4], [.3, .47], [0, .5]], 22), 2, .4);
   const mMicaDentro = mat.mica.clone(); mMicaDentro.side = T.BackSide; mMicaDentro.color = mat.mica.color;
   // os lampiões da vila (lampiao.js). O de código se junta com as outras peças; o do Meshy vai pra uma lista e sai desenhado de uma vez. x, y, z: onde o cordão prende
   const detalhados = [], deCodigo = (pai, x, y, z, e, mi) => { const p = pecas(); poe(p.tampa, mat.ouro, pai, x, y, z).scale.setScalar(e); poe(p.barro, mat.cer, pai, x, y, z).scale.setScalar(e); const v = poe(p.vidro, mi, pai, x, y, z); v.scale.setScalar(e); v.castShadow = false; };
@@ -141,15 +151,31 @@ export function criarMundo(cena, tx) {
     for (const [x, z] of [[-2.1, -1.9], [2.1, -1.9], [-2.1, 1.7], [2.1, 1.7]]) { poe(new T.CylinderGeometry(.11, .14, 5, 9), mat.madeira, f, x, 2.6, z); for (const y of [1.1, 2.6]) poe(new T.CylinderGeometry(.15, .15, .08, 10), mat.ouro, f, x, y, z); }
     for (const z of [-1.9, 1.7]) poe(new T.BoxGeometry(4.6, .16, .16), mat.madeira, f, 0, 3.05, z);
     for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + .22, v = poe(new T.CylinderGeometry(.055, .08, 4.1, 6), mat.madeira, f, Math.cos(a) * 3.7, 4.38, Math.sin(a) * 3.7); v.castShadow = false; v.rotation.order = 'YXZ'; v.rotation.set(0, -a, .84); }
-    for (const s of [-1, 1]) { const r = poe(gRede, mRede, f, s * 2.55, 1.55, -.1); r.rotation.y = Math.PI / 2; for (const e of [-1, 1]) { const c = poe(new T.CylinderGeometry(.018, .018, .62, 5), mat.madeira, f, s * 2.34, 1.72, -.1 + e * 1.58); c.rotation.set(e * .95, 0, 0); c.rotation.z = s * .5; } }
-    const est = poe(new T.CircleGeometry(1.45, 32), mEsteira, f, 0, .235, .1); est.rotation.x = -Math.PI / 2; const borda = poe(new T.TorusGeometry(1.45, .035, 6, 40), mat.ouro, f, 0, .235, .1); borda.rotation.x = Math.PI / 2;
-    poe(new T.CylinderGeometry(.62, .5, .1, 20), mat.mesa, f, 0, .62, .1); poe(new T.CylinderGeometry(.14, .3, .36, 10), mat.madeira, f, 0, .42, .1);
+    for (const s of [-1, 1]) { const r = poe(gRede, mRede, f, s * 2.55, 1.55, -.1); r.rotation.y = Math.PI / 2; for (const e of [-1, 1]) { const g = [s * 2.18, 1.9, -.1 + e * 1.74]; for (let i = -2; i <= 2; i++) vara(f, mCorda, [s * 2.55 + i * .068, 1.55 + Math.abs(i) * .012, -.1 + e * 1.35], g, .007, .007, 4).castShadow = false; const a = poe(new T.TorusGeometry(.045, .012, 5, 12), mat.ouro, f, ...g); a.rotation.y = Math.PI / 2; } }
+    const est = poe(uv(new T.CircleGeometry(1.45, 32), 2), mEsteira, f, 0, .235, .1); est.rotation.x = -Math.PI / 2; const borda = poe(new T.TorusGeometry(1.45, .035, 6, 40), mat.ouro, f, 0, .235, .1); borda.rotation.x = Math.PI / 2;
+    poe(gTampo, mat.mesa, f, 0, 0, .1); { const a = poe(new T.TorusGeometry(.5, .009, 4, 30), mat.ouro, f, 0, .669, .1); a.rotation.x = Math.PI / 2; a.castShadow = false; }
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + .5; vara(f, mat.madeira, [Math.cos(a) * .47, .23, .1 + Math.sin(a) * .47], [Math.cos(a) * .24, .585, .1 + Math.sin(a) * .24], .04, .055, 7); } { const t = poe(new T.TorusGeometry(.3, .02, 5, 20), mat.madeira, f, 0, .43, .1); t.rotation.x = Math.PI / 2; }
     poe(gPote, mat.cer, f, .12, .67, .02).scale.setScalar(.45); poe(new T.SphereGeometry(.17, 14, 8, 0, 6.3, 1.57, 1.57), mat.barro, f, -.25, .84, .2);
-    for (const [a, r] of [[.4, 1.15], [2.2, 1.15], [4, 1.15]]) poe(new T.CylinderGeometry(.24, .28, .26, 14), mCesto, f, Math.cos(a) * r, .36, .1 + Math.sin(a) * r);
+    for (const [a, r] of [[.4, 1.15], [2.2, 1.15], [4, 1.15]]) { const x = Math.cos(a) * r, z = .1 + Math.sin(a) * r; poe(gBanco, mCesto, f, x, 0, z); const c = poe(new T.TorusGeometry(.193, .012, 5, 22), mat.ouro, f, x, .365, z); c.rotation.x = Math.PI / 2; const b = poe(new T.TorusGeometry(.262, .016, 5, 24), mat.madeira, f, x, .476, z); b.rotation.x = Math.PI / 2; }
     // prateleira no fundo
-    for (const y of [.75, 1.35, 1.95]) { const p = poe(new T.BoxGeometry(2.9, .07, .42), mat.madeira, f, 0, y, -4.05); p.castShadow = false; for (let i = 0; i < 6; i++) { if (k === 5 && y === 1.35 && (i === 2 || i === 3)) continue; /* lugar do rádio */ const x = -1.2 + i * .48, q = (i * 7 + k * 3 + y * 20 | 0) % 4; if (q === 0) poe(gPote, mat.cer, f, x, y + .035, -4.05).scale.setScalar(.5); else if (q === 1) poe(gPote, mat.barro, f, x, y + .035, -4.05).scale.setScalar(.62); else if (q === 2) poe(new T.CylinderGeometry(.17, .13, .24, 12), mCesto, f, x, y + .16, -4.05); } }
+    for (const y of [.75, 1.35, 1.95]) { const p = poe(new T.BoxGeometry(2.9, .07, .42), mat.madeira, f, 0, y, -4.05); p.castShadow = false; for (let i = 0; i < 6; i++) { if (k === 5 && y === 1.35 && (i === 2 || i === 3)) continue; /* lugar do rádio */ const x = -1.2 + i * .48, q = (i * 7 + k * 3 + y * 20 | 0) % 4; if (q === 0) poe(gPote, mat.cer, f, x, y + .035, -4.05).scale.setScalar(.5); else if (q === 1) poe(gPote, mat.barro, f, x, y + .035, -4.05).scale.setScalar(.62); else if (q === 2) { poe(gCesto, mCesto, f, x, y + .035, -4.05); poe(gTampa, mCesto, f, x, y + .035, -4.05); } } }
     for (const x of [-1.42, 1.42]) poe(new T.BoxGeometry(.08, 2, .4), mat.madeira, f, x, 1.2, -4.05);
     for (const [x, z, e] of [[-3.3, 2.4, 1.15], [-3.75, 1.75, .8], [3.5, 2.2, 1]]) poe(gPote, e < 1 ? mat.barro : mat.cer, f, x, .22, z).scale.setScalar(e);
+    // (ideia da IA, sem o sim do Juan) o que faz a casa parecer morada. Tudo fica onde o corpo não chega (atrás das redes, no fundo, acima da cabeça), então nada disto muda por onde se anda.
+    // debaixo da prateleira: cesto grande de tampa, pano dobrado e um pote
+    { poe(gCesto, mCesto, f, -.85, .225, -3.98).scale.setScalar(1.3); poe(gTampa, mCesto, f, -.85, .225, -3.98).scale.setScalar(1.3); for (let i = 0; i < 3; i++) poe(uv(new T.BoxGeometry(.52 - i * .03, .065, .34), .5, .5), mRede, f, .15, .26 + i * .066, -3.98).rotation.y = (i - 1) * .06; poe(gPote, mat.barro, f, .95, .225, -3.98).scale.setScalar(.72); }
+    // a talha: pote grande d'água num pé de três pernas, com tampa de madeira e a cuia de cobre emborcada em cima
+    { const x = -2.62, z = -2.86; poe(gPote, mat.cer, f, x, .42, z).scale.setScalar(1.45); const a = poe(new T.TorusGeometry(.4, .028, 6, 20), mat.madeira, f, x, .62, z); a.rotation.x = Math.PI / 2;
+      for (let i = 0; i < 3; i++) { const t = i / 3 * 6.283 + .9; vara(f, mat.madeira, [x + Math.cos(t) * .5, .23, z + Math.sin(t) * .5], [x + Math.cos(t) * .39, .66, z + Math.sin(t) * .39], .03, .036, 6); }
+      poe(new T.CylinderGeometry(.27, .27, .035, 16), mat.mesa, f, x, 1.335, z); poe(new T.SphereGeometry(.095, 12, 6, 0, 6.3, 0, 1.57), mat.ouro, f, x + .05, 1.35, z + .03); }
+    // o baú trançado, com cinta de cobre, e duas esteiras de dormir enroladas em pé
+    { const x = 2.6, z = -2.9, b = poe(gBau, mCesto, f, x, .225, z), t = poe(gBauT, mCesto, f, x, .225, z); for (const o of [b, t]) { o.scale.set(1.2, 1, .82); o.rotation.y = -.75; } const c = poe(new T.TorusGeometry(.447, .012, 5, 28), mat.ouro, f, x, .58, z); c.rotation.set(Math.PI / 2, 0, .75); c.scale.set(1.2, .82, 1);
+      for (const [ex, ez, h, i] of [[3.42, -2.02, 1.3, .1], [3.62, -1.72, 1.12, -.08]]) { vara(f, mEsteira, [ex, .225, ez], [ex + .12, .225 + h, ez + i], .1, .1, 12); for (const k of [.25, .75]) { const a = poe(new T.TorusGeometry(.105, .01, 4, 12), mCorda, f, ex + .12 * k, .225 + h * k, ez + i * k); a.rotation.x = Math.PI / 2; a.castShadow = false; } } }
+    // erva e palha secando nas travessas, acima da cabeça: é casa de quem faz remédio
+    for (const [x, z, e, v] of [[-1.7, -1.9, 1, 1], [-1.05, -1.9, .8, 0], [-.4, -1.9, 1.1, 1], [.7, -1.9, .9, 1], [1.45, -1.9, 1.05, 0], [-1.3, 1.7, .9, 0], [1.25, 1.7, 1, 1]]) { vara(f, mCorda, [x, 2.97, z], [x, 2.78, z], .006, .006, 4).castShadow = false; const c = poe(gMaco, v ? mErva : mPalhaClara, f, x, 2.79, z); c.scale.setScalar(e); c.rotation.y = x * 3; c.castShadow = false; }
+    // nos esteios da frente: uma bolsa de algodão num gancho e um rolo de corda no outro
+    { const x = -2.1, z = 1.5; vara(f, mat.ouro, [x, 1.66, 1.62], [x, 1.69, z - .06], .012, .012, 5); const b = poe(uv(new T.SphereGeometry(.17, 12, 8), .5, .5), mRede, f, x, 1.2, z - .02); b.scale.set(1, 1.15, .5); for (const s of [-1, 1]) vara(f, mCorda, [x + s * .12, 1.33, z - .02], [x, 1.68, z - .04], .008, .008, 4).castShadow = false;
+      const r = poe(uv(new T.TorusGeometry(.15, .035, 6, 18), 3, 1), mCorda, f, 2.1, 1.42, z - .03); r.scale.set(1, 1.25, 1); vara(f, mat.ouro, [2.1, 1.6, 1.62], [2.1, 1.63, z - .08], .012, .012, 5); }
     poe(new T.CylinderGeometry(.012, .012, 1.55, 5), mat.madeira, f, 0, 4.29, .1); if (k === 5) deMeshy(f, 0, 3.52, .1, 1.9, mi); else deCodigo(f, 0, 3.52, .1, 1.9, mi); // na sua casa você olha de perto: ali vai o lampião detalhado
   };
   for (const c of CASAS) {
@@ -167,7 +193,17 @@ export function criarMundo(cena, tx) {
     const furo = (ang, w, alt, m, y) => { const g = new T.CylinderGeometry(5, 5, alt, 10, 1, true, ang - w / 2, w); const o = poe(g, m, f, 0, y); o.castShadow = false; return o; };
     const arco = (ang, w, alt, y) => { for (const s of [-1, 1]) { const b = poe(new T.BoxGeometry(.16, alt + .16, .2), mat.madeira, f, Math.sin(ang + s * w / 2) * 5, y, Math.cos(ang + s * w / 2) * 5); b.rotation.y = ang + s * w / 2; } const g = new T.TorusGeometry(5.03, .05, 5, 10, w); const t = poe(g, mat.ouro, f, 0, y + alt / 2 + .05); t.rotation.set(Math.PI / 2, 0, Math.PI / 2 - ang - w / 2); };
     arco(0, .36, 2.3, 1.36);
-    for (const a of [-1.05, -.62, .62, 1.05, 2.4, -2.4]) { furo(a, .17, 1.35, mMi, 1.7); arco(a, .17, 1.35, 1.7); const d = furo(a, .17, 1.35, mMd, 1.7); d.scale.set(.93, 1, .93); }
+    // (ideia da IA, sem o sim do Juan) a mica sai da pedra em folha pequena, então janela grande é treliça de ripa com muitas folhas. O peitoril e a verga atravessam a parede, e por dentro tem moldura
+    const grade = (a, w, alt, y) => { for (const r of [5.035, 4.615]) { for (const t of [-1, 1]) { const b = poe(new T.BoxGeometry(.03, alt, .03), mat.madeira, f, Math.sin(a + t * w / 6) * r, y, Math.cos(a + t * w / 6) * r); b.rotation.y = a; b.castShadow = false; } for (const h of [-1, 0, 1]) { const b = poe(new T.BoxGeometry(r * w, .03, .03), mat.madeira, f, Math.sin(a) * r, y + h * alt / 4, Math.cos(a) * r); b.rotation.y = a; b.castShadow = false; } }
+      for (const s of [-1, 1]) { const b = poe(new T.BoxGeometry(.09, alt + .1, .1), mat.madeira, f, Math.sin(a + s * w / 2) * 4.66, y, Math.cos(a + s * w / 2) * 4.66); b.rotation.y = a + s * w / 2; b.castShadow = false; }
+      for (const [dy, e] of [[-alt / 2 - .045, .07], [alt / 2 + .05, .06]]) { const b = poe(new T.BoxGeometry(5 * w + .24, e, .54), mat.madeira, f, Math.sin(a) * 4.84, y + dy, Math.cos(a) * 4.84); b.rotation.y = a; } };
+    // a porta: batente que atravessa a parede, verga, soleira, e a esteira grossa enrolada em cima, que desce pra fechar
+    for (const s of [-1, 1]) { const b = poe(new T.BoxGeometry(.13, 2.36, .56), mat.madeira, f, Math.sin(s * .192) * 4.86, 1.4, Math.cos(s * .192) * 4.86); b.rotation.y = s * .192; }
+    poe(new T.BoxGeometry(2.08, .15, .6), mat.madeira, f, 0, 2.62, 4.8); poe(uv(new T.BoxGeometry(1.74, .05, .6), .5, .25), mat.mesa, f, 0, .232, 4.84);
+    { const r = poe(uv(new T.CylinderGeometry(.115, .115, 1.7, 14), 2, 2), mEsteira, f, 0, 2.5, 5.17); r.rotation.z = Math.PI / 2; for (const x of [-.55, .55]) { const t = poe(new T.TorusGeometry(.12, .012, 5, 14), mCorda, f, x, 2.5, 5.17); t.rotation.y = Math.PI / 2; t.castShadow = false; vara(f, mCorda, [x, 2.6, 5.12], [x, 2.7, 5.02], .008, .008, 4).castShadow = false; } }
+    // lenha empilhada debaixo do beiral, encostada na parede
+    { const a = 1.72, k = Math.cos(a), s = Math.sin(a); for (const [r, n] of [[5.07, 7], [5.24, 6]]) for (let i = 0; i < n; i++) { const o = poe(uv(new T.CylinderGeometry(.078 + (i * 7 % 3) * .008, .084, 1.25 + (i * 5 % 4) * .05, 7), 1, .5), i % 3 ? mat.casca : mat.madeira, f, s * (r + (i % 2) * .03), .31 + i * .162, k * (r + (i % 2) * .03)); o.rotation.set(0, a, Math.PI / 2); } }
+    for (const a of [-1.05, -.62, .62, 1.05, 2.4, -2.4]) { furo(a, .17, 1.35, mMi, 1.7); arco(a, .17, 1.35, 1.7); grade(a, .17, 1.35, 1.7); const d = furo(a, .17, 1.35, mMd, 1.7); d.scale.set(.93, 1, .93); }
   }
   // carrinho: casco laqueado, arcos de madeira, teto trançado, dois bancos (frente = -z)
   const laca = R('trama', 1), lacaV = R('trama', 1, { color: 0x7d7364 });
@@ -193,7 +229,8 @@ export function criarMundo(cena, tx) {
   // bancada na frente da sua casa
   const fx = ALDEIA.x - LAR.x, fz = ALDEIA.z - LAR.z, fl = Math.hypot(fx, fz), ux = fx / fl, uz = fz / fl;
   const bancada = new T.Group(); bancada.position.set(LAR.x + ux * 7.2 - uz * 3, 0, LAR.z + uz * 7.2 + ux * 3); bancada.position.y = altura(bancada.position.x, bancada.position.z) + .15; bancada.rotation.y = Math.atan2(ux, uz); cena.add(bancada);
-  poe(new T.BoxGeometry(1.7, .1, .8), mat.mesa, bancada, 0, .92); for (const [a, b] of [[-.75, -.3], [.75, -.3], [-.75, .3], [.75, .3]]) poe(new T.CylinderGeometry(.05, .07, .9, 7), mat.madeira, bancada, a, .45, b);
+  poe(deCima(new T.BoxGeometry(1.7, .1, .8), .6), mat.mesa, bancada, 0, .92); for (const [a, b] of [[-.75, -.3], [.75, -.3], [-.75, .3], [.75, .3]]) poe(new T.CylinderGeometry(.05, .07, .9, 7), mat.madeira, bancada, a, .45, b);
+  for (const a of [-.75, .75]) vara(bancada, mat.madeira, [a, .3, -.3], [a, .3, .3], .03, .03, 6); vara(bancada, mat.madeira, [-.75, .3, 0], [.75, .3, 0], .03, .03, 6); for (const a of [-.75, .75]) for (const b of [-.3, .3]) poe(new T.CylinderGeometry(.062, .062, .05, 8), mat.ouro, bancada, a, .84, b); // travessas embaixo e anel de cobre no alto de cada perna
   solidos.push([bancada.position.x, bancada.position.z, .75]);
   const porta = V(LAR.x + ux * 5.1, 0, LAR.z + uz * 5.1);
   // as redes de todas as casas; só a da sua casa serve pra dormir
@@ -224,7 +261,7 @@ export function criarMundo(cena, tx) {
     const b = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, blending: T.AdditiveBlending, depthWrite: false, opacity: 0 })); b.scale.setScalar(2.8); b.position.set(X, Y - LAMPIAO.luz * e, 0); g.add(b); halos.push(b.material); solidos.push([x, z, .2]); };
   for (const a of [-.42, .42, 1.62, 2.77, 3.84, 4.92]) poste(ALDEIA.x + Math.cos(a) * 12.4, ALDEIA.z + Math.sin(a) * 12.4, ALDEIA.x, ALDEIA.z);
   poste(ALDEIA.x + 21, ALDEIA.z - 5, ALDEIA.x + 21, ALDEIA.z); poste(ALDEIA.x + 21, ALDEIA.z + 2.6, ALDEIA.x + 21, ALDEIA.z);
-  for (const a of [.6, 2, 3.3, 4.5]) { const b = new T.Group(); b.position.set(ALDEIA.x + Math.cos(a) * 3, altura(ALDEIA.x, ALDEIA.z) + .2, ALDEIA.z + Math.sin(a) * 3); b.rotation.y = -a + Math.PI / 2; cena.add(b); poe(new T.BoxGeometry(1.6, .09, .44), mat.madeira, b, 0, .45); for (const q of [-.55, .55]) poe(new T.CylinderGeometry(.15, .17, .42, 9), mat.casca, b, q, .21); solidos.push([b.position.x, b.position.z, .6]); }
+  for (const a of [.6, 2, 3.3, 4.5]) { const b = new T.Group(); b.position.set(ALDEIA.x + Math.cos(a) * 3, altura(ALDEIA.x, ALDEIA.z) + .2, ALDEIA.z + Math.sin(a) * 3); b.rotation.y = -a + Math.PI / 2; cena.add(b); /* banco de meia tora: a casca pra baixo, a face lavrada pra cima, e uma esteira de sentar */ poe(uv(new T.CylinderGeometry(.23, .25, 1.72, 12, 1, false, 0, Math.PI).rotateZ(-Math.PI / 2), 1, .4), mat.casca, b, 0, .46); poe(uv(new T.BoxGeometry(1.72, .035, .47), 1, .3), mat.mesa, b, 0, .475); poe(uv(new T.BoxGeometry(1.05, .02, .4), 1, .4), mEsteira, b, 0, .5).castShadow = false; for (const q of [-.55, .55]) poe(new T.CylinderGeometry(.15, .17, .42, 9), mat.casca, b, q, .21); solidos.push([b.position.x, b.position.z, .6]); }
 
   // fitas laranja: marcam a entrada e o rumo de cada trilha
   const mFita = L({ color: 0xe0641c, side: T.DoubleSide, emissive: 0x5a1c04 });

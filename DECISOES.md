@@ -615,3 +615,21 @@ Por que não nível e ponto: subir de nível por derrotar gente diria que apagar
 - **Um leitor que nunca viu o jogo** (outra IA, só com o roteiro) contou a história certa em seis frases e disse que em nenhum momento ficaria sem saber pra onde ir. O que ele achou de ruim virou conserto: os cinco pontos acima, "pouso", "mica" e "moita dourada" explicados na primeira vez, e as lembranças da porta de casa sem porcentagem. Um ponto eu não mexi, porque a escolha é do Juan: a fala "A minha vó precisa da folha." com a cannabis na mão vira piada. A saída que ele sugere é a planta ter nome na boca de quem fala.
 - Fotos de cada tela em pé, deitado e grande. Foi assim que achei o "Descansar" em cima do Bater e a seta em cima da legenda, os dois consertados.
 - **Não testei:** aparelho de verdade, e se a luta e o passo tão gostosos. Isso quem diz é quem joga.
+
+## Casas e móveis (26/12, pedido "Melhore os 3d das casas e móveis" e "tenta economizar o meshy")
+
+**Crédito do Meshy gasto: zero.** Saiu tudo por código. Se o Juan quiser peça esculpida, as que mais rendem são a mesa e o banco da casa dele, perto de 30 a 35 créditos cada. Saldo: 344.
+
+**O que o Juan disse:** melhorar o 3D das casas e dos móveis, economizando o Meshy. O resto abaixo é **ideia da IA, sem o sim do Juan**.
+
+- **Madeira nova** (`ferramentas/gerar_madeira.py`). A antiga tinha o veio em redemoinho e de perto parecia pano molhado. A nova tem veio reto, fibra fina, poro e nó. Vale pra tudo que é de madeira: esteio, assoalho, prateleira, mesa, carrinho.
+- **Assoalho** com régua de um palmo e meio. Antes cada tábua tinha quase 60 cm e a pintura borrava.
+- **Janela:** a mica sai da pedra em folha pequena, então janela grande é treliça de ripa com muitas folhas. Ganhou peitoril e verga que atravessam a parede, e moldura por dentro.
+- **Porta:** batente fundo, verga, soleira, e uma esteira grossa enrolada em cima, que desce pra fechar.
+- **Mesa** baixa de tampo inteiro, com aro de cobre embutido e três pernas. **Bancos** trançados de cintura fina com cinta de cobre. O banco da vó ganhou a mesma cintura.
+- **Casa de morada:** cesto com tampa na prateleira, pano dobrado, a talha d'água num pé de três pernas com a cuia de cobre em cima, baú trançado, esteiras de dormir enroladas, maço de erva secando nas travessas (é casa de quem faz remédio), bolsa de algodão e rolo de corda nos esteios, punho de corda nas redes.
+- **Fora:** lenha empilhada debaixo do beiral, banco de meia tora com esteira em volta da fogueira, bancada com travessa e anel de cobre.
+- **Nada disso muda por onde se anda.** O que é novo dentro de casa fica atrás das redes, no fundo ou acima da cabeça; a lenha fica colada na parede, onde o corpo já não chegava. Nenhum sólido novo.
+- **Peso:** a cena foi de 1,11 pra 1,16 milhão de triângulos (mais 4,7%) e de 551 pra 556 peças.
+- **Testei depois:** o jogo abre sem erro; a noite inteira por robô, lutando e só se escondendo, chegou no fim nas duas; a fuga só no toque, em pé e deitado, chegou no fim nas duas; 200 de 200 andarilhos chegam na porta. Fotografei por fora, por dentro e de perto.
+- **Não testei:** tablet de verdade, nem se o peso a mais se sente nele.

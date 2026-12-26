@@ -71,6 +71,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `ferramentas/pintar_objeto.py` | Acerta a cor do rádio e do fogareiro pelo lugar da peça |
 | `ferramentas/esculpir_menina.py` | Faz da forma que o gerador deu um quati de verdade: focinho, orelha e rabo |
 | `ferramentas/dar_rosto.py` | Dá boca que abre e acerta a pintura da Vó Randu e da Menina-quati |
+| `ferramentas/gerar_madeira.py` | Desenha a madeira e a tábua (`arte/madeira.jpg`, `arte/tabua.jpg` e os relevos), com o veio correndo reto |
 | `ferramentas/roteiro.mjs` | Escreve o `ROTEIRO.md`: todas as falas e avisos, na ordem, dizendo o que tem voz. Com `falta` no fim, lista o que falta gravar |
 | `ferramentas/pintar_mascarado.py` | Acerta a pintura do Trançado, do Lança-breu e do Acendedor pelo lugar no corpo: máscara com furo no olho, capuz, barro rachado, pavio queimado |
 | `ferramentas/vestir_esqueleto.py` | Veste um corpo do Meshy no esqueleto do Batedor, pra ele usar os mesmos movimentos |

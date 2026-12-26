@@ -33,7 +33,7 @@ export function criarGente(cena, tx) {
   // Vó Randu: jabuti-piranga, casco escuro com placa amarela, cabeça e patas de vermelho e amarelo, algodão cru e xale remendado
   const vo = (() => {
     const p = base(), casco = mat(0x3a281c, { roughness: .6 }), placa = mat(0xc89238, { roughness: .6 }), couro = mat(0x5a4a34), verm = mat(0xc4442a), ama = mat(0xe0ac3c), algodao = pano(0xe6d8b8), xale = pano(0x9a4a34), rem = pano(0x5d7a6a), b = p.b;
-    p.banco = me(tubo(.27, .3, .4), pau, p.o, 0, .2); p.manta = me(bola(.5), pano(0x4a6a78), p.o, 0, .34, .08, [.9, .98, .72]);
+    p.banco = me(new T.LatheGeometry([[0, -.2], [.27, -.2], [.3, -.17], [.28, -.11], [.2, 0], [.27, .12], [.3, .16], [.29, .2], [0, .2]].map(([r, y]) => new T.Vector2(r, y)), 20), pau, p.o, 0, .2); /* banco inteiriço de cintura fina, como os trançados da casa */ p.manta = me(bola(.5), pano(0x4a6a78), p.o, 0, .34, .08, [.9, .98, .72]);
     me(roda([[.02, .36], [.42, .37], [.46, .48], [.36, .78], [.24, 1.0], [.02, 1.04]]), algodao, b, 0, 0, .04, [1, 1, .9]); p.saia = grupo(b, 0, 0, 0); me(roda([[.4, .03], [.38, .22], [.3, .44]]), algodao, p.saia, 0, 0, .22, [.95, 1, .75]);
     me(bola(.5), casco, b, 0, .82, -.16, [1, 1.12, .62]);
     for (const [a, c] of [[0, 0], [0, .85], [0, -.8], [.95, .4], [-.95, .4], [.95, -.4], [-.95, -.4]]) { const x = Math.sin(a) * Math.cos(c), y = Math.sin(c), z = -Math.cos(a) * Math.cos(c), q = me(bola(.1), placa, b, x * .5, .82 + y * .56, -.16 + z * .31, [1, 1, .22]); q.lookAt(x * 3, .82 + y * 3, -.16 + z * 4); }
