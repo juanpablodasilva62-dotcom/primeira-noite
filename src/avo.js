@@ -40,12 +40,13 @@ export function corpoDaAvo(v, tx) {
     m.passo(dt, 'parado'); roupa.visible = agulha.visible = linha.visible = c > .02 && !deita; manta.visible = deita; m.o.position.y = deita ? 0 : DESCE;
     // pra onde a cabeça vai: metade no pescoço, metade na cabeça. Costurando, ela olha a agulha
     let lado = 0, sobe = deita ? -.1 : mix(.12, .5, c);
-    if (e.alvo && !e.dorme) { m.ossos.Head.getWorldPosition(cab); a1.copy(e.alvo).sub(cab); raiz.getWorldQuaternion(q1).invert(); a1.applyQuaternion(q1); a1.y -= .06; lado = lim(Math.atan2(a1.x, a1.z), -1.05, 1.05); sobe = lim(-Math.atan2(a1.y, Math.hypot(a1.x, a1.z)), -.55, .5); }
+    if (e.alvo && !e.dorme) { m.ossos.Head.getWorldPosition(cab); a1.copy(e.alvo).sub(cab); raiz.getWorldQuaternion(q1).invert(); a1.applyQuaternion(q1); a1.y -= .06; lado = lim(Math.atan2(a1.x, a1.z), -1.05, 1.05) * (1 - (e.gole || 0)); sobe = lim(-Math.atan2(a1.y, Math.hypot(a1.x, a1.z)), -.55, .5); }
+    if (e.gole) sobe = mix(sobe, .3, e.gole); // bebendo, ela olha a cuia
     E.ox = mix(E.ox, sobe, K(3.5)); E.oy = mix(E.oy, lado, K(3.5)); const sim = f * Math.sin(t * 5.2) * .035, ox = E.ox + sim + treme * .3 + ar * .012, oy = E.oy + f * Math.sin(t * 1.7) * .05, tomba = Math.sin(t * .6) * .03 + f * Math.sin(t * 1.15) * .04;
     const pose = deita ? { ...ESTICADA, Spine: [['x', .03 + treme * .16]], Spine1: [['x', .03 + treme * .12 - ar * .02]] } : { ...PERNA, Spine: [['x', .1 + treme * .16 + c * .05], ['z', Math.sin(t * .45) * .012]], Spine1: [['x', .08 + treme * .14 - ar * .014 + c * .05]] };
     pose.Neck = [['x', .06 + ox * .45], ['y', oy * .45]]; pose.Head = [['x', ox * .55], ['y', oy * .55], ['z', tomba]]; pose.LeftArm = [['z', -1.25]]; pose.RightArm = [['z', 1.25]];
     m.oficio(1, pose);
-    if (deita) { leva(L, [.13, .86, .42 + ar * .012], [.1, .92, .44], tosse); leva(D, [-.1, .8, .42 + ar * .012], [-.06, 1.12, .56], tosse); m.mao('Left', L); m.mao('Right', D); manta.scale.z = 1 + ar * .018; }
+    if (deita) { leva(L, [.13, .86, .42 + ar * .012], [.1, .92, .44], tosse); leva(D, [-.1, .8, .42 + ar * .012], [-.06, 1.12, .56], tosse); if (e.cuia > .01) { raiz.worldToLocal(a1.copy(e.cuiaP)); const k = suave(e.cuia); leva(L, L, [a1.x + .115, a1.y - .06, a1.z - .02], k); leva(D, D, [a1.x - .115, a1.y - .06, a1.z - .02], k); } /* as duas mãos vão na cuia, onde ela estiver */ m.mao('Left', L); m.mao('Right', D); manta.scale.z = 1 + ar * .018; }
     else {
       // o ponto: fura, puxa a linha comprida, volta. A mão direita faz tudo; a esquerda só segura a manga
       const u = (t / 2.7) % 1, puxa = u < .16 ? 0 : u < .55 ? suave((u - .16) / .39) : 1 - suave((u - .55) / .4), fura = u < .16 ? Math.sin(u / .16 * Math.PI) : 0;

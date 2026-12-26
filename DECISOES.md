@@ -693,3 +693,10 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Liga com o final:** se bebeu, ela diz "Veio pouco." e você responde "Bebi um tanto no caminho."; se não bebeu, "Fervi no caminho. Nem provei." E o texto do fim conta o que faltou. São cinco falas novas, só na legenda.
 - Dá pra ignorar o pouso e ir direto. Se você cai, o remédio volta inteiro, que a noite voltou pra antes. No modo "Só a fuga" ele não existe.
 - Em casa, a escolha "A folha inteira" virou "Tudo", porque ela já não chega inteira.
+
+### 4. A cuia na mão da vó
+
+- **O que ele pediu:** ver a hora de entregar o remédio. Antes a tela escurecia e ela já tinha bebido.
+- **Como ficou** (ideia da IA, sem o sim do Juan), em `src/cuia.js`: você tá com a cuia nas duas mãos, estica o braço, ela pega, leva na boca, bebe em goles e te devolve vazia. Você põe no chão e ela fica lá.
+- O tanto de remédio na cuia é o que sobrou do caminho: se você bebeu no caminho, ela vem mais vazia e a vó dá menos goles. Dá pra ver sem ler.
+- Nenhuma fala nova. A cuia é uma cabaça lisa com um aro de cobre, sem desenho copiado de ninguém.

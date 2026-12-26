@@ -7,6 +7,7 @@ import { LEMBRA } from './lembrancas.js';
 import * as som from './som.js';
 import { fazRadio, POTE } from './radio.js';
 import { fazFogareiro } from './fogareiro.js';
+import { criarCuia, CUIA } from './cuia.js';
 
 export const DEPOIS = ['remedio', 'bebe', 'quieto', 'radio', 'conta', 'manha'];
 // a brasa: segura pra soprar, solta pra baixar. O calor vai de 0 a 1
@@ -24,7 +25,7 @@ const TEMPO = {
 };
 const V = (x, y, z) => new T.Vector3(x, y, z), $ = (i) => document.getElementById(i), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 
-export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo, poeVo, tecla, dica, conversar, escolher, av, acabar }) {
+export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo, poeVo, tecla, dica, conversar, escolher, av, acabar, camera: olho, mats, poeiraT }) {
   // ---------- o rádio: o pote que fala (radio.js), na prateleira do fundo ----------
   const radio = fazRadio(tx, mundo.mat); { const p = noChao(LARC, -.02, -4.02); radio.position.set(p.x, p.y - .22 + 1.385, p.z); radio.rotation.y = LARC.t; cena.add(radio); radio.updateMatrixWorld(true); }
   const luzRadio = radio.localToWorld(V(...POTE.luz)), ondeRadio = noChao(LARC, -.02, -3.3); ondeRadio.alto = 2;
@@ -32,6 +33,11 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
 
   // ---------- o fogareiro da vó (fogareiro.js). O bico vira pra onde você ajoelha ----------
   const LF = noChao(LARC, -1.05, 1.5), JOELHO = noChao(LARC, -.52, 1.99), fogo = fazFogareiro(tx, mundo.mat); fogo.position.copy(LF); fogo.rotation.y = Math.atan2(JOELHO.x - LF.x, JOELHO.z - LF.z); fogo.visible = false; cena.add(fogo);
+
+  // ---------- a cuia que você põe na mão dela (cuia.js) ----------
+  const cuia = criarCuia({ cena, cam: olho, mats, poeiraT, vo, VOVO, P, chao: (v) => { const s = Math.sin(P.yaw), k = Math.cos(P.yaw); return v.set(P.x - s * .62 + k * .34, LF.y + .005, P.z - k * .62 - s * .34); } }), PEITO = V(0, 0, 0);
+  // você chega mais perto e olha pra ela enquanto ela bebe
+  function pertoDela(dt) { vo.o.localToWorld(PEITO.set(...CUIA.peito)); const dx = P.x - PEITO.x, dz = P.z - PEITO.z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, dt * 2.2), q = mix(d, CUIA.chega, k), y = Math.atan2(-(PEITO.x - P.x), -(PEITO.z - P.z)); P.x = PEITO.x + dx / d * q; P.z = PEITO.z + dz / d * q; P.yaw += Math.atan2(Math.sin(y - P.yaw), Math.cos(y - P.yaw)) * k; P.pitch = mix(P.pitch, -.22, k); }
 
   // ---------- o amanhecer ----------
   const cam = { p: V(0, 0, 0), alvo: V(0, 0, 0), de: V(0, 0, 0), ate: V(0, 0, 0) }; let preto = false;
@@ -42,7 +48,7 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   function doLado() { const q = noChao(LARC, -.95, .3), r = noChao(LARC, -2.55, -.35); P.x = q.x; P.z = q.z; P.yaw = olhaPra(r); P.pitch = -.3; P.esc = false; P.sentado = 1; P.anda = P.corre = 0; }
 
   function chegar() { passa('remedio'); preto = false; escurece(true); $('mov').hidden = true; som.chegou(); for (const k of cacs) k.forca = 0; }
-  function zera() { fogo.visible = false; j.aceso = 0; j.guardou = j.respondeu = 0; j.calor = j.agua = 0; j.soprando = false; $('fogo').hidden = true; preto = false; j.pen = 0; mundo.penumbra(0); som.chiado(0); }
+  function zera() { cuia.zera(); fogo.visible = false; j.aceso = 0; j.guardou = j.respondeu = 0; j.calor = j.agua = 0; j.soprando = false; $('fogo').hidden = true; preto = false; j.pen = 0; mundo.penumbra(0); som.chiado(0); }
 
   function passo(dt) {
     const f = j.fase; j.tf += dt; const t = j.tf;
@@ -60,13 +66,14 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
         if (j.agua >= 1) { j.cena = 4; j.tf = 0; j.soprando = false; $('fogo').hidden = true; dica(av('ferveu')); }
       }
       if (j.agua > .35) { j.bo = (j.bo || 0) - dt; if (j.bo <= 0) { j.bo = .34 - j.agua * .24; som.borbulha(j.agua); } }
-      if (j.cena === 4) { j.calor = mix(j.calor, .35, dt); if (t > 1.7) escurece(true); if (t > 2.4) { dica(''); passa('bebe'); doLado(); } }
+      if (j.cena === 4) { j.calor = mix(j.calor, .35, dt); if (t > 1.7) escurece(true); if (t > 2.4) { dica(''); passa('bebe'); doLado(); cuia.comeca(j.ferveu ? j.bebeuRem : 0); } }
       $('calor').style.left = `${(j.calor * 100).toFixed(1)}%`; $('agua').style.width = `${(j.agua * 100).toFixed(1)}%`; $('fogo').classList.toggle('boa', j.calor >= BRASA.de && j.calor <= BRASA.ate);
     }
     if (f === 'bebe') {
-      if (j.cena === 0 && t > .8) { j.cena = 1; escurece(false); conversar([FALAS.bebe[0]], () => { j.cena = 2; j.tf = 0; som.gole(); }); }
-      if (j.cena === 2 && t > 1.9) { j.cena = 3; VOVO.falha = 0; j.sei.cha = 1; som.alivio(); conversar([FALAS.bebe[1], ...(j.ferveu ? j.bebeuRem ? FALAS.pouco : FALAS.inteiro : []), ...FALAS.panela], () => { j.cena = 4; j.tf = 0; }); }
-      if (j.cena === 4 && t > 1.3) { j.cena = 5; conversar(FALAS.bronca, () => passa('quieto')); }
+      if (j.cena === 0 && t > .8) { j.cena = 1; escurece(false); conversar([FALAS.bebe[0]], () => { j.cena = 2; j.tf = 0; cuia.da(); }); }
+      if (j.cena === 1 || j.cena === 2) pertoDela(dt);
+      if (cuia.passo(dt, () => som.gole()) && j.cena === 2) { j.cena = 3; VOVO.falha = 0; j.sei.cha = 1; som.alivio(); conversar([FALAS.bebe[1], ...(j.ferveu ? j.bebeuRem ? FALAS.pouco : FALAS.inteiro : []), ...FALAS.panela], () => { j.cena = 4; j.tf = 0; cuia.devolve(); }); }
+      if (j.cena === 4 && cuia.E.modo === 'chao') { j.cena = 5; conversar(FALAS.bronca, () => passa('quieto')); }
     }
     if (f === 'quieto' && t > TEMPO.silencio) { passa('radio'); j.aceso = 1; som.chiado(.05); P.sentado = 0; dica(av('radio'), 4); }
     if (f === 'radio') {
@@ -121,5 +128,5 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   // o fim conta o que você escolheu: a voz, a folha, o lume que voltou pra terra e o rastro que você deixou
   // dois parágrafos: o que tem lá fora, e o que ficou do que você escolheu
   function resumo() { const junta = (...l) => l.filter(Boolean).join(' '); return junta(FIM.abre, j.brancos > 1 ? FIM.porta : j.apagou > 0 ? FIM.parado : '') + '\n' + junta(FIM.guardou[j.guardou ? 1 : 0], j.ferveu ? FIM.bebeu[j.bebeuRem ? 1 : 0] : '', j.devolveu >= LEMBRA.tirou * j.brancos ? FIM.broto : '', FIM.respondeu[j.respondeu ? 1 : 0]); }
-  return { chegar, zera, passo, camera, hora, mostraCaca, marca, resumo, RADIO, radio, fogo, pronto: Promise.all([radio.pronto, fogo.pronto]) };
+  return { cuia, chegar, zera, passo, camera, hora, mostraCaca, marca, resumo, RADIO, radio, fogo, pronto: Promise.all([radio.pronto, fogo.pronto]) };
 }
