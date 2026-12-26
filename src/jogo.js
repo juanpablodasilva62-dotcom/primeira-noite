@@ -25,6 +25,7 @@ import { criarRumo, LINHA } from './rumo.js';
 import { criarTrilho } from './trilho.js';
 import { criarSopro, SOPRO } from './sopro.js';
 import { criarSemente } from './semente.js';
+import { criarFumo } from './fumo.js';
 import { criarVisao, VISAO } from './visao.js';
 import { criarLembrancas } from './lembrancas.js';
 import { criarImpacto } from './impacto.js';
@@ -394,6 +395,8 @@ const chefe = criarChefe({ cena, K: chefeK, impacto, av, conversar, tx, mundo, j
 const naFrente = () => cam.traverse((m) => { if (!m.isMesh) return; m.onBeforeRender = () => { if (j.fase !== 'vira') r.getContext().depthRange(0, .1); }; m.onAfterRender = () => r.getContext().depthRange(0, 1); });
 naFrente(); luta.lamina.pronta.then(naFrente); planta.pronta.then(naFrente);
 const visao = criarVisao({ cena, tx, j, P, pisoEm: (x, z) => pisoEm(x, z), giro });
+const LARGOU = ['bebe', 'quieto', 'radio', 'conta', 'manha', 'fim']; // daqui em diante o cachimbo tá emborcado: vira no escuro, antes de ela beber
+const fumo = criarFumo({ cena, mundo, tx, noChao, casa: LARC }); // a roça de fumo da vó, o varal e o cachimbo
 const semente = criarSemente({ cena, cam, mats, tx, P, FOLHA }); // a semente que ele planta no lugar da folha
 const depois = criarDepois({ semente,  cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo: gente.vo, poeVo, tecla, dica, conversar, escolher, av, acabar: () => acabar(), camera: cam, mats, poeiraT: nevoaT });
 // o pião do Ferreiro fica no chão batido entre a bancada dele e o terreiro
@@ -647,7 +650,7 @@ function atualizar(dt, meio = false) {
     if (f === 'pego') { j.tf += dt; if (j.tf > .75) $('preto').classList.add('on'); if (j.tf > 1.9) { comecaVolta(false); $('preto').classList.remove('on'); } }
     if (f === 'volta' && dist(CASA, P) < 2 && chefe.livre()) j.so ? acabar() : depois.chegar(); if (f === 'volta' && !chefe.K.apagado && dist(CASA, P) < 4) lembrar('portaAcesa', av('portaAcesa'), 5, 14);
   } else { cacs.forEach((k, i) => { k.o.visible = f === 'inicio' || !!j.so; corpo(k, dt, dist(k.o.position, P), i); }); chefe.passo(dt); }
-  if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); visao.passo(dt); planta.abre(j.abriu || 0); planta.rotation.z = Math.sin(j.t * 1.1) * .012; plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
+  if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); visao.passo(dt); { const larga = LARGOU.includes(f); if (larga !== fumo.sim) fumo.largou(fumo.sim = larga); } planta.abre(j.abriu || 0); planta.rotation.z = Math.sin(j.t * 1.1) * .012; plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
   for (const m of CINZA.value) if (m.w && m.z < m.alvo) m.z = Math.min(m.alvo, m.z + dt * 7);
   for (const s of nevoa) if (s.k > 0) { s.k -= dt * .55; s.position.addScaledVector(s.v, dt); s.v.multiplyScalar(Math.exp(-1.5 * dt)); s.scale.setScalar(.8 + (1 - s.k) * 3.2); s.material.opacity = Math.max(0, s.k) * .34; if (s.k <= 0) s.visible = false; }
   for (const s of PASSOS) { s.k = Math.max(0, s.k - dt * .55); s.material.opacity = s.k * s.k * lim(fechou * 2 - 1, 0, 1); s.visible = s.material.opacity > .01; }
@@ -768,5 +771,5 @@ $('c').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!do
 // a avó é a primeira coisa que se vê: o jogo só abre com ela pronta (ou depois de 15 segundos, se a rede não deixar: aí fica o boneco de código)
 if (vestidos.length) { $('jogar').textContent = 'Chamando a vila…'; await Promise.race([Promise.all(vestidos), new Promise((ok) => setTimeout(ok, 15000))]); }
 $('jogar').disabled = false; $('jogar').textContent = 'Jogar'; voz.carregarVozes();
-if (teste) window.J = { visao, lembra, semente, sopro, manga, MANGA, PECAS, empurra, naCasa, trilho, caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
+if (teste) window.J = { fumo, visao, lembra, semente, sopro, manga, MANGA, PECAS, empurra, naCasa, trilho, caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
 else requestAnimationFrame(quadro);

@@ -44,7 +44,7 @@ O Juan jogou a versão publicada e foi falando por voz. Feito e gravado:
 - **Manga na cena da costura** (`MANGA` no `jogo.js`): braço esquerdo com manga, rasgo e pontos vermelhos. Fotografei: dá pra ver o braço, a manga, o rasgo e os pontos, na frente do colo da vó. **O pano ainda parece um tubo duro** e a mão dela não encosta nele: vale amolecer (dobra, caimento) e trazer a agulha dela pra cima do rasgo.
 - **Rancho da forja** (`RANCHO` no `oficios.js`): o Ferreiro não fica mais em chão aberto.
 - **Missão das três peças** (`PECAS`, `MONTOU`, `PECA`, `j.pecas`): o Ferreiro manda buscar cabo, olho e corda; com as três ele monta o corta-pavio e só aí vem o pião. As duas falas com voz dele foram preservadas, só mudaram de lugar.
-- **Vó fumante** (dito pelo Juan): só no texto. Falta a roça de fumo do lado da casa e o cachimbo de barro.
+- **Vó fumante** (dito pelo Juan): só no texto. A roça e o cachimbo entraram depois (`fumo.js`).
 - **Mascarado apagado some** em vez de ficar caído (`LUTA.some`). O Acendedor não some.
 
 ## O que o Juan pediu nesta rodada e NÃO foi feito
@@ -63,7 +63,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 10. **Mapa.** "O mapa tá uma bosta." Dito logo depois de pausar: palpite de que é o desenho do mapa na tela de pausa, não o mundo. Perguntar o que nele incomoda.
 11. **Gráficos.** "E foca em melhorar os gráficos também." Sem alvo dito. Perguntar o que ele olhou e achou feio antes de sair mexendo em tudo.
 12. **"Essa fita das camas."** Não entendi qual é. Perguntar (palpite: a faixa vermelha das redes ou das esteiras dentro de casa).
-13. **Roça de fumo e cachimbo da vó**, que ficaram de fora desta rodada.
+13. **FEITO: roça de fumo, varal e cachimbo da vó** (`fumo.js`). O cachimbo emborca na hora do remédio. **Falta o Juan jogar.**
 14. De antes e ainda aberto: mascarado que dá medo, NPCs com vida, a conversa da vó como um todo, a "ferramenta fora da mão" (não reproduzi), vozes das falas novas (`node ferramentas/roteiro.mjs falta`, 2157 letras).
 
 **Cobrança que já fiz e vale repetir uma vez:** em poucos minutos ele abriu mais de quinze frentes. Fechar uma, ele joga, depois a próxima.

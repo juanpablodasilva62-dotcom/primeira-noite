@@ -743,3 +743,11 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - Na virada de cada etapa o lampião pisca e o Ferreiro fala uma frase curta, só na legenda, sem parar o treino: "Tá cantando. Agora ele responde: não fica na frente." e "Isso. Sai primeiro, bate depois. Agora junta força."
 - Continua sem morrer (a vida não desce de 40). O Ferreiro te libera depois de 120 s (era 90). Números em `LUTA.treino`.
 - Isto troca o "bateu no lampião, o pião gira" da seção "O pião do Ferreiro".
+
+### 10. A roça de fumo e o cachimbo da vó
+
+- **O que ele disse:** "A avó fumante. Ela tem uma plantação de tabaco, e ela fuma. Por isso que ela tem problema de respiração." Até aqui só existia no texto.
+- **Como ficou:** do lado da casa, no caminho pra estrada, tem oito pés de fumo com flor rosada e um varal com folhas secando, da verde pra marrom. Dentro de casa, ao lado da vó, um toco com o cachimbo de barro e um punhado de fumo picado.
+- **Ideia da IA, sem o sim do Juan:** o cachimbo tá sempre apagado. Na hora em que ela vai beber o remédio, ele já aparece emborcado, de boca pra baixo. É o remédio no lugar do fumo, sem ninguém falar nada.
+- Sem julgamento, como ele pediu: nenhuma fala nova.
+- Tudo em `src/fumo.js` (quadro `FUMO`), feito no código, sem gastar Meshy. O cachimbo é invenção simples (fornilho de barro, cano de taquara), não cópia do de um povo real.
