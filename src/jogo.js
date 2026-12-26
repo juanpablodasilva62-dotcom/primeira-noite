@@ -1,6 +1,6 @@
 // A primeira noite, em primeira pessoa: a casa, a vila, a fuga. O que vem depois da porta tá em depois.js, e as falas em falas.js. Os números que mudam a sensação estão todos aqui em cima.
 import * as T from '../lib/three.js';
-import { criarMundo, altura, curva, LUGAR, ALDEIA, LAR, CINZA, QUANTAS } from './mundo.js';
+import { criarMundo, altura, curva, LUGAR, ALDEIA, LAR, TERREIRO, CINZA, QUANTAS } from './mundo.js';
 import { carregarTexturas } from './pintura.js';
 import { criarMateriais, fazMao } from './mao.js';
 import { fazPlanta, fazFolha, PLANTA } from './planta.js';
@@ -378,7 +378,7 @@ function ladoDe(p, i, forca, mau) { const a = rumoDe(p), meio = Math.atan(meiaAl
 const impacto = criarImpacto(j), giroBase = new T.Euler(0, 0, 0, 'YXZ'); // giroBase: pra onde a câmera olha, antes do tremor
 // vaga-lume: nuvens paradas fora do caminho e longe do chão cinza (lá nada vive). Quem sai da trilha pra buscar volta mais forte
 const lembrancas = criarLembrancas({ cena, cam, tx, j, P, dist, onde: [[13, -20], [7, -30], [-9, -13], [18, -33], [25, -37], [2, -14], [-7, -37], [12, -7]].map(([x, z]) => longeDeTudo(x, z, 1)) });
-const luta = criarLuta({ impacto, lembrancas, av, segura: () => !!tecla.esq, cena, cam, tx, mats, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), paredes: () => paredes(), vai: (...a) => vai(...a), atras: (k) => atras(k), longeDeTudo, pego: (k) => pego(k), soprar: () => soprar(), espalha: (...a) => espalha(...a), ladoDe, aoDescansar: () => { chefe.descansou(); return devolve(); } });
+const luta = criarLuta({ poeiraT: nevoaT, impacto, lembrancas, av, segura: () => !!tecla.esq, cena, cam, tx, mats, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), paredes: () => paredes(), vai: (...a) => vai(...a), atras: (k) => atras(k), longeDeTudo, pego: (k) => pego(k), soprar: () => soprar(), espalha: (...a) => espalha(...a), ladoDe, aoDescansar: () => { chefe.descansou(); return devolve(); } });
 const chefe = criarChefe({ cena, K: chefeK, impacto, av, conversar, tx, mundo, j, P, N, luta, dica, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
 // o que tá na tua mão se desenha numa faixa só dela, na frente do mundo: mascarado colado em você não passa por cima da folha nem da lâmina, e ela não some dentro da parede.
 // Na hora de colher não vale: ali a mão entra no meio das folhas do pé. Repete quando os modelos chegam, que eles trocam as peças
@@ -413,12 +413,13 @@ const trilho = criarTrilho({ x0: -48, z0: -62, lado: 90, solidos: () => [...mund
 const rumo = criarRumo({ cena, j, P, curva, chao: (x, z) => pisoEm(x, z), livre: trilho.livre, lembrancas, lugar: { trilha: CAMINHO.slice(-7), pouso: luta.POUSO, velho: VELHO, moitas: MOITAS, casas: mundo.casas, minha: 4, folha: FOLHA, gente: () => ['casa', 'vila'].includes(j.fase) ? POVO : [] } });
 // ---------- pra onde ir: o objetivo, a marca na tela e o caminho por onde passa a linha da vó ----------
 const VAO = noChao(LARC, 0, 3.9), VIZINHOS = [3, 0, 1].map((i) => POVO[i]), faltam = () => VIZINHOS.filter((q) => !j.sei[q.id]);
+const vaiFerver = () => j.fase === 'volta' && !j.so && !luta.L.ferveu && !chefe.K.apagado && P.z < TERREIRO.z; // antes do terreiro velho, o caminho passa no pouso
 const passouDele = () => j.fase === 'volta' && !chefe.K.apagado && dist(P, ALDEIA) < 23; // deu a volta pela mata e chegou na vila com o Acendedor ainda aceso
 function chaveRumo() { const f = j.fase; if (f === 'noite' && j.cena >= 9) return 'ida'; // na porta, a decisão já tá tomada
-  if (f === 'vila') return j.treino === 1 ? 'treino' : j.pecas === 1 ? faltaPeca().length ? 'pecas' : 'montar' : !j.soube ? 'vila' : j.men < 7 ? 'menina' : 'conta'; if (f === 'volta' || f === 'pego') return chefe.fechada() ? 'chefe' : chefe.K.apagado ? 'entra' : passouDele() ? 'chefeAtras' : 'volta'; return f === 'conta' ? 'contaVo' : f; }
+  if (f === 'vila') return j.treino === 1 ? 'treino' : j.pecas === 1 ? faltaPeca().length ? 'pecas' : 'montar' : !j.soube ? 'vila' : j.men < 7 ? 'menina' : 'conta'; if (f === 'volta' || f === 'pego') return chefe.fechada() ? 'chefe' : chefe.K.apagado ? 'entra' : passouDele() ? 'chefeAtras' : vaiFerver() ? 'ferver' : 'volta'; return f === 'conta' ? 'contaVo' : f; }
 function alvoDe(longe) {
   const f = j.fase; if (f === 'vila') return j.treino === 1 ? treino.o.position : j.pecas === 1 ? pecaPerto()?.p || POVO[0].p : !j.soube ? faltam()[0]?.p : j.men < 7 ? MENINA.p : gente.vo.o.position;
-  if (f === 'ida' || f === 'folha') return longe ? FOLHA : f === 'ida' ? CAMINHO[j.passoC] : null; if (f === 'volta') return chefe.fechada() || passouDele() ? chefe.K.o.position : CASA; return DEPOIS.includes(f) ? depois.marca() : null;
+  if (f === 'ida' || f === 'folha') return longe ? FOLHA : f === 'ida' ? CAMINHO[j.passoC] : null; if (f === 'volta') return chefe.fechada() || passouDele() ? chefe.K.o.position : vaiFerver() ? luta.POUSO : CASA; return DEPOIS.includes(f) ? depois.marca() : null;
 }
 function caminhoDe() {
   const f = j.fase, eu = { x: P.x, z: P.z }, alvo = alvoDe(true); if (!alvo || f === 'folha') return null; const dentro = naToca(P), entra = naToca(alvo), porta = alvo === CASA;

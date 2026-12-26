@@ -164,6 +164,7 @@ Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como a
 - **O pouso:** do outro lado da estrada, perto do entroncamento. Mascarado comum não entra. Tem pinhão.
 - **Mica** (botão direito, depois de trocar na rodinha): no aviso do golpe, de frente, cega o mascarado.
 - **Pinhão:** joga longe e eles vão ver o barulho.
+- **O remédio:** no pouso, E ferve um pedaço da folha na brasa. Dá três goles que curam tudo, e cada um falta na cuia da vó no fim.
 - **O Acendedor:** o mais alto, coberto de pavios, de máscara de cobre. Te espera no terreiro velho, a clareira da estrada antes da vila. Você pisa na roda de pedra, ele acende o breu em volta e ninguém sai até o lampião dele apagar; se você cai, recomeça na beira da roda. Ele não sabe qual é a sua casa, e quem dá a volta pela mata acha a porta fechada. Na luta, a marca laranja só aparece quando ele sai da tua vista. Quando o lampião dele apaga, ele fala uma vez (o motivo da Vigília, na boca de quem caça) e, no escuro, não vê em que porta você entra. Duas fases; na segunda ele quebra o vidro do lampião.
 - **O preço:** quem apagou lampião vê isso no amanhecer e na conversa com a vó.
 - **Lume e lembranças:** lampião apagado e vaga-lume soltam lume. Num pouso você devolve o lume pra terra e escolhe uma lembrança, que é o jeito de fazer de alguém da vila: golpe mais forte, mais vida, demoram mais pra te ver, corrida mais rápida e quieta, ou mais um gole na moringa.

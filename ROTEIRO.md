@@ -255,6 +255,8 @@ _Silêncio._
 
 > Objetivo: **Leva a folha pra vó**. A sua luz saiu branca, e a Vigília te caça.
 
+> Objetivo: **Ferve um pedaço da folha no pouso**. Pra você aguentar. O resto é da vó.
+
 - na tela: A folha tá na sua mão. Você puxou da terra e não devolveu: por isso a luz saiu branca, e agora a Vigília te caça.
 - na tela: Leva a folha pra vó. Andando, eles não te ouvem. Parado numa moita dourada, você some.
 - na tela: Botão direito sopra de novo: prende quem tá perto. Mas mata mais chão, e os outros vêm.
@@ -343,6 +345,12 @@ Quando o lampião dele apaga:
 - **Acendedor:** Você nem sabe o que tirou, menino.
 - na tela: O lampião grande apagou, e a vila escureceu junto. Ele não vê em que porta você entra. Entra em casa!
 
+## O remédio no pouso
+
+- na tela: Você tira um pedaço. O resto fica pra ela.
+- na tela: O remédio tá na moringa. Cada gole te cura inteiro, e é um gole a menos pra vó.
+- na tela: Esse gole era dela.
+
 ## De volta em casa
 
 > Objetivo: **Entra em casa**. A vó tá esperando o chá.
@@ -350,7 +358,7 @@ Quando o lampião dele apaga:
 - **Potaba:** Voltei, vó. Aguenta aí. (voz)
 
 Escolha: Quanto da folha vai pra panela?
-- **A folha inteira**. Ela fica bem por mais dias.
+- **Tudo**. Ela fica bem por mais dias.
 - **Guardar um pedaço**. Pra plantar depois no chão que ficou cinza. O chá ajuda por menos dias.
 
 > Objetivo: **Faz o chá**. Sopra a brasa e segura o calor na faixa.
@@ -361,6 +369,18 @@ Escolha: Quanto da folha vai pra panela?
 - na tela: Ferveu.
 - **Potaba:** Bebe. Devagar. (voz)
 - *Ela bebe. O peito dela solta.* (voz)
+
+Se ferveu no pouso e não bebeu nada:
+
+- **Vó Randu:** Esse aí é do mato. Tá forte.
+- **Potaba:** Fervi no caminho. Nem provei.
+
+Se bebeu do remédio no caminho:
+
+- **Vó Randu:** Veio pouco.
+- **Potaba:** Bebi um tanto no caminho.
+- **Vó Randu:** Bebeu e chegou. Tá certo.
+
 - **Vó Randu:** Queimou a panela? (voz)
 - **Potaba:** Quase. (voz)
 - **Vó Randu:** Eu falei o quê? (voz)
@@ -448,7 +468,9 @@ A vó respira. Mas alguém viu a sua luz.
 
 - Se desligou: O rádio você desligou. O cristal ainda tá morno.
 - Se respondeu: E a voz do rádio agora conhece a sua.
-- Folha inteira: A vó tomou a folha inteira, e fica bem por mais dias.
+- Remédio do pouso inteiro: O remédio que você ferveu no caminho chegou inteiro na mão dela.
+- Bebeu do remédio no caminho: O que você bebeu no caminho faltou na cuia dela. A folha vai acabar antes.
+- Folha toda na panela: A vó tomou tudo, e fica bem por mais dias.
 - Guardou um pedaço: Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.
 - Se soprou branco de novo na fuga: E tem mascarado na vila, indo de porta em porta.
 - Se não soprou, mas apagou algum lampião: E tem um mascarado da estrada parado no terreiro, de olho nas casas.

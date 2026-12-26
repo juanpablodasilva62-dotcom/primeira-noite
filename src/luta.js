@@ -6,6 +6,7 @@ import * as som from './som.js';
 import { criarMarcas, dentro } from './marcas.js';
 import { criarArma } from './arma.js';
 import { carregarRoupa } from './cacador.js';
+import { fazFolha } from './planta.js';
 import { MASCARADO } from './falas.js';
 import { LEMBRA } from './lembrancas.js';
 
@@ -45,6 +46,7 @@ export const LUTA = {
     braco: 1.3, mao: 0, segue: .45 },          // o comprimento do antebraço, a altura da mão no cabo e o quanto o cotovelo acompanha a mão no golpe
   desvio: { custo: 22, dura: .3, vel: 11.5, livre: .28 }, // livre: segundos em que nada te acerta
   moringa: { goles: 3, cura: 45, dura: 1.1, engole: .7, lento: .4 },
+  remedio: { goles: 3, dura: 4.6, cai: .9, tam: .36, cor: '#9fd45e' }, // a folha fervida no pouso: quantos goles dá, quantos segundos leva, quando o pedaço cai no pote, o tamanho do pote e a cor dos goles na tela
   descanso: 2.2, perigoPerto: 14,              // segundos descansando; com mascarado alerta mais perto que isso, não dá
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
   some: [1.3, .7],                                   // mascarado apagado: depois de quantos segundos caído ele começa a sumir, e em quanto tempo some
@@ -86,9 +88,9 @@ const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Ma
 export function criarLuta(c) {
   const { cena, cam, tx, mundo, j, P, N, cacs, dica, lembrar, av, noDedo, impacto, segura, lembrancas, rumoDe, giro, dist, empurra, vai, atras, longeDeTudo } = c;
   const M = criarMarcas(cena, tx), B = LUTA, { S } = lembrancas; // S: os números já com as lembranças que você escolheu
-  const L = { vida: B.vida, folego: B.folego, espera: 0, goles: 0, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, causa: null, ex: 0, ez: 0, emp: 0, combo: 0, pausaCombo: 0,
+  const L = { vida: B.vida, folego: B.folego, espera: 0, goles: 0, bateT: -1, desvT: -1, bebeT: -1, descT: -1, ferT: -1, ferveu: false, rem: 0, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, causa: null, ex: 0, ez: 0, emp: 0, combo: 0, pausaCombo: 0,
     carga: 0, pronto: false, forte: false, dobro: 0, raspouT: 0, avT: 0, alvo: null, alvoT: 0, dex: 0, dez: 0 }; // carga: há quanto tempo segura o golpe forte. dobro: segundos em que o próximo golpe vale mais. dex, dez: de onde saiu o último desvio
-  const SOLTA = { bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false, carga: 0, pronto: false, forte: false, dobro: 0, raspouT: 0, avT: 0, alvo: null, alvoT: 0 };
+  const SOLTA = { bateT: -1, desvT: -1, bebeT: -1, descT: -1, ferT: -1, folgaT: 0, emp: 0, fila: false, carga: 0, pronto: false, forte: false, dobro: 0, raspouT: 0, avT: 0, alvo: null, alvoT: 0 };
   const alvos = [...cacs];                     // quem pode levar golpe (o chefão entra aqui depois)
   const cercas = [];                           // círculos onde mascarado comum não entra
   const JA = ['aviso', 'beber', 'noPouso']; // estes não esperam: o primeiro golpe da noite, a primeira dor e o descanso
@@ -117,6 +119,16 @@ export function criarLuta(c) {
   // abre a clareira do pouso: some com o mato rasteiro dali (capim, samambaia, folha grande), sem mexer nas árvores nem no desenho do mapa
   { const m = new T.Matrix4(), R = B.pouso.clareira; cena.traverse((o) => { if (!o.isInstancedMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const alt = o.geometry.boundingBox.max.y; let mudou = false;
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[12] - POUSO.x, e[14] - POUSO.z) < R && alt * Math.hypot(e[4], e[5], e[6]) < 2.4) { m.makeScale(0, 0, 0); o.setMatrixAt(i, m); mudou = true; } } if (mudou) o.instanceMatrix.needsUpdate = true; }); }
+  // (o Juan) "antes de lutar com o chefão eu tenho que fazer um medicamento e deixar um pouquinho pra minha avó", "não a arma contra o chefão, só um remédio, uma cura":
+  // no pouso você ferve um pedaço da folha na moringa. Cada gole cura tudo, e é um gole a menos pra vó
+  const pote = new T.Group(); pote.position.set(POUSO.x, POUSO.y + .13, POUSO.z); pote.visible = false; cena.add(pote);
+  const pedaco = fazFolha(), vapor = Array.from({ length: 7 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: c.poeiraT, color: 0xb9c9b0, transparent: true, depthWrite: false, fog: false, opacity: 0 })); pote.add(s); return s; });
+  { const m = Object.assign(mundo.mat.cer.clone(), { side: T.DoubleSide }), q = B.remedio.tam, p = new T.Mesh(new T.LatheGeometry([[0, 0], [.3, .02], [.46, .22], [.48, .42], [.38, .62], [.3, .7], [.36, .8]].map(([x, y]) => new T.Vector2(x * q, y * q)), 20), m); p.castShadow = true; pote.add(p); const agua = new T.Mesh(new T.CircleGeometry(.36 * q, 18).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x3f5a22, roughness: .25, emissive: 0x1c3008 })); agua.position.y = .6 * q; pote.add(agua, pedaco); pedaco.scale.setScalar(.62); }
+  function ferve(dt) { const R_ = B.remedio, u = (L.ferT += dt), k = Math.min(1, dt * 4), dx = P.x - POUSO.x, dz = P.z - POUSO.z, d = Math.hypot(dx, dz) || 1; pote.visible = true; P.trava = Math.max(P.trava, .1);
+    { const q = mix(d, 1.35, k * .5), quer = Math.atan2(dx, dz); P.x = POUSO.x + dx / d * q; P.z = POUSO.z + dz / d * q; P.yaw += giro(P.yaw, quer) * k; P.pitch = mix(P.pitch, -.62, k); P.sentado = 1.2; }
+    const cai = lim((u - R_.cai) / .5, 0, 1); pedaco.visible = u < R_.cai + 1.3; pedaco.position.y = mix(1.05, .62 * R_.tam, cai * cai); pedaco.rotation.set(cai * 1.45, u * 1.4, .2); if (cai >= 1 && !L.caiu) { L.caiu = true; som.folhagem(); }
+    const f = lim((u - R_.cai - .5) / 1.6, 0, 1); vapor.forEach((s, i) => { const t = (u * .55 + i / vapor.length) % 1; s.position.set(Math.sin(i * 2.4 + u) * .05, .28 + t * .8, Math.cos(i * 1.9 + u) * .05); s.scale.setScalar(.12 + t * .42); s.material.opacity = f * .34 * Math.sin(t * Math.PI); }); L.bolha = (L.bolha || 0) - dt; if (f > .1 && L.bolha < 0) { L.bolha = .3 - f * .16; som.borbulha(f); }
+    if (u >= R_.dura) { L.ferT = -1; P.sentado = 0; pote.visible = false; L.ferveu = true; L.rem = L.goles = R_.goles; j.bebeuRem = 0; j.ferveu = 1; j.ultima = POUSO; som.gole(); dica(av('ferveuPouso'), 7); } }
   const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou o terreiro velho com a roda de fogo acesa)
 
   // ---------- o corta-pavio na mão esquerda: a lâmina de cobre do Ferreiro, o olho de quartzo e a mão que segura (tudo em arma.js) ----------
@@ -166,7 +178,7 @@ export function criarLuta(c) {
   // ---------- você ----------
   const gastar = (q) => { L.folego = Math.max(0, L.folego - q); L.espera = B.folegoEspera; };
   const sair = () => { if (P.esc) { som.folhagem(); P.esc = false; } P.parado = -.3; };
-  const ocupado = () => L.bebeT >= 0 || L.descT >= 0 || P.trava > 0 || j.puxa > 0;
+  const ocupado = () => L.bebeT >= 0 || L.descT >= 0 || L.ferT >= 0 || P.trava > 0 || j.puxa > 0;
   const golpe = () => L.forte ? B.forte : B.bate;
   function bater() {
     if (!naLuta() || ocupado()) return; if (L.bateT >= 0 || L.desvT >= 0) { L.fila = true; return; } if (L.folego < 5) { som.nao(); return; }
@@ -211,15 +223,16 @@ export function criarLuta(c) {
   }
   const calmo = () => !alvos.some((k) => !k.apagado && k.o.visible && dist(k.o.position, P) < B.perigoPerto && (k.sus > .3 || !SOSSEGADO.has(k.est) && k.est !== 'posto'));
   // o E: descansar na moita ou no pouso, catar pinhão, beber
-  function acaoE() { if (!naVolta()) return ''; if (noPouso() && dist(P, pinhaoNoChao) < B.pouso.catar && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < S.vida(B.vida) && L.bebeT < 0 ? `beber da moringa (${L.goles})` : ''; }
+  function acaoE() { if (!naVolta() || L.ferT >= 0) return ''; if (noPouso() && !L.ferveu && !j.so) return 'ferver um pedaço da folha'; if (noPouso() && dist(P, pinhaoNoChao) < B.pouso.catar && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < S.vida(B.vida) && L.bebeT < 0 ? L.rem ? `beber do remédio da vó (${L.goles})` : `beber da moringa (${L.goles})` : ''; }
   function usar() {
     if (!naVolta()) return false; const a = acaoE(); if (ocupado()) return true;
+    if (a === 'ferver um pedaço da folha') { if (!calmo()) { som.nao(); dica(av('alerta'), 2.5); return true; } P.esc = false; L.ferT = 0; L.caiu = false; som.pegar(); dica(av('ferve'), B.remedio.dura - .2); return true; }
     if (a === 'catar pinhão') { L.pinhoes = B.pinhao.quantos; if (!L.tem.includes('pinhao')) L.tem.push('pinhao'); L.sel = L.tem.indexOf('pinhao'); som.pegar(); dica(av('pinhao'), 6); return true; }
     if (a === 'descansar') { if (!calmo()) { som.nao(); dica(av('alerta'), 2.5); return true; } L.descT = 0; if (noPouso() && !P.esc) j.ultima = POUSO; dica(av('descansa')); return true; }
     if (a) { L.bebeT = 0; L.bebeu = false; return true; }
     if (L.vida < S.vida(B.vida) && !L.goles) { som.nao(); dica(av('secou'), 2.5); return true; } return false;
   }
-  function enche() { L.vida = S.vida(B.vida); L.goles = S.goles(B.moringa.goles); L.folego = B.folego; if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; }
+  function enche() { L.vida = S.vida(B.vida); L.goles = L.rem || S.goles(B.moringa.goles); /* com remédio na moringa não cabe água */ L.folego = B.folego; if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; }
   // aoDescansar devolve true quando abriu a escolha da lembrança: aí o aviso espera a escolha
   function descansou() { enche(); const n = cacs.filter((k) => k.apagado).length; c.espalha(false, (k) => k.apagado); for (const k of cacs) if (k.apagado) acender(k); som.descanso(); if (!c.aoDescansar?.()) dica(av(n ? 'descansou2' : 'descansou'), 4); else if (n) lembrar('acenderam', av('descansou2'), 4.5, 14); }
 
@@ -334,7 +347,8 @@ export function criarLuta(c) {
     if (L.desvT >= 0) { L.desvT += dt; const k = L.desvT / B.desvio.dura, v = B.desvio.vel * (1 - k * .55); P.x += L.ddx * v * dt; P.z += L.ddz * v * dt; empurra(P, .32, 0); c.paredes(); P.parado = 0; if (k >= 1) L.desvT = -1; }
     if (naVolta() && L.desvT < 0) for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P), r = k.tipo.raio + .32; if (d < r && d > .01) { P.x += (P.x - o.x) / d * (r - d); P.z += (P.z - o.z) / d * (r - d); } } // ninguém atravessa ninguém
     if (L.bateT >= 0) { L.bateT += dt; const G = golpe(); if (!L.feito && L.bateT >= G.acerta) { L.feito = true; acertar(); } if (L.bateT < G.rebateAte) rebater(); if (L.bateT >= G.dura) { L.bateT = -1; L.forte = false; L.pausaCombo = .5; if (L.fila) { L.fila = false; bater(); } } } else { L.pausaCombo -= dt; if (L.pausaCombo <= 0) L.combo = 0; }
-    if (L.bebeT >= 0) { L.bebeT += dt; const m = B.moringa; if (!L.bebeu && L.bebeT > m.engole) { L.bebeu = true; L.goles--; L.vida = Math.min(S.vida(B.vida), L.vida + S.cura(m.cura)); som.gole(); } if (L.bebeT > m.dura) L.bebeT = -1; }
+    if (L.bebeT >= 0) { L.bebeT += dt; const m = B.moringa; if (!L.bebeu && L.bebeT > m.engole) { L.bebeu = true; L.goles--; if (L.rem) { L.rem--; j.bebeuRem++; L.vida = S.vida(B.vida); ensina('bebeuRem', av('bebeuRem'), 4); } else L.vida = Math.min(S.vida(B.vida), L.vida + S.cura(m.cura)); som.gole(); } if (L.bebeT > m.dura) L.bebeT = -1; }
+    if (L.ferT >= 0) ferve(dt);
     if (L.descT >= 0) { if (P.anda || !(P.esc || noPouso())) { L.descT = -1; dica(''); } else if ((L.descT += dt) >= B.descanso) { L.descT = -1; descansou(); } }
     if (voo) { voo.t += dt; const u = Math.min(1, voo.t / B.pinhao.voo); semente.position.lerpVectors(voo.de, voo.ate, u); semente.position.y += Math.sin(u * Math.PI) * 2.2; if (u >= 1) { caiu(voo.ate); voo = null; semente.visible = false; } }
     if (clarao.visible) { clarao.k -= dt * 4; clarao.material.opacity = Math.max(0, clarao.k); clarao.scale.setScalar(.25 + (1 - clarao.k) * 1.1); if (clarao.k <= 0) clarao.visible = false; }
@@ -363,7 +377,7 @@ export function criarLuta(c) {
     L.alvoT -= dt; { const a = L.alvo, e = $('alvo'); let ver = !!a && L.alvoT > 0 && !a.chefe && a.o.visible && !j.escolhe; if (ver) { vA.set(a.o.position.x, a.o.position.y + (a.tipo.golpe ? 2.28 : 2.05) * a.tam, a.o.position.z).project(cam); ver = vA.z < 1 && Math.abs(vA.x) < 1; } if (e.hidden === ver) e.hidden = !ver;
       if (ver) { e.style.transform = `translate(${((vA.x + 1) / 2 * innerWidth).toFixed(1)}px,${Math.max(innerWidth < 481 ? 168 : 80, (1 - vA.y) / 2 * innerHeight).toFixed(1)}px)`; e.firstElementChild.style.width = `${Math.max(0, a.apagado ? 0 : a.chama / (a.tipo.chama || B.treino.chama) * 100).toFixed(0)}%`; } }
     const vm = S.vida(B.vida), v = Math.round(L.vida), fo = Math.round(L.folego); if (v + vm * 1e3 !== vAnt) { vAnt = v + vm * 1e3; $('vida').style.width = `${vm / B.vida * 100}%`; $('vida').firstElementChild.style.width = `${v / vm * 100}%`; } if (fo !== fAnt) { fAnt = fo; $('folego').firstElementChild.style.width = `${fo}%`; $('folego').classList.toggle('pouco', fo < B.bate.custo); }
-    const go = '●'.repeat(L.goles) + '○'.repeat(Math.max(0, S.goles(B.moringa.goles) - L.goles)); if (go !== gAnt) $('goles').textContent = gAnt = go;
+    const go = '●'.repeat(L.goles) + '○'.repeat(Math.max(0, S.goles(B.moringa.goles) - L.goles)); if (go + L.rem !== gAnt) { gAnt = go + L.rem; $('goles').textContent = L.rem ? '●'.repeat(L.rem) + '○'.repeat(Math.max(0, B.remedio.goles - L.rem)) : go; $('goles').style.color = L.rem ? B.remedio.cor : ''; }
     const e = j.escolhe ? '' : acaoE(); if (e !== eAnt) { eAnt = e; $('usar').hidden = $('usarT').hidden = !e; $('usar').lastElementChild.textContent = e; $('usarT').textContent = e ? e[0].toUpperCase() + e.slice(1).replace(/ \(.*/, '') : ''; }
     $('perigo').style.opacity = Math.max(M.perigo(P.x, P.z) * .9, L.dor * .7).toFixed(2); $('luta').classList.toggle('dor', L.dor > .5);
   }
@@ -372,10 +386,10 @@ export function criarLuta(c) {
     const t = L.tem[L.sel], mais = L.tem.length > 1 && naVolta() ? noDedo('', ' · a rodinha troca de ferramenta') : ''; if (t === 'sopro' || !naVolta()) { const s = Math.ceil(j.rec); return { t: s ? String(s) : 'Soprar', off: !!s, d: (s ? `o sopro volta em ${s} s` : j.fase === 'folha' ? 'soprar' : 'soprar e prender quem tá perto') + mais }; }
     if (t === 'mica') return { t: 'Mica', off: false, d: 'mica: cega quem tá avisando' + mais }; return { t: `Pinhão ${L.pinhoes}`, off: !L.pinhoes, d: `pinhão (${L.pinhoes}): joga longe e eles vão ouvir` + mais };
   }
-  function zera() { M.limpar(); Object.assign(L, SOLTA, { lerAte: 0, vida: S.vida(B.vida), folego: B.folego, espera: 0, goles: S.goles(B.moringa.goles), dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, causa: null, combo: 0 }); j.apagou = j.raspou = 0; voo = null; semente.visible = false; for (const k of cacs) { k.deu = 0; acender(k); } }
+  function zera() { M.limpar(); Object.assign(L, SOLTA, { lerAte: 0, vida: S.vida(B.vida), folego: B.folego, espera: 0, goles: S.goles(B.moringa.goles), dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, causa: null, combo: 0, ferveu: false, rem: 0 }); pote.visible = false; j.ferveu = j.bebeuRem = 0; j.apagou = j.raspou = 0; voo = null; semente.visible = false; for (const k of cacs) { k.deu = 0; acender(k); } }
   // começa (ou recomeça, depois de cair) a volta: tudo cheio, lampiões acesos
   function volta(prim) {
-    M.limpar(); Object.assign(L, SOLTA); enche(); for (const k of cacs) acender(k);
+    M.limpar(); Object.assign(L, SOLTA); pote.visible = false; if (L.ferveu) { L.rem = B.remedio.goles; j.bebeuRem = 0; } /* caiu: a noite volta pra antes, com o remédio inteiro */ enche(); for (const k of cacs) acender(k);
     if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0;  }
     else if (L.causa) { dica(`${L.causa[0]} ${L.causa[1]}`, 8); L.causa = null; L.lerAte = j.t + 8; return true; } // a moita não apaga esse texto: é ele que diz por que você caiu
     return false;

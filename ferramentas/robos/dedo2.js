@@ -16,6 +16,7 @@ const { chromium } = require('playwright'), { ARGS } = require('./robo.js'); con
   while (Date.now() - T0 < LIM) {
     const s = await le(); R = s.C.quadros; if (s.dica !== ant) { if (s.dica) diz(s.dica); ant = s.dica; } if (s.f === 'remedio' || s.f === 'fim' || s.C.quadros > 60 * 400) break; if (++k % 90 === 0) diz('   .. ' + JSON.stringify({ f: s.f, pos: s.pos, v: s.vida, l: s.l && [s.l.n, +s.l.d.toFixed(1), s.l.e], ap: s.ap, C: s.C }));
     if (s.op) { await solta(); await dorme(300); await toca('#escolha button'); continue; } if (s.f !== fa) { fa = s.f; diz('== ' + fa); } if (s.f === 'folha') { await solta(); await dorme(200); if (!fo++) await ver('folha'); await toca('#sopra'); await dorme(200); continue; } if (!['ida', 'volta'].includes(s.f)) { await solta(); await dorme(120); await toca('#sopra'); continue; }
+    if (s.usar && /Ferver/.test(s.usa)) { await toca('#usarT'); await dorme(400); continue; } // o remédio no pouso
     if (s.usar && s.vida < 50 && (!s.l || s.l.d > 4)) { await toca('#usarT'); continue; }
     if (s.f === 'volta' && s.l && s.l.d < 5.5) { await vira(s.l.a); if (s.l.e === 'avisa' || /aviso|golpe/.test(s.l.e)) { await stick(1, .1); await toca('#pular'); await dorme(60); continue; } if (s.l.d > 2.2) { await stick(0, -1); await dorme(50); if (s.l.d < 3.4) { await toca('#bater', 420); if (!globalThis.fotoF) { globalThis.fotoF = 1; await ver('forte'); } } continue; } await solta(); await toca('#bater', 50); await dorme(90); continue; }
     await vira(s.a); await stick(0, -1); await dorme(70);

@@ -65,7 +65,7 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     }
     if (f === 'bebe') {
       if (j.cena === 0 && t > .8) { j.cena = 1; escurece(false); conversar([FALAS.bebe[0]], () => { j.cena = 2; j.tf = 0; som.gole(); }); }
-      if (j.cena === 2 && t > 1.9) { j.cena = 3; VOVO.falha = 0; j.sei.cha = 1; som.alivio(); conversar([FALAS.bebe[1], ...FALAS.panela], () => { j.cena = 4; j.tf = 0; }); }
+      if (j.cena === 2 && t > 1.9) { j.cena = 3; VOVO.falha = 0; j.sei.cha = 1; som.alivio(); conversar([FALAS.bebe[1], ...(j.ferveu ? j.bebeuRem ? FALAS.pouco : FALAS.inteiro : []), ...FALAS.panela], () => { j.cena = 4; j.tf = 0; }); }
       if (j.cena === 4 && t > 1.3) { j.cena = 5; conversar(FALAS.bronca, () => passa('quieto')); }
     }
     if (f === 'quieto' && t > TEMPO.silencio) { passa('radio'); j.aceso = 1; som.chiado(.05); P.sentado = 0; dica(av('radio'), 4); }
@@ -120,6 +120,6 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
   // o fim conta o que você escolheu: a voz, a folha, o lume que voltou pra terra e o rastro que você deixou
   // dois parágrafos: o que tem lá fora, e o que ficou do que você escolheu
-  function resumo() { const junta = (...l) => l.filter(Boolean).join(' '); return junta(FIM.abre, j.brancos > 1 ? FIM.porta : j.apagou > 0 ? FIM.parado : '') + '\n' + junta(FIM.guardou[j.guardou ? 1 : 0], j.devolveu >= LEMBRA.tirou * j.brancos ? FIM.broto : '', FIM.respondeu[j.respondeu ? 1 : 0]); }
+  function resumo() { const junta = (...l) => l.filter(Boolean).join(' '); return junta(FIM.abre, j.brancos > 1 ? FIM.porta : j.apagou > 0 ? FIM.parado : '') + '\n' + junta(FIM.guardou[j.guardou ? 1 : 0], j.ferveu ? FIM.bebeu[j.bebeuRem ? 1 : 0] : '', j.devolveu >= LEMBRA.tirou * j.brancos ? FIM.broto : '', FIM.respondeu[j.respondeu ? 1 : 0]); }
   return { chegar, zera, passo, camera, hora, mostraCaca, marca, resumo, RADIO, radio, fogo, pronto: Promise.all([radio.pronto, fogo.pronto]) };
 }

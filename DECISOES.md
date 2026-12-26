@@ -685,3 +685,11 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - A mão esquerda abre na frente do rosto. A poeira clara sobe do chão e se junta na palma, o chão em volta do pé perde a cor **na mesma hora**, e o ar leva a luz embora. Antes o chão só ficava cinza depois.
 - Nas duas primeiras tentativas na folha a palma sobe vazia: é só ar. Na terceira, vem do chão. A diferença agora se vê.
 - A mão aberta sai do mesmo modelo da mão fechada, com outra dobra nos dedos. Não gastou crédito.
+
+### 3. O remédio antes do Acendedor
+
+- **O que ele disse:** "Antes de lutar com o chefão eu tenho que fazer um medicamento e deixar um pouquinho pra minha avó, e esse medicamento vai ser a cura que eu vou usar contra o inimigo." E depois: "Não a arma contra o chefão, só um remédio, uma cura."
+- **Como ficou** (ideia da IA, sem o sim do Juan): na volta, o objetivo e a linha da vó passam primeiro no pouso. Lá você ajoelha, tira um pedaço da folha e ferve na brasa. Dá três goles, verdes na tela. Cada gole cura tudo (a água cura 45) e é um gole a menos pra vó.
+- **Liga com o final:** se bebeu, ela diz "Veio pouco." e você responde "Bebi um tanto no caminho."; se não bebeu, "Fervi no caminho. Nem provei." E o texto do fim conta o que faltou. São cinco falas novas, só na legenda.
+- Dá pra ignorar o pouso e ir direto. Se você cai, o remédio volta inteiro, que a noite voltou pra antes. No modo "Só a fuga" ele não existe.
+- Em casa, a escolha "A folha inteira" virou "Tudo", porque ela já não chega inteira.

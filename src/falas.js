@@ -38,6 +38,9 @@ export const FALAS = {
   // ---------- de volta em casa ----------
   remedio: [[EU, 'Voltei, vó. Aguenta aí.']],
   bebe: [[EU, 'Bebe. Devagar.'], ['', 'Ela bebe. O peito dela solta.']],
+  // o remédio fervido no pouso: chegou inteiro, chegou pela metade ou você bebeu tudo
+  inteiro: [[VO, 'Esse aí é do mato. Tá forte.'], [EU, 'Fervi no caminho. Nem provei.']],
+  pouco: [[VO, 'Veio pouco.'], [EU, 'Bebi um tanto no caminho.'], [VO, 'Bebeu e chegou. Tá certo.']],
   panela: [[VO, 'Queimou a panela?'], [EU, 'Quase.']],
   bronca: [[VO, 'Eu falei o quê?'], [EU, 'De noite, não.'], [VO, 'E você foi.'], [EU, 'Fui.'], [VO, 'Com mascarado na estrada!'], [EU, 'E no terreiro.'], [VO, 'Esse eu ouvi. E não consegui levantar.'], [VO, 'Se a mata não te engole, quem te engole sou eu.'], ['', 'Você ri. Ri de alívio.'], [VO, 'Tá rindo do quê, menino?'], [EU, 'A senhora tá brigando.'], ['', 'Ela quase ri também.'], [VO, 'Vai dormir.']],
   radio: [[VOZ, 'Eu vi a sua luz.']],
@@ -100,7 +103,7 @@ export const ESCOLHA = {
   sair2: ['Não dá pra esperar.', [['Buscar a folha agora']]],
   primeira: 'Você pega o corta-pavio e para na porta. Pra ter coragem, você lembra de quem?',
   mais: 'O lume que você juntou volta pra terra. Ela te devolve uma lembrança. Qual?',
-  panela: ['Quanto da folha vai pra panela?', [['A folha inteira', 'Ela fica bem por mais dias.'], ['Guardar um pedaço', 'Pra plantar depois no chão que ficou cinza. O chá ajuda por menos dias.']]],
+  panela: ['Quanto da folha vai pra panela?', [['Tudo', 'Ela fica bem por mais dias.'], ['Guardar um pedaço', 'Pra plantar depois no chão que ficou cinza. O chá ajuda por menos dias.']]],
   radio: ['', [['Responder'], ['Desligar']]],
 };
 
@@ -151,6 +154,7 @@ export const AVISO = {
   beber: { mouse: 'Doeu. Aperta E pra beber da moringa.', dedo: 'Doeu. Toca em Beber.' }, secou: 'A moringa secou. Ela enche quando você descansa.',
   usaMica: { mouse: 'Troca o sopro pela mica com a rodinha. Quando o lampião dele crescer, botão direito de frente pra ele: cega.', dedo: 'Troca o sopro pela mica no botão Trocar. Quando o lampião dele crescer, usa o botão branco de frente pra ele: cega.' }, cegou: 'Cegou! Bate enquanto ele não enxerga.', micaErrou: 'Não cegou ninguém: a mica só funciona na hora do aviso, de frente. E o brilho foi visto.',
   // descansar, lume e pouso
+  ferve: 'Você tira um pedaço. O resto fica pra ela.', ferveuPouso: 'O remédio tá na moringa. Cada gole te cura inteiro, e é um gole a menos pra vó.', bebeuRem: 'Esse gole era dela.',
   pouso: 'Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.',
   noPouso: { mouse: 'Pouso: aqui mascarado não entra. E descansa e cata pinhão. Descansar enche a moringa e devolve o seu lume pra terra, mas reacende os lampiões que você apagou.', dedo: 'Pouso: aqui mascarado não entra. O botão que aparece descansa ou cata pinhão. Descansar enche a moringa e devolve o seu lume pra terra, mas reacende os lampiões que você apagou.' },
   descansa: 'Descansando…', descansou: 'Descansou: a moringa encheu.', descansou2: 'Descansou: a moringa encheu. E os lampiões apagados acenderam de novo.', alerta: 'Com mascarado alerta por perto não dá pra descansar.',
@@ -196,6 +200,7 @@ export const RUMO = {
   folha: ['Abre a folha', 'Ela só abre com luz soprada. Sopra até sair'],
   vira: ['Pega a folha', ''],
   volta: ['Leva a folha pra vó', 'A sua luz saiu branca, e a Vigília te caça'],
+  ferver: ['Ferve um pedaço da folha no pouso', 'Pra você aguentar. O resto é da vó'],
   chefe: ['Apaga o lampião do Acendedor', 'O maior da Vigília tá entre você e a sua porta'], chefeAtras: ['Apaga o lampião do Acendedor', 'Com ele aceso, ele vê em que porta você entra'],
   entra: ['Entra em casa', 'A vó tá esperando o chá'],
   remedio: ['Faz o chá', 'Sopra a brasa e segura o calor na faixa'],
@@ -227,8 +232,9 @@ export const FIM = {
   titulo: 'Amanheceu', soFuga: 'Em casa',
   abre: 'A vó respira. Mas alguém viu a sua luz.',
   respondeu: ['O rádio você desligou. O cristal ainda tá morno.', 'E a voz do rádio agora conhece a sua.'],
-  guardou: ['A vó tomou a folha inteira, e fica bem por mais dias.', 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.'],
+  guardou: ['A vó tomou tudo, e fica bem por mais dias.', 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.'],
   porta: 'E tem mascarado na vila, indo de porta em porta.', parado: 'E tem um mascarado da estrada parado no terreiro, de olho nas casas.',
+  bebeu: ['O remédio que você ferveu no caminho chegou inteiro na mão dela.', 'O que você bebeu no caminho faltou na cuia dela. A folha vai acabar antes.'],
   broto: 'No chão que ficou cinza, nasceu um broto: o lume que você devolveu no pouso cobriu o que você tirou.',
   soCinza: 'A folha chegou. Mas o chão ficou cinza no caminho.', soLimpo: 'A folha chegou. E o chão do caminho ficou inteiro.',
 };
