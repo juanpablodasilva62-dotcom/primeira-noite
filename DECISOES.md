@@ -722,6 +722,7 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Como ficou** (ideia da IA, sem o sim do Juan): no escudo, a lâmina quica e volta por onde veio, e ele escorrega um passo. No golpe comum, o corpo inteiro torce pro lado de onde veio a lâmina. No golpe que apaga, ele é arrancado pra trás, torcido, e só depois os joelhos batem no chão, com baque, poeira e a câmera sentindo.
 - Os números ficam no quadro `LUTA.peso` (`luta.js`), e as poses no `cacador.js`. Dano, alcance e tempo do golpe não mudaram. O que muda no jogo é que ele vai um pouco mais longe a cada golpe.
 - Tudo no código. Não gastou Meshy.
+- **A sua movimentação** (veio depois, no mesmo pedido; ideia da IA, sem o sim do Juan): no desvio a câmera tomba pro lado que você vai e abaixa; antes ela só deslizava. No golpe ela gira um tico junto com o ombro. A lâmina tem peso: você vira o olhar e ela chega um pouco depois. Sem fôlego, ela arfa na sua mão. A distância do desvio é a mesma (2,4 m, medida). Quem põe "Tremor da câmera: pouco" na pausa recebe bem menos tombo. Números em `LUTA.corpo`.
 
 ### 8. A menina-quati pega a luz com as duas mãos
 

@@ -57,7 +57,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 4. **FEITO: a cuia na mão da vó** (`cuia.js`). **Falta o Juan jogar.**
 5. **FEITO: a semente** (`semente.js`). **Falta o Juan jogar.**
 6. **FEITO: as lembranças** com nome novo, frase de onde vêm e a pessoa aparecendo feita de lume (`visao.js`). **Falta o Juan jogar.**
-7. **FEITO: o peso do golpe** (`LUTA.peso`, poses `apagado` e `LEVAR` no `cacador.js`). A sua própria movimentação andando e desviando não mudou. **Falta o Juan jogar.**
+7. **FEITO: o peso do golpe** (`LUTA.peso`, poses `apagado` e `LEVAR` no `cacador.js`). A sua movimentação (desvio, ombro, lâmina com peso, fôlego) é o quadro `LUTA.corpo`. **Falta o Juan jogar.**
 8. **FEITO: a menina-quati** agacha, pega a luz com as duas mãos e devolve (quadro `EMP` e `corpoMenina()` no `jogo.js`). **Falta o Juan jogar.**
 9. **FEITO: o treino em três etapas**, com o número no canto e o Ferreiro falando na virada (`treino.js`, `LUTA.treino`). Ele não disse o que era ruim: se continuar ruim, perguntar o quê. **Falta o Juan jogar.**
 10. **Mapa.** "O mapa tá uma bosta." Dito logo depois de pausar: palpite de que é o desenho do mapa na tela de pausa, não o mundo. Perguntar o que nele incomoda.

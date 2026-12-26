@@ -48,6 +48,8 @@ export const LUTA = {
   moringa: { goles: 3, cura: 45, dura: 1.1, engole: .7, lento: .4 },
   // o peso: com que velocidade ele escorrega pra trás (metros por segundo) no golpe comum, sendo pesado, no escudo e na queda; freio: quão depressa para, em pé e caindo
   peso: { comum: 6.5, pesado: 2.6, escudo: 3, queda: 9, freio: 12, freioQueda: 6, forte: 1.6, volta: .1 }, // volta: em quantos segundos a lâmina quica no escudo
+  // o seu corpo na câmera: no desvio ela tomba pro lado que você vai e abaixa; no golpe ela gira junto com o ombro. (radianos e metros) macio: quão depressa acompanha
+  corpo: { tomba: .075, cai: .16, joga: .05, ombro: .018, macio: 20, arrasta: .16, teto: .07, cansa: .02 }, // arrasta: quanto a lâmina fica pra trás quando você vira o olhar (e o teto disso); cansa: quanto ela arfa sem fôlego
   remedio: { goles: 3, dura: 4.6, cai: .9, tam: .36, cor: '#9fd45e' }, // a folha fervida no pouso: quantos goles dá, quantos segundos leva, quando o pedaço cai no pote, o tamanho do pote e a cor dos goles na tela
   descanso: 2.2, perigoPerto: 14,              // segundos descansando; com mascarado alerta mais perto que isso, não dá
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
@@ -369,6 +371,16 @@ export function criarLuta(c) {
     desenha(dt);
   }
   // o corta-pavio e o que aparece na tela
+  const jeito = { x: 0, z: 0, y: 0, lado: 0, sobe: 0 }; let yawA = null, pitA = 0;
+  // chamada uma vez por quadro, antes da câmera: devolve quanto somar nela
+  function corpo(dt, menos) {
+    const C = B.corpo, q = 1 - Math.exp(-C.macio * dt), k = menos ? .3 : 1; let x = 0, y = 0, z = 0;
+    if (L.desvT >= 0) { const u = Math.sin(Math.min(1, L.desvT / B.desvio.dura) * Math.PI), s = Math.sin(P.yaw), c = Math.cos(P.yaw), lado = L.ddx * c - L.ddz * s, tras = L.ddx * s + L.ddz * c; z = -lado * C.tomba * u; x = tras * C.joga * u; y = -C.cai * u; }
+    else if (L.bateT >= 0 && !L.carga) { const u = Math.sin(Math.min(1, L.bateT / golpe().dura * 1.6) * Math.PI), l = L.forte ? 0 : [-1, 1, 0][L.lance]; z = l * C.ombro * u; x = l ? 0 : -C.ombro * 1.4 * u; }
+    jeito.x += (x * k - jeito.x) * q; jeito.y += (y - jeito.y) * q; jeito.z += (z * k - jeito.z) * q;
+    // a lâmina tem peso: vira o olhar e ela chega um tico depois
+    if (yawA !== null && dt > 0) { const dy = Math.atan2(Math.sin(P.yaw - yawA), Math.cos(P.yaw - yawA)), f = Math.exp(-11 * dt); jeito.lado = lim(jeito.lado * f + dy * C.arrasta, -C.teto, C.teto); jeito.sobe = lim(jeito.sobe * f - (P.pitch - pitA) * C.arrasta, -C.teto, C.teto); } yawA = P.yaw; pitA = P.pitch; return jeito;
+  }
   let hudOn = null, vAnt = -1, fAnt = -1, gAnt = '', eAnt = null, cAnt = -1, brilho = 0; const pAnt = B.arma.parada.slice(), vA = V(0, 0, 0);
   function desenha(dt) {
     const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f) || f === 'noite' && j.cena >= 11 || f === 'vila' && !!j.treino; lamina.visible = tem;
@@ -376,7 +388,7 @@ export function criarLuta(c) {
     if (tem) { const A = B.arma, fxp = P.passo * Math.PI / 1.9, bal = P.bal || 0, arma = lim(L.carga / B.forte.arma, 0, 1), alvo = L.bateT >= 0 && !(L.carga && !L.forte) ? L.forte ? poseDe(A.golpeForte, L.bateT / B.forte.dura, A.armada) : L.quica ? quicou(A.golpes[L.lance], L.bateT - B.bate.acerta) : poseDe(A.golpes[L.lance], L.bateT / B.bate.dura) : A.parada.map((v, i) => mix(v, (cam.aspect < 1 ? A.armadaEmPe : A.armada)[i], arma * (2 - arma)));
       if (L.pronto) { alvo[0] += Math.sin(j.t * 41) * .003; alvo[1] += Math.sin(j.t * 53) * .003; } // pronta, a lâmina treme de vontade
      
-      alvo[1] -= (P.baixo || 0) * .2 + Math.abs(Math.sin(fxp)) * .012 * bal; if (L.desvT >= 0) { alvo[1] -= .08; alvo[5] += .3; } if (L.bebeT >= 0) alvo[1] -= .25;
+      alvo[1] -= (P.baixo || 0) * .2 + Math.abs(Math.sin(fxp)) * .012 * bal; { const c = (1 - L.folego / B.folego) ** 2 * B.corpo.cansa; alvo[1] += Math.sin(j.t * 7.5) * c; alvo[3] += Math.sin(j.t * 7.5 + .6) * c * 2; } alvo[0] += jeito.lado; alvo[1] += jeito.sobe; alvo[5] -= jeito.lado * 2.2; if (L.desvT >= 0) { alvo[1] -= .08; alvo[5] += .3; } if (L.bebeT >= 0) alvo[1] -= .25;
       const k = Math.min(1, dt * A.macio); for (let i = 0; i < 7; i++) armaP[i] += (alvo[i] - armaP[i]) * k;               // um tico de atraso tira o tranco entre um golpe e outro
       const p = armaP.slice(); p[0] *= lim(cam.aspect / 1.5, .6, 1); lamina.posa(p); { const u = L.bateT / golpe().dura, q = L.forte ? A.golpeForte : A.golpes[L.lance]; risca(dt, pAnt, p, L.bateT >= 0 && !L.quica && !L.carga && u > q[0][0] + .02 && u < q[2][0] + .03); /* só no trecho em que o fio corta */ for (let i = 0; i < 7; i++) pAnt[i] = p[i]; }
       // o olho de quartzo acende enquanto arma, e fica aceso enquanto o próximo golpe vale o dobro
@@ -406,5 +418,5 @@ export function criarLuta(c) {
     return false;
   }
   return { lendo: () => j.t < (L.lerAte || 0), L, M, B, lamina, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo, quase, enche,
-    preso: () => L.desvT >= 0, freio: () => L.carga > .06 ? B.forte.lento : L.bateT >= 0 ? golpe().lento : L.bebeT >= 0 ? B.moringa.lento : 1, causaAgora: () => L.causa };
+    corpo, preso: () => L.desvT >= 0, freio: () => L.carga > .06 ? B.forte.lento : L.bateT >= 0 ? golpe().lento : L.bebeT >= 0 ? B.moringa.lento : 1, causaAgora: () => L.causa };
 }
