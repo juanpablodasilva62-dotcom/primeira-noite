@@ -53,7 +53,10 @@ export function criarOficios({ cena, mundo, tx, forja, oleira, casa }) {
     [1.25, 1.62, 2.0, 2.36, 2.7].forEach((u, i) => { const w = .92 * Math.sqrt(6.45 * 6.45 - (u / 1.12) ** 2), h = .42 + (i * 3 % 4) * .06; poe(M.madeira, new T.CylinderGeometry(.006, .006, h + .3, 4), u, 2.52 - h / 2 + .15, w); poe(cobre, sino(1.05 - i * .1), u, 2.52 - h, w); });
     // a lenha rachada, empilhada na varanda e encostada na parede, do lado da forja
     for (let k = 0, n = 6; k < 5; k++, n -= k % 2) for (let i = 0; i < n; i++) poe(M.madeira, new T.CylinderGeometry(.085, .09, .62 + (i * 5 % 3) * .05, 6).rotateX(Math.PI / 2), -3.05 + (i - (n - 1) / 2) * .185, .31 + k * .155, 4.72);
-    const sol = fecha(casa, casa.t); for (const u of P.esteios) sol(u, P.fora - .3, .17); sol(-3.35, 4.7, .42); sol(-2.75, 4.75, .42); }
+    // atrás do varal sobrava um vão em que o corpo entrava e não achava a saída: ali vão dois potes d'água na varanda e um monte de carvão no chão
+    for (const [u, w, e] of [[-4.15, 4.62, 1.15], [-4.75, 4.3, .95]]) poe(M.cer, roda([[0, 0], [.16, 0], [.3, .2], [.33, .42], [.24, .62], [.17, .68], [.2, .74]].map(([r, y]) => [r * e, y * e]), 14), u, .22, w);
+    for (let i = 0; i < 26; i++) { const k = i / 26, a = i * 2.4, r = .5 * Math.sqrt(1 - k), g = new T.DodecahedronGeometry(.12 + (i * 5 % 4) * .015); g.rotateY(i); poe(M.carvao, g, -5.15 + Math.cos(a) * r, .06 + k * .3, 5.85 + Math.sin(a) * r); }
+    const sol = fecha(casa, casa.t); for (const u of P.esteios) sol(u, P.fora - .3, .17); sol(-3.35, 4.7, .42); sol(-2.75, 4.75, .42); sol(-4.15, 4.75, .6); sol(-4.8, 4.5, .5); sol(-5.15, 5.85, .62); }
 
   // ---- o canto da Oleira: forno de queimar, tábua com pote secando, monte de barro e os potes prontos ----
   { // forno de queimar: mais largo e mais baixo que a forja, com uma fresta de brasa
