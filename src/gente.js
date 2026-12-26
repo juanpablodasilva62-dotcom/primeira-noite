@@ -34,12 +34,27 @@ export function criarGente(cena, tx) {
     for (const [a, c] of [[0, 0], [0, .85], [0, -.8], [.95, .4], [-.95, .4], [.95, -.4], [-.95, -.4]]) { const x = Math.sin(a) * Math.cos(c), y = Math.sin(c), z = -Math.cos(a) * Math.cos(c), q = me(bola(.1), placa, b, x * .5, .82 + y * .56, -.16 + z * .31, [1, 1, .22]); q.lookAt(x * 3, .82 + y * 3, -.16 + z * 4); }
     // xale por cima do ombro, com um remendo
     me(roda([[.47, .74], [.43, .9], [.27, 1.08], [.16, 1.12]]), xale, b, 0, 0, .04, [1, 1, .92]); me(new T.BoxGeometry(.13, .13, .02), rem, b, .24, .92, .33).rotation.set(-.6, .6, .1);
-    for (const s of [-1, 1]) { const m = me(tubo(.075, .085, .42), algodao, b, s * .3, .72, .26); m.rotation.set(-1.05, 0, s * .5); me(bola(.075), couro, b, s * .14, .6, .42, [1, .7, 1.1]); me(bola(.03), s > 0 ? verm : ama, b, s * .16, .645, .44, [1, .5, 1]); }
+    // braços de algodão; a pata direita é solta do corpo, porque é ela que costura
+    const bico = mat(0x33281c, { roughness: .5 }), iris = mat(0x5a3418, { roughness: .3 }), papo = mat(0x7a6648), dobra = mat(0x4a3c2a);
+    const pata = (g, s) => { me(bola(.078), couro, g, 0, 0, 0, [1, .72, 1.12]); me(bola(.03), s > 0 ? verm : ama, g, s * .02, .045, .02, [1, .5, 1]); for (const d of [-1, 0, 1]) me(bola(.022), bico, g, d * .04, -.012, .078, [.8, .6, 1.3]); };
+    for (const s of [-1, 1]) { const m = me(tubo(.075, .085, .42), algodao, b, s * .3, .72, .26); m.rotation.set(-1.05, 0, s * .5); }
+    pata(b, -1); for (const o of b.children.slice(-5)) o.position.add(new T.Vector3(-.14, .6, .42));
+    p.mao = grupo(b, .14, .6, .42); pata(p.mao, 1); p.agulha = grupo(p.mao, .02, .03, .07); me(tubo(.006, .003, .17), cobre, p.agulha, 0, .06, .03).rotation.set(.5, 0, -.5); me(tubo(.003, .003, .3), branco, p.agulha, .05, -.1, .0).rotation.z = .25; p.agulha.visible = false;
     me(bola(.085), mat(0x7a7444), b, -.3, .5, .4, [1, 1.1, .8]);
-    const cab = p.cab = grupo(b, 0, 1.12, .1); me(tubo(.08, .11, .3), couro, cab, 0, .04, .02).rotation.x = .5; me(bola(.17), couro, cab, 0, .22, .14, [.92, .82, 1.15]); me(bola(.1), couro, cab, 0, .17, .29, [.95, .7, .8]);
-    for (const [x, y, z, r, m] of [[0, .335, .16, .06, ama], [.1, .3, .16, .045, verm], [-.1, .3, .16, .045, verm], [.135, .19, .17, .045, ama], [-.135, .19, .17, .045, ama], [0, .235, .345, .035, verm]]) me(bola(r), m, cab, x, y, z, [1, .5, 1]);
-    olhos(cab, .1, .245, .25, .032); for (const s of [-1, 1]) me(bola(.042), couro, cab, s * .1, .268, .245, [1, .55, .8]);
-    cab.rotation.x = .28; return fecha(p, cab);
+    // a cabeça: pescoço enrugado, crânio achatado, bico de chifre, olho grande e escuro com pálpebra pesada, queixo que abre
+    const cab = p.cab = grupo(b, 0, 1.1, .1); cab.scale.setScalar(1.22);
+    me(tubo(.082, .115, .32), couro, cab, 0, .03, .02).rotation.x = .5; for (const [y, z, r] of [[-.02, -.01, .108], [.05, .03, .098]]) me(new T.TorusGeometry(r, .014, 6, 16), dobra, cab, 0, y, z).rotation.x = Math.PI / 2 + .5;
+    me(bola(.19), couro, cab, 0, .235, .12, [.96, .8, 1.12]); me(bola(.125), couro, cab, 0, .195, .29, [.8, .7, .9]);
+    me(bola(.118), bico, cab, 0, .158, .315, [.8, .26, .84]);   // a borda de cima do bico
+    for (const s of [-1, 1]) me(bola(.006), breu, cab, s * .022, .2, .403);   // narina
+    for (const [x, y, z, r, m] of [[0, .385, .1, .05, ama], [.085, .368, .05, .038, verm], [-.085, .368, .05, .038, verm], [.17, .25, .07, .04, ama], [-.17, .25, .07, .04, ama], [0, .325, .268, .034, ama], [.06, .345, .215, .026, verm], [-.06, .345, .215, .026, verm]]) me(bola(r), m, cab, x, y, z, [1, .45, 1]);
+    for (const s of [-1, 1]) { const o = grupo(cab, s * .112, .262, .262); o.rotation.y = s * .5; me(bola(.06), breu, o, 0, 0, 0, [1, 1, .6]); me(bola(.046), iris, o, 0, 0, .018, [1, 1, .5]); me(bola(.027), breu, o, 0, 0, .032, [1, 1, .5]); me(bola(.011), branco, o, .016, .02, .044); me(bola(.032), dobra, o, 0, -.052, .004, [1.5, .32, .6]); o.updateMatrix(); for (const q of [...o.children]) { q.updateMatrix(); q.applyMatrix4(o.matrix); cab.add(q); } cab.remove(o); }
+    p.queixo = grupo(cab, 0, .15, .18); me(bola(.105), papo, p.queixo, 0, -.014, .125, [.74, .3, .86]); me(bola(.09), papo, p.queixo, 0, -.05, .02, [.9, .5, 1]);
+    // as pálpebras ficam fora da fusão, pra piscar
+    p.palp = [-1, 1].map((s) => { const o = grupo(cab, s * .112, .262, .262), g = grupo(o, 0, 0, 0); o.rotation.y = s * .5; me(new T.SphereGeometry(.066, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), couro, g, 0, 0, 0, [1.02, 1, .66]); return g; });
+    // pisca(k): 0 aberto (pálpebra pesada, de velha), 1 fechado. boca(k): 0 fechada, 1 aberta
+    p.pisca = (k) => { for (const g of p.palp) g.rotation.x = -.44 + k * 1.2; }; p.boca = (k) => { p.queixo.rotation.x = k * .3; }; p.pisca(0);
+    cab.rotation.x = .28; junta(p.mao); junta(p.agulha); junta(p.queixo); for (const g of p.palp) junta(g); junta(b); junta(cab); return p;
   })();
 
   // Ferreiro: gente, avental de couro e martelo
