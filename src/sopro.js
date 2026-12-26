@@ -26,7 +26,7 @@ export function criarSopro({ cena, cam, mats, tx, poeiraT, j, P, arma, pe, empre
     k += (quer - k) * Math.min(1, dt * (quer ? S.sobe : S.desce)); if (k < .004) k = 0;
     mao.visible = k > 0; if (k) { mao.position.set(S.onde[0], S.onde[1] - (1 - k) * .42, S.onde[2] - so * .05); mao.rotation.set(S.giro[0] + (1 - k) * .5 - so * .12, S.giro[1], S.giro[2]); }
     // a mão esquerda é uma só: a arma desce pra palma subir
-    if (k && arma.visible) { arma.position.y -= k * .85; arma.mao.position.y -= k * .85; }
+    const b = Math.max(k, j.baixa || 0); if (b && arma.visible) { arma.position.y -= b * .85; arma.mao.position.y -= b * .85; } // baixa: plantando a semente, é a mesma mão
     pele.emissiveIntensity = S.brilho * (puxa ? u * u : so * .6);
     const junta = puxa ? lim(u * 1.5 - .3, 0, 1) : so > .5 ? (so - .5) * 2 : 0; luz.visible = junta > .02; if (luz.visible) { const f = puxa ? 0 : (1 - so) * 2.4; luz.position.set(S.onde[0], S.onde[1] + .015 + f * .1, S.onde[2] + .035 - f); luz.scale.setScalar(S.luz * junta * (1 + .12 * Math.sin(j.t * 37)) * (1 + f * 3)); luz.material.opacity = junta; }
     // o chão debaixo do pé perde a cor junto com a puxada. Soltou, a mancha de verdade assume dali (soltarAr)

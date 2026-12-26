@@ -55,7 +55,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 2. **FEITO só o visual do sopro** (`sopro.js`). **Continua aberto, é pergunta pro Juan:** "não faz sentido a hora que ele aprende esse poder".
 3. **FEITO: remédio antes do chefe**, no pouso (`LUTA.remedio`, `ferve` no `luta.js`). **Falta o Juan jogar.**
 4. **FEITO: a cuia na mão da vó** (`cuia.js`). **Falta o Juan jogar.**
-5. **Semente.** "E daí sempre ele pega uma semente e planta essa planta mágica." Proposta: ao colher, cai uma semente; você planta no lugar (pede licença e devolve, que é regra do mundo) e isso entra no final (`FIM.broto` já fala de broto).
+5. **FEITO: a semente** (`semente.js`). **Falta o Juan jogar.**
 6. **Habilidades (lembranças).** "Queria pôr mais contexto nisso", "melhorar as habilidades", "o nome das habilidades, por que ele recebe tal habilidade". Rascunho: cada uma ganha uma frase de memória que diz de onde vem. Ferreiro, "O peso do martelo" ("Quem bate é o chão. O braço só leva."); vó, "O casco da vó" (ela tosse a noite inteira e levanta antes de você); Acauã, "O olho do Acauã" (olhar a sombra antes do dono); menina, "Pisar de quati" (pisar onde ela pisa); Oleira, "A moringa funda". Ficam em `LEMBRANCA` no `falas.js` e `lembrancas.js`.
 7. **Animação da luta.** "Melhorar a animação da luta, de quando eu derroto os personagens, a movimentação deles, a minha movimentação." O sumir já entrou. Falta o golpe de vocês dois ter peso. Se precisar de animação nova do Meshy, dizer o custo antes.
 8. **Menina-quati.** "Quando a quatizinha usa o poder dela, a animação fica muito esquisita." Não reproduzi; fotografar a cena da moita (`j.men` de 3 a 7).

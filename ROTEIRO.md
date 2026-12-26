@@ -250,6 +250,7 @@ _Silêncio._
 
 - **Potaba:** A da menina não era branca. (voz)
 - na tela: Todas as cabeças viraram. A Vigília caça luz branca, e a sua saiu branca.
+- na tela: Uma semente veio junto. Você planta no lugar.
 
 ## A volta: a Vigília caça você
 
@@ -474,7 +475,8 @@ A vó respira. Mas alguém viu a sua luz.
 - Guardou um pedaço: Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.
 - Se soprou branco de novo na fuga: E tem mascarado na vila, indo de porta em porta.
 - Se não soprou, mas apagou algum lampião: E tem um mascarado da estrada parado no terreiro, de olho nas casas.
-- Se devolveu o lume que tirou: No chão que ficou cinza, nasceu um broto: o lume que você devolveu no pouso cobriu o que você tirou.
+- Se devolveu o lume que tirou: A semente que você plantou brotou no chão cinza: o lume que você devolveu no pouso cobriu o que você tirou.
+- Se não devolveu: A semente que você plantou ainda dorme no chão cinza.
 
 ### No modo "Só a fuga"
 

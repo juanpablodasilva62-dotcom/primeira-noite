@@ -135,6 +135,7 @@ export const AVISO = {
   fechada: { mouse: 'É ela. Só abre com luz soprada. Você nunca conseguiu, mas hoje tem que sair: botão direito sopra.', dedo: 'É ela. Só abre com luz soprada. Você nunca conseguiu, mas hoje tem que sair: aperta Soprar.' }, soAr2: 'Só ar. E a vó não tem a noite inteira.', puxa: 'Você puxa com tudo.',
   volta: 'Volta pra folha.', viraram: 'Todas as cabeças viraram. A Vigília caça luz branca, e a sua saiu branca.',
   // a volta
+  semente: 'Uma semente veio junto. Você planta no lugar.',
   branco: 'A folha tá na sua mão. Você puxou da terra e não devolveu: por isso a luz saiu branca, e agora a Vigília te caça.',
   corre: 'Leva a folha pra vó. Andando, eles não te ouvem. Parado numa moita dourada, você some.',
   facho: 'O lampião é o olho deles. Fora do facho, eles não te veem.',
@@ -235,6 +236,7 @@ export const FIM = {
   guardou: ['A vó tomou tudo, e fica bem por mais dias.', 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.'],
   porta: 'E tem mascarado na vila, indo de porta em porta.', parado: 'E tem um mascarado da estrada parado no terreiro, de olho nas casas.',
   bebeu: ['O remédio que você ferveu no caminho chegou inteiro na mão dela.', 'O que você bebeu no caminho faltou na cuia dela. A folha vai acabar antes.'],
-  broto: 'No chão que ficou cinza, nasceu um broto: o lume que você devolveu no pouso cobriu o que você tirou.',
+  broto: 'A semente que você plantou brotou no chão cinza: o lume que você devolveu no pouso cobriu o que você tirou.',
+  dorme: 'A semente que você plantou ainda dorme no chão cinza.',
   soCinza: 'A folha chegou. Mas o chão ficou cinza no caminho.', soLimpo: 'A folha chegou. E o chão do caminho ficou inteiro.',
 };

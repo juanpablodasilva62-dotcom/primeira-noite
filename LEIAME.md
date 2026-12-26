@@ -80,6 +80,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com sinos e lâminas esperando cabo no varal) e o canto da Oleira (forno, tábua com pote secando) |
 | `src/sopro.js` | O sopro visto da mão: a palma aberta, a poeira que sobe do chão e o chão que perde a cor na hora. Os números ficam no quadro `SOPRO` |
 | `src/cuia.js` | A cuia do remédio: da sua mão pra da vó, pra boca dela e de volta. Os números ficam no quadro `CUIA` |
+| `src/semente.js` | A semente que ele planta no lugar da folha, e o broto de manhã. Os números ficam no quadro `SEMENTE` |
 | `src/treino.js` | O pião do Ferreiro: o treino de dia, onde se aprende a bater, desviar e ler a marca no chão |
 | `src/marcas.js` | A marca de perigo no chão e a conta de quem tá dentro dela (`dentro`), as bolas de breu e as faíscas |
 | `src/falas.js` | Todas as falas do jogo. Pra ler em ordem, abre o `ROTEIRO.md` |

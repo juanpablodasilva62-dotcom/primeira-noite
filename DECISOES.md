@@ -700,3 +700,10 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Como ficou** (ideia da IA, sem o sim do Juan), em `src/cuia.js`: você tá com a cuia nas duas mãos, estica o braço, ela pega, leva na boca, bebe em goles e te devolve vazia. Você põe no chão e ela fica lá.
 - O tanto de remédio na cuia é o que sobrou do caminho: se você bebeu no caminho, ela vem mais vazia e a vó dá menos goles. Dá pra ver sem ler.
 - Nenhuma fala nova. A cuia é uma cabaça lisa com um aro de cobre, sem desenho copiado de ninguém.
+
+### 5. A semente
+
+- **O que ele disse:** "E daí sempre ele pega uma semente e planta essa planta mágica."
+- **Como ficou** (ideia da IA, sem o sim do Juan), em `src/semente.js`: a folha sai do pé, uma semente cai na palma e ele planta ali do lado, com as cabeças já viradas. São três segundos e meio, sozinho, sem botão. Acontece sempre, como o Juan pediu.
+- **De manhã:** a câmera começa rente ao chão, na cova. Se você devolveu no pouso o lume que tirou, a semente brota na sua frente. Se não, fica a terra fechada. Só depois a câmera sobe e mostra o tamanho do chão cinza.
+- O texto do fim mudou junto: "brotou no chão cinza" ou "ainda dorme no chão cinza".
