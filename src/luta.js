@@ -35,7 +35,7 @@ export const LUTA = {
     causa: ['A bola de breu te pegou.', 'Sai da faixa, ou bate na bola quando ela chegar: ela volta pra ele.'] },
   // ---------- o chefão: duas chamas (vidro inteiro, depois vidro quebrado) ----------
   chefe: { nome: 'O Acendedor', tam: 1.55, raio: .95, chamas: [300, 340], vel: [2.4, 3.3],
-    acorda: 11, larga: 27, arena: 13,          // de quão perto ele acorda; de quão longe ele desiste e volta pra porta; o chão onde os outros não entram
+    acorda: 11, larga: 27, arena: 13,          // de quão perto ele acorda; de quão longe ele desiste e volta pro terreiro; o chão onde os outros não entram
     pausa: [[.6, 1.1], [.3, .7]],              // respiro entre um golpe e outro, em cada fase
     pressa: .88,                               // na fase 2 o aviso dura isso do tempo normal
     preso: 2,                                  // o sopro segura ele só isso: a raiz arrebenta
@@ -80,7 +80,7 @@ export function criarLuta(c) {
   // abre a clareira do pouso: some com o mato rasteiro dali (capim, samambaia, folha grande), sem mexer nas árvores nem no desenho do mapa
   { const m = new T.Matrix4(), R = B.pouso.clareira; cena.traverse((o) => { if (!o.isInstancedMesh) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); const alt = o.geometry.boundingBox.max.y; let mudou = false;
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[12] - POUSO.x, e[14] - POUSO.z) < R && alt * Math.hypot(e[4], e[5], e[6]) < 2.4) { m.makeScale(0, 0, 0); o.setMatrixAt(i, m); mudou = true; } } if (mudou) o.instanceMatrix.needsUpdate = true; }); }
-  const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou a frente de casa com o Acendedor acordado)
+  const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou o terreiro com o Acendedor acordado)
 
   // ---------- a clava na mão esquerda: cabo de madeira escura, cabeça de cobre batido em gota, com um colar de quartzo ----------
   // (ideia da IA) ela não corta: o peso do cobre amassa o vidro e abafa a chama. E o cobre canta quando bate, por isso bater chama quem tá perto.

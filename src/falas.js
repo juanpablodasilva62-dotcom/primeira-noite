@@ -9,7 +9,7 @@ export const FALAS = {
   noite: [[EU, 'Ninguém tem, vó.'], [VO, 'Então amanhã.'], [EU, 'Tem um pé na mata.'], [VO, 'De noite, não.']],
   // morador: diz a primeira leva quando você chega perto; as outras, uma por toque
   ferreiro: [['Folha? Usei a última na minha mão. Olha o estado dela.', 'Tem um pé na beira da mata. Mas ainda tá fechado.'], ['A curandeira mora a uma noite daqui. A pé, que o carrinho tá sem óleo.'], ['E o rádio da tua vó, desiste. Abri três vezes. Aquilo não fala mais.']],
-  acaua: [['Hoje tem mascarado na estrada. Gente do governo.'], ['Eles caçam luz branca. Se não tem luz, só olham.'], ['Máscara de lobo-guará. Nem pediram pro lobo.']],
+  acaua: [['Hoje tem guará na estrada. É a Vigília.'], ['Eles caçam luz branca. Se não tem luz, só olham.'], ['Máscara de lobo-guará. Nem pediram pro lobo.']],
   menina: [['Você não me viu!'], ['Na moita, se eu não mexo, ninguém me acha.'], ['Se eu corro, todo mundo ouve.']],
   // a menina mostra a luz dela, depois do Ferreiro: a noite só cai depois desta cena
   mostra: [['Menina-quati', 'Olha o que eu aprendi hoje.']], agora: [['Menina-quati', 'Agora você.']],
@@ -20,7 +20,7 @@ export const FALAS = {
   remedio: [[EU, 'Voltei, vó. Aguenta aí.']],
   bebe: [[EU, 'Bebe. Devagar.'], ['', 'Ela bebe. O peito dela solta.']],
   panela: [[VO, 'Queimou a panela?'], [EU, 'Quase.']],
-  bronca: [[VO, 'Eu falei o quê?'], [EU, 'De noite, não.'], [VO, 'E você foi.'], [EU, 'Fui.'], [VO, 'Com mascarado na estrada! Se a mata não te engole, quem te engole sou eu.'], ['', 'Você ri. Ri de alívio.'], [VO, 'Tá rindo do quê, menino?'], [EU, 'A senhora tá brigando.'], ['', 'Ela quase ri também.'], [VO, 'Vai dormir.']],
+  bronca: [[VO, 'Eu falei o quê?'], [EU, 'De noite, não.'], [VO, 'E você foi.'], [EU, 'Fui.'], [VO, 'Com mascarado na estrada!'], [EU, 'E no terreiro.'], [VO, 'Esse eu ouvi. E não consegui levantar.'], [VO, 'Se a mata não te engole, quem te engole sou eu.'], ['', 'Você ri. Ri de alívio.'], [VO, 'Tá rindo do quê, menino?'], [EU, 'A senhora tá brigando.'], ['', 'Ela quase ri também.'], [VO, 'Vai dormir.']],
   radio: [[VOZ, 'Eu vi a sua luz.']],
   responde: [[EU, 'Quem é?'], ['', 'Ninguém responde.']],
   desliga: [['', 'Você desliga. O cristal demora a apagar.']],
@@ -29,7 +29,7 @@ export const FALAS = {
   conta: [[EU, 'O rádio ligou sozinho. Falou comigo.'], [VO, 'Falou o quê?'], [EU, 'Que viu a minha luz.'], [VO, 'Que luz, menino?'], [EU, 'A folha tava fechada. Eu pus a mão na terra e soprei.'], [EU, 'Saiu branco, vó. O chão ficou cinza.']],
   denovo: [[EU, 'E eu fiz de novo, na volta.']], // só se você soprou na fuga
   // falas novas da luta: só legenda, ainda sem voz gravada
-  porta: [[EU, 'Tinha um grande na porta. Apaguei o lampião dele.']], // sempre: o Acendedor não deixa passar
+  porta: [[EU, 'O do terreiro era grande. Apaguei o lampião dele.'], [VO, 'Ele viu a porta?'], [EU, 'Não. Ficou no escuro.']], // sempre: sem apagar o lampião do Acendedor ninguém entra em casa
   outros: [[EU, 'E o de outros, no caminho.']], // só se você apagou lampião de mascarado comum
   quieta: [['', 'Ela não briga. Fica quieta um tempo comprido.'], ['', 'Ela fecha a mão no casco que você leva no pescoço. E aperta.'], [VO, 'Nunca responde essa voz.']],
 };

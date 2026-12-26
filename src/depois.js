@@ -95,7 +95,7 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     if (f === 'manha') {
       const ronda = j.brancos > 1 || j.apagou > 0;
       if (j.cena === 0) { j.cena = ronda ? 1 : 2; j.tf = 0; P.sentado = 0; if (ronda) rondando(); else chao(); $('hud').hidden = $('mov').hidden = true; escurece(false); return; }
-      if (j.cena === 1) { const k = cacs[0], o = k.o.position; if (k.apagado) k.vel = 0; else { k.ang += Math.sin(t * .4) * .1 * dt; o.x += Math.sin(k.ang) * N.ronda * .7 * dt; o.z += Math.cos(k.ang) * N.ronda * .7 * dt; k.vel = N.ronda * .7; } if (t > TEMPO.rondando - .7) escurece(true); if (t > TEMPO.rondando) { j.cena = 2; j.tf = 0; chao(); escurece(false); } }
+      if (j.cena === 1) { const k = cacs[0], o = k.o.position; /* de lampião apagado ele olha as casas dos outros, devagar, nunca a sua; aceso, para na porta do vizinho e segue pra próxima */ if (k.apagado) { k.vel = 0; k.ang = k.base + Math.sin(t * .45) * .5; } else if (t < 2.2) { k.vel = 0; k.ang = k.base + Math.sin(t * 1.1) * .12; } else { const al = Math.atan2(k.vai.x - o.x, k.vai.z - o.z), v = N.ronda * .7; k.ang += Math.atan2(Math.sin(al - k.ang), Math.cos(al - k.ang)) * Math.min(1, dt * 1.6); o.x += Math.sin(k.ang) * v * dt; o.z += Math.cos(k.ang) * v * dt; k.vel = v; } if (t > TEMPO.rondando - .7) escurece(true); if (t > TEMPO.rondando) { j.cena = 2; j.tf = 0; chao(); escurece(false); } }
       if (j.cena === 2 && t > TEMPO.cinza) { j.cena = 3; acabar(); }
     }
     j.pen = mix(j.pen || 0, f === 'quieto' || f === 'radio' ? .95 : f === 'conta' ? .6 : 0, f === 'manha' ? 1 : 1 - Math.exp(-.7 * dt)); mundo.penumbra(j.pen);
@@ -111,7 +111,14 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   function apaga() { j.aceso = 0; som.chiado(0); }
 
   const olha = (de, ate, alvo) => { cam.de.copy(de); cam.ate.copy(ate); cam.alvo.copy(alvo); };
-  function rondando() { const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, k = cacs[0]; k.o.position.set(LAR.x + ux * 13 - uz * 5, 0, LAR.z + uz * 13 + ux * 5); k.ang = Math.atan2(uz, -ux); Object.assign(k, { est: 'ronda', sus: 0, cabeca: 0, apagado: false, pose: null }); if (j.brancos <= 1) { k.o.position.set(LAR.x + ux * 12.5 - uz * 1.2, 0, LAR.z + uz * 12.5 + ux * 1.2); k.ang = Math.atan2(-ux, -uz); Object.assign(k, { est: 'apagado', apagado: true, pose: 'apagado', vel: 0 }); } const a = V(LAR.x + ux * 4.2, 0, LAR.z + uz * 4.2); a.y = altura(LAR.x, LAR.z) + 1.7; const b = V(LAR.x + ux * 13, a.y - .5, LAR.z + uz * 13); olha(a, a.clone().addScaledVector(V(ux, 0, uz), .7), b); }
+  // o amanhecer de quem deixou rastro: o mascarado não sabe qual é a sua casa. Quem soprou na fuga vê ele indo de porta em porta; quem só apagou lampião vê ele parado, olhando as casas dos outros
+  function rondando() {
+    const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, k = cacs[0], C = mundo.casas, frente = (c, r) => V(c.x + (ALDEIA.x - c.x) / 16.5 * r, 0, c.z + (ALDEIA.z - c.z) / 16.5 * r), para = (o, p) => Math.atan2(p.x - o.x, p.z - o.z);
+    const a = V(LAR.x + ux * 4.2, 0, LAR.z + uz * 4.2); a.y = altura(LAR.x, LAR.z) + 1.7; let b = V(LAR.x + ux * 13, a.y - .5, LAR.z + uz * 13);
+    if (j.brancos > 1) { const viz = frente(C[3], 6.6); k.o.position.copy(viz); k.base = k.ang = para(viz, C[3]); k.vai = frente(LAR, 7.5); Object.assign(k, { est: 'ronda', sus: 0, cabeca: 0, apagado: false, pose: null, vel: 0 }); a.x = LAR.x + ux * 7 + uz * 1.6; a.z = LAR.z + uz * 7 - ux * 1.6; a.y -= .15; /* fora da varanda, pra nenhum esteio tapar ele */ b = V(viz.x * .7 + k.vai.x * .3, a.y - .45, viz.z * .7 + k.vai.z * .3); }
+    else { const o = k.o.position.set(LAR.x + ux * 12.5 - uz * 1.2, 0, LAR.z + uz * 12.5 + ux * 1.2); k.base = k.ang = para(o, V((C[2].x + C[3].x) / 2, 0, (C[2].z + C[3].z) / 2)); Object.assign(k, { est: 'apagado', apagado: true, pose: 'apagado', vel: 0 }); }
+    olha(a, a.clone().addScaledVector(V(ux, 0, uz), .7), b);
+  }
   function chao() { for (const k of cacs) k.vel = k.forca = 0; const y = FOLHA.y, a = V(FOLHA.x - 8.3, y + 2.7, FOLHA.z + 1), b = V(FOLHA.x - 9.2, y + 3.5, FOLHA.z + 1.3); olha(a, b, V(FOLHA.x, y, FOLHA.z - 2)); }
   // no amanhecer a câmera não é sua
   function camera(c) { const T_ = j.cena === 1 ? TEMPO.rondando : TEMPO.cinza, u = lim(j.tf / T_, 0, 1); c.position.lerpVectors(cam.de, cam.ate, u); c.lookAt(cam.alvo); }
@@ -119,6 +126,6 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   const mostraCaca = () => j.fase === 'manha' && j.cena === 1;
   const META = { remedio: 'Ferve o remédio', bebe: 'Fica com a vó', quieto: 'Fica com a vó', radio: 'Chega perto do rádio', conta: 'Conta pra vó' };
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
-  function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado rondando a casa.' : j.apagou > 0 ? 'E tem mascarado de lampião apagado, parado, olhando a casa.' : ''].filter(Boolean).join(' '); }
+  function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado na vila, indo de porta em porta.' : j.apagou > 0 ? 'E tem mascarado de lampião apagado, parado, olhando as casas.' : ''].filter(Boolean).join(' '); }
   return { chegar, zera, passo, camera, hora, mostraCaca, META, marca, resumo, RADIO, radio, fogo };
 }

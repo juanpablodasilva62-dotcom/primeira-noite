@@ -1,6 +1,6 @@
 # Pytuna
 
-Jogo em primeira pessoa. A avó piorou e o remédio acabou: Potaba entra na mata de noite, pega a folha e volta pra casa. Na volta os mascarados caçam, e dá pra passar escondido ou enfrentar; na frente da porta tem um que não deixa passar.
+Jogo em primeira pessoa. A avó piorou e o remédio acabou: Potaba entra na mata de noite, pega a folha e volta pra casa. Na volta os mascarados caçam, e dá pra passar escondido ou enfrentar; no terreiro tem um que não deixa passar.
 
 *Pytuna* é "noite" em tupi antigo (a conferência do nome tá no `DECISOES.md`). O jogo se chamava "Primeira noite"; o repositório e o link continuam com o nome antigo.
 
