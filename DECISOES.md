@@ -678,3 +678,10 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Caiu?** Recomeça na beira da roda, com ele parado no meio olhando pra você. Ele só vem quando você anda pra dentro, então dá tempo de ler por que caiu. Quem já tinha quebrado o vidro continua dali.
 - **Quem dá a volta pela mata** chega na vila com ele aceso, e a porta não abre: ele veria em que porta você entra. O objetivo manda voltar.
 - Três moitas e a ronda do Trançado saíram de dentro da roda.
+
+### 2. O sopro, só o visual
+
+- **O que ele disse:** "Melhorar a animação do poder da respiração" e "não faz sentido esse poder dessa respiração". O que não faz sentido na história continua sendo pergunta aberta. Mexi só no que se vê (ideia da IA, sem o sim do Juan), em `src/sopro.js`.
+- A mão esquerda abre na frente do rosto. A poeira clara sobe do chão e se junta na palma, o chão em volta do pé perde a cor **na mesma hora**, e o ar leva a luz embora. Antes o chão só ficava cinza depois.
+- Nas duas primeiras tentativas na folha a palma sobe vazia: é só ar. Na terceira, vem do chão. A diferença agora se vê.
+- A mão aberta sai do mesmo modelo da mão fechada, com outra dobra nos dedos. Não gastou crédito.

@@ -78,6 +78,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `ferramentas/vestir_esqueleto.py` | Veste um corpo do Meshy no esqueleto do Batedor, pra ele usar os mesmos movimentos |
 | `ferramentas/pintar_mao.py` | Acerta o tom da pintura da mão |
 | `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com sinos e lâminas esperando cabo no varal) e o canto da Oleira (forno, tábua com pote secando) |
+| `src/sopro.js` | O sopro visto da mão: a palma aberta, a poeira que sobe do chão e o chão que perde a cor na hora. Os números ficam no quadro `SOPRO` |
 | `src/treino.js` | O pião do Ferreiro: o treino de dia, onde se aprende a bater, desviar e ler a marca no chão |
 | `src/marcas.js` | A marca de perigo no chão e a conta de quem tá dentro dela (`dentro`), as bolas de breu e as faíscas |
 | `src/falas.js` | Todas as falas do jogo. Pra ler em ordem, abre o `ROTEIRO.md` |
