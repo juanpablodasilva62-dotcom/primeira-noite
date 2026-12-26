@@ -61,6 +61,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 8. **FEITO: a menina-quati** agacha, pega a luz com as duas mãos e devolve (quadro `EMP` e `corpoMenina()` no `jogo.js`). **Falta o Juan jogar.**
 9. **FEITO: o treino em três etapas**, com o número no canto e o Ferreiro falando na virada (`treino.js`, `LUTA.treino`). Ele não disse o que era ruim: se continuar ruim, perguntar o quê. **Falta o Juan jogar.**
 10. **Mapa. Respondido, falta fazer:** é o mundo inteiro, não só o desenho do P: "As casas, as florestas."
+10b. **Casa do Ferreiro: fazer, é o próximo.** "Quando eu falei pra você fazer uma casa pro ferreiro, era uma casa real, em volta da vila. Não na frente da vila, ficou uma bosta." Casa inteira, na roda das outras; tirar o galpão da frente.
 11. **Gráficos.** "E foca em melhorar os gráficos também." Sem alvo dito. Perguntar o que ele olhou e achou feio antes de sair mexendo em tudo.
 12. **"Essa fita das camas."** Não entendi qual é. Perguntar (palpite: a faixa vermelha das redes ou das esteiras dentro de casa).
 13. **FEITO: roça de fumo, varal e cachimbo da vó** (`fumo.js`). O cachimbo emborca na hora do remédio. **Falta o Juan jogar.**
