@@ -14,6 +14,7 @@ export const LUTA = {
   vida: 100,                                   // quanto você aguenta antes de cair
   folego: 100, folegoVolta: 40, folegoEspera: .5, // o ar: bater e desviar gastam; volta sozinho meio segundo depois
   folga: .7,                                   // segundos sem levar outro golpe depois de levar um
+  leitura: 2.4,                                // na primeira vez da noite que te veem, o mascarado encara por isso de segundos antes de bater: dá tempo de ler o que fazer
   bate: { custo: 15, dura: .42, acerta: .15, alcance: 2.6, abertura: 1.05, dano: [12, 12, 20], rebateAte: .3, rebateAlcance: 3.4,
     surpresa: 2,                               // quem não te viu leva o dobro
     aberto: 1.5,                               // quem tá se levantando, preso na raiz ou cego leva uma vez e meia
@@ -256,7 +257,7 @@ export function criarLuta(c) {
   function comecar(k, d) {
     const G = k.tipo.golpe; k.est = 'avisa'; k.t = 0; k.feito = false; k.pose = 'aviso'; k.vem = G.marca === 'faixa' ? 'bote' : G.marca === 'bola' ? 'lancar' : 'batida'; k.golpeAgora = G; k.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(G.preparo, lim(Math.sin(rumoDe(k.o.position)), -.9, .9));
     if (!L.ensinou.aviso) { impacto.devagar('lentoAviso', G.preparo * .9); ensina('aviso', av('golpe'), 6); } // o primeiro aviso da noite passa em câmera lenta
-    else if (L.tem.includes('mica') && j.apagou > 0) ensina('mica', av('usaMica'), 6);
+    else if (L.tem.includes('mica') && j.apagou > 0 && ensina('mica', av('usaMica'), 6)) j.avisou.mica = 1;
   }
   function poeMarca(k) {
     const D = k.tipo, G = D.golpe, o = k.o.position, fx = Math.sin(k.ang), fz = Math.cos(k.ang), m = k.marca; if (!m) return; m.u.prog.value = Math.min(1, k.t / G.preparo);
@@ -266,7 +267,7 @@ export function criarLuta(c) {
   }
   // chamado quando ele tá correndo atrás de você: devolve um número se a luta cuidou do passo dele
   function persegue(k, dt, d, q) {
-    const D = k.tipo, o = k.o.position; if (!D || paz()) return undefined; const al = atras(k), mira = () => { k.ang += giro(k.ang, al) * Math.min(1, dt * 7); return Math.abs(giro(k.ang, al)) < .3 && k.pausa <= 0; };
+    const D = k.tipo, o = k.o.position; if (!D || paz()) return undefined; const al = atras(k), mira = () => { k.ang += giro(k.ang, al) * Math.min(1, dt * 7); return Math.abs(giro(k.ang, al)) < .3 && k.pausa <= 0 && (L.ensinou.aviso || j.t - (j.viuDe ?? -9) > B.leitura); };
     if (D.longe) { // o lança-breu foge de perto e atira de longe
       if (q && d < D.perto && k.foge < 1.6) { k.foge += dt; vai(k, { x: o.x * 2 - P.x, z: o.z * 2 - P.z }, N.corre * D.vel, dt); return 99; } if (d > D.perto + 1) k.foge = Math.max(0, k.foge - dt);
       if (q && d < D.alcance && (d > D.perto || k.foge >= 1.6)) { if (mira()) comecar(k, d); return 99; } return undefined;

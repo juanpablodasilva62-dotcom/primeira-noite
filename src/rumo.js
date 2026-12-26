@@ -13,7 +13,7 @@ export const LINHA = {
 };
 const $ = (i) => document.getElementById(i), mix = (a, b, k) => a + (b - a) * k, lim = (v, a, b) => Math.min(b, Math.max(a, v));
 
-export function criarRumo({ cena, mundo, j, P, curva, chao, lugar, lembrancas }) {
+export function criarRumo({ cena, j, P, curva, chao, livre, lugar, lembrancas }) {
   // ---------- o objetivo ----------
   let atual = '', sub = null;
   function objetivo(chave, porque) {
@@ -31,8 +31,9 @@ export function criarRumo({ cena, mundo, j, P, curva, chao, lugar, lembrancas })
   const acende = (s) => { vale = Math.max(vale, s); };
   // alisa os cantos do caminho e guarda quanto falta de cada ponto até o fim
   function alisa(pts) {
-    if (!pts || pts.length < 2) return null; const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p.x, 0, p.z)), false, 'centripetal'); let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
-    const l = c.getPoints(Math.max(4, Math.min(260, Math.ceil(len / .45)))), falta = new Float32Array(l.length); for (let i = l.length - 2; i >= 0; i--) falta[i] = falta[i + 1] + l[i].distanceTo(l[i + 1]); return { l, falta, tudo: falta[0] };
+    if (!pts || pts.length < 2) return null; const l = []; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / .45)); for (let k = 0; k < n; k++) l.push(new T.Vector3(a.x + (b.x - a.x) * k / n, 0, a.z + (b.z - a.z) * k / n)); } { const f = pts[pts.length - 1]; l.push(new T.Vector3(f.x, 0, f.z)); }
+    for (let v = 0; v < 6; v++) for (let i = 1; i < l.length - 1; i++) { const q = l[i], x = (l[i - 1].x + q.x * 2 + l[i + 1].x) / 4, z = (l[i - 1].z + q.z * 2 + l[i + 1].z) / 4; if (livre(x, z) || !livre(q.x, q.z)) { q.x = x; q.z = z; } } // a curva amacia, mas não encosta em nada
+    const falta = new Float32Array(l.length); for (let i = l.length - 2; i >= 0; i--) falta[i] = falta[i + 1] + l[i].distanceTo(l[i + 1]); return { l, falta, tudo: falta[0] };
   }
   function em(q, falta, v) { let i = q.i; while (i < q.l.length - 2 && q.falta[i + 1] > falta) i++; q.i = i; const a = q.falta[i], b = q.falta[i + 1], k = lim((a - falta) / ((a - b) || 1), 0, 1); v.lerpVectors(q.l[i], q.l[i + 1], k); v.y = chao(v.x, v.z) + .045; return v; }
   // caminho: função que devolve os pontos de você até o lugar. calma: não é hora de contar como perdido (luta, conversa, escondido)
@@ -77,7 +78,9 @@ export function criarRumo({ cena, mundo, j, P, curva, chao, lugar, lembrancas })
     // as casas: a sua é a laranja
     borda(roda(px(-24), pz(4), 11 * e), '#b58a5a', 2.6 * u, 8 * u, 7 * u, 60);
     lugar.casas.forEach((c, i) => { const x = px(c.x), y = pz(c.z), r = 6 * e, m = i === lugar.minha; g.fillStyle = m ? 'rgba(222,96,28,.55)' : 'rgba(150,98,52,.45)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); borda(roda(x, y, r), m ? '#c24a12' : '#7c4e28', 3.4 * u, 9 * u, 6 * u); for (let a = 0; a < 8; a++) borda([[x + Math.cos(a * .785) * r * .3, y + Math.sin(a * .785) * r * .3], [x + Math.cos(a * .785) * r * .72, y + Math.sin(a * .785) * r * .72]], m ? '#c24a12' : '#8a5a34', 2.4 * u, 90, 1); });
-    const nome = (t, x, z, dy = 0) => { g.font = `700 ${20 * u * letra}px 'Alegreya Sans',system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(t).width / 2 + 6 * u, X0 = lim(px(x), w + 22 * u, W - w - 22 * u), Y0 = pz(z) + dy * u; g.lineWidth = 6 * u; g.strokeStyle = '#e6d5b0'; g.strokeText(t, X0, Y0); g.fillStyle = '#4a2410'; g.fillText(t, X0, Y0); };
+    if (alvo) borda(roda(px(alvo.x), pz(alvo.z), (dia ? 17 : 27) * u, 30), '#c24a12', 4 * u, 9 * u, 8 * u); // pra onde ir, embaixo dos nomes
+    const postos = []; // um nome que cairia em cima de outro desce
+    const nome = (t, x, z, dy = 0) => { g.font = `700 ${20 * u * letra}px 'Alegreya Sans',system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(t).width / 2 + 6 * u, X0 = lim(px(x), w + 22 * u, W - w - 22 * u), h = 21 * u * letra; let Y0 = pz(z) + dy * u; while (postos.some(([a, b, c]) => Math.abs(a - X0) < c + w && Math.abs(b - Y0) < h)) Y0 += 3 * u; postos.push([X0, Y0, w]); g.lineWidth = 6 * u; g.strokeStyle = '#e6d5b0'; g.strokeText(t, X0, Y0); g.fillStyle = '#4a2410'; g.fillText(t, X0, Y0); };
     if (j.sei?.pouso) { const x = px(lugar.pouso.x), y = pz(lugar.pouso.z); borda(roda(x, y, 11 * u, 20), '#a4532a', 3 * u, 5 * u, 5 * u); g.fillStyle = '#e0641c'; g.beginPath(); g.arc(x, y, 5 * u, 0, 7); g.fill(); nome('Pouso', lugar.pouso.x, lugar.pouso.z, 16 + 10 * letra); }
     if (j.sei?.ferreiro || j.sei?.acaua || j.sei?.noite) { const x = px(lugar.folha.x), y = pz(lugar.folha.z); for (let i = -3; i <= 3; i++) { const a = -1.571 + i * .52, r = (24 - Math.abs(i) * 4) * u; borda([[x, y + 6 * u], [x + Math.cos(a) * r, y + 6 * u + Math.sin(a) * r]], '#3f7a34', 5 * u, 90, 1); } nome('Folha', lugar.folha.x, lugar.folha.z, 16 + 10 * letra); }
     nome('Sua casa', lugar.casas[lugar.minha].x, lugar.casas[lugar.minha].z, dia ? 0 : 58); if (!dia) nome('Mata', 24, -14); nome('Estrada', curva(2) + (dia ? 0 : 11), dia ? 22 : 2);
@@ -86,8 +89,8 @@ export function criarRumo({ cena, mundo, j, P, curva, chao, lugar, lembrancas })
     if (!dia) { const F = 16 * u * letra, Y0 = W - 24 * u - F * .75; g.font = `700 ${F}px 'Alegreya Sans',system-ui,sans-serif`; g.textAlign = 'left'; const itens = [['x', 'moita'], ['cinza', 'chão cinza']], larg = Math.max(...itens.map((q) => g.measureText(q[1]).width)) + F * 2, X0 = W - 24 * u - larg + F * .5; let Y1 = Y0 - F * 1.35 * (itens.length - 1);
       g.fillStyle = 'rgba(230,213,176,.92)'; g.fillRect(X0 - F * .5, Y1 - F * .85, larg, Y0 - Y1 + F * 1.7);
       for (const [q, t] of itens) { const r = F * .32, c = X0 + r, Y0 = Y1; if (q === 'x') { borda([[c - r, Y0 - r], [c + r, Y0 + r]], '#c0800f', 3 * u, 90, 1); borda([[c + r, Y0 - r], [c - r, Y0 + r]], '#c0800f', 3 * u, 90, 1); } else for (const d of [-1, 0, 1]) borda([[c - r, Y0 + d * r], [c + r, Y0 + d * r]], '#8d8b86', 3 * u, 90, 1); g.fillStyle = '#4a2410'; g.fillText(t, X0 + F * 1.1, Y0); Y1 += F * 1.35; } }
-    // pra onde ir, e você
-    if (alvo) borda(roda(px(alvo.x), pz(alvo.z), (dia ? 17 : 27) * u, 30), '#c24a12', 4 * u, 9 * u, 8 * u); g.save(); g.translate(px(P.x), pz(P.z)); g.rotate(-P.yaw); g.beginPath(); g.moveTo(0, -19 * u); g.lineTo(12 * u, 12 * u); g.lineTo(0, 5 * u); g.lineTo(-12 * u, 12 * u); g.closePath(); g.fillStyle = '#e0641c'; g.strokeStyle = '#2a1206'; g.lineWidth = 3 * u; g.stroke(); g.fill(); g.restore();
+    // você
+    g.save(); g.translate(px(P.x), pz(P.z)); g.rotate(-P.yaw); g.beginPath(); g.moveTo(0, -19 * u); g.lineTo(12 * u, 12 * u); g.lineTo(0, 5 * u); g.lineTo(-12 * u, 12 * u); g.closePath(); g.fillStyle = '#e0641c'; g.strokeStyle = '#2a1206'; g.lineWidth = 3 * u; g.stroke(); g.fill(); g.restore();
   }
   // ---------- a tela do mapa: objetivo, o que aconteceu até aqui e o que você aprendeu ----------
   function abre(alvo) {
@@ -97,5 +100,5 @@ export function criarRumo({ cena, mundo, j, P, curva, chao, lugar, lembrancas })
     const noite = !!j.sei?.noite; $('pq').hidden = !noite; if (noite) $('pq').textContent = `Lume no bolso: ${j.lume || 0}. A próxima lembrança custa ${S.custo()}.${j.brancos ? ` Você soltou branco ${j.brancos === 1 ? 'uma vez' : `${j.brancos} vezes`} e devolveu ${j.devolveu || 0} de lume.` : ''}`;
   }
   function zera() { atual = ''; sub = null; vale = forca = parado = 0; perto = 1e9; fio = null; espera = 0; linha.visible = false; }
-  return { objetivo, passo, acende, falta, abre, mapa, zera, qual: () => atual };
+  return { objetivo, passo, acende, falta, abre, mapa, zera, qual: () => atual, pontos: (pts) => (pts ? alisa(pts) : fio)?.l };
 }

@@ -52,6 +52,8 @@ export function criarOficios({ cena, mundo, tx, forja, oleira }) {
     // potes prontos, no chão: dois grandes e um deitado
     poe(M.cer, roda([[0, 0], [.16, 0], [.3, .2], [.33, .42], [.24, .62], [.17, .68], [.2, .74]], 14), .4, 0, 1.4); poe(M.cer, roda([[0, 0], [.13, 0], [.24, .16], [.26, .34], [.18, .5], [.13, .55], [.16, .6]], 14), 1.0, 0, 1.1);
     poe(M.cer, roda([[0, 0], [.1, 0], [.19, .12], [.2, .26], [.13, .38], [.1, .42], [.12, .46]], 12).rotateZ(1.45).rotateY(.6), .75, .2, 1.95);
-    const sol = fecha(oleira, oleira.ang); sol(0, 0, .95); sol(-2.1, -.5, .42); sol(-2.1, .5, .42); sol(-1.2, 1.35, .5); sol(.4, 1.4, .36); sol(1.0, 1.1, .3);
+    poe(M.cer, roda([[0, 0], [.1, 0], [.17, .1], [.19, .23], [.13, .35], [.1, .39], [.13, .43]], 12), -.36, 0, 1.36);
+    const sol = fecha(oleira, oleira.ang); sol(-.36, 1.25, .3); sol(-1.32, -.4, .22); // sem estes dois, dava pra entrar no vão entre o forno e a banca e não achar a saída
+    sol(0, 0, .95); sol(-2.1, -.5, .42); sol(-2.1, .5, .42); sol(-1.2, 1.35, .5); sol(.4, 1.4, .36); sol(1.0, 1.1, .3);
     halo(new T.Vector3(-.95, 0, 0).applyMatrix4(new T.Matrix4().makeRotationY(oleira.ang).setPosition(oleira.x, 0, oleira.z)), .16, 1.1, 0xff7a2a); }
 }

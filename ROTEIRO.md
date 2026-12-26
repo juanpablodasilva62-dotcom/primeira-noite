@@ -36,6 +36,12 @@ _Quatro quadros, só com legenda: a vila de tarde, a Oleira soprando luz da terr
 
 - na tela: W, A, S, D andam. O mouse olha. Sai pela porta.
 - na tela: P abre o mapa que a vó bordou na sua manga. O fio dele mostra o caminho no chão.
+- na tela: Sua prancha. Faz barulho demais: hoje fica em casa.
+
+Se você tenta sair da vila antes da hora:
+
+- na tela: Primeiro, a vila: alguém pode ter a folha.
+- na tela: Primeiro, conta pra vó.
 
 ### Oleira
 
@@ -86,7 +92,9 @@ Ou: **Tchau.**
 > Objetivo: **Apaga o lampião do pião**. O Ferreiro quer testar o cabo novo.
 
 - na tela: Botão esquerdo bate. Apaga o lampião do pião.
+- na tela: Pegou no ar. Chega mais perto, de frente pro pião.
 - na tela: O pião gira e o saco volta. Sai da marca do chão: Espaço com A, S ou D desvia.
+- na tela: O saco te pegou. Quando a marca fechar, você já tem que ter saído.
 - na tela: Passou. Agora volta e bate: ele demora a girar de novo.
 - na tela: No canto: a barra vermelha é a sua vida, a clara é o fôlego de bater e desviar. As bolinhas são os goles da moringa.
 - na tela: Agora segura o botão esquerdo, espera a lâmina brilhar e solta.
@@ -198,8 +206,10 @@ Você pega o corta-pavio e para na porta. Pra ter coragem, você lembra de quem?
 - na tela: Os mascarados são da Vigília. Você não tem luz nenhuma, então eles só olham.
 - na tela: O mascarado vem ver se você tem cheiro de luz branca. Você não soltou: deixa ele chegar.
 - na tela: Ele te cheirou e largou. Eles só caçam quem solta branco.
+- na tela: Ele viu o casco no seu pescoço. E foi embora.
 - na tela: O lampião é o olho deles. Fora do facho, eles não te veem.
 - na tela: O carrinho tá sem óleo. Hoje é a pé.
+- na tela: A prancha ficou em casa. Hoje é a pé.
 - na tela: Vaga-lume: encosta neles pra juntar lume.
 - na tela: Aqui o chão é cinza. Alguém soltou branco, faz muito tempo, e nada voltou a nascer.
 - na tela: Daqui pra frente o mato fecha.
@@ -209,6 +219,7 @@ Você pega o corta-pavio e para na porta. Pra ter coragem, você lembra de quem?
 > Objetivo: **Abre a folha**. Ela só abre com luz soprada.
 
 - na tela: É ela. Só abre com luz soprada, e aqui só tem você. Botão direito: pede pra terra e sopra.
+- na tela: Volta pra folha.
 _A luz sai branca. A folha abre, e o chão em volta fica cinza._
 
 - **Potaba:** Saiu. Saiu! (voz)
@@ -226,7 +237,9 @@ _Silêncio._
 - na tela: Na pedra da folha você pegou uma lasca de mica. Ela joga a luz do lampião de volta. A rodinha escolhe.
 - na tela: Ele te percebeu. Sai da frente dele ou some numa moita.
 - na tela: Ele te viu! Some numa moita ou apaga o lampião dele: botão esquerdo bate.
+- na tela: Aqui dentro ninguém te vê.
 - na tela: Ele tá farejando. Não mexe.
+- na tela: Prendeu! Bate ou corre. / Prendeu dois! Bate ou corre.
 
 ### Quem te caça
 
@@ -262,9 +275,13 @@ _Silêncio._
 - na tela: Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.
 - na tela: No pouso ninguém te vê. Aperta E pra descansar. Tem pinhão no chão, do lado da brasa.
 - na tela: Lume vira lembrança: devolve pra terra num pouso, onde tem brasa acesa.
+- na tela: Descansando…
+- na tela: Com mascarado alerta por perto não dá pra descansar.
 - na tela: Descansou: a moringa encheu.
+- na tela: Descansou: a moringa encheu. E os lampiões apagados acenderam de novo.
 - na tela: Pinhão no bolso. A rodinha escolhe, o botão direito joga longe: eles vão ouvir lá.
 - na tela: Ele foi ver o barulho. Passa, ou chega pelas costas.
+- na tela: Acabou o pinhão. Tem mais no pouso.
 
 Você devolve o lume pra terra. Ela te devolve uma lembrança.
 
@@ -278,6 +295,8 @@ Você devolve o lume pra terra. Ela te devolve uma lembrança.
 - na tela: O Acendedor ilumina a moita. Dele não dá pra sumir.
 - na tela: Anel de fogo no chão: Espaço pula por cima.
 - na tela: Ele quebrou o vidro do lampião. Agora a chama tá solta.
+- na tela: A raiz segura o Acendedor só um instante. Bate agora!
+- na tela: O Acendedor voltou pro terreiro.
 
 Quando você cai:
 
@@ -396,9 +415,14 @@ A vó respira. Mas alguém viu a sua luz.
 - Se respondeu: E a voz do rádio agora conhece a sua.
 - Folha inteira: A vó tomou a folha inteira, e fica bem por mais dias.
 - Guardou um pedaço: Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.
-- Se ficou mascarado aceso: E tem mascarado na vila, indo de porta em porta.
-- Se apagou os lampiões: E tem mascarado de lampião apagado, parado, olhando as casas.
+- Se soprou branco de novo na fuga: E tem mascarado na vila, indo de porta em porta.
+- Se não soprou, mas apagou algum lampião: E tem mascarado de lampião apagado, parado, olhando as casas.
 - Se devolveu o lume que tirou: No chão que você matou, nasceu um broto: você devolveu o que tirou.
+
+### No modo "Só a fuga"
+
+- A folha chegou. Ninguém viu por onde você passou.
+- Se soprou branco no caminho: A folha chegou. Mas o chão ficou cinza no caminho.
 
 ## A história até aqui, na tela do mapa
 

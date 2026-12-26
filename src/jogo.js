@@ -22,6 +22,7 @@ import { MODELOS, vestir, aquecer } from './modelo.js';
 import { corpoDaAvo } from './avo.js';
 import { criarAbertura } from './abertura.js';
 import { criarRumo, LINHA } from './rumo.js';
+import { criarTrilho } from './trilho.js';
 import { criarLembrancas } from './lembrancas.js';
 import { criarImpacto } from './impacto.js';
 
@@ -76,7 +77,8 @@ criarVeiculos({ cena, mundo, mats, som, tremer() {} }).parados(PRANCHA.x, PRANCH
 const CASA = mundo.porta, FOLHA = V(LUGAR.mica.x - .6, 0, LUGAR.mica.z + .4);
 const longeDeTudo = (x, z, folga) => { for (let k = 0; k < 30; k++) { let mexeu = false; for (const [a, b, q] of mundo.solidos) { const dx = x - a, dz = z - b, R = q + folga, d = Math.hypot(dx, dz) || .01; if (d < R) { x = a + dx / d * R; z = b + dz / d * R; mexeu = true; } } if (!mexeu) break; } return V(x, 0, z); };
 // na ida a marca vai na frente, pelo caminho; na volta aponta direto pra casa e você escolhe por onde ir
-const CAMINHO = [[CASA.x, CASA.z], [-9, 3.4], [curva(1), .5], [curva(-9), -9], [curva(-18), -18], [curva(-27), -27], [-4, -33.6], [3, -35.6], [10, -37], [18, -43], [24, -43.6], [FOLHA.x, FOLHA.z]].map(([x, z]) => V(x, 0, z));
+const CAMINHO = [[CASA.x, CASA.z], [-12.6, .5], [-8.6, .25], [-6.6, -.1], [-4.6, -.5], [curva(1), .5], // da porta até a estrada passa no corredor entre a banca da Oleira e a forja
+   [curva(-9), -9], [curva(-18), -18], [curva(-27), -27], [-4, -33.6], [3, -35.6], [10, -37], [18, -43], [24, -43.6], [FOLHA.x, FOLHA.z]].map(([x, z]) => V(x, 0, z));
 const naEstrada = (z, lado) => [curva(z) + lado, z];
 const MOITAS = [naEstrada(-7, 6.4), naEstrada(-13, -6.4), naEstrada(-19, 6.6), naEstrada(-25.5, -6.4), naEstrada(-29, 6.6), [.5, -38.6], [6.5, -33.4], [12.6, -42.6], [17, -38.4], [22.5, -46.4], [24.6, -40.4],
   [4, -23], [10, -27], [9, -17], [16.5, -30.5], [6.5, -10], [-5.5, 8.6], [-3.6, -4.6]].map(([x, z]) => longeDeTudo(x, z, 1));
@@ -165,13 +167,13 @@ function escreve(t, s = 0) { $('dica').textContent = t; if (t) j.dicaDe = j.t; i
 function dica(t, s = 0) { if (conversa?.firme) { if (t) j.fila.push([t, j.t + 9, s || 3.5, 1]); return; } escreve(t, s); }
 // aviso pequeno: espera a legenda da vez sair, e desiste se demorar
 // vários podem esperar na fila, na ordem; cada um tem o seu tempo de tela (s) e desiste se ficar velho (fica)
-// na volta, o que ensina espera a calma: com mascarado em cima ninguém lê. já: este não espera
-function lembrar(k, t, s = 3.5, fica = 8, ja = 0) { if (j.avisou[k]) return; j.avisou[k] = 1; j.fila.push([t, j.t + fica, s, ja]); }
-const calmo = () => j.fase !== 'volta' || !chefe.ativo() && (j.min ?? 99) > 9 && !cacs.some((k) => !k.apagado && ['corre', 'avisa', 'golpe', 'recupera'].includes(k.est));
+// na volta, o que ensina espera a calma: com mascarado em cima ninguém lê. ja: 1 não espera nada, 2 só espera ninguém tá te caçando
+function lembrar(k, t, s = 3.5, fica = 8, ja = 0) { if (j.avisou[k]) return; j.avisou[k] = 1; j.fila.push([t, j.t + fica, s, ja, k]); }
+const cacado = () => chefe.ativo() || cacs.some((k) => !k.apagado && ['corre', 'avisa', 'golpe', 'recupera'].includes(k.est)), calmo = () => j.fase !== 'volta' || (j.min ?? 99) > 9 && !cacado();
 function arredores() {
   if (j.fase === 'ida') { if (dist(VELHO, P) < VELHO.r + 4) lembrar('velho', av('velho'), 6); if (dist(CARRO, P) < 4) lembrar('carro', av('oleo')); if (dist(PRANCHA, P) < 2.6) lembrar('prancha', av('prancha')); }
   if (j.podeCatar) { if (!j.avisou.lume && lembrancas.NUV.some((n) => !n.foi && dist(n, P) < 9)) lembrar('lume', av('lume'), 5, 12); if (j.lume) lembrar('lume2', av('lume2'), 5, 40); }
-  if (!j.fila.length) return; j.fila = j.fila.filter((q) => j.t <= q[1]); if ($('dica').textContent || conversa || j.escolhe || P.esc) return; const c = calmo(), i = j.fila.findIndex((q) => q[3] || c); if (i >= 0) { const [t, , s] = j.fila.splice(i, 1)[0]; dica(t, s); }
+  if (!j.fila.length) return; const livre = j.fase === 'volta' && chefe.K.apagado; j.fila = j.fila.filter((q) => j.t <= q[1] && !(livre && ['mica', 'facho', 'corre'].includes(q[4]))); /* com o Acendedor apagado só falta entrar em casa: o que ensina a fugir não serve mais */ if ($('dica').textContent || conversa || j.escolhe || P.esc) return; const c = calmo(), i = j.fila.findIndex((q) => c || q[3] === 1 || q[3] === 2 && !cacado()); if (i >= 0) { const [t, , s] = j.fila.splice(i, 1)[0]; dica(t, s); }
 }
 function usar() { if (j.escolhe) return j.confirma(); if (VILA.includes(j.fase) || DEPOIS.includes(j.fase)) return agir(); if (j.fase === 'volta' && luta.usar()) return; if (['ida', 'volta'].includes(j.fase) && !(j.botao && j.rec <= 0) && dist(CARRO, P) < 4) { som.nao(); dica(av('oleo'), 2.5); return; } soprar(); }
 
@@ -367,7 +369,9 @@ const vestidos = []; if (!location.hash.includes('bonecos')) { for (const q of P
 const treino = criarTreino({ cena, mundo, tx, j, P, luta, impacto, dica, lembrar, av, dist, onde: longeDeTudo(POVO[0].p.x - 4.4, POVO[0].p.z + 2.6, 1.5), falando: () => !!conversa,
   fim: (apagou) => { conversar(apagou ? TREINO.cantou : TREINO.chega, () => { som.pegar(); rumo.acende(LINHA.novo); }, POVO[0]); conversa.fica = true; } });
 const abertura = criarAbertura({ cena, j, LARC, noChao, VOVO, vo: gente.vo, dica: escreve, oleira: { p: POVO[3].p, lado: POVO[3].p.lado }, luzinha, luz: luzFolha, acabou: () => tardinha() });
-const rumo = criarRumo({ cena, mundo, j, P, curva, chao: (x, z) => pisoEm(x, z), lembrancas, lugar: { trilha: CAMINHO.slice(5), pouso: luta.POUSO, velho: VELHO, moitas: MOITAS, casas: mundo.casas, minha: 4, folha: FOLHA, gente: () => ['casa', 'vila'].includes(j.fase) ? POVO : [] } });
+// o fogo do terreiro entra maior do que é, por causa dos bancos em volta dele
+const trilho = criarTrilho({ x0: -48, z0: -62, lado: 90, solidos: () => [...mundo.solidos, [ALDEIA.x, ALDEIA.z, 3]], perto: mundo.casas.map((c) => [c.x, c.z, 7]), dentro: (x, z) => mundo.casas.some((c) => Math.hypot(...naCasa(x, z, c)) < 5.8), trilha: CAMINHO });
+const rumo = criarRumo({ cena, j, P, curva, chao: (x, z) => pisoEm(x, z), livre: trilho.livre, lembrancas, lugar: { trilha: CAMINHO.slice(-7), pouso: luta.POUSO, velho: VELHO, moitas: MOITAS, casas: mundo.casas, minha: 4, folha: FOLHA, gente: () => ['casa', 'vila'].includes(j.fase) ? POVO : [] } });
 // ---------- pra onde ir: o objetivo, a marca na tela e o caminho por onde passa a linha da vó ----------
 const VAO = noChao(LARC, 0, 3.9), VIZINHOS = [3, 0, 1].map((i) => POVO[i]), faltam = () => VIZINHOS.filter((q) => !j.sei[q.id]);
 function chaveRumo() { const f = j.fase; if (f === 'noite' && j.cena >= 9) return 'ida'; // na porta, a decisão já tá tomada
@@ -377,13 +381,9 @@ function alvoDe(longe) {
   if (f === 'ida' || f === 'folha') return longe ? FOLHA : f === 'ida' ? CAMINHO[j.passoC] : null; if (f === 'volta') return chefe.ativo() ? chefe.K.o.position : CASA; return DEPOIS.includes(f) ? depois.marca() : null;
 }
 function caminhoDe() {
-  const f = j.fase, eu = { x: P.x, z: P.z }, alvo = alvoDe(true); if (!alvo || f === 'folha') return null;
-  if (f === 'ida') return [eu, ...(naToca(P) ? [VAO] : []), ...CAMINHO.slice(j.passoC)];
-  // na volta: entra no caminho no ponto que dá a menor andada até a porta
-  if (f === 'volta' && alvo === CASA) { let m = 0, melhor = 1e9, soma = 0; for (let i = 0; i < CAMINHO.length; i++) { if (i) soma += dist(CAMINHO[i], CAMINHO[i - 1]); const t = dist(CAMINHO[i], P) * 1.15 + soma; if (t < melhor) { melhor = t; m = i; } } return [eu, ...CAMINHO.slice(0, m + 1).reverse()]; }
-  // na vila: passa pela porta, e contorna a fogueira e as casas
-  const pts = [eu], fora = (a, b) => { for (const [c, R] of [[ALDEIA, 3.2], ...mundo.casas.map((c) => [c, 7])]) { const dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz || 1, u = ((c.x - a.x) * dx + (c.z - a.z) * dz) / l; if (u < .06 || u > .94) continue; const px = a.x + dx * u - c.x, pz = a.z + dz * u - c.z, d = Math.hypot(px, pz) || .01; if (d < R) pts.push({ x: c.x + px / d * (R + .8), z: c.z + pz / d * (R + .8) }); } };
-  if (naToca(P) && !naToca(alvo)) { pts.push(VAO, SAIDA); fora(SAIDA, alvo); } else if (!naToca(P) && naToca(alvo)) { fora(eu, SAIDA); pts.push(SAIDA, VAO); } else if (!naToca(P)) fora(eu, alvo); pts.push(alvo); return pts;
+  const f = j.fase, eu = { x: P.x, z: P.z }, alvo = alvoDe(true); if (!alvo || f === 'folha') return null; const dentro = naToca(P), entra = naToca(alvo), porta = alvo === CASA;
+  if (dentro && entra || f === 'volta' && chefe.ativo() || porta && dist(P, CASA) < 1.5) return [eu, alvo]; // no mesmo cômodo, na luta e já na porta: reto
+  const de = dentro ? SAIDA : eu, ate = entra || porta ? SAIDA : alvo; return [...(dentro ? [eu, VAO] : []), ...(trilho.caminho(de, ate, f === 'ida' || f === 'volta') || [de, ate]), ...(entra ? [VAO, alvo] : porta ? [alvo] : [])];
 }
 function empurra(p, raio, casaR) {
   let bateu = 0; for (const [x, z, q] of mundo.solidos) { const dx = p.x - x, dz = p.z - z, R = q + raio; if (dx > R || dx < -R || dz > R || dz < -R) continue; const d2 = dx * dx + dz * dz; if (d2 < R * R) { const d = Math.sqrt(d2) || .01; p.x = x + dx / d * R; p.z = z + dz / d * R; bateu = (dx * Math.cos(p.ang || 0) - dz * Math.sin(p.ang || 0)) > 0 ? 1 : -1; } }
@@ -446,7 +446,7 @@ function pensa(k, dt, i) {
   else {
     if (luta.pensa(k, dt, d)) return d;
     const v = enxerga(k, d), q = v || (ouve(d) ? .7 : 0); if (k.est === 'trava' && v) k.sus = 1; if (k.est === 'ronda' || k.est === 'fareja') k.sorte -= dt;
-    if (k.est !== 'corre') { if (q && k.sus > .3 && !j.avisoLuz) { j.avisoLuz = 1; dica(av('percebeu'), 3); } k.sus = lim(k.sus + (q ? q * dt / ((N.perceber + j.pegos * .25) * lembrancas.S.perceber()) : -dt * .6), 0, 1); if (k.sus >= 1) { k.est = 'corre'; k.e = 0; som.viu(); j.viram = (j.viram || 0) + 1; const q1 = 'quem' + k.tipo?.nome; if (j.viram > 1 && k.tipo?.quem && !j.avisou[q1]) { j.avisou[q1] = 1; dica(k.tipo.quem, 4); } else dica(av(j.viram < 2 ? 'viu' : 'viu2'), j.viram < 2 ? 4.5 : 1.6); /* na primeira vez, o que fazer; depois, quem é cada um */ } }
+    if (k.est !== 'corre') { if (q && k.sus > .3 && !j.avisoLuz) { j.avisoLuz = 1; dica(av('percebeu'), 3); } k.sus = lim(k.sus + (q ? q * dt / ((N.perceber + j.pegos * .25) * lembrancas.S.perceber()) : -dt * .6), 0, 1); if (k.sus >= 1) { k.est = 'corre'; k.e = 0; som.viu(); j.viram = (j.viram || 0) + 1; if (j.viram < 2) j.viuDe = j.t; const q1 = 'quem' + k.tipo?.nome, lendo = j.viram > 1 && $('dica').textContent && j.t - (j.dicaDe ?? -9) < 2.4; /* tem aviso novo na tela: deixa ler */ if (lendo) { /* o olho e o som já dizem que ele viu */ } else if (j.viram > 1 && k.tipo?.quem && !j.avisou[q1]) { j.avisou[q1] = 1; dica(k.tipo.quem, 4); } else dica(av(j.viram < 2 ? 'viu' : 'viu2'), j.viram < 2 ? 4.5 : 1.6); /* na primeira vez, o que fazer; depois, quem é cada um */ } }
     if (k.est === 'corre') { if (q) { k.visto = V(P.x, 0, P.z); k.e = 0; } else k.e += dt; const f = luta.persegue(k, dt, d, q) ?? vai(k, k.visto, N.corre * (k.tipo?.vel || 1), dt); if (k.est === 'corre' && !q && (f < .6 || k.e > 3.2)) { k.est = 'procura'; k.e = 0; k.f = 0; k.sus = .3; } }
     else if (k.est === 'trava') trava(k, dt);
     else if (k.est === 'ouve') { k.e += dt; if (vai(k, k.visto, 3, dt) < 1 || k.e > 9) { k.est = 'procura'; k.e = 0; k.f = 0; } }
@@ -504,7 +504,7 @@ function soltarAr() {
   if (!j.botao || j.rec > 0 || P.trava > 0 || pausado || !['folha', 'volta'].includes(j.fase)) return; P.trava = .6; j.rec = N.recarga; j.brancos++; P.esc = false; P.parado = -.4; j.sopro = 1; som.solta(); try { navigator.vibrate?.([30, 20, 70]); } catch {}
   const prim = j.fase === 'folha', cx = prim ? FOLHA.x : P.x, cz = prim ? FOLHA.z : P.z; cinza(cx, cz, prim ? 6 : 4.6);
   nevoa.forEach((s, i) => { const a = i / nevoa.length * 6.283, v = 3 + Math.random() * 6; s.position.set(cx + Math.cos(a) * .5, altura(cx, cz) + .25 + Math.random() * .3, cz + Math.sin(a) * .5); s.v.set(Math.cos(a) * v, .1 + Math.random() * .3, Math.sin(a) * v); s.k = 1; s.visible = true; }); som.branco();
-  if (prim) { j.fase = 'vira'; j.tf = 0; j.vira = 0; botao(false); conversar(FALAS.saiu, () => { j.vira = 1; j.tf = 0; }); return; }
+  if (prim) { j.fase = 'vira'; j.fila = []; /* o que ficou da ida não vale mais */ j.tf = 0; j.vira = 0; botao(false); conversar(FALAS.saiu, () => { j.vira = 1; j.tf = 0; }); return; }
   let n = 0; for (const k of cacs) if (k.apagado) continue; else if (dist(k.o.position, P) < N.alcance) { Object.assign(k, { est: 'preso', preso: N.prende, sus: 0, nasce: 0 }); corre(raizes[n], k, P.x, P.z); som.raiz(dist(k.o.position, P)); n++; } else Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 });
   if (chefe.soprado()) { const m = raizes[Math.min(n, 2)]; corre(m, chefe.K, P.x, P.z); m.dura = chefe.K.preso; som.raiz(dist(chefe.K.o.position, P)); dica(av('prendeuChefe'), 3); return; }
   dica(n ? AVISO.prendeu[n > 1 ? 1 : 0] : av('naoPrendeu'), 3.2);
@@ -516,7 +516,7 @@ function comecaVolta(prim) {
   espalha(prim); if (prim || !chefe.K.apagado) chefe.zera(); const disse = luta.volta(prim); if (disse) return lembrar('escapou', av('escapou'), 5, 30);
   if (!prim) return dica(av('escapou'), 6);
   // o que mudou e o que fazer. O resto (facho, mica, luta) aparece na hora em que serve
-  j.sei.branco = 1; dica(av('branco'), 6); lembrar('corre', av('corre'), 6, 70, 1);
+  j.sei.branco = 1; dica(av('branco'), 6); lembrar('corre', av('corre'), 6, 70, 2);
 }
 // põe os mascarados na ronda, longe de você. so: só os que passam no filtro (quem tava de lampião apagado, depois do descanso)
 function espalha(prim, so) {
@@ -599,7 +599,7 @@ function atualizar(dt, meio = false) {
   // lume: quanto você tem e quanto falta pra próxima lembrança
   { const e = $('lume'), on = ['ida', 'folha', 'volta'].includes(f) && j.lume > 0; if (e.hidden === on) e.hidden = !on; if (on) { const c = lembrancas.custo(), tx = j.lume >= c ? `Lume ${j.lume}: descansa pra lembrar` : `Lume ${j.lume} de ${c}`, s = e.lastElementChild; if (s.textContent !== tx) s.textContent = tx; if (j.brilha) { j.brilha = 0; e.classList.remove('novo'); void e.offsetWidth; e.classList.add('novo'); } } }
   { const e = $('olho'), on = f === 'volta'; if (e.hidden === on) e.hidden = !on; if (on) { let s = 0, viu = false; for (const k of cacs) { if (k.apagado) continue; if (['corre', 'avisa', 'golpe', 'recupera'].includes(k.est)) viu = true; s = Math.max(s, k.sus || 0); } const a = viu ? 2 : Math.round(Math.min(1, s) * 8) / 8; if (a !== j.olhoA) { j.olhoA = a; e.style.setProperty('--a', Math.min(1, a)); e.className = viu ? 'viu' : s > .12 ? 've' : ''; e.lastElementChild.textContent = viu ? 'te viu' : s > .12 ? 'te percebendo' : ''; } } }
-  if (VILA.includes(f) || emCasa) { const t = j.escolhe ? '' : conversa || f === 'abre' ? 'Seguir' : f === 'remedio' && j.cena === 3 ? 'Soprar' : j.men === 5 && podeAr() ? 'Soprar ' : j.perto && j.treino !== 1 && resta(j.perto).length ? 'Perguntar' : podeAr() ? 'Soprar ' : ''; if (t !== j.rot) { j.rot = t; $('sopra').hidden = $('carga').hidden = !t; $('sopra').textContent = t.trim(); $('sopra').disabled = false; $('carga').firstElementChild.textContent = t === 'Soprar ' ? 'Botão direito' : 'Clique'; $('carga').lastElementChild.textContent = t === 'Soprar ' ? 'sopra' : t === 'Soprar' ? 'e segura pra soprar a brasa' : t.toLowerCase(); $('carga').classList.remove('off'); } }
+  if (VILA.includes(f) || emCasa) { const t = j.escolhe ? '' : conversa || f === 'abre' ? 'Seguir' : f === 'remedio' && j.cena === 3 ? 'Soprar' : j.men === 5 && podeAr() ? 'Soprar ' : j.perto && j.treino !== 1 && resta(j.perto).length ? 'Perguntar' : ''; /* depois da cena da menina o botão some: tecla só aparece quando serve */ if (t !== j.rot) { j.rot = t; $('sopra').hidden = $('carga').hidden = !t; $('sopra').textContent = t.trim(); $('sopra').disabled = false; $('carga').firstElementChild.textContent = t === 'Soprar ' ? 'Botão direito' : 'Clique'; $('carga').lastElementChild.textContent = t === 'Soprar ' ? 'sopra' : t === 'Soprar' ? 'e segura pra soprar a brasa' : t.toLowerCase(); $('carga').classList.remove('off'); } }
   else if (j.botao) { const R = luta.rotulo(), ch = R.t + R.d + j.fase; if (ch !== j.rot) { j.rot = ch; $('sopra').textContent = R.t; $('sopra').disabled = R.off; $('carga').firstElementChild.textContent = 'Botão direito'; $('carga').lastElementChild.textContent = R.d; $('carga').classList.toggle('off', R.off); } }
   // marca laranja no rumo: em cima do lugar, ou grudada na beirada se tá fora da vista. Lutando com o Acendedor, ela só diz pra que lado ele foi: na tua frente, some, pra não tapar a máscara
   if (f === 'ida') for (let i = CAMINHO.length - 2; i >= j.passoC; i--) if (dist(CAMINHO[i], P) < 6) { j.passoC = i + 1; break; }
@@ -689,5 +689,5 @@ $('c').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!do
 // a avó é a primeira coisa que se vê: o jogo só abre com ela pronta (ou depois de 15 segundos, se a rede não deixar: aí fica o boneco de código)
 if (vestidos.length) { $('jogar').textContent = 'Chamando a vila…'; await Promise.race([Promise.all(vestidos), new Promise((ok) => setTimeout(ok, 15000))]); }
 $('jogar').disabled = false; $('jogar').textContent = 'Jogar'; voz.carregarVozes();
-if (teste) window.J = { caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
+if (teste) window.J = { empurra, naCasa, trilho, caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
 else requestAnimationFrame(quadro);
