@@ -16,6 +16,7 @@ import { criarLuta } from './luta.js';
 import { criarChefe } from './chefe.js';
 import { criarTreino } from './treino.js';
 import { criarOficios } from './oficios.js';
+import { MODELOS, vestir } from './modelo.js';
 
 const N = {
   anda: 3.4, foge: 5.3,          // você: andando (quieto) e correndo (faz barulho), em metros por segundo
@@ -261,6 +262,7 @@ function mexeGente(dt) {
     q.pT = (q.pT ?? 1 + q.raio) - dt; if (q.pT < -.14) q.pT = 2 + Math.random() * 3.5; g.pisca(q.pT < 0 ? 1 : 0); g.boca(fala ? .2 + Math.abs(Math.sin(j.t * 11 + q.raio)) * .8 : 0);
     if (q.id === 'ferreiro') { const k = (j.t * 1.15) % 1, bate = k < .7 ? suave(k / .7) : 1 - suave((k - .7) / .3), w = 1 - q.olha; if (w > .6 && k < (q.k || 0) && d < 26) som.martelo(d); q.k = k; g.braco.rotation.x = -(.5 + bate * 1.1) * w - (fala ? .5 + Math.sin(j.t * 5) * .16 : .1) * q.olha; g.ante.rotation.x = -.9 * w - .7 * q.olha; g.outro.rotation.x = -.7 * w; }
     if (q.id === 'oleira') { const k = Math.sin(j.t * 2.3) * (1 - fala); g.braco.rotation.x = -.42 + k * .07; g.outro.rotation.x = -.42 - k * .07; g.ante.rotation.z = -.42 + k * .06; }
+    g.modelo?.passo(dt, q.anda ? 'anda' : fala ? 'fala' : 'parado');
     if (q.id === 'menina') { const fora = j.men >= 1 && j.men < 8 || veio, luz = j.luzM || 0; q.sobe = L(q.sobe, com || q.n || fora ? 1 : 0, 6); g.o.position.y = q.p.y - .5 * (1 - q.sobe) + (q.anda ? Math.abs(Math.sin(j.t * 10)) * .07 : 0); g.rabo.rotation.z = -.42 + Math.sin(j.t * (fala || q.anda ? 7 : 2.4)) * .2; g.braco.rotation.z = (.12 + fala * (.9 + Math.sin(j.t * 8) * .2)) * (1 - luz); g.braco.rotation.x = -.95 * luz; g.ante.rotation.x = mix(-.35, -1.15, luz); }
   }
   const v = gente.vo, perto = dist(LARC, cam.position) < 13; v.o.visible = perto; if (!perto) return;
@@ -286,6 +288,7 @@ const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao,
 { const f = POVO[0].p, o = POVO[3].p, fj = { x: f.x + 2.5, z: f.z - 1.5 }, fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };
   const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); criarOficios({ cena, mundo, tx, forja: { ...fj, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
   POVO[0].ang = virado(f, { x: fj.x - 1.35 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 1.35 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater
+for (const q of POVO) vestir(q.g, MODELOS[q.id]); // modelo pronto no lugar do boneco de código, pra quem tiver um em modelos/ (ver modelo.js)
 const treino = criarTreino({ cena, mundo, tx, j, P, luta, dica, lembrar, noDedo, dist, onde: longeDeTudo(POVO[0].p.x - 4.4, POVO[0].p.z + 2.6, 1.5), falando: () => !!conversa,
   fim: (apagou) => conversar(apagou ? FALAS.cantou : FALAS.chega, () => { j.soube = 1; som.pegar(); }, POVO[0]) });
 function empurra(p, raio, casaR) {
@@ -555,5 +558,5 @@ P.x = curva(6); P.z = 6; poePosto(); cacs[0].o.position.set(curva(-5) + 3.4, 0, 
 { const antes = []; cena.traverse((o) => { if (o.isLight) return; antes.push([o, o.visible, o.frustumCulled]); if (!o.isMesh || o.geometry.attributes.position) o.visible = true; o.frustumCulled = false; }); try { mundo.refaz(); ver(); } catch (e) { console.warn('ensaio', e); } for (const [o, v, f] of antes) { o.visible = v; o.frustumCulled = f; } mundo.refaz(); }
 $('c').addEventListener('webglcontextlost', (e) => { e.preventDefault(); guarda('primeira-noite-nivel-2', Math.min(NIVEIS.length - 1, nivel + 2)); pausado = true; $('pausa').hidden = false; $('pausa').querySelector('p').textContent = 'O aparelho ficou sem memória pro 3D. Recarrega a página: vai abrir mais leve.'; $('seguir').textContent = 'Recarregar'; $('seguir').onclick = () => location.reload(); });
 $('jogar').disabled = false; $('jogar').textContent = 'Jogar'; voz.carregarVozes();
-if (teste) window.J = { solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, CASA, tecla, atualizar, ver, nova, comecar, falar, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
+if (teste) window.J = { vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, CASA, tecla, atualizar, ver, nova, comecar, falar, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
 else requestAnimationFrame(quadro);

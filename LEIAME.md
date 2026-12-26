@@ -52,6 +52,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/jogo.js` | Regras da noite, controles e o quadro `N` com os números da fuga |
 | `src/luta.js` | A luta: abafador, desvio, fôlego, moringa, descanso, mica, pinhão, pouso, os três tipos de mascarado e o quadro `LUTA` com todos os números dela |
 | `src/chefe.js` | O Acendedor: as duas fases e os cinco golpes |
+| `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` tá vazio: hoje nada usa |
 | `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com os sinos de abafador pendurados) e o canto da Oleira (forno, tábua com pote secando) |
 | `src/treino.js` | O pião do Ferreiro: o treino de dia, onde se aprende a bater, desviar e ler a marca no chão |
 | `src/marcas.js` | A marca de perigo no chão e a conta de quem tá dentro dela (`dentro`), as bolas de breu e as faíscas |

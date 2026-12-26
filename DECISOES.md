@@ -315,6 +315,16 @@ O Ferreiro e a Oleira estavam parados no terreiro sem nada em volta. Agora cada 
 - **Onde:** a Oleira saiu do meio do terreiro e foi pro outro lado do caminho, perto da beira da varanda. Motivo técnico: o terreiro é o chão da luta com o Acendedor, e forno ali viraria obstáculo de noite. Ela continua na passagem entre a sua porta e o Ferreiro.
 - **Peso:** peça parada, uma malha por material, nenhuma luz nova (a brasa é cor acesa com um brilho por cima).
 
+### Modelo 3D do Meshy: primeiro teste (26/12)
+
+**O que o Juan disse:** assinou o Meshy Plus (R$ 52 no primeiro mês) e liberou o uso. Pediu lembrete pra tirar o Pix automático: tá na agenda dele em 20/01/2027.
+
+- **A conta ligada aqui ainda aparecia como plano grátis** na hora do teste (13 créditos, nenhum download). Sem o plano não dá pra texturizar, pôr esqueleto nem baixar.
+- **Gastei 10 dos 13 créditos grátis** em duas formas da Menina-quati por texto (`meshy-t2.5`, braços abertos, 9 mil faces). **As duas saíram rato**: orelha grande, focinho curto, rabo fino caído. Por texto, o gerador não conhece quati. Pra bicho e pra gente deste mundo, o caminho é partir de desenho (imagem pra 3D), de preferência do Juan.
+- **O encaixe no jogo tá pronto e testado** (`src/modelo.js`), com um modelo de mentira de dois ossos: carrega, troca o boneco de código, toca "parado" e "anda" e, se o arquivo faltar, o boneco de código fica. O quadro `MODELOS` tá vazio, então hoje nada muda no jogo.
+- **Falta pra quando vier o primeiro modelo de verdade:** enxugar o arquivo (textura menor, animação sem repetir a malha), o rosto que pisca e fala (modelo gerado não tem), e cópia do mesmo modelo pra três mascarados (a biblioteca local não traz a função de copiar esqueleto).
+- A rede do ambiente "Padrão" ganhou `api.meshy.ai` e `assets.meshy.ai`, com o ok do Juan no cartão.
+
 ### Nome "Acendedor"
 
 O Juan achou ruim. Não troquei: há fala com voz que depende do personagem ("O do terreiro era grande") e o nome agora faz par com o abafador. Sugestões pra ele escolher: **o Candeeiro**, **o Lume**, **o Guará-velho**, **o Mestre da Vigília**.
