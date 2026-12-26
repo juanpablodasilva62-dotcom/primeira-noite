@@ -30,7 +30,7 @@ export function criarTreino(c) {
 
   const K = { o, tipo: { raio: .5, nome: 'Pião' }, tam: 1, apagado: true, est: 'posto', chama: B.chama, t: 0, w: 0, sus: 0, marca: null, pisca: 0 };
   const CAUSA = ['O saco de areia te pegou.', 'A marca no chão avisa: quando ela fechar, você já tem que ter saído.'];
-  const bate = () => noDedo('O botão Bater usa o abafador. Apaga o lampião do pião.', 'Botão esquerdo bate com o abafador. Apaga o lampião do pião.');
+  const bate = () => noDedo('O botão Bater usa o corta-pavio. Apaga o lampião do pião.', 'Botão esquerdo bate com o corta-pavio. Apaga o lampião do pião.');
   const solta = () => { if (K.marca) { K.marca.soltar(); K.marca = null; } };
   function acabar(apagou) { solta(); K.apagado = true; K.est = 'posto'; j.treino = 2; L.vida = luta.B.vida; L.folego = luta.B.folego; if (apagou) som.apagou(); c.fim(apagou); }
   K.levar = (dano) => {

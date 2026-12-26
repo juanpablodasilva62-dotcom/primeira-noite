@@ -12,11 +12,11 @@ export const FALAS = {
   acaua: [['Hoje tem guará na estrada. É a Vigília.'], ['Eles caçam luz branca. Se não tem luz, só olham.'], ['Máscara de lobo-guará. Nem pediram pro lobo.'], ['Onde sopram branco, o chão fica cinza.', 'O mundo já acabou assim, uma vez.']], // a última é o motivo da Vigília, na boca do povo
   menina: [['Você não me viu!'], ['Na moita, se eu não mexo, ninguém me acha.'], ['Se eu corro, todo mundo ouve.']],
   // ---------- falas novas de contexto e do treino: só legenda, sem voz gravada (ideia da IA, sem o sim do Juan) ----------
-  abafador: [['Ferreiro', 'Teu abafador tá pronto. Troquei o cabo.'], ['Ferreiro', 'Testa no pião, que eu quero ouvir o cobre.']], // o Ferreiro devolve a ferramenta de apagar lampião e manda testar
+  cortaPavio: [['Ferreiro', 'Teu corta-pavio tá pronto. Troquei o cabo.'], ['Ferreiro', 'Testa no pião, que eu quero ouvir o cobre.']], // o Ferreiro devolve a lâmina de apagar lampião e manda testar
   cantou: [['Ferreiro', 'Cantou bonito. Amanhã cedo você apaga os da vila.'], ['Ferreiro', 'Só não o do Acendedor. Aquele só acende quando alguém solta branco.']], chega: [['Ferreiro', 'Deixa, tá escurecendo. Amanhã você treina mais.'], ['Ferreiro', 'E reza pra nunca ver aceso o do Acendedor. Aquele só acende quando alguém solta branco.']],
   grita: [['', 'No telhado, o Acauã canta o aviso do fim da tarde.']], // antes das duas primeiras falas dele, que aí chegam pra vila toda
   oleira: [['Sopro é troca, menino: pede, acende, devolve.'], ['Quem tira e não devolve, solta branco. E a terra fica cinza.'], ['Soltou branco, a Vigília acorda o Acendedor. E ele bate de porta em porta.']], // a regra do sopro, e o Acendedor avisado antes da noite
-  decide: [['', 'Amanhã pode ser tarde.'], ['', 'Você pega o abafador e sai sem fazer barulho.']], // depois da respiração dela falhar
+  decide: [['', 'Amanhã pode ser tarde.'], ['', 'Você pega o corta-pavio e sai sem fazer barulho.']], // depois da respiração dela falhar
   // a menina mostra a luz dela, depois do Ferreiro: a noite só cai depois desta cena
   mostra: [['Menina-quati', 'Olha o que eu aprendi hoje.']], agora: [['Menina-quati', 'Agora você.']],
   nunca: [['Menina-quati', 'Nem um pouquinho?'], [EU, 'Nunca aprendi. Tinha a vó pra cuidar.'], ['Menina-quati', 'Amanhã eu te ensino.']],

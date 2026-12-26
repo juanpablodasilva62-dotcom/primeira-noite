@@ -1,10 +1,11 @@
 // Os lugares de trabalho da vila: a forja do Ferreiro e o canto da Oleira. (ideia da IA, sem o sim do Juan)
-// Servem pra quem chega entender quem é quem sem ninguém explicar: na forja tem sino de abafador pendurado esperando cabo;
+// Servem pra quem chega entender quem é quem sem ninguém explicar: na forja tem lâmina de corta-pavio pendurada esperando cabo, e o sino que vai na ponta do cabo dela;
 // no canto da Oleira tem pote secando na tábua e o forno de queimar. Tudo de barro, pedra, madeira, cobre e trançado.
 // Ficam fora do chão da luta com o Acendedor (o terreiro), pra não virar obstáculo de noite.
 // Peça parada: cada material vira uma malha só, e nenhuma luz nova entra na cena (a brasa é cor acesa, não lâmpada).
 import * as T from '../lib/three.js';
 import { altura } from './mundo.js';
+import { formaLamina } from './arma.js';
 
 export function criarOficios({ cena, mundo, tx, forja, oleira }) {
   const M = mundo.mat, V2 = (l) => l.map(([r, y]) => new T.Vector2(r, y)), roda = (l, n = 14) => new T.LatheGeometry(V2(l), n).toNonIndexed(), ni = (g) => g.index ? g.toNonIndexed() : g;
@@ -26,9 +27,10 @@ export function criarOficios({ cena, mundo, tx, forja, oleira }) {
     // o toco com a pedra de bater, e um sino pela metade em cima
     poe(M.madeira, new T.CylinderGeometry(.21, .25, .62, 10), -2.5, .31, .25); { const g = new T.DodecahedronGeometry(.2); g.scale(1.15, .42, 1); poe(M.pedra, g, -2.5, .68, .25); }
     poe(cobre, sino(.9).rotateZ(Math.PI / 2 + .25).rotateY(1.98), -2.482, .79, .311); // deitado na pedra com a boca virada pro Ferreiro: é a ponta que a mão esquerda dele segura, e o martelo cai no ombro do sino (os números casam com a pose dele em jogo.js)
-    // o varal: dois esteios e uma travessa, com sino de abafador esperando cabo, aro de carro e gancho
+    // o varal: dois esteios e uma travessa, com lâmina de corta-pavio esperando cabo (pendurada de bico pra baixo), o sino que tampa o cabo dela, aro de carro e gancho
     for (const s of [-1, 1]) poe(M.madeira, new T.CylinderGeometry(.045, .06, 1.75, 7), .15 + s * .95, .875, 1.35); poe(M.madeira, new T.CylinderGeometry(.035, .035, 2.2, 6).rotateZ(Math.PI / 2), .15, 1.68, 1.35);
-    for (const [x, e, h] of [[-.55, 1, .16], [-.2, 1.15, .22], [.18, .9, .14], [.52, 1.05, .2]]) { poe(cobre, sino(e), x + .15, 1.66 - h, 1.35); poe(M.madeira, new T.CylinderGeometry(.006, .006, h, 4), x + .15, 1.66 - h / 2, 1.35); }
+    for (const [x, e, h, lam] of [[-.55, 1, .16], [-.2, .88, .12, 1], [.18, .9, .14], [.52, .8, .16, 1]]) { poe(M.madeira, new T.CylinderGeometry(.006, .006, h, 4), x + .15, 1.66 - h / 2, 1.35);
+      if (lam) { const g = formaLamina(); g.scale(e, e, e); g.rotateZ(Math.PI); g.rotateY(x * 2.2); poe(cobre, g, x + .15, 1.66 - h + .15 * e, 1.35); } else poe(cobre, sino(e), x + .15, 1.66 - h, 1.35); }
     poe(cobre, new T.TorusGeometry(.17, .014, 5, 18), .98, 1.47, 1.35); poe(cobre, new T.TorusGeometry(.11, .012, 5, 14), -.78, 1.55, 1.35);
     // cesto de carvão e o pote d'água de esfriar o cobre
     { const tr = M.trama; poe(tr, roda([[.2, 0], [.27, .14], [.3, .36], [.27, .4]], 12), .95, 0, -.75); for (let i = 0; i < 7; i++) { const g = new T.DodecahedronGeometry(.075); g.rotateY(i); poe(M.carvao, g, .95 + Math.cos(i * 2.4) * .13, .36 + (i % 2) * .04, -.75 + Math.sin(i * 2.4) * .13); } }
