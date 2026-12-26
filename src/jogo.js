@@ -140,6 +140,8 @@ const RONDA = [[[1, 2.5], [6.5, -7], naEstrada(-13, 2), naEstrada(-23, -2), naEs
 const j = { fase: 'inicio', t: 0, rec: 0, medo: 0 }, P = { x: 0, z: 0, y: 0, yaw: 0, pitch: 0, esc: false, anda: 0, vel: 0, passo: 0, baixo: 0, trava: 0 };
 const tecla = {}, dedo = { x: 0, y: 0 }; let pausado = false, dicaAte = 0, jogadas = 0, conversa = null;
 const noDedo = (a, b) => document.body.classList.contains('dedo') ? a : b;
+// legenda de quem fala fora de conversa (o Acendedor, no meio da luta): nome em destaque, some sozinha
+function diz(nome, txt, s = 3) { dica('', s); const b = document.createElement('b'); b.textContent = nome + ':'; $('dica').replaceChildren(b, ' ' + txt); }
 function dica(t, s = 0) { $('dica').textContent = t; if (conversa) { conversa = null; voz.cala(); } dicaAte = s ? j.t + s : 0; }
 // aviso pequeno: espera a legenda da vez sair, e desiste se demorar
 function lembrar(k, t) { if (j.avisou[k]) return; j.avisou[k] = 1; j.lembra = [t, j.t + 8]; }
@@ -167,6 +169,14 @@ const BREU = 0xb8640f, VERDE_FOLHA = 0xb6da74, luzinha = new T.Sprite(new T.Spri
 const podeAr = () => j.fase === 'vila' && j.men >= 5 && !conversa && (j.men === 5 || !(j.perto && j.perto.n < FALAS[j.perto.id].length));
 // o sopro antes de aprender: só ar. Não acende, não deixa cinza, não chama ninguém
 function ar() { if (pausado || !podeAr() || j.arT > 0) return; j.arT = 1.2; som.assopra(); P.parado = -.3; if (j.men === 5) { j.men = 6; j.mt = 0; dica(''); } else dica('Nada. Só ar.', 2.5); }
+// no amanhecer ela vem correndo do terreiro até a sua porta e acende a luz na palma
+function aula(dt) {
+  const q = MENINA, ux = (ALDEIA.x - LARC.x) / 16.5, uz = (ALDEIA.z - LARC.z) / 16.5, ate = V(LARC.x + ux * 9.3 - uz * .35, 0, LARC.z + uz * 9.3 + ux * .35);
+  if (j.aula === 1) { j.aula = 2; q.p.set(LARC.x + ux * 16 - uz * 3, 0, LARC.z + uz * 16 + ux * 3); q.sobe = 1; q.n = 1; j.luzM = 0; }
+  const dx = ate.x - q.p.x, dz = ate.z - q.p.z, d = Math.hypot(dx, dz), v = Math.min(d, 4.2 * dt); q.anda = 0;
+  if (d > .05) { q.p.x += dx / d * v; q.p.z += dz / d * v; q.ang = Math.atan2(dx, dz); q.anda = 1; } else q.ang += giro(q.ang, virado(q.p, cam.position)) * Math.min(1, dt * 5);
+  q.p.y = altura(q.p.x, q.p.z); q.g.o.position.x = q.p.x; q.g.o.position.z = q.p.z; j.luzM = mix(j.luzM || 0, d > .05 ? 0 : 1, Math.min(1, dt * 2.4)); luzinha.visible = j.luzM > .02; palma();
+}
 function menina(dt) {
   const q = MENINA, alvo = j.men === 1 ? M_ESPERA : j.men === 7 ? M_MOITA : null; j.arT = Math.max(0, (j.arT || 0) - dt); j.mt = (j.mt || 0) + dt; q.anda = 0;
   if (j.soube && !j.men) j.men = 1;
@@ -177,6 +187,10 @@ function menina(dt) {
   // enquanto ela mostra, você fica por perto e ela não tira o olho de você
   if (j.men >= 3 && j.men < 7) { q.ang += giro(q.ang, virado(q.p, P)) * Math.min(1, dt * 5); const dx = P.x - q.p.x, dz = P.z - q.p.z, d = Math.hypot(dx, dz); if (d > 4.2) { P.x = q.p.x + dx / d * 4.2; P.z = q.p.z + dz / d * 4.2; } }
   j.luzM = mix(j.luzM || 0, j.men >= 4 && j.men < 7 ? 1 : 0, Math.min(1, dt * 2.4)); luzinha.visible = j.luzM > .02;
+  palma();
+}
+function palma() {
+  const q = MENINA;
   if (luzinha.visible) { q.g.ante.updateWorldMatrix(true, false); luzinha.position.set(0, -.4, 0).applyMatrix4(q.g.ante.matrixWorld); luzinha.position.y += .05; luzinha.position.y += .06; luzinha.scale.setScalar((.46 + Math.sin(j.t * 5.3) * .035 + Math.sin(j.t * 31) * .09 * j.arT) * j.luzM); /* o seu sopro só balança a luz dela */ luzinha.material.opacity = j.luzM; }
 }
 // sentada no banco de dia; deitada na rede de noite
@@ -226,11 +240,11 @@ function vila(dt) {
 function mexeGente(dt) {
   const dia = j.fase === 'casa' || j.fase === 'vila', L = (a, b, v) => mix(a, b, Math.min(1, dt * v));
   for (const q of POVO) {
-    const { g } = q, d = dist(q.p, cam.position); g.o.visible = dia; if (!dia) continue; const com = d < q.raio + 1.5, fala = j.t < q.fala ? 1 : 0; q.olha = L(q.olha, com ? 1 : 0, 4);
+    const { g } = q, d = dist(q.p, cam.position), veio = q === MENINA && j.aula > 0; g.o.visible = dia || veio; if (!g.o.visible) continue; const com = d < q.raio + 1.5, fala = j.t < q.fala ? 1 : 0; q.olha = L(q.olha, com ? 1 : 0, 4);
     const al = virado(q.p, P), a = q.id === 'ferreiro' ? q.ang + giro(q.ang, al) * q.olha : q.ang + lim(giro(q.ang, al), -.9, .9) * q.olha; g.o.rotation.y = a; g.b.scale.y = g.b.scale.x * (1 + Math.sin(j.t * 1.9 + q.raio) * .008);
     g.cab.rotation.x = Math.sin(j.t * 9) * .07 * fala + (q.id === 'acaua' ? .42 * q.olha : q.id === 'ferreiro' ? .35 * (1 - q.olha) : -.12 * q.olha); g.cab.rotation.z = Math.sin(j.t * .8 + q.raio) * .05 + (q.id === 'acaua' ? Math.round(Math.sin(j.t * .7) * 1.4) * .22 * (1 - fala) : 0);
     if (q.id === 'ferreiro') { const k = (j.t * 1.15) % 1, bate = k < .7 ? suave(k / .7) : 1 - suave((k - .7) / .3), w = 1 - q.olha; if (w > .6 && k < (q.k || 0) && d < 26) som.martelo(d); q.k = k; g.braco.rotation.x = -(.5 + bate * 1.1) * w - (fala ? .5 + Math.sin(j.t * 5) * .16 : .1) * q.olha; g.ante.rotation.x = -.9 * w - .7 * q.olha; g.outro.rotation.x = -.7 * w; }
-    if (q.id === 'menina') { const fora = j.men >= 1 && j.men < 8, luz = j.luzM || 0; q.sobe = L(q.sobe, com || q.n || fora ? 1 : 0, 6); g.o.position.y = q.p.y - .5 * (1 - q.sobe) + (q.anda ? Math.abs(Math.sin(j.t * 10)) * .07 : 0); g.rabo.rotation.z = -.42 + Math.sin(j.t * (fala || q.anda ? 7 : 2.4)) * .2; g.braco.rotation.z = (.12 + fala * (.9 + Math.sin(j.t * 8) * .2)) * (1 - luz); g.braco.rotation.x = -.95 * luz; g.ante.rotation.x = mix(-.35, -1.15, luz); }
+    if (q.id === 'menina') { const fora = j.men >= 1 && j.men < 8 || veio, luz = j.luzM || 0; q.sobe = L(q.sobe, com || q.n || fora ? 1 : 0, 6); g.o.position.y = q.p.y - .5 * (1 - q.sobe) + (q.anda ? Math.abs(Math.sin(j.t * 10)) * .07 : 0); g.rabo.rotation.z = -.42 + Math.sin(j.t * (fala || q.anda ? 7 : 2.4)) * .2; g.braco.rotation.z = (.12 + fala * (.9 + Math.sin(j.t * 8) * .2)) * (1 - luz); g.braco.rotation.x = -.95 * luz; g.ante.rotation.x = mix(-.35, -1.15, luz); }
   }
   const v = gente.vo, perto = dist(LARC, cam.position) < 13; v.o.visible = perto; if (!perto) return;
   VOVO.folego += dt * (VOVO.falha ? (VOVO.falha += dt) < 3.4 ? .15 : 2.6 : VOVO.deitada ? 1.5 : 1.7); const r = Math.sin(VOVO.folego * 1.6), fala = j.t < VOVO.fala ? 1 : 0; v.b.scale.set(1 + r * .012, 1 + r * .02, 1 + r * .03); v.cab.rotation.x = (VOVO.deitada ? -.3 : .28) + Math.sin(j.t * 7) * .05 * fala + r * .02; v.cab.rotation.z = Math.sin(j.t * .6) * .04; VOVO.tosse = Math.max(0, (VOVO.tosse || 0) - dt); if (VOVO.tosse) { const u = Math.abs(Math.sin(VOVO.tosse * 11)) * Math.min(1, VOVO.tosse * 2); v.cab.rotation.x += u * .3; v.b.scale.y -= u * .03; } if (j.fase === 'casa' && j.costura) { v.cab.rotation.x += .2; v.b.rotation.z = Math.sin(j.t * 23) * .006; } else v.b.rotation.z = 0;
@@ -243,7 +257,7 @@ const pisoEm = (x, z) => { for (const c of mundo.casas) { const [a, b] = naCasa(
 // lado da tela acende de onde vem o perigo que você não tá vendo
 function ladoDe(p, i, forca, mau) { const a = rumoDe(p), meio = Math.atan(meiaAlt * cam.aspect); if (Math.abs(a) < meio * .92) return; const L = LADOS[i % LADOS.length], tras = Math.abs(a) > 2.3; L.k = Math.max(L.k, forca); L.e.classList.toggle('mau', !!mau); L.e.style.left = tras ? `${50 + Math.sin(a) * 45}%` : a > 0 ? '100%' : '0%'; L.e.style.top = tras ? '104%' : '50%'; L.e.style.rotate = tras ? '90deg' : '0deg'; }
 const luta = criarLuta({ cena, cam, tx, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), paredes: () => paredes(), vai: (...a) => vai(...a), atras: (k) => atras(k), longeDeTudo, pego: (k) => pego(k), soprar: () => soprar(), espalha: (...a) => espalha(...a), ladoDe, aoDescansar: () => chefe.descansou() });
-const chefe = criarChefe({ K: chefeK, tx, mundo, j, P, N, luta, dica, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
+const chefe = criarChefe({ K: chefeK, tx, mundo, j, P, N, luta, dica, diz, noDedo, rumoDe, giro, dist, empurra: (...a) => empurra(...a), vai: (...a) => vai(...a), atras: (k) => atras(k), ladoDe });
 const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo: gente.vo, poeVo, tecla, dica, conversar, escolher, noDedo, acabar: () => acabar() });
 function empurra(p, raio, casaR) {
   let bateu = 0; for (const [x, z, q] of mundo.solidos) { const dx = p.x - x, dz = p.z - z, R = q + raio; if (dx > R || dx < -R || dz > R || dz < -R) continue; const d2 = dx * dx + dz * dz; if (d2 < R * R) { const d = Math.sqrt(d2) || .01; p.x = x + dx / d * R; p.z = z + dz / d * R; bateu = (dx * Math.cos(p.ang || 0) - dz * Math.sin(p.ang || 0)) > 0 ? 1 : -1; } }
@@ -338,7 +352,7 @@ function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, P
 function zera() {
   manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; Object.assign(j, { fase: 'ida', t: 0, tf: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, lembra: null, casco: 0, so: 0, escolhe: null }); depois.zera(); luta.zera(); chefe.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);
   Object.assign(P, { esc: false, parado: 0, trava: 0, vel: 0, pitch: -.02, baixo: 0, alto: 0, corre: 0, sentado: 0 }); planta.visible = plHalo.visible = true; mao.visible = false; for (const s of nevoa) { s.k = 0; s.visible = false; }
-  Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0, costura: 0 }); VOVO.tosse = 0; VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
+  Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0, costura: 0, aula: 0, chamou: 0 }); document.body.classList.remove('amanhece'); VOVO.tosse = 0; VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
 }
 // a noite inteira: começa em casa, de tarde
 function comecar() { zera(); j.fase = 'casa'; j.h = .84; poeVo(false); const p = noChao(LARC, .35, 2.05), v = noChao(LARC, -1, -1.15); P.x = p.x; P.z = p.z; P.y = p.y; P.yaw = Math.atan2(-(v.x - p.x), -(v.z - p.z)); P.pitch = -.12; conversar(FALAS.casa, () => { j.fase = 'vila'; j.costura = 0; dica(noDedo('Dedo esquerdo anda. Dedo direito olha. Segue a marca laranja.', 'W anda, mouse olha. Segue a marca laranja.'), 6); }); }
@@ -405,7 +419,7 @@ function atualizar(dt, meio = false) {
     if (f === 'pego') { j.tf += dt; if (j.tf > .75) $('preto').classList.add('on'); if (j.tf > 1.9) { comecaVolta(false); $('preto').classList.remove('on'); } }
     if (f === 'volta' && dist(CASA, P) < 2 && chefe.livre()) j.so ? acabar() : depois.chegar();
   } else { cacs.forEach((k, i) => { k.o.visible = f === 'inicio' || !!j.so; corpo(k, dt, dist(k.o.position, P), i); }); chefe.passo(dt); }
-  mexeGente(dt); petalas.forEach((m, i) => { m.rotation.x = mix(-.2, .75, j.abriu || 0) + Math.sin(j.t * 1.3 + i) * .02; m.scale.setScalar(mix(.55, 1.25, j.abriu || 0)); }); plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
+  if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); petalas.forEach((m, i) => { m.rotation.x = mix(-.2, .75, j.abriu || 0) + Math.sin(j.t * 1.3 + i) * .02; m.scale.setScalar(mix(.55, 1.25, j.abriu || 0)); }); plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
   for (const m of CINZA.value) if (m.w && m.z < m.alvo) m.z = Math.min(m.alvo, m.z + dt * 7);
   for (const s of nevoa) if (s.k > 0) { s.k -= dt * .55; s.position.addScaledVector(s.v, dt); s.v.multiplyScalar(Math.exp(-1.5 * dt)); s.scale.setScalar(.8 + (1 - s.k) * 3.2); s.material.opacity = Math.max(0, s.k) * .34; if (s.k <= 0) s.visible = false; }
   for (const s of PASSOS) { s.k = Math.max(0, s.k - dt * .55); s.material.opacity = s.k * s.k * lim(fechou * 2 - 1, 0, 1); s.visible = s.material.opacity > .01; }

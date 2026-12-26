@@ -9,11 +9,13 @@ export const FALAS = {
   noite: [[EU, 'Ninguém tem, vó.'], [VO, 'Então amanhã.'], [EU, 'Tem um pé na mata.'], [VO, 'De noite, não.']],
   // morador: diz a primeira leva quando você chega perto; as outras, uma por toque
   ferreiro: [['Folha? Usei a última na minha mão. Olha o estado dela.', 'Tem um pé na beira da mata. Mas ainda tá fechado.'], ['A curandeira mora a uma noite daqui. A pé, que o carrinho tá sem óleo.'], ['E o rádio da tua vó, desiste. Abri três vezes. Aquilo não fala mais.']],
-  acaua: [['Hoje tem guará na estrada. É a Vigília.'], ['Eles caçam luz branca. Se não tem luz, só olham.'], ['Máscara de lobo-guará. Nem pediram pro lobo.']],
+  acaua: [['Hoje tem guará na estrada. É a Vigília.'], ['Eles caçam luz branca. Se não tem luz, só olham.'], ['Máscara de lobo-guará. Nem pediram pro lobo.'], ['Onde sopram branco, o chão fica cinza.', 'O mundo já acabou assim, uma vez.']], // a última é o motivo da Vigília, na boca do povo
   menina: [['Você não me viu!'], ['Na moita, se eu não mexo, ninguém me acha.'], ['Se eu corro, todo mundo ouve.']],
   // a menina mostra a luz dela, depois do Ferreiro: a noite só cai depois desta cena
   mostra: [['Menina-quati', 'Olha o que eu aprendi hoje.']], agora: [['Menina-quati', 'Agora você.']],
   nunca: [['Menina-quati', 'Nem um pouquinho?'], [EU, 'Nunca aprendi. Tinha a vó pra cuidar.'], ['Menina-quati', 'Amanhã eu te ensino.']],
+  // no amanhecer, depois do chão sem cor: ela veio cumprir o 'Amanhã eu te ensino.'
+  aula: [['Menina-quati', 'Potaba! Hoje eu te ensino.']],
   // na folha: a primeira magia, em dois tempos
   saiu: [[EU, 'Saiu. Saiu!']], branca: [[EU, 'A da menina não era branca.']],
   // ---------- de volta em casa ----------

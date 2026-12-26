@@ -9,7 +9,7 @@ import { dentro } from './marcas.js';
 const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, $ = (i) => document.getElementById(i);
 
 export function criarChefe(c) {
-  const { K, tx, mundo, j, P, N, luta, dica, noDedo, rumoDe, giro, dist, empurra, vai, atras } = c, C = LUTA.chefe, M = luta.M;
+  const { K, tx, mundo, j, P, N, luta, dica, diz, noDedo, rumoDe, giro, dist, empurra, vai, atras } = c, C = LUTA.chefe, M = luta.M;
   const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, POSTO = V(LAR.x + ux * 9.2, 0, LAR.z + uz * 9.2), ARENA = V(LAR.x + ux * 14, 0, LAR.z + uz * 14);
   const causa = (g) => [`${g.oque} do Acendedor te pegou.`, g.saida];
   // ---------- a figura: o mesmo corpo, bem maior, lampião grande e uma vara de lampiões apagados nas costas ----------
@@ -21,13 +21,14 @@ export function criarChefe(c) {
   const ativo = () => j.fase === 'volta' && !K.apagado && !['posto', 'volta'].includes(K.est);
   const solta = () => { if (K.marca) { K.marca.soltar(); K.marca = null; } };
   const muda = (e) => { K.est = e; K.t = 0; K.feito = false; };
-  function zera() { solta(); Object.assign(K, { est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, pose: null, av: 0, emp: 0, preso: 0, pausaT: 1, duplo: 0, ultimo: '' }); K.tipo.chama = C.chamas[0]; K.o.position.set(POSTO.x, 0, POSTO.z); K.ang = Math.atan2(ux, uz); if (K.vidro) { K.vidro.material.color.set(0xfff1c4); K.vidro.visible = true; } barra(false); }
+  function zera() { solta(); Object.assign(K, { est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, pose: null, av: 0, emp: 0, preso: 0, pausaT: 1, duplo: 0, ultimo: '', disse: 0 }); K.tipo.chama = C.chamas[0]; K.o.position.set(POSTO.x, 0, POSTO.z); K.ang = Math.atan2(ux, uz); if (K.vidro) { K.vidro.material.color.set(0xfff1c4); K.vidro.visible = true; } barra(false); }
   let barraOn = null, bAnt = -1;
   function barra(on) { if (on !== barraOn) { barraOn = on; $('chefe').hidden = !on; $('chefe').firstElementChild.textContent = C.nome; } if (!on) return; const v = Math.round((K.fase2 ? K.chama / C.chamas[1] : K.chama / C.chamas[0]) * 100); if (v !== bAnt) { bAnt = v; $('chefe').lastElementChild.firstElementChild.style.width = `${Math.max(0, v)}%`; $('chefe').lastElementChild.firstElementChild.style.background = K.fase2 ? '#ff5a34' : ''; } }
   function acordar() { muda('acorda'); som.viu(); dica('O Acendedor. Ele procura de casa em casa quem soltou o branco. A próxima é a sua.', 5.5); }
   // fase 2: ele quebra o vidro do lampião. Chama solta, mais rápido, golpes novos
   function virar() { solta(); muda('vira'); K.fase2 = true; K.chama = K.tipo.chama = C.chamas[1]; K.pose = 'quebrar'; }
-  function apagar() { solta(); muda('apagado'); K.apagado = true; K.chama = 0; K.pose = 'apagado'; M.limpar(); if (K.vidro) K.vidro.material.color.set(0x2a1c12); j.chefeCaiu = 1; som.apagou(); som.venceu(); barra(false); dica('O lampião grande apagou. No escuro, ele não vê em que porta você entra.', 7); }
+  function apagar() { solta(); muda('apagado'); K.apagado = true; K.chama = 0; K.pose = 'apagado'; M.limpar(); if (K.vidro) K.vidro.material.color.set(0x2a1c12); j.chefeCaiu = 1; som.apagou(); som.venceu(); barra(false); K.disse = 1; diz('Acendedor', 'Você nem sabe o que tirou, menino.', 3.4); } // a única fala dele: o motivo da Vigília, na boca de quem caça
+  const APAGOU = 'O lampião grande apagou. No escuro, ele não vê em que porta você entra.';
   K.levar = (dano, volta) => {
     if (K.apagado || K.est === 'vira' || j.fase !== 'volta') return 'nada'; const surpresa = K.est === 'posto', aberto = ['recupera', 'tonto', 'preso'].includes(K.est); if (surpresa) acordar();
     K.chama -= dano * (surpresa ? LUTA.bate.surpresa : aberto ? LUTA.bate.aberto : 1); K.pisca = 1; if (K.chama <= 0) { if (K.fase2) { apagar(); return 'apagou'; } virar(); } return 'acertou';
@@ -63,7 +64,7 @@ export function criarChefe(c) {
     const o = K.o.position, d = dist(o, P), al = atras(K), vira = (v) => { K.ang += giro(K.ang, al) * Math.min(1, dt * v); }; K.vel = 0; K.abaixa = 0; K.t += dt; barra(ativo() || K.est === 'vira');
     for (const s of brasinhas) { s.visible = K.fase2 && !K.apagado; s.material.opacity = .7 + .2 * Math.sin(j.t * 11 + s.position.x * 9); } // só acendem com o vidro quebrado
     if (f !== 'volta') return d;
-    if (K.apagado) { K.abaixa = 1; vira(1); return d; }
+    if (K.apagado) { K.abaixa = 1; vira(1); if (K.disse === 1 && K.t > 3.4) { K.disse = 2; dica(APAGOU, 7); } return d; }
     const G = K.golpeAgora, fx = Math.sin(K.ang), fz = Math.cos(K.ang), vel = C.vel[K.fase2 ? 1 : 0];
     if (K.est === 'posto') { if (dist(P, POSTO) < C.acorda) acordar(); return d; }
     if (ativo() && dist(P, ARENA) > C.larga) { solta(); muda('volta'); K.pose = null; M.limpar(); dica('O Acendedor voltou pro terreiro.', 3); }

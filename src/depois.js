@@ -16,7 +16,8 @@ const TEMPO = {
   silencio: 5.5,              // a casa quieta, antes do rádio acender
   chama: 25,                  // se você não chega perto do rádio, a voz fala assim mesmo
   aperto: 2.6,                // depois do "nunca responde essa voz", antes de escurecer
-  rondando: 7, cinza: 11,     // o amanhecer: o mascarado perto de casa (só se você soprou na fuga), e o chão sem cor
+  rondando: 7, cinza: 11,     // o amanhecer: o mascarado na vila (só se você deixou rastro), e o chão sem cor
+  chega: 2.5, aula: 7,        // depois do chão sem cor: a menina chega na sua porta, e quanto a câmera leva chegando nela
 };
 const V = (x, y, z) => new T.Vector3(x, y, z), $ = (i) => document.getElementById(i), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 
@@ -96,7 +97,9 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
       const ronda = j.brancos > 1 || j.apagou > 0;
       if (j.cena === 0) { j.cena = ronda ? 1 : 2; j.tf = 0; P.sentado = 0; if (ronda) rondando(); else chao(); $('hud').hidden = $('mov').hidden = true; escurece(false); return; }
       if (j.cena === 1) { const k = cacs[0], o = k.o.position; /* de lampião apagado ele olha as casas dos outros, devagar, nunca a sua; aceso, para na porta do vizinho e segue pra próxima */ if (k.apagado) { k.vel = 0; k.ang = k.base + Math.sin(t * .45) * .5; } else if (t < 2.2) { k.vel = 0; k.ang = k.base + Math.sin(t * 1.1) * .12; } else { const al = Math.atan2(k.vai.x - o.x, k.vai.z - o.z), v = N.ronda * .7; k.ang += Math.atan2(Math.sin(al - k.ang), Math.cos(al - k.ang)) * Math.min(1, dt * 1.6); o.x += Math.sin(k.ang) * v * dt; o.z += Math.cos(k.ang) * v * dt; k.vel = v; } if (t > TEMPO.rondando - .7) escurece(true); if (t > TEMPO.rondando) { j.cena = 2; j.tf = 0; chao(); escurece(false); } }
-      if (j.cena === 2 && t > TEMPO.cinza) { j.cena = 3; acabar(); }
+      if (j.cena === 2) { if (t > TEMPO.cinza - .7) escurece(true); if (t > TEMPO.cinza) { j.cena = 3; j.tf = 0; j.aula = 1; j.chamou = 0; naPorta(ronda); escurece(false); } return; }
+      // a menina veio cumprir o que prometeu. A noite acaba com ela chamando
+      if (j.cena === 3) { const k = cacs[0]; if (ronda && !k.apagado) { k.vel = 0; k.ang = k.base + Math.sin(t * 1.1) * .12; } if (!j.chamou && t > TEMPO.chega) { j.chamou = 1; document.body.classList.add('amanhece'); $('hud').hidden = false; conversar(FALAS.aula, () => { j.chamou = 2; j.tf = 0; }); } if (j.chamou === 2 && j.tf > 1.5) { j.cena = 4; $('hud').hidden = true; acabar(); } }
     }
     j.pen = mix(j.pen || 0, f === 'quieto' || f === 'radio' ? .95 : f === 'conta' ? .6 : 0, f === 'manha' ? 1 : 1 - Math.exp(-.7 * dt)); mundo.penumbra(j.pen);
     // luz: uma só, do lugar que importa agora
@@ -119,11 +122,13 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     else { const o = k.o.position.set(LAR.x + ux * 12.5 - uz * 1.2, 0, LAR.z + uz * 12.5 + ux * 1.2); k.base = k.ang = para(o, V((C[2].x + C[3].x) / 2, 0, (C[2].z + C[3].z) / 2)); Object.assign(k, { est: 'apagado', apagado: true, pose: 'apagado', vel: 0 }); }
     olha(a, a.clone().addScaledVector(V(ux, 0, uz), .7), b);
   }
+  // da sua porta pra fora, de manhã: a menina vem do terreiro. Se tem mascarado na vila, ele tá lá no fundo, numa porta longe
+  function naPorta(ronda) { const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, k = cacs[0], C = mundo.casas; if (ronda && !k.apagado) { const p = V(C[2].x + (ALDEIA.x - C[2].x) / 16.5 * 6.6, 0, C[2].z + (ALDEIA.z - C[2].z) / 16.5 * 6.6); k.o.position.copy(p); k.base = k.ang = Math.atan2(C[2].x - p.x, C[2].z - p.z); k.vel = 0; } const a = V(LAR.x + ux * 5.6, altura(LAR.x, LAR.z) + 1.42, LAR.z + uz * 5.6); olha(a, a.clone().addScaledVector(V(ux, 0, uz), .5), V(LAR.x + ux * 9.3, a.y - .5, LAR.z + uz * 9.3)); }
   function chao() { for (const k of cacs) k.vel = k.forca = 0; const y = FOLHA.y, a = V(FOLHA.x - 8.3, y + 2.7, FOLHA.z + 1), b = V(FOLHA.x - 9.2, y + 3.5, FOLHA.z + 1.3); olha(a, b, V(FOLHA.x, y, FOLHA.z - 2)); }
   // no amanhecer a câmera não é sua
-  function camera(c) { const T_ = j.cena === 1 ? TEMPO.rondando : TEMPO.cinza, u = lim(j.tf / T_, 0, 1); c.position.lerpVectors(cam.de, cam.ate, u); c.lookAt(cam.alvo); }
-  const hora = () => ['manha', 'fim'].includes(j.fase) ? j.cena === 1 ? 1 : mix(.98, .84, lim(j.tf / TEMPO.cinza, 0, 1)) : 1.18;
-  const mostraCaca = () => j.fase === 'manha' && j.cena === 1;
+  function camera(c) { const T_ = j.cena === 1 ? TEMPO.rondando : j.cena >= 3 ? TEMPO.aula : TEMPO.cinza, u = lim(j.tf / T_, 0, 1); c.position.lerpVectors(cam.de, cam.ate, u); c.lookAt(cam.alvo); }
+  const hora = () => ['manha', 'fim'].includes(j.fase) ? j.cena === 1 ? 1 : j.cena >= 3 ? .84 : mix(.98, .84, lim(j.tf / TEMPO.cinza, 0, 1)) : 1.18;
+  const mostraCaca = () => j.fase === 'manha' && (j.cena === 1 || j.cena === 3 && (j.brancos > 1 || j.apagou > 0));
   const META = { remedio: 'Ferve o remédio', bebe: 'Fica com a vó', quieto: 'Fica com a vó', radio: 'Chega perto do rádio', conta: 'Conta pra vó' };
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
   function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado na vila, indo de porta em porta.' : j.apagou > 0 ? 'E tem mascarado de lampião apagado, parado, olhando as casas.' : ''].filter(Boolean).join(' '); }
