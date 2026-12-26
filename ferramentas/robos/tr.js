@@ -9,7 +9,8 @@ const { chromium } = require('playwright'), { ajuda } = require('./robo.js'); co
     J.solto(true); J.comecar(); passo(5); for (let i = 0; i < 60 && J.j.fase === 'casa'; i++) { passo(40); J.falar(); } passo(20);
     // vai até o ferreiro
     const f = J.POVO[0]; vaiAte(f); passo(5); L.push('perto ferreiro: ' + dica());
-    for (let i = 0; i < 20 && J.j.treino !== 1; i++) { passo(30); if (J.j.escolhe) L.push(' ? ' + botoes().join(' / ')); fala(); L.push(' > ' + dica()); }
+    for (let i = 0; i < 20 && J.j.treino !== 1 && J.j.pecas !== 1; i++) { passo(30); if (J.j.escolhe) L.push(' ? ' + botoes().join(' / ')); fala(); L.push(' > ' + dica()); }
+    L.push('pecas=' + J.j.pecas + ' meta=' + meta() + ' dica=' + dica()); for (const q of J.PECAS) { pegaPeca(q, passo); L.push(' pegou ' + q.id + ': ' + dica() + ' | ' + meta()); } vaiAte(f); for (let i = 0; i < 40 && J.j.treino !== 1; i++) { passo(30); L.push(' > ' + dica()); if (J.conversando()) J.falar(); }
     L.push('treino=' + J.j.treino + ' meta=' + document.getElementById('meta').textContent + ' dica=' + dica() + ' hudLuta=' + !document.getElementById('luta').hidden);
     const o = J.treino.o.position; L.push('piao em ' + o.x.toFixed(1) + ',' + o.z.toFixed(1) + ' ferreiro ' + f.p.x.toFixed(1) + ',' + f.p.z.toFixed(1));
     // encosta no pião olhando pra ele

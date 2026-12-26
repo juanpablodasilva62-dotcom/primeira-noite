@@ -11,14 +11,15 @@ export const ABRE = [
   'Aqui todo mundo sopra luz amarela: acende forno, abre folha, alumia caminho. Pede pra terra e devolve. Você nunca aprendeu.',
   'Quem puxa da terra e não devolve solta luz branca. Em volta dela o chão morre e fica cinza. O mundo já acabou assim, uma vez.',
   'Por isso existe a Vigília: gente de máscara de guará e lampião na mão. Em noite sem lua ela desce a estrada farejando luz. Quem não tem luz, ela deixa passar. Quem solta branco, ela caça.',
-  'A vó é fraca do peito faz anos. Tem três dias que piorou. O que ajuda é o chá de uma folha, e quem faz o chá é você.',
+  // (dito pelo Juan) a vó planta fumo e fuma: por isso o peito. A folha é o que tira ela do fumo e alivia a dor, no chá, no bolo e na comida. Sem julgamento
+  'A vó fumou cachimbo a vida inteira e planta o próprio fumo. O peito cobrou: tem três dias que piorou. O que tira ela do fumo e alivia a dor é a folha, no chá, no bolo, na comida. Quem prepara é você.',
   'Hoje a folha acabou. E hoje não tem lua.',
 ];
 
 export const FALAS = {
   // ---------- em casa, de tarde ----------
   // o terceiro item de uma fala é o som ou o gesto que acontece junto com ela (ver `mostra` no jogo.js)
-  casa: [[VO, 'Essa manga abriu de novo. Vem cá.'], ['', 'Ela costura a sua manga. A mão treme.', 'costura'], [VO, 'Quem te ensinou remédio?'], [EU, 'A senhora.'], [VO, 'Eu, não. Foi a minha panela, de tanto você queimar.'], [EU, 'E a senhora bebia.'], [VO, 'Bebia. E tô aqui.'], ['', 'Ela tosse.', 'tosse'],
+  casa: [[VO, 'Essa manga abriu de novo. Vem cá.'], ['', 'Ela costura a sua manga. A mão treme.', 'costura'], [VO, 'Quem te ensinou remédio?'], [EU, 'A senhora.'], [VO, 'Eu, não. Foi a minha panela, de tanto você queimar.'], [EU, 'E a senhora bebia.'], [VO, 'Bebia. E tô aqui.'], ['', 'Ela tosse.', 'tosse'], [EU, 'É o cachimbo, vó.'], [VO, 'Sem a folha, eu volto pro fumo.'],
     [VO, 'O pote secou, menino.'], [EU, 'Eu busco mais.'], [VO, 'Hoje não tem lua. É noite de Vigília.'], [EU, 'Eu não sopro, vó. Eles não querem nada comigo.'], [VO, 'Pergunta na vila. E volta com sol.'], ['', 'Ela ajeita o casco no cordão do seu pescoço. Faz isso toda vez que você sai.']],
   // ---------- a menina para você no caminho de casa ----------
   some: [[ME, 'Você não me viu!'], [ME, 'Na moita, se eu não mexo, ninguém me acha.'], [ME, 'Se eu corro, todo mundo ouve.']], // só se você ainda não conversou com ela na moita
@@ -64,7 +65,7 @@ export const PAPO = {
     { id: 'cinza', depois: 'sopro', p: 'Já soltaram luz branca aqui?', r: [[OL, 'Já, no tempo da mãe da minha mãe. Na beira da estrada tem o lugar.'], [OL, 'Ninguém devolveu, e até hoje não nasce nada ali.']] },
   ] },
   ferreiro: { oi: [[FE, 'Fala, Potaba.']], perguntas: [
-    { id: 'folha', obrigatoria: 1, p: 'O remédio da vó acabou. Você tem a folha?', r: [[FE, 'Folha? Usei a última na minha mão. Olha o estado dela.'], [FE, 'Tem um pé na beira da mata. Mas ainda tá fechado.'], [FE, 'Só abre com luz soprada, e com a mão assim eu não sopro. Lampião não serve: eu já tentei.'], [FE, 'É longe: pra ir e voltar com sol, hoje já não dá. Amanhã cedinho eu vou lá com a Oleira.'], [FE, 'Teu corta-pavio ficou pronto. Cabo novo, pra você apagar os lampiões da vila.'], [FE, 'Bate ali no pião. Quero ouvir o cobre cantar.']], da: 'treino' },
+    { id: 'folha', obrigatoria: 1, p: 'O remédio da vó acabou. Você tem a folha?', r: [[FE, 'Folha? Usei a última na minha mão. Olha o estado dela.'], [FE, 'Tem um pé na beira da mata. Mas ainda tá fechado.'], [FE, 'Só abre com luz soprada, e com a mão assim eu não sopro. Lampião não serve: eu já tentei.'], [FE, 'É longe: pra ir e voltar com sol, hoje já não dá. Amanhã cedinho eu vou lá com a Oleira.'], [FE, 'E o teu corta-pavio tá quase. A lâmina eu já bati. Falta o cabo, o olho e a corda.'], [FE, 'Quem vai usar é que busca. Me traz os três.']], da: 'pecas' },
     { id: 'curandeira', depois: 'folha', p: 'E se eu chamar a curandeira?', r: [[FE, 'A curandeira mora a uma noite daqui. A pé, que o carrinho tá sem óleo.']] },
     { id: 'radio', p: 'E o rádio da vó, tem conserto?', r: [[FE, 'E o rádio da tua vó, desiste. Abri três vezes. Aquilo não fala mais.']] },
   ] },
@@ -80,6 +81,14 @@ export const PAPO = {
 };
 export const TCHAU = 'Tchau.';
 // quando o Ferreiro ouve o cobre (ou desiste de esperar)
+// (pedido do Juan) "ele tem que montar sua arma, a arma dele é especial": você busca as peças e o Ferreiro monta na sua frente.
+// (ideia da IA, sem o sim do Juan) por que ela é especial: na vila todo mundo apaga lampião no sopro. Você não sopra, então o seu sopro é o cobre
+export const MONTOU = [['', 'Ele encaixa a lâmina no cabo, assenta o olho de quartzo e aperta a corda.', 'monta'], [FE, 'Tem quem apague lampião no sopro. Você não sopra. O teu sopro é esse cobre.'], [FE, 'Teu corta-pavio ficou pronto. Cabo novo, pra você apagar os lampiões da vila.'], [FE, 'Bate ali no pião. Quero ouvir o cobre cantar.']];
+export const PECA = {
+  cabo: ['o cabo', 'O cabo: a vara que a vó deixou secando do lado de casa faz três invernos. Madeira que não racha.'],
+  olho: ['o olho', 'O olho de quartzo: a Oleira poliu no barro fino. É ele que acende quando o golpe tá pronto.'],
+  corda: ['a corda', 'A corda: algodão torcido com fio de cobre, do Acauã. É o que não deixa o cabo fugir da mão.'],
+};
 export const TREINO = {
   cantou: [[FE, 'Cantou bonito. Amanhã cedo você apaga os da vila.']],
   chega: [[FE, 'Deixa, tá escurecendo. Amanhã você treina mais.']],
@@ -102,7 +111,8 @@ export const AVISO = {
   mapa: { mouse: 'P abre o mapa que a vó bordou na sua manga. O fio dele mostra o caminho no chão.', dedo: 'O botão Mapa abre o mapa que a vó bordou na sua manga. O fio dele mostra o caminho no chão.' },
   longe: 'Primeiro, a vila: alguém pode ter a folha.', longe2: 'Primeiro, conta pra vó.',
   menina: 'A menina quer te mostrar uma coisa.',
-  tenta: { mouse: 'Tenta: botão direito sopra.', dedo: 'Tenta: aperta Soprar.' }, soAr: 'Nada. Só ar.', soAr1: { mouse: 'Nada. Só ar. Clica de novo.', dedo: 'Nada. Só ar. Aperta de novo.' },
+  tenta: { mouse: 'Tenta: botão direito sopra.', dedo: 'Tenta: aperta Soprar.' }, pecasVai: 'As três peças tão pela vila, cada uma com um brilho em cima. A seta mostra a mais perto.', pecasTodas: 'Você tem as três. Leva pro Ferreiro.',
+  soAr: 'Nada. Só ar.', soAr1: { mouse: 'Nada. Só ar. Clica de novo.', dedo: 'Nada. Só ar. Aperta de novo.' },
   oleo: 'O carrinho tá sem óleo. Hoje é a pé.', semPrancha: 'A prancha ficou em casa. Hoje é a pé.', prancha: 'Sua prancha. Faz barulho demais: hoje fica em casa.',
   moringa: 'Você ganhou a moringa da Oleira.', marca: 'Você marca o lugar da folha no mapa.',
   // o pião do Ferreiro
@@ -176,6 +186,8 @@ export const LEMBRANCA = {
 export const RUMO = {
   casa: ['Escuta a vó', ''],
   vila: ['Pergunta da folha pra Oleira, pro Ferreiro e pro Acauã', 'Sem o chá, a vó não respira direito'],
+  pecas: ['Busca as três peças do corta-pavio', 'O cabo, o olho e a corda'],
+  montar: ['Leva as peças pro Ferreiro', 'Ele monta o corta-pavio na sua frente'],
   treino: ['Apaga o lampião do pião', 'O Ferreiro quer testar o cabo novo'],
   menina: ['Fala com a menina-quati', 'Ela tá te esperando perto da sua porta'],
   conta: ['Volta pra casa', 'Conta pra vó que ninguém tem a folha'],
@@ -197,7 +209,7 @@ export const VIZINHO = { oleira: 'a Oleira', ferreiro: 'o Ferreiro', acaua: 'o A
 
 // ---------- "até aqui", na tela do mapa: [quando aparece, frase]. O quando é o nome de uma marca em j.sei (jogo.js) ----------
 export const ATE_AQUI = [
-  ['', 'A Vó Randu é fraca do peito faz anos, e tem três dias que piorou. O que ajuda é o chá de uma folha, e a folha acabou.'],
+  ['', 'A Vó Randu fumou cachimbo a vida inteira, e o peito cobrou: tem três dias que piorou. O que alivia é a folha, e a folha acabou.'],
   ['oleira', 'A Oleira não tem a folha. Te deu uma moringa.'],
   ['ferreiro', 'O Ferreiro disse que tem um pé na beira da mata, e que ele só abre com luz soprada. Hoje já não dava tempo de ir e voltar com sol: amanhã ele ia lá com a Oleira.'],
   ['acaua', 'O Acauã avisou que a Vigília tá na estrada: gente de máscara de guará, que caça luz branca. Quem tem cheiro de luz, mesmo amarela, eles seguram até clarear.'],

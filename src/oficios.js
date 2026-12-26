@@ -35,7 +35,19 @@ export function criarOficios({ cena, mundo, tx, forja, oleira }) {
     // cesto de carvão e o pote d'água de esfriar o cobre
     { const tr = M.trama; poe(tr, roda([[.2, 0], [.27, .14], [.3, .36], [.27, .4]], 12), .95, 0, -.75); for (let i = 0; i < 7; i++) { const g = new T.DodecahedronGeometry(.075); g.rotateY(i); poe(M.carvao, g, .95 + Math.cos(i * 2.4) * .13, .36 + (i % 2) * .04, -.75 + Math.sin(i * 2.4) * .13); } }
     poe(M.cer, roda([[.0, 0], [.16, 0], [.25, .14], [.27, .3], [.2, .44], [.15, .48], [.17, .52]], 14), -1.2, 0, -.7);
-    const sol = fecha(forja, forja.ang); sol(0, 0, .78); sol(-2.5, .25, .3); sol(.15, 1.35, .25); sol(-.8, 1.35, .12); sol(1.1, 1.35, .12); sol(.95, -.75, .34); sol(-1.2, -.7, .3);
+    // (pedido do Juan) "o Ferreiro tá num lugar muito nada a ver, no meio da estrada. Dá pra ser uma casa do Ferreiro": o rancho da forja.
+    // (ideia da IA, sem o sim do Juan) forja não fecha parede, que o calor e a fumaça têm que sair: é um rancho oval de esteio e palha, aberto pro lado da vila,
+    // com meia parede de barro do lado da estrada (corta o vento na brasa) e um chapéu solto no alto, por onde a fumaça sobe. O carrinho encosta debaixo do beiral
+    const RANCHO = { c: [-1.2, .35], a: 3.2, b: 1.75, vira: .37, esteios: [20, 55, 160, 200, 250, 290, 340], parede: [-55, 60] }; // centro, meio comprimento e meia largura (m), o giro pra ficar de comprido com o caminho, onde tem esteio e de onde até onde vai a meia parede (graus)
+    { const R = RANCHO, cf = Math.cos(R.vira), sf = Math.sin(R.vira), em = (g) => { g = ni(g); g.rotateY(-R.vira); return g; }, noAro = (graus, k = 1) => { const t = graus * Math.PI / 180, u = Math.cos(t) * R.a * k, v = Math.sin(t) * R.b * k; return [R.c[0] + u * cf - v * sf, R.c[1] + u * sf + v * cf]; };
+      const oval = (l, n = 30, de, quanto) => { const g = new T.LatheGeometry(V2(l), n, de, quanto).toNonIndexed(); g.scale(R.a, 1, R.b); return em(g); };
+      poe(M.palha, oval([[1.3, 2.2], [1.06, 2.58], [.72, 3.2], [.4, 3.72], [.22, 3.92]]), R.c[0], 0, R.c[1]); poe(M.palha, oval([[.4, 4.12], [.22, 4.34], [.02, 4.46]], 18), R.c[0], 0, R.c[1]); // o telhado e o chapéu da fumaça
+      for (const g of [0, 90, 180, 270]) { const [x, z] = noAro(g, .2); poe(M.madeira, new T.CylinderGeometry(.03, .03, .5, 5), x, 4.05, z); }
+      { const g = new T.TorusGeometry(1, .03, 6, 40).rotateX(Math.PI / 2); g.scale(R.a, 2.2, R.b); poe(M.madeira, em(g), R.c[0], 2.5, R.c[1]); } // o frechal: a viga que corre por cima dos esteios
+      for (const g of R.esteios) { const [x, z] = noAro(g); poe(M.madeira, new T.CylinderGeometry(.09, .115, 2.5, 8), x, 1.25, z); poe(cobre, new T.CylinderGeometry(.118, .118, .09, 10), x, 1.55, z); }
+      { const [de, ate] = R.parede.map((g) => g * Math.PI / 180); poe(M.barro, oval([[.9, 0], [.9, 1.02], [.92, 1.08], [.96, 1.08], [.98, 1.02], [.98, 0]], 16, Math.PI / 2 - ate, ate - de), R.c[0], 0, R.c[1]); }
+      forja.rancho = { esteios: R.esteios.map((g) => noAro(g)), parede: Array.from({ length: 8 }, (_, i) => noAro(R.parede[0] + (R.parede[1] - R.parede[0]) * i / 7, .94)) }; }
+    const sol = fecha(forja, forja.ang); for (const [x, z] of forja.rancho.esteios) sol(x, z, .17); for (const [x, z] of forja.rancho.parede) sol(x, z, .3); sol(0, 0, .78); sol(-2.5, .25, .3); sol(.15, 1.35, .25); sol(-.8, 1.35, .12); sol(1.1, 1.35, .12); sol(.95, -.75, .34); sol(-1.2, -.7, .3);
     halo(new T.Vector3(-.75, 0, 0).applyMatrix4(new T.Matrix4().makeRotationY(forja.ang).setPosition(forja.x, 0, forja.z)), .2, 1.5, 0xff7a2a); }
 
   // ---- o canto da Oleira: forno de queimar, tábua com pote secando, monte de barro e os potes prontos ----

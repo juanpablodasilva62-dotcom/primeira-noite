@@ -12,7 +12,7 @@ import { criarGente } from './gente.js';
 import { criarVeiculos } from './veiculos.js';
 import * as som from './som.js';
 import * as voz from './voz.js';
-import { FALAS, PAPO, TCHAU, TREINO, ESCOLHA, AVISO, AINDA, FIM, VO, EU, VOZ, NARRADOR } from './falas.js';
+import { FALAS, PAPO, TCHAU, TREINO, MONTOU, PECA, ESCOLHA, AVISO, AINDA, FIM, VO, EU, VOZ, NARRADOR } from './falas.js';
 import { criarDepois, DEPOIS } from './depois.js';
 import { criarLuta } from './luta.js';
 import { criarChefe } from './chefe.js';
@@ -110,6 +110,15 @@ plHalo.material.onBeforeCompile = (s) => { s.uniforms.chao = { value: plHalo.pos
 // mão com a folha, depois que ele pega
 const mao = new T.Group(); { const h = fazMao(mats, 1.8); h.position.y = -.05; mao.add(h); // o braço comprido: na colheita ele estica, e o cotovelo cortado aparecia na tela
   const l = fazFolha(); l.position.set(0, -.035, 0); l.rotation.y = -.35; mao.add(l); mao.talo = mao.lamina = l; mao.position.set(.3, -.27, -.56); mao.rotation.set(-.12, .15, -.16); mao.visible = false; cam.add(mao); }
+// (pedido do Juan) "na hora que ela puxa a manga dele pra costurar, não dá pra ver a mão dele, não dá pra ver a manga": o seu braço esquerdo estendido pra vó,
+// com a manga de algodão cru aberta num rasgo. Os pontos de linha vermelha vão aparecendo enquanto ela costura
+const MANGA = { onde: [.22, -.17, -.5], giro: [.5, -1.5, 0], roda: -.55, pontos: 7, cada: 1.5 }; // onde o braço fica na tela, pra que lado a manga mostra o rasgo, quantos pontos e de quantos em quantos segundos
+const manga = (() => { const g = fazMao(mats, 1.5), h = g.children[0], de = V(.035, -.004, .098), d = V(.1, -.2, .5).sub(de).normalize(), q = new T.Quaternion().setFromUnitVectors(V(0, -1, 0), d), semN = (m) => { m.fog = false; return m; };
+  const pano = semN(new T.MeshStandardMaterial({ color: 0xc9b48e, roughness: 1, side: T.DoubleSide })), s = new T.Mesh(new T.LatheGeometry([[.043, -.05], [.05, -.058], [.058, -.16], [.066, -.36], [.074, -.62], [.078, -.8]].map(([r, y]) => new T.Vector2(r, y)), 22), pano); s.position.copy(de); s.quaternion.copy(q); s.scale.set(1.12, 1, .92); h.add(s);
+  const c = new T.Group(); c.rotation.y = MANGA.roda; s.add(c); const rasgo = new T.Shape(); rasgo.moveTo(0, .085); rasgo.quadraticCurveTo(.013, 0, 0, -.085); rasgo.quadraticCurveTo(-.013, 0, 0, .085);
+  const r = new T.Mesh(new T.ShapeGeometry(rasgo), semN(new T.MeshBasicMaterial({ color: 0x5a3a26, side: T.DoubleSide }))); r.position.set(0, -.25, .0635); c.add(r); g.pontos = [];
+  const linha = semN(new T.MeshBasicMaterial({ color: 0xc4442a })); for (let i = 0; i < MANGA.pontos; i++) { const p = new T.Mesh(new T.BoxGeometry(.03, .0045, .004), linha); p.position.set(0, -.25 - .07 + i * .14 / (MANGA.pontos - 1), .066); p.rotation.z = i % 2 ? .35 : -.35; p.visible = false; c.add(p); g.pontos.push(p); }
+  g.scale.x = -1; g.position.set(...MANGA.onde); g.rotation.set(...MANGA.giro); g.visible = false; g.k = 0; cam.add(g); return g; })();
 
 // ---------- folhagem que fecha na frente do rosto ----------
 const folhas = new T.Group(); cam.add(folhas); const FP = [], sem = ((s) => () => (s = s * 16807 % 2147483647) / 2147483647)(91);
@@ -232,7 +241,7 @@ function palma() {
 function poeVo(deitada) { const g = gente.vo, c = VOVO.corpo; VOVO.deitada = deitada; g.banco.visible = !deitada; g.manta.visible = deitada && !c; g.saia.visible = !deitada; g.o.scale.setScalar(deitada ? .86 : 1); if (deitada) { g.o.position.copy(noChao(LARC, -2.5, .55)); g.o.position.y += c ? 1.02 : .86; g.o.rotation.set(-1.42, LARC.t, 0, 'YXZ'); } else { g.o.position.copy(noChao(LARC, -1.2, -1.15)); g.o.rotation.set(0, LARC.t + .42, 0, 'YXZ'); } }
 const quem = (nome) => nome === VO ? VOVO : POVO.find((q) => q.nome === nome);
 function mostra() {
-  const c = conversa, [nome, txt, junto] = c.fila[0], d = $('dica'), b = document.createElement('b'), q = quem(nome); if (nome) { b.textContent = nome + ':'; d.replaceChildren(b, ' ' + txt); } else d.textContent = txt; dicaAte = 0; c.de = j.t; c.ate = j.t + 1.5 + txt.length * .055; if (q) q.fala = c.ate - .7; if (junto === 'tosse') { som.tosse(); VOVO.tosse = 1.1; j.costura = 0; } if (junto === 'costura') j.costura = 1;
+  const c = conversa, [nome, txt, junto] = c.fila[0], d = $('dica'), b = document.createElement('b'), q = quem(nome); if (nome) { b.textContent = nome + ':'; d.replaceChildren(b, ' ' + txt); } else d.textContent = txt; dicaAte = 0; c.de = j.t; c.ate = j.t + 1.5 + txt.length * .055; if (q) q.fala = c.ate - .7; if (junto === 'tosse') { som.tosse(); VOVO.tosse = 1.1; j.costura = 0; } if (junto === 'costura') j.costura = 1; if (junto === 'monta') j.monta = 1.7;
   // com voz, a legenda espera a fala acabar. Sem voz, vale o tempo de leitura
   const vez = c.vez = {}, onde = () => { const o = nome === VOZ ? depois.RADIO.p : q?.g.o.position; return o ? [c.alto ? Math.min(dist(o, P), 4) : dist(o, P), lim(Math.sin(rumoDe(o)), -.8, .8)] : [0, 0]; };
   // linha sem nome é do narrador: tem voz também, sem lugar no mundo (soa de perto)
@@ -248,7 +257,7 @@ function pergunta(q) {
 }
 function respondeu(q, p) {
   if (p.obrigatoria) { j.sei[q.id] = 1; rumo.acende(LINHA.novo); }
-  if (p.da === 'moringa' || p.da === 'marca') { som.pegar(); return dica(av(p.da), 3); } if (p.da === 'treino') { som.pegar(); return treino.comecar(); } pergunta(q);
+  if (p.da === 'moringa' || p.da === 'marca') { som.pegar(); return dica(av(p.da), 3); } if (p.da === 'treino') { som.pegar(); return treino.comecar(); } if (p.da === 'pecas') { som.pegar(); j.pecas = 1; for (const q of PECAS) { q.tem = 0; q.o.visible = true; } return dica(av('pecasVai'), 7); } pergunta(q);
 }
 // quem ainda não te viu hoje te chama; se você passa direto, ele só cumprimenta
 function chama(q) { const oi = q.n++ ? [] : PAPO[q.id].oi; if (!oi.length) return pergunta(q); conversar(oi, () => { if (dist(q.p, P) < q.raio) pergunta(q); }, q); conversa.perto = 1; }
@@ -270,6 +279,7 @@ function escolher(pergunta, opcoes, fim) {
 function vila(dt) {
   if (j.fase === 'abre') return abertura.passo(dt);
   // na abertura ela chama e costura a sua manga: você chega perto e olha a mão dela
+  { const on = j.fase === 'casa' && j.costura > 1.2; manga.k = mix(manga.k, on ? 1 : 0, Math.min(1, dt * 3)); manga.visible = manga.k > .01; if (manga.visible) { manga.position.y = MANGA.onde[1] - (1 - suave(manga.k)) * .45 + Math.sin(j.t * 23) * .0012; manga.pontos.forEach((p, i) => { p.visible = j.costura > 2.4 + i * MANGA.cada; }); } }
   if (j.fase === 'casa' && j.costura) { const q = noChao(LARC, -.66, .3), v = gente.vo.o.position, k = Math.min(1, dt * 1.8); P.sentado = 1.1; P.x = mix(P.x, q.x, k); P.z = mix(P.z, q.z, k); if ((j.costura += dt) < 3.2) { P.yaw += giro(P.yaw, Math.atan2(-(v.x - P.x), -(v.z - P.z))) * k; P.pitch = mix(P.pitch, -.26, k); } }
   const f = j.fase; j.perto = null;
   if (conversa) { const q = conversa.com; if (q && !conversa.fica && dist(q.p, P) > q.raio + (conversa.perto ? 1 : 3)) escreve(''); else if (j.t > conversa.ate) segue(); }
@@ -279,7 +289,11 @@ function vila(dt) {
     for (const q of POVO) { const d = debaixo ? 99 : dist(q.p, P); if (d < q.raio && !(q === MENINA && mostrando) && !(j.men >= 3 && j.men < 7)) { if (!j.perto) j.perto = q; if (!q.n && !conversa && !j.escolhe && j.treino !== 1) chama(q); } if (q.id === 'acaua' && d < 17 && !j.canto) { j.canto = 1; som.acaua(); } if (q.corpo && d < q.corpo + .3 && d > .01) { P.x += (P.x - q.p.x) / d * (q.corpo + .3 - d); P.z += (P.z - q.p.z) / d * (q.corpo + .3 - d); } }
     { const dx = P.x - ALDEIA.x, dz = P.z - ALDEIA.z, d = Math.hypot(dx, dz), R = 24.5; if (d > R) { P.x = ALDEIA.x + dx / d * R; P.z = ALDEIA.z + dz / d * R; if (!$('dica').textContent) dica(av(j.soube ? 'longe2' : 'longe'), 2.5); } }
     // perguntou pros três: ninguém tem. Só então a menina te chama
-    if (!j.soube && j.sei.oleira && j.sei.ferreiro && j.sei.acaua && j.treino !== 1 && !conversa && !j.escolhe) j.soube = 1;
+    // as peças do corta-pavio: chegou perto, pegou. Com as três, o Ferreiro monta e o treino começa
+    if (j.pecas === 1) { for (const q of PECAS) { if (q.tem) continue; q.h.material.opacity = .55 + Math.sin(j.t * 3.2) * .25; if (dist(q.p, P) < 1.5 && !conversa && !j.escolhe) { q.tem = 1; q.o.visible = false; som.pegar(); dica(faltaPeca().length ? PECA[q.id][1] : PECA[q.id][1] + ' ' + av('pecasTodas'), 6); } }
+      if (!faltaPeca().length && dist(POVO[0].p, P) < 3.2 && !conversa && !j.escolhe) { j.pecas = 2; conversar(MONTOU, () => treino.comecar()); } }
+    if (j.monta > 0) { const a = j.monta; j.monta -= dt; if (Math.floor(a / .5) !== Math.floor(j.monta / .5)) som.martelo(2); }
+    if (!j.soube && j.sei.oleira && j.sei.ferreiro && j.sei.acaua && j.treino !== 1 && j.pecas !== 1 && !conversa && !j.escolhe) j.soube = 1;
     // no fim da tarde o Acauã canta o aviso do telhado pra vila toda: ninguém entra na noite sem saber da Vigília
     if (j.men >= 7 && !j.gritou && !conversa) { j.gritou = 1; som.acaua(); conversar(FALAS.grita, null, null, true); }
     if (j.soube && j.men < 7 && !conversa && dist(LARC, P) < 3.7 && !$('dica').textContent) dica(av('menina'), 2.5);
@@ -374,6 +388,16 @@ const depois = criarDepois({ cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao,
 { const f = POVO[0].p, o = POVO[3].p, fj = { x: f.x + 2.5, z: f.z - 1.5 }, fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };
   const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); criarOficios({ cena, mundo, tx, forja: { ...fj, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
   POVO[0].ang = virado(f, { x: fj.x - 2.5 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 2.5 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater, que fica a meio metro dele: é onde o martelo cai
+// ---------- (pedido do Juan) "ele tem que montar sua arma": as três peças do corta-pavio ficam pela vila, cada uma numa esteirinha com um brilho. Quem vai usar é que busca ----------
+const PECAS = (() => { const lugar = (x, z) => { const q = longeDeTudo(x, z, .7); return V(q.x, altura(q.x, q.z), q.z); }, un = (dx, dz) => { const d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };
+  const [nx, nz] = un(CASA.x - LARC.x, CASA.z - LARC.z), o = POVO[3].p, c0 = mundo.casas[0], [mx, mz] = un(ALDEIA.x - c0.x, ALDEIA.z - c0.z);
+  const faz = (id, p, monta) => { const g = new T.Group(); g.position.copy(p); const est = new T.Mesh(new T.CylinderGeometry(.34, .36, .03, 18), new T.MeshLambertMaterial({ map: tx.trama })); est.position.y = .02; est.receiveShadow = true; g.add(est); monta(g);
+    const h = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc46a, blending: T.AdditiveBlending, depthWrite: false, opacity: .7 })); h.position.y = .5; h.scale.setScalar(1.5); g.add(h); g.visible = false; cena.add(g); return { id, nome: PECA[id][0], p, o: g, h, tem: 0 }; };
+  return [
+    faz('cabo', lugar(CASA.x + nx * 1.3 - nz * 2.6, CASA.z + nz * 1.3 + nx * 2.6), (g) => { const m = new T.Mesh(new T.CylinderGeometry(.02, .027, .95, 8), mundo.mat.madeira); m.rotation.z = 1.45; m.position.y = .09; m.castShadow = true; g.add(m); }),
+    faz('olho', lugar(o.x + o.lado.x * 1.5 - o.lado.z * 1.4, o.z + o.lado.z * 1.5 + o.lado.x * 1.4), (g) => { const b = new T.Mesh(new T.CylinderGeometry(.1, .065, .05, 14), mundo.mat.cer); b.position.y = .06; g.add(b); const m = new T.Mesh(new T.SphereGeometry(.05, 14, 10), new T.MeshStandardMaterial({ color: 0xe8f4ff, emissive: 0x9fd0ff, emissiveIntensity: .9, roughness: .2 })); m.position.y = .12; g.add(m); }),
+    faz('corda', lugar(c0.x + mx * 8.8, c0.z + mz * 8.8), (g) => { for (let i = 0; i < 3; i++) { const m = new T.Mesh(new T.TorusGeometry(.13 - i * .008, .02, 6, 18), mats.corda); m.rotation.x = Math.PI / 2; m.position.y = .055 + i * .036; g.add(m); } }),
+  ]; })(), faltaPeca = () => PECAS.filter((q) => !q.tem), pecaPerto = () => faltaPeca().sort((a, b) => dist(a.p, P) - dist(b.p, P))[0];
 const vestidos = []; if (!location.hash.includes('bonecos')) { for (const q of POVO) vestidos.push(vestir(q.g, MODELOS[q.id])); vestidos.push(vestir(gente.vo, MODELOS.vo).then((ok) => { if (!ok) return; VOVO.corpo = corpoDaAvo(gente.vo, tx); poeVo(VOVO.deitada); })); } // modelo pronto no lugar do boneco de código, pra quem tiver um em modelos/ (ver modelo.js). Com #bonecos no fim do link, ficam os bonecos de código: é pra comparar os dois jeitos no mesmo aparelho
 const treino = criarTreino({ cena, mundo, tx, j, P, luta, impacto, dica, lembrar, av, dist, onde: longeDeTudo(POVO[0].p.x - 4.4, POVO[0].p.z + 2.6, 1.5), falando: () => !!conversa,
   fim: (apagou) => { conversar(apagou ? TREINO.cantou : TREINO.chega, () => { som.pegar(); rumo.acende(LINHA.novo); }, POVO[0]); conversa.fica = true; } });
@@ -389,9 +413,9 @@ const rumo = criarRumo({ cena, j, P, curva, chao: (x, z) => pisoEm(x, z), livre:
 // ---------- pra onde ir: o objetivo, a marca na tela e o caminho por onde passa a linha da vó ----------
 const VAO = noChao(LARC, 0, 3.9), VIZINHOS = [3, 0, 1].map((i) => POVO[i]), faltam = () => VIZINHOS.filter((q) => !j.sei[q.id]);
 function chaveRumo() { const f = j.fase; if (f === 'noite' && j.cena >= 9) return 'ida'; // na porta, a decisão já tá tomada
-  if (f === 'vila') return j.treino === 1 ? 'treino' : !j.soube ? 'vila' : j.men < 7 ? 'menina' : 'conta'; if (f === 'volta' || f === 'pego') return chefe.ativo() ? 'chefe' : chefe.K.apagado ? 'entra' : 'volta'; return f === 'conta' ? 'contaVo' : f; }
+  if (f === 'vila') return j.treino === 1 ? 'treino' : j.pecas === 1 ? faltaPeca().length ? 'pecas' : 'montar' : !j.soube ? 'vila' : j.men < 7 ? 'menina' : 'conta'; if (f === 'volta' || f === 'pego') return chefe.ativo() ? 'chefe' : chefe.K.apagado ? 'entra' : 'volta'; return f === 'conta' ? 'contaVo' : f; }
 function alvoDe(longe) {
-  const f = j.fase; if (f === 'vila') return j.treino === 1 ? treino.o.position : !j.soube ? faltam()[0]?.p : j.men < 7 ? MENINA.p : gente.vo.o.position;
+  const f = j.fase; if (f === 'vila') return j.treino === 1 ? treino.o.position : j.pecas === 1 ? pecaPerto()?.p || POVO[0].p : !j.soube ? faltam()[0]?.p : j.men < 7 ? MENINA.p : gente.vo.o.position;
   if (f === 'ida' || f === 'folha') return longe ? FOLHA : f === 'ida' ? CAMINHO[j.passoC] : null; if (f === 'volta') return chefe.ativo() ? chefe.K.o.position : CASA; return DEPOIS.includes(f) ? depois.marca() : null;
 }
 function caminhoDe() {
@@ -491,9 +515,10 @@ function crescer(m, u) { if (m.u === u && m.g === m.geometry) return; m.u = u; c
 // ---------- partida ----------
 function poePosto() { cacs.forEach((k, i) => { k.o.position.set(POSTO[i].x, 0, POSTO[i].z); Object.assign(k, { est: 'olha', cheirou: 0, e: 0, sus: 0, preso: 0, i: 0, visto: null, calma: 0, f: 0, cabeca: 0, ang: atras(k) }); }); }
 function zera() {
+  for (const q of PECAS) { q.tem = 0; q.o.visible = false; }
   mundo.escurece(0); manchas = QUANTAS.value = 0; for (const m of CINZA.value) m.w = 0; cinza(VELHO.x, VELHO.z, VELHO.r); CINZA.value[0].z = VELHO.r; Object.assign(j, { fase: 'ida', t: 0, tf: 0, emp: 0, tenta: 0, vilaE: 0, brancos: 0, pegos: 0, escondeu: 0, rec: 0, fuga: 0, abriu: 0, viu: 0, ultima: null, susto: 0, passoC: 0, puxa: 0, regra: 0, avisoLuz: 0, viu2: 0, alarme: 0, sopro: 0, avisou: {}, fila: [], casco: 0, so: 0, escolhe: null, sei: {}, disse: {}, esperou: 0, falou: 0, quedas: 0, viram: 0, podeCatar: false }); escreve(''); lembrancas.zera(); impacto.zera(); rumo.zera(); document.body.classList.remove('filme', 'caiu'); depois.zera(); luta.zera(); chefe.zera(); treino.zera(); j.chefeCaiu = j.apagou = 0; $('escolha').hidden = true; document.body.classList.remove('escolhe'); luzFolha.color.set(0xb6da74);
   Object.assign(P, { esc: false, parado: 0, trava: 0, vel: 0, vx: 0, vz: 0, pede: 0, pitch: -.02, baixo: 0, alto: 0, corre: 0, sentado: 0 }); planta.colhe(false); plHalo.visible = true; mao.visible = false; for (const s of nevoa) { s.k = 0; s.visible = false; }
-  Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0, costura: 0, aula: 0, chamou: 0, gritou: 0, pega: 0, olhoA: -1 }); document.body.classList.remove('amanhece'); VOVO.tosse = 0; VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
+  Object.assign(j, { soube: 0, canto: 0, perto: null, cena: 0, h: 1.18, rot: '', men: 0, mt: 0, arT: 0, luzM: 0, vira: 0, costura: 0, pecas: 0, monta: 0, aula: 0, chamou: 0, gritou: 0, pega: 0, olhoA: -1 }); document.body.classList.remove('amanhece'); VOVO.tosse = 0; VOVO.falha = 0; luzinha.visible = false; MENINA.p.copy(M_MOITA); MENINA.g.o.position.copy(M_MOITA); MENINA.ang = virado(M_MOITA, CARRO); for (const q of POVO) Object.assign(q, { n: 0, fala: 0, olha: 0, sobe: 0 }); poePosto(); jogadas++; $('inicio').hidden = $('fim').hidden = true; $('hud').hidden = $('mov').hidden = false; $('preto').classList.remove('on'); botao(false); dica(''); liga(); travar(); $('c').focus();
 }
 // a noite inteira: a abertura (só na primeira partida) e a casa, de tarde. direto: pula a abertura
 function comecar(direto) {
@@ -502,7 +527,7 @@ function comecar(direto) {
 }
 function tardinha() { document.body.classList.remove('filme'); luzinha.visible = false; j.fase = 'casa'; conversar(FALAS.casa, () => { j.fase = 'vila'; j.costura = 0; P.sentado = 0; dica(av('anda'), 6); lembrar('mapa', av('mapa'), 6, 40); }); }
 // só a fuga: começa na porta, já de noite. direto: sem a escolha da primeira lembrança
-function nova(direto) { zera(); j.so = 1; Object.assign(j.sei, { oleira: 1, ferreiro: 1, acaua: 1, menina: 1, noite: 1 }); poeVo(true); const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5; P.x = CASA.x + ux * 4.6; P.z = CASA.z + uz * 4.6; P.y = pisoEm(P.x, P.z); P.yaw = Math.atan2(-(CAMINHO[2].x - P.x), -(CAMINHO[2].z + 2 - P.z)); j.passoC = 1; saiDeCasa(); if (!direto) primeira(() => dica(av('sai'), 6)); }
+function nova(direto) { zera(); j.so = 1; j.pecas = 2; Object.assign(j.sei, { oleira: 1, ferreiro: 1, acaua: 1, menina: 1, noite: 1 }); poeVo(true); const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5; P.x = CASA.x + ux * 4.6; P.z = CASA.z + uz * 4.6; P.y = pisoEm(P.x, P.z); P.yaw = Math.atan2(-(CAMINHO[2].x - P.x), -(CAMINHO[2].z + 2 - P.z)); j.passoC = 1; saiDeCasa(); if (!direto) primeira(() => dica(av('sai'), 6)); }
 // só o fim: já de volta em casa, com a folha
 function soFim() { zera(); poeVo(true); Object.assign(j.sei, { noite: 1, branco: 1 }); j.brancos = location.hash === '#remedio-cinza' ? 2 : 1; cinza(FOLHA.x, FOLHA.z, 6); planta.colhe(true); plHalo.visible = false; const p = noChao(LARC, 0, 3); P.x = p.x; P.z = p.z; P.y = p.y; depois.chegar(); }
 function saiDeCasa() { j.fase = 'ida'; j.sei.noite = 1; botao(false); poePosto(); dica(av('sai'), 6); rumo.acende(22); lembrar('vigilia', av('vigilia'), 6, 40); }
@@ -588,7 +613,7 @@ function atualizar(dt, meio = false) {
   if (vivo) {
     j.rec = Math.max(0, j.rec - dt); if (j.puxa > 0) { j.puxa -= dt; if (j.puxa <= 0) { j.puxa = 0; soltarAr(); } } P.graca = Math.max(0, (P.graca || 0) - dt); if (f === 'volta') j.fuga += dt; if (j.escolhe) beirada = 0; if (semTrava && beirada && !P.esc) P.yaw -= beirada * 2.3 * dt; else if (semTrava && beirada) P.yaw -= beirada * 1.3 * dt; andar(dt); luta.passo(dt); treino.passo(dt);
     const naVila = VILA.includes(f); if (naVila) vila(dt); if (emCasa) { if (conversa && j.t > conversa.ate) segue(); depois.passo(dt); }
-    cacs.forEach((k, i) => { k.o.visible = !naVila && !emCasa && !(chefe.ativo() && dist(k.o.position, P) > 40) || !i && depois.mostraCaca() || !i && f === 'vila' && j.men >= 7 || !i && f === 'abre' && abertura.guarda(); if (naVila) { if (k.o.visible) { if (f !== 'abre') k.ang += giro(k.ang, atras(k)) * Math.min(1, dt); corpo(k, dt, f === 'abre' ? 4 : dist(k.o.position, P), i); } return; } if (emCasa) { if (k.o.visible) corpo(k, dt, dist(k.o.position, P), i); return; } const d = pensa(k, dt, i); corpo(k, dt, d, i); luta.veste(k, dt, d); if (!k.apagado) min = Math.min(min, d); });
+    cacs.forEach((k, i) => { k.o.visible = !naVila && !emCasa && !k.sumiu && !(chefe.ativo() && dist(k.o.position, P) > 40) || !i && depois.mostraCaca() || !i && f === 'vila' && j.men >= 7 || !i && f === 'abre' && abertura.guarda(); if (naVila) { if (k.o.visible) { if (f !== 'abre') k.ang += giro(k.ang, atras(k)) * Math.min(1, dt); corpo(k, dt, f === 'abre' ? 4 : dist(k.o.position, P), i); } return; } if (emCasa) { if (k.o.visible) corpo(k, dt, dist(k.o.position, P), i); return; } const d = pensa(k, dt, i); corpo(k, dt, d, i); luta.veste(k, dt, d); if (!k.apagado) min = Math.min(min, d); });
     { const d = chefe.passo(dt), k = chefe.K; if (k.o.visible) { corpo(k, dt, d, 0); luta.veste(k, dt, d); if (chefe.ativo()) min = Math.min(min, d); } }
     // o Acendedor é quem acende os lampiões da vila: quando o dele apaga, os outros vão junto, e ninguém vê porta nenhuma
     j.vilaE = mix(j.vilaE, f === 'volta' && chefe.K.apagado ? 1 : 0, Math.min(1, dt * 1.7)); mundo.escurece(j.vilaE);
@@ -642,7 +667,7 @@ function atualizar(dt, meio = false) {
   else if (j.botao) { const R = luta.rotulo(), ch = R.t + R.d + j.fase; if (ch !== j.rot) { j.rot = ch; $('sopra').textContent = R.t; $('sopra').disabled = R.off; $('carga').firstElementChild.textContent = 'Botão direito'; $('carga').lastElementChild.textContent = R.d; $('carga').classList.toggle('off', R.off); } }
   // marca laranja no rumo: em cima do lugar, ou grudada na beirada se tá fora da vista. Lutando com o Acendedor, ela só diz pra que lado ele foi: na tua frente, some, pra não tapar a máscara
   if (f === 'ida') for (let i = CAMINHO.length - 2; i >= j.passoC; i--) if (dist(CAMINHO[i], P) < 6) { j.passoC = i + 1; break; }
-  const duelo = f === 'volta' && chefe.ativo(), resto = f === 'vila' && !j.soube && j.treino !== 1 ? faltam() : []; rumo.objetivo(chaveRumo(), resto.length && resto.length < 3 ? AINDA(resto.map((q) => q.id)) : undefined);
+  const duelo = f === 'volta' && chefe.ativo(), resto = f === 'vila' && !j.soube && j.treino !== 1 ? faltam() : []; { const fp = f === 'vila' && j.pecas === 1 && j.treino !== 1 ? faltaPeca() : []; rumo.objetivo(chaveRumo(), fp.length && fp.length < 3 ? 'Falta ' + fp.map((q) => q.nome).join(' e ') : fp.length || f === 'vila' && j.pecas === 1 ? undefined : resto.length && resto.length < 3 ? AINDA(resto.map((q) => q.id)) : undefined); }
   rumo.passo(dt, caminhoDe, duelo || !!conversa || !!j.escolhe || P.esc || !SOLTO.includes(f));
   { const m = rumo.falta(), t = m > 6 && !duelo && ['vila', 'ida', 'volta'].includes(f) ? `${Math.round(m)} m` : '', s = $('rumo').lastElementChild; if (s.textContent !== t) s.textContent = t; }
   let al = alvoDe(); if (al && al !== CASA && !duelo && !emCasa && naToca(P) !== naToca(al)) al = naToca(P) ? SAIDA : dist(CASA, P) < 1.7 ? al : CASA; if (f === 'vila' && j.treino === 1 && luta.L.alvoT > 0) al = null; /* a barra da chama já aponta o pião */ $('rumo').style.display = al ? '' : 'none'; if (al) { cam.updateMatrixWorld(); const a = rumoDe(al), meio = Math.atan(meiaAlt * cam.aspect); let x, y; if (Math.abs(a) < meio * .94) { if (duelo) $('rumo').style.display = 'none'; tmp.set(al.x, pisoEm(al.x, al.z) + (al.alto ?? 2.6), al.z).project(cam); x = lim(tmp.x, -.94, .94); y = lim(tmp.y, -.8, .8); } else { x = a > 0 ? 1 : -1; y = .16; } /* um pouco acima do meio: não cai em cima da legenda */ const lado = Math.abs(x) === 1 ? (x > 0 ? 'dir' : 'esq') : ''; if ($('rumo').className !== lado) $('rumo').className = lado; /* fora da tela, o losango vira seta: é pra virar pra lá */ $('rumo').style.transform = `translate(${lim((x + 1) / 2 * innerWidth, 34, innerWidth - 34).toFixed(1)}px,${Math.max(innerWidth > 480 ? 74 : f === 'volta' ? 190 : 124, (1 - y) / 2 * innerHeight).toFixed(1)}px)`; } // nunca por cima do objetivo e das barras
@@ -728,5 +753,5 @@ $('c').addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (!do
 // a avó é a primeira coisa que se vê: o jogo só abre com ela pronta (ou depois de 15 segundos, se a rede não deixar: aí fica o boneco de código)
 if (vestidos.length) { $('jogar').textContent = 'Chamando a vila…'; await Promise.race([Promise.all(vestidos), new Promise((ok) => setTimeout(ok, 15000))]); }
 $('jogar').disabled = false; $('jogar').textContent = 'Jogar'; voz.carregarVozes();
-if (teste) window.J = { empurra, naCasa, trilho, caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
+if (teste) window.J = { manga, MANGA, PECAS, empurra, naCasa, trilho, caminho: caminhoDe, sobe, esquenta, lampiao, vestir, solto: (v) => { semTrava = v; }, chefe, luta, treino, VELHO, esquerdo, agir, usar, espalha, LADOS, depois, soFim, voz, som, imagem, cena, CARRO, PRANCHA, NIVEIS, pular, j, P, N, cacs, MOITAS, RONDA, FOLHA, planta, CASA, tecla, atualizar, ver, nova: () => nova(true), comecar: () => comecar(true), comecarDaAbertura: () => { jogadas = 0; comecar(); }, soFuga: () => nova(), falar, pausar, resta, conversando: () => !!conversa, abertura, rumo, lembrancas, impacto, gente, POVO, soprar, comecaVolta, MENINA, M_ESPERA, VOVO, poeVo, noChao, ar, luzinha, LARC, TRAVA, comecaTrava, r, cam, mundo, aplicar, dist };
 else requestAnimationFrame(quadro);

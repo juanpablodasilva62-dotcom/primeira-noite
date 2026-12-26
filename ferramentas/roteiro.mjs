@@ -19,7 +19,7 @@ tit('Abertura'); nota('Seis quadros, só com legenda: a vila de tarde, a Oleira 
 tit('Em casa, de tarde'); objetivo('casa'); cena('casa');
 tit('A vila'); objetivo('vila'); aviso(A.anda); aviso(A.mapa); aviso(A.prancha); L.push('', 'Se você tenta sair da vila antes da hora:', ''); aviso(A.longe); aviso(A.longe2);
 sub('Oleira'); papo('oleira'); L.push(''); aviso(A.moringa);
-sub('Ferreiro'); papo('ferreiro'); L.push(''); objetivo('treino'); for (const k of ['piao', 'piaoLonge', 'piaoGira', 'piaoPegou', 'piaoPassou', 'barras', 'piaoForte']) aviso(A[k]); fala(F.TREINO.cantou, 'treino'); L.push('', 'Se você demora demais:', ''); fala(F.TREINO.chega, 'treino');
+sub('Ferreiro'); papo('ferreiro'); L.push(''); objetivo('pecas'); aviso(A.pecasVai); for (const k of ['cabo', 'olho', 'corda']) aviso(F.PECA[k][1]); aviso(A.pecasTodas); L.push(''); objetivo('montar'); fala(F.MONTOU, 'ferreiro'); L.push(''); objetivo('treino'); for (const k of ['piao', 'piaoLonge', 'piaoGira', 'piaoPegou', 'piaoPassou', 'barras', 'piaoForte']) aviso(A[k]); fala(F.TREINO.cantou, 'treino'); L.push('', 'Se você demora demais:', ''); fala(F.TREINO.chega, 'treino');
 sub('Acauã'); papo('acaua'); L.push(''); aviso(A.marca);
 sub('Menina-quati, escondida na moita (opcional)'); papo('menina');
 tit('A menina para você no caminho'); objetivo('menina'); aviso(A.menina); cena('some', 'mostra'); nota('A luz sobe do chão até a mão dela, e em volta a terra perde a cor. Ela devolve, e a cor volta.'); cena('agora'); aviso(A.tenta); aviso(A.soAr); cena('nunca', 'grita');

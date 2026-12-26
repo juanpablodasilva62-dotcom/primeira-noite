@@ -47,6 +47,7 @@ export const LUTA = {
   moringa: { goles: 3, cura: 45, dura: 1.1, engole: .7, lento: .4 },
   descanso: 2.2, perigoPerto: 14,              // segundos descansando; com mascarado alerta mais perto que isso, não dá
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
+  some: [1.3, .7],                                   // mascarado apagado: depois de quantos segundos caído ele começa a sumir, e em quanto tempo some
   mica: { alcance: 9, abertura: .75, de: 0, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
   pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
   treino: { chama: 60, resta: 20, teima: 4, piso: 40, raio: 2.5, preparo: 1.25, dano: 14, aberto: 2.4, desiste: 90 }, // o boneco do Ferreiro, de dia: quanto aguenta o lampião dele, a chama que só o golpe forte apaga (ou quatro teimosias do comum), o piso da sua vida (ninguém cai no treino), o círculo do saco de areia e depois de quantos segundos o Ferreiro te libera
@@ -146,7 +147,7 @@ export function criarLuta(c) {
   // ---------- vestir cada mascarado do seu tipo: esqueleto e movimento são os mesmos; mudam o corpo, o tamanho e o que ele carrega ----------
   const corAviso = new T.Color(0xff3a1a), quente = new T.Color(0xffd890); // lampião de mascarado nunca pisca branco: luz branca, nesse mundo, é outra coisa
   function vestir(k, nome) {
-    const D = B[nome]; Object.assign(k, { tipo: D, tam: D.tam, chama: D.chama, apagado: false, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, foge: 0 }); k.o.scale.setScalar(D.tam);
+    const D = B[nome]; Object.assign(k, { tipo: D, tam: D.tam, chama: D.chama, apagado: false, sumiu: false, fumo: 0, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, foge: 0 }); k.o.scale.setScalar(D.tam);
     k.levar = (dano, volta, forte) => levar(k, dano, volta, forte); carregarRoupa(nome).then((r) => k.veste?.(r)); // o corpo de cada um: cesto, barro ou o couro do Batedor
     const lamp = k.halo.parent, vidro = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (vidro) { vidro.material = vidro.material.clone(); k.vidro = vidro; }
     if (nome === 'trancado') { // escudo de fibra trançada no braço esquerdo: abaulado, com aro e umbigo de cobre, e pequeno o bastante pra deixar a máscara e o lampião à vista
@@ -159,7 +160,7 @@ export function criarLuta(c) {
       const f = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: 0xffc85a, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .9 })); f.position.set(0, 2.28, 0); v.add(f); k.fogo = f; }
   }
   cacs.forEach((k, i) => vestir(k, QUEM[i]));
-  function acender(k) { k.apagado = false; k.chama = k.tipo.chama; k.pose = null; k.av = 0; k.emp = 0; k.pausa = 0; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0xfff1c4); k.lamp?.acende(true); }
+  function acender(k) { k.apagado = false; k.sumiu = false; k.fumo = 0; k.o.scale.setScalar(k.tam); k.chama = k.tipo.chama; k.pose = null; k.av = 0; k.emp = 0; k.pausa = 0; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0xfff1c4); k.lamp?.acende(true); }
 
   // ---------- você ----------
   const gastar = (q) => { L.folego = Math.max(0, L.folego - q); L.espera = B.folegoEspera; };
@@ -279,7 +280,8 @@ export function criarLuta(c) {
   // os estados de luta. Devolve true se cuidou dele neste quadro
   function pensa(k, dt, d) {
     if (!NA_LUTA.has(k.est)) return false; k.t += dt; const D = k.tipo, G = D.golpe, o = k.o.position, fx = Math.sin(k.ang), fz = Math.cos(k.ang);
-    if (k.est === 'apagado') { k.abaixa = 1; k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 1.1); return true; }
+    if (k.est === 'apagado') { k.abaixa = 1; k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 1.1); /* (pedido do Juan) "eles deveriam sumir, pra não sobrar corpo": sem lampião, ele cai, solta faísca e some no escuro */
+      const u = lim((k.t - B.some[0]) / B.some[1], 0, 1); if (u > 0 && !k.fumo) { k.fumo = 1; M.faisca(22, o.x, o.y + .7, o.z, 2.5); } k.o.scale.setScalar(k.tam * (1 - u * u)); k.sumiu = u >= 1; return true; }
     if (k.est === 'avisa') {
       if (paz()) { k.est = 'procura'; k.e = 0; k.f = 0; k.pose = null; return true; }
       if (k.t < G.preparo * G.mira) k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 5); poeMarca(k);

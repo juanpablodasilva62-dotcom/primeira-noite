@@ -12,7 +12,7 @@ _Seis quadros, só com legenda: a vila de tarde, a Oleira soprando luz (o chão 
 - *Aqui todo mundo sopra luz amarela: acende forno, abre folha, alumia caminho. Pede pra terra e devolve. Você nunca aprendeu.*
 - *Quem puxa da terra e não devolve solta luz branca. Em volta dela o chão morre e fica cinza. O mundo já acabou assim, uma vez.*
 - *Por isso existe a Vigília: gente de máscara de guará e lampião na mão. Em noite sem lua ela desce a estrada farejando luz. Quem não tem luz, ela deixa passar. Quem solta branco, ela caça.*
-- *A vó é fraca do peito faz anos. Tem três dias que piorou. O que ajuda é o chá de uma folha, e quem faz o chá é você.*
+- *A vó fumou cachimbo a vida inteira e planta o próprio fumo. O peito cobrou: tem três dias que piorou. O que tira ela do fumo e alivia a dor é a folha, no chá, no bolo, na comida. Quem prepara é você.*
 - *Hoje a folha acabou. E hoje não tem lua.*
 
 ## Em casa, de tarde
@@ -27,6 +27,8 @@ _Seis quadros, só com legenda: a vila de tarde, a Oleira soprando luz (o chão 
 - **Potaba:** E a senhora bebia. (voz)
 - **Vó Randu:** Bebia. E tô aqui. (voz)
 - *Ela tosse.* (voz)
+- **Potaba:** É o cachimbo, vó.
+- **Vó Randu:** Sem a folha, eu volto pro fumo.
 - **Vó Randu:** O pote secou, menino. (voz)
 - **Potaba:** Eu busco mais. (voz)
 - **Vó Randu:** Hoje não tem lua. É noite de Vigília.
@@ -80,8 +82,8 @@ Você pergunta: **O remédio da vó acabou. Você tem a folha?**
 - **Ferreiro:** Tem um pé na beira da mata. Mas ainda tá fechado. (voz)
 - **Ferreiro:** Só abre com luz soprada, e com a mão assim eu não sopro. Lampião não serve: eu já tentei.
 - **Ferreiro:** É longe: pra ir e voltar com sol, hoje já não dá. Amanhã cedinho eu vou lá com a Oleira.
-- **Ferreiro:** Teu corta-pavio ficou pronto. Cabo novo, pra você apagar os lampiões da vila.
-- **Ferreiro:** Bate ali no pião. Quero ouvir o cobre cantar.
+- **Ferreiro:** E o teu corta-pavio tá quase. A lâmina eu já bati. Falta o cabo, o olho e a corda.
+- **Ferreiro:** Quem vai usar é que busca. Me traz os três.
 
 Você pergunta: **E se eu chamar a curandeira?** (opcional)
 
@@ -92,6 +94,21 @@ Você pergunta: **E o rádio da vó, tem conserto?** (opcional)
 - **Ferreiro:** E o rádio da tua vó, desiste. Abri três vezes. Aquilo não fala mais. (voz)
 
 Ou: **Tchau.**
+
+> Objetivo: **Busca as três peças do corta-pavio**. O cabo, o olho e a corda.
+
+- na tela: As três peças tão pela vila, cada uma com um brilho em cima. A seta mostra a mais perto.
+- na tela: O cabo: a vara que a vó deixou secando do lado de casa faz três invernos. Madeira que não racha.
+- na tela: O olho de quartzo: a Oleira poliu no barro fino. É ele que acende quando o golpe tá pronto.
+- na tela: A corda: algodão torcido com fio de cobre, do Acauã. É o que não deixa o cabo fugir da mão.
+- na tela: Você tem as três. Leva pro Ferreiro.
+
+> Objetivo: **Leva as peças pro Ferreiro**. Ele monta o corta-pavio na sua frente.
+
+- *Ele encaixa a lâmina no cabo, assenta o olho de quartzo e aperta a corda.*
+- **Ferreiro:** Tem quem apague lampião no sopro. Você não sopra. O teu sopro é esse cobre.
+- **Ferreiro:** Teu corta-pavio ficou pronto. Cabo novo, pra você apagar os lampiões da vila.
+- **Ferreiro:** Bate ali no pião. Quero ouvir o cobre cantar.
 
 > Objetivo: **Apaga o lampião do pião**. O Ferreiro quer testar o cabo novo.
 
@@ -444,7 +461,7 @@ A vó respira. Mas alguém viu a sua luz.
 
 _Cada frase entra quando a coisa acontece._
 
-- A Vó Randu é fraca do peito faz anos, e tem três dias que piorou. O que ajuda é o chá de uma folha, e a folha acabou.
+- A Vó Randu fumou cachimbo a vida inteira, e o peito cobrou: tem três dias que piorou. O que alivia é a folha, e a folha acabou.
 - A Oleira não tem a folha. Te deu uma moringa.
 - O Ferreiro disse que tem um pé na beira da mata, e que ele só abre com luz soprada. Hoje já não dava tempo de ir e voltar com sol: amanhã ele ia lá com a Oleira.
 - O Acauã avisou que a Vigília tá na estrada: gente de máscara de guará, que caça luz branca. Quem tem cheiro de luz, mesmo amarela, eles seguram até clarear.
