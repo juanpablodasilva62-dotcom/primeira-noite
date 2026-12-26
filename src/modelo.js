@@ -43,7 +43,7 @@ export async function vestir(g, m) {
     g.o.add(o); g.b.visible = false;
     // os ossos pelo nome curto ("RightArm"), pra o jogo poder dobrar um por cima da animação
     const ossos = {}, repouso = {}, ordem = []; cena.traverse((q) => { if (q.isBone) { const nome = q.name.replace(/^mixamorig:?/, ''); ossos[nome] = q; repouso[nome] = q.quaternion.clone(); ordem.push(nome); } }); // repouso: o boneco de braço aberto, antes de qualquer animação
-    // "o corpo" é o peito: frente e lado são os dele, não os do chão (as animações prontas deixam o tronco torcido de lado, uns 50 graus no parado; e quem se curva leva o braço junto)
+    // "o corpo" é o peito: frente e lado são os dele, não os do chão (as animações prontas deixam o tronco torcido de lado, até uns 40 graus na fala; e quem se curva leva o braço junto)
     const peito = ossos.Spine2 || ossos.Spine1 || ossos.Spine, peito0 = new T.Quaternion(); g.o.updateWorldMatrix(true, true); if (peito) peito0.copy(o.getWorldQuaternion(qRaiz)).invert().multiply(peito.getWorldQuaternion(qPai)).invert();
     const corpo = (q) => peito ? peito.getWorldQuaternion(q).multiply(peito0) : o.getWorldQuaternion(q);
     // dobra(osso, eixo, ângulo): gira o osso em volta de um eixo do corpo (x = de um lado pro outro, y = de pé, z = pra frente), depois da animação.

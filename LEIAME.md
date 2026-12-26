@@ -211,8 +211,11 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 
 **Testado em 26/12, depois da leva de contexto:** a noite inteira dos três jeitos passando pelo treino do pião (o robô bate, desvia do saco e apaga o lampião); o treino no mouse e no toque (o botão Bater aparece e o primeiro golpe conta); a cena da menina no mouse e no toque; os três finais; a luta com o Acendedor. Sem erro de página em nenhum. As falas e os avisos novos aparecem na ordem esperada. Olhei as fotos da forja, do canto da Oleira, do abafador, do cinza velho, da mão pegando a folha e do olho.
 
+**Testado em 26/12, depois dos modelos 3D:** a noite inteira lutando e se escondendo, o treino, a cena da menina e a conversa com cada morador, com os três modelos no lugar, sem erro; fotos dos três trabalhando, falando e piscando, olhadas uma a uma; o quanto cada animação vira o corpo, medido (foi assim que apareceu o "parado" errado); o peso dos três no quadro, num computador sem placa de vídeo.
+
 **Não testado:**
 
+- Os modelos num tablet de verdade: três corpos com esqueleto e sombra. No computador de teste eles quase não pesam, mas isso não é Android. Se pesar, `#bonecos` no fim do link devolve os bonecos de código pra comparar.
 - Se o contexto novo basta pra quem nunca jogou. Isso só gente jogando responde.
 
 - Em tablet ou celular de verdade. O peso foi medido num computador sem placa de vídeo (números no `DECISOES.md`), não num Android.
