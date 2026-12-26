@@ -33,7 +33,10 @@ export async function carregarTexturas(progresso) {
   { const [c, g] = tela(128, 256);
     for (const [cor, w, h] of [['rgba(214,66,16,.55)', 40, 230], ['rgba(247,132,28,.8)', 29, 185], ['rgba(255,200,80,1)', 18, 130], ['rgba(255,247,205,1)', 10, 76]]) { g.filter = 'blur(3px)'; g.fillStyle = cor; g.beginPath(); g.moveTo(64, 250); g.bezierCurveTo(64 - w * 1.5, 250 - h * .25, 64 - w * .5, 250 - h * .55, 69, 250 - h); g.bezierCurveTo(64 + w * .5, 250 - h * .6, 64 + w * 1.5, 250 - h * .25, 64, 250); g.fill(); }
     t.chama = pronta(c); }
-  { const [c, g] = tela(128); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,214,140,1)'); r.addColorStop(.25, 'rgba(255,160,70,.45)'); r.addColorStop(1, 'rgba(255,120,30,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); t.brilho = pronta(c); }
+  // luz no ar: some devagar até a borda. Em linha reta, o olho via a borda do círculo e o brilho virava um disco chapado
+  const some = (lado, queda, cor) => { const [c, g] = tela(lado), m = lado / 2, r = g.createRadialGradient(m, m, 0, m, m, m); for (let i = 0; i <= 24; i++) { const u = i / 24; r.addColorStop(u, `rgba(${cor(u).map(Math.round)},${((1 - u) ** queda).toFixed(4)})`); } g.fillStyle = r; g.fillRect(0, 0, lado, lado); return pronta(c); }, BRANCA = () => [255, 255, 255];
+  t.halo = some(128, 2.3, BRANCA); t.suave = some(64, 1.6, BRANCA);
+  { t.brilho = some(128, 2.3, (u) => { const k = Math.min(1, u * 4), q = Math.max(0, (u - .25) / .75); return [255, 214 - 54 * k - 40 * q, 140 - 70 * k - 40 * q]; }); }
   { const [c, g] = tela(128); g.globalCompositeOperation = 'lighter';
     for (const [x, y, rx, ry, a] of [[64, 86, 38, 36, 1], [64, 64, 26, 50, .8], [64, 46, 15, 40, .6]]) { g.save(); g.translate(x, y); g.scale(rx / 40, ry / 40); const r = g.createRadialGradient(0, 0, 0, 0, 0, 40); r.addColorStop(0, `rgba(255,236,170,${a})`); r.addColorStop(.35, `rgba(255,150,45,${a * .7})`); r.addColorStop(1, 'rgba(200,40,0,0)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill(); g.restore(); }
     t.fogo = pronta(c); }

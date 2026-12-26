@@ -5,6 +5,7 @@ import { altura, curva } from './mundo.js';
 import * as som from './som.js';
 import { criarMarcas, dentro } from './marcas.js';
 import { criarArma } from './arma.js';
+import { carregarRoupa } from './cacador.js';
 
 export const LUTA = {
   // ---------- você ----------
@@ -111,11 +112,11 @@ export function criarLuta(c) {
   const clarao = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(3, 2.3, 1.1), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, fog: false, opacity: 0 })); clarao.position.set(.12, -.1, -.5); clarao.visible = false; cam.add(clarao);
   const semente = new T.Mesh(new T.SphereGeometry(.05, 6, 5), new T.MeshStandardMaterial({ color: 0x7a4a26, emissive: 0x3a2210 })); semente.visible = false; cena.add(semente); let voo = null;
 
-  // ---------- vestir cada mascarado do seu tipo: o corpo é o mesmo, muda o tamanho e o que ele carrega ----------
+  // ---------- vestir cada mascarado do seu tipo: esqueleto e movimento são os mesmos; mudam o corpo, o tamanho e o que ele carrega ----------
   const corAviso = new T.Color(0xff3a1a), branco = new T.Color(0xffffff);
   function vestir(k, nome) {
     const D = B[nome]; Object.assign(k, { tipo: D, tam: D.tam, chama: D.chama, apagado: false, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, foge: 0 }); k.o.scale.setScalar(D.tam);
-    k.levar = (dano, volta) => levar(k, dano, volta);
+    k.levar = (dano, volta) => levar(k, dano, volta); carregarRoupa(nome).then((r) => k.veste?.(r)); // o corpo de cada um: cesto, barro ou o couro do Batedor
     const lamp = k.halo.parent, vidro = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (vidro) { vidro.material = vidro.material.clone(); k.vidro = vidro; }
     if (nome === 'trancado') { // escudo de fibra trançada no braço esquerdo: abaulado, com aro e umbigo de cobre, e pequeno o bastante pra deixar a máscara e o lampião à vista
       const e = new T.Group(), fibra = new T.MeshStandardMaterial({ map: trama(), color: 0xc9a468, roughness: .95, side: T.DoubleSide, emissive: 0x5a4420, emissiveIntensity: .8 }); fibra.emissiveMap = fibra.map;
@@ -254,10 +255,11 @@ export function criarLuta(c) {
     if (!k.chefe && naVolta()) for (const q of cercas) if (q.on()) { const dx = o.x - q.x, dz = o.z - q.z, r = Math.hypot(dx, dz) || .01; if (r < q.r) { o.x = q.x + dx / r * q.r; o.z = q.z + dz / r * q.r; } }
     k.pausa = Math.max(0, k.pausa - dt); k.pisca = Math.max(0, k.pisca - dt * 5);
     const G = k.golpeAgora || D.golpe, av = k.est === 'avisa' ? Math.min(1, k.t / G.preparo) : k.est === 'golpe' ? 1 : 0; k.av = mix(k.av, av, K(16));
-    const faixa = G.marca === 'faixa', osso = k.modelo ? .3 : 1, incl = k.est === 'avisa' ? -.24 * av * osso : k.est === 'golpe' ? (faixa ? .55 : .6 * osso) : k.est === 'tonto' ? -.16 * osso : 0; // com o corpo novo quem dobra são os ossos; o boneco inteiro só tomba no bote k.incl = mix(k.incl, incl, K(k.est === 'golpe' ? 30 : 12)); k.b.rotation.x = k.incl; k.b.scale.y = mix(k.b.scale.y, k.modelo ? 1 : (k.est === 'avisa' ? 1 + .07 * av : 1) * (k.apagado ? .88 : 1), K(12));
+    const faixa = G.marca === 'faixa', osso = k.modelo ? .3 : 1, incl = k.est === 'avisa' ? -.24 * av * osso : k.est === 'golpe' ? (faixa ? .55 : .6 * osso) : k.est === 'tonto' ? -.16 * osso : 0; // com o corpo novo quem dobra são os ossos; o boneco inteiro só tomba no bote
+    k.incl = mix(k.incl, incl, K(k.est === 'golpe' ? 30 : 12)); k.b.rotation.x = k.incl; k.b.scale.y = mix(k.b.scale.y, k.modelo ? 1 : (k.est === 'avisa' ? 1 + .07 * av : 1) * (k.apagado ? .88 : 1), K(12));
     if (k.est === 'tonto') k.b.rotation.z = Math.sin(j.t * 13) * .09;
     // o lampião cresce e avermelha no aviso; pisca branco quando leva golpe; some quando apaga
-    const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar(1 + 1.05 * k.av); h.material.color.lerp(corAviso, k.av).lerp(branco, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .18 * k.av + k.pisca * .3) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)); if (k.av > .1) k.cor = 0xff4a22; }
+    const h = k.halo; if (k.apagado) { h.material.opacity = .04; k.facho.visible = false; k.forca = 0; } else { h.scale.multiplyScalar((1 + 1.05 * k.av) * (k.chefe ? .62 : 1)); h.material.color.lerp(corAviso, k.av).lerp(branco, Math.min(1, k.pisca)); h.material.opacity = Math.min(1, h.material.opacity + .18 * k.av + k.pisca * .3) * (.35 + .65 * Math.min(1, k.chama / D.chama + .15)) * .8; if (k.av > .1) k.cor = 0xff4a22; }
     if (k.escudo) { const abre = k.apagado || ['golpe', 'recupera', 'tonto', 'preso'].includes(k.est) || k.est === 'avisa' && av > .5 ? 1 : 0; k.abre = mix(k.abre || 0, abre, K(10)); k.escudo.position.set(.17 + k.abre * .4, 1.08 - k.abre * .14 - (k.desce || 0), .36 - k.abre * .26); k.escudo.rotation.set(-.2 * k.abre, .3 + .95 * k.abre, .3 * k.abre); }
     if (k.vara) { if (k.maoE) { k.maoE.getWorldPosition(vMao); k.vara.position.copy(k.o.worldToLocal(vMao)); } k.varaInc = mix(k.varaInc || 0, k.apagado ? .5 : k.est === 'avisa' ? -.6 * av : k.est === 'golpe' ? 1.05 : k.est === 'recupera' ? .35 : 0, K(k.est === 'golpe' ? 30 : 7)); k.vara.rotation.x = k.varaInc; }
     if (k.fogo) { const f = k.fogo; f.visible = !k.apagado; f.scale.setScalar((1.1 + .12 * Math.sin(j.t * 17 + k.ang)) * (1 + .9 * k.av) * (.5 + Math.min(1.5, d * .06))); f.material.color.set(0xffc85a).lerp(corAviso, k.av * .8); }

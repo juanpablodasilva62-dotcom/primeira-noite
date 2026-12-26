@@ -56,10 +56,13 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/planta.js` | O pé de cannabis: fecha, abre no branco, acende e perde a folha colhida |
 | `src/lampiao.js` | O lampião, um só pro jogo inteiro: mascarados, pião, postes, varandas e sala. O quadro `LAMPIAO` tem tamanho, cor do vidro e brilho |
 | `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` diz quem usa modelo: hoje o Ferreiro, a Oleira e o Acauã. Tirar a linha de um deles devolve o boneco de código; abrir o jogo com `#bonecos` no fim do link devolve os três de uma vez, pra comparar. Também prende coisa na mão (`pega`: o martelo, o pote), faz piscar (`olhos`) e monta a pose de trabalho osso por osso (`oficio`), que o `src/jogo.js` chama pro Ferreiro e pra Oleira |
-| `modelos/` | O que veio do Meshy, já enxugado: três moradores (uns 800 KB cada, com os movimentos "parado", "anda" e "fala" dentro), a planta, a folha, a lâmina e o lampião. Se um arquivo não carregar, entra a versão feita no código |
+| `modelos/` | O que veio do Meshy, já enxugado: três moradores (uns 800 KB cada, com os movimentos "parado", "anda" e "fala" dentro), os corpos do Trançado, do Lança-breu e do Acendedor, a planta, a folha, a lâmina, o lampião, o rádio e o fogareiro. Se um arquivo não carregar, entra a versão feita no código (no mascarado, o corpo do Batedor) |
 | `ferramentas/juntar_modelo.py` | Junta o que o Meshy entrega (um arquivo pro corpo e um por animação, 3,7 MB cada) num arquivo só, com a imagem reduzida |
 | `ferramentas/preparar_objeto.py` | Põe um objeto do Meshy no tamanho e no eixo do jogo e reduz as imagens |
-| `ferramentas/simplificar.mjs` | Tira triângulo de um objeto que aparece muitas vezes, sem desmanchar a pintura |
+| `ferramentas/simplificar.mjs` | Tira triângulo de um objeto ou de um corpo com esqueleto, sem desmanchar a pintura |
+| `ferramentas/pintar_objeto.py` | Acerta a cor do rádio e do fogareiro pelo lugar da peça |
+| `ferramentas/pintar_mascarado.py` | Acerta a pintura do Trançado, do Lança-breu e do Acendedor pelo lugar no corpo: máscara com furo no olho, capuz, barro rachado, pavio queimado |
+| `ferramentas/vestir_esqueleto.py` | Veste um corpo do Meshy no esqueleto do Batedor, pra ele usar os mesmos movimentos |
 | `ferramentas/pintar_mao.py` | Acerta o tom da pintura da mão |
 | `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com sinos e lâminas esperando cabo no varal) e o canto da Oleira (forno, tábua com pote secando) |
 | `src/treino.js` | O pião do Ferreiro: o treino de dia, onde se aprende a bater, desviar e ler a marca no chão |
@@ -68,9 +71,11 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/voz.js` | Toca a voz de cada fala; o quadro `FALA` tem volume, distância e pausa |
 | `vozes/` | Um mp3 por fala, e `lista.json`, que diz qual arquivo é de qual fala |
 | `src/depois.js` | De volta em casa: remédio, bronca, rádio, conversa e amanhecer |
+| `src/radio.js` | O rádio da vó: o pote de barro que fala, com o cristal que acende |
+| `src/fogareiro.js` | O fogareiro, a panela do remédio, a brasa que se sopra e a chama |
 | `src/gente.js` | Os bonecos feitos no código: Vó Randu e Menina-quati (em uso), e Ferreiro, Oleira e Acauã (de reserva, se o modelo não carregar) |
-| `src/cacador.js` | O corpo do caçador: o modelo 3D, os movimentos e o boneco antigo de reserva (o jeito dele pensar fica em `pensa`, em `src/jogo.js`) |
-| `arte/cacador-vigilia-andando.glb` | O modelo 3D do caçador, com os seis movimentos |
+| `src/cacador.js` | O corpo dos mascarados: o modelo 3D, a roupa de cada um (quadro `ROUPA`), os movimentos, as poses de luta e o boneco antigo de reserva (o jeito deles pensarem fica em `pensa`, em `src/jogo.js`) |
+| `arte/cacador-vigilia-andando.glb` | O corpo do Batedor, com o esqueleto e os seis movimentos que os quatro mascarados usam |
 | `src/mundo.js` | Relevo, chão, casas por dentro e por fora, carrinho, mata, céu, luz e terra cinza |
 | `src/mata.js` | Faz crescer as árvores |
 | `src/veiculos.js` | Carrinho e prancha |
@@ -93,7 +98,8 @@ Ficam em `arte/`. Pra trocar uma, salve a imagem nova com o mesmo nome (ela prec
 | Mão | WebXR Input Profiles | MIT, precisa manter o crédito |
 | Caçador (`cacador-vigilia-andando.glb`) | o nome do material dentro do arquivo indica Tripo | conferir o plano da conta que gerou |
 | Ferreiro, Oleira e Acauã (`modelos/`) | gerados no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026 | conferir os termos do plano antes de vender |
-| Planta, folha, lâmina e lampião (`modelos/`) | gerados no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026 | conferir os termos do plano antes de vender |
+| Planta, folha, lâmina, lampião, rádio e fogareiro (`modelos/`) | gerados no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026 | conferir os termos do plano antes de vender |
+| Trançado, Lança-breu e Acendedor (`modelos/`) | corpo gerado no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026; pintura refeita aqui; esqueleto e movimentos são os do Caçador, da linha de cima | conferir os termos dos dois antes de vender |
 | Pintura da mão (`arte/mao_cor.jpg`) | feita no Meshy em cima da mão do WebXR Input Profiles | as duas de cima: MIT da mão e termos do Meshy |
 | Vozes (`vozes/`) | geradas no ElevenLabs, na conta do Juan (vozes da biblioteca deles) | conferir a licença do plano antes de vender |
 | Palha, madeira, trançado, parede, cerâmica, pedra, rede | geradas pra este jogo | do projeto |
@@ -136,11 +142,11 @@ Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como a
 - **Moringa** (E): três goles.
 - **Descansar** (E dentro da moita ou no pouso, sem mascarado alerta por perto): enche a vida e a moringa, e os lampiões apagados acendem de novo.
 - **Cair:** acorda na última moita, com tudo cheio, e a tela diz o que te pegou e como sair.
-- **Os três:** o Trançado (grande, escudo: bate pelas costas ou depois do golpe), o Batedor (bote em linha reta: sai pro lado), o Lança-breu (pequeno, pote de breu no alto: sai da faixa ou rebate a bola).
+- **Os três:** o Trançado (veste um cesto e leva escudo: bate pelas costas ou depois do golpe), o Batedor (couro escuro, bote em linha reta: sai pro lado), o Lança-breu (pequeno, avental de barro, pote aceso na ponta da vara: sai da faixa ou rebate a bola).
 - **O pouso:** do outro lado da estrada, perto do entroncamento. Mascarado comum não entra. Tem pinhão.
 - **Mica** (botão direito, depois de trocar na rodinha): no aviso do golpe, de frente, cega o mascarado.
 - **Pinhão:** joga longe e eles vão ver o barulho.
-- **O Acendedor:** fica no terreiro, procurando de casa em casa quem soltou o branco. Ele não sabe qual é a sua, e não dá pra passar escondido. Quando o lampião dele apaga, ele fala uma vez (o motivo da Vigília, na boca de quem caça) e, no escuro, não vê em que porta você entra. Duas fases; na segunda ele quebra o vidro do lampião.
+- **O Acendedor:** o mais alto, coberto de pavios, de máscara de cobre. Fica no terreiro, procurando de casa em casa quem soltou o branco. Ele não sabe qual é a sua, e não dá pra passar escondido. Na luta, a marca laranja só aparece quando ele sai da tua vista. Quando o lampião dele apaga, ele fala uma vez (o motivo da Vigília, na boca de quem caça) e, no escuro, não vê em que porta você entra. Duas fases; na segunda ele quebra o vidro do lampião.
 - **O preço:** quem apagou lampião vê isso no amanhecer e na conversa com a vó.
 
 Os números ficam todos no quadro `LUTA`, no começo de `src/luta.js`.
@@ -156,7 +162,9 @@ Com a cabeça virada, a visão, o facho e a luz viram junto. Se ele te vê ali, 
 
 **O corpo.** Os números ficam no quadro `CORPO`, em `src/cacador.js`: tamanho, brilho no escuro, tempo de troca entre movimentos e a velocidade em que o pé não patina. Se mudar o tamanho, muda essa velocidade na mesma proporção.
 
-**Trocar o modelo.** Salve com o mesmo nome. Ele precisa olhar pro +X, ter altura 1, o osso `R_Hand` (segura o lampião) e os movimentos `andar`, `correr`, `encarar`, `farejar`, `travar-esquerda` e `travar-direita`. Se faltar algo ou o arquivo não carregar, o jogo usa o boneco antigo e segue. Os movimentos de luta que ainda faltam, com o nome que o código espera, estão no `DECISOES.md`: se o arquivo novo trouxer um clipe com aquele nome, ele toca sozinho.
+**A roupa de cada um.** O quadro `ROUPA`, em `src/cacador.js`, diz qual arquivo cada mascarado veste. Tirar a linha de um deles devolve o corpo do Batedor. Roupa nova passa por `pintar_mascarado.py`, se a cor vier errada, e por `vestir_esqueleto.py`; o osso muda de comprimento e guarda a rotação, então os movimentos servem sem mexer. Quem agacha desce sozinho até o pé ou o joelho encostar no chão.
+
+**Trocar o modelo de origem.** Salve com o mesmo nome. Ele precisa olhar pro +X, ter altura 1, o osso `R_Hand` (segura o lampião) e os movimentos `andar`, `correr`, `encarar`, `farejar`, `travar-esquerda` e `travar-direita`. Se faltar algo ou o arquivo não carregar, o jogo usa o boneco antigo e segue. Os movimentos de luta que ainda faltam, com o nome que o código espera, estão no `DECISOES.md`: se o arquivo novo trouxer um clipe com aquele nome, ele toca sozinho.
 
 ## De volta em casa
 
@@ -221,11 +229,13 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 
 **Testado em 26/12, depois dos modelos 3D:** a noite inteira lutando e se escondendo, o treino, a cena da menina e a conversa com cada morador, com os três modelos no lugar, sem erro; fotos dos três trabalhando, falando e piscando, olhadas uma a uma; o quanto cada animação vira o corpo, medido (foi assim que apareceu o "parado" errado); onde a cabeça do martelo e a mão da Oleira passam, medido (o martelo batia no ar a 34 cm da pedra e a mão alisava o ar a 30 cm do pote; agora encostam); o peso dos três no quadro, num computador sem placa de vídeo.
 
-**Testado em 26/12, depois dos objetos em 3D** (planta, lâmina, mãos e lampião): a noite inteira lutando e se escondendo, o treino no mouse e no toque, a cena da menina e as escolhas pelos botões, sem erro. O Acendedor nas duas fases. O jogo sem o arquivo do lampião e com o mascarado antigo: entra a versão de código e nada quebra. Fotos olhadas uma a uma, de dia e de noite. **Não testado:** tablet de verdade. O jogo cresceu de 14 pra uns 20 MB, quase tudo por causa da planta.
+**Testado em 26/12, depois dos objetos em 3D** (planta, lâmina, mãos e lampião): a noite inteira lutando e se escondendo, o treino no mouse e no toque, a cena da menina e as escolhas pelos botões, sem erro. O Acendedor nas duas fases. O jogo sem o arquivo do lampião e com o mascarado antigo: entra a versão de código e nada quebra. Fotos olhadas uma a uma, de dia e de noite. **Não testado:** tablet de verdade.
+
+**Testado em 26/12, depois do rádio, do fogareiro e dos corpos novos:** a noite inteira lutando e se escondendo, o treino no mouse e no toque, a cena da menina e as escolhas, sem erro. A última cena com e sem os arquivos do rádio e do fogareiro. Os quatro mascarados parados, andando, correndo, em cada golpe, tontos e apagados, de dia e de noite, com a altura e o pé no chão medidos. O jogo sem os três corpos novos. O Lança-breu atacando de oito lugares. Peso com os quatro na tela: 0,3% a mais de triângulos, as mesmas chamadas de desenho e o mesmo tempo de quadro. **Não testado:** tablet de verdade. O jogo tem 22,5 MB; eram 14 antes dos objetos, e a planta sozinha pesa 4.
 
 **Não testado:**
 
-- Os modelos num tablet de verdade: três corpos com esqueleto e sombra. No computador de teste eles quase não pesam, mas isso não é Android. Se pesar, `#bonecos` no fim do link devolve os bonecos de código pra comparar.
+- Os modelos num tablet de verdade: os corpos com esqueleto e sombra. No computador de teste eles quase não pesam, mas isso não é Android. Se pesar, `#bonecos` no fim do link devolve os bonecos de código pra comparar.
 - Se o contexto novo basta pra quem nunca jogou. Isso só gente jogando responde.
 
 - Em tablet ou celular de verdade. O peso foi medido num computador sem placa de vídeo (números no `DECISOES.md`), não num Android.
@@ -237,7 +247,6 @@ Pra comparar o corpo novo com o antigo no mesmo aparelho, põe `#fluidez` ou `#f
 
 - Movimentos de golpe: o modelo não tem, e gerar fora do código não podia. O aviso e o golpe são feitos com lampião, marca, som e as poses que existem.
 - Voz pro Acendedor: a única fala dele fica só na legenda.
-- Um corpo diferente por tipo: os quatro usam o mesmo, mudando tamanho e o que carregam.
 
 ## Instalar no tablet e jogar sem internet
 

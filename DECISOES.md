@@ -424,3 +424,84 @@ Ver o fim da conversa de 26/12 e "O que foi testado" no LEIAME.
 **370 dos 1003 gastos, sobram 633.** Nesta leva foram 165: lâmina 30, planta 35, folha 35, lampião 35, pintura das mãos 10, e 20 das duas formas recusadas.
 
 Tarefas na conta do Meshy, pra baixar os originais: lâmina `01a2b0ed-2313-7587-b4a9-83b56a407ffa` (cor `01a2b0f0-341d-764b-830d-69b02b64bed6`); planta `01a2b0f8-f897-7233-b4a1-480237b58c52` (cor `01a2b0fb-8268-7416-a0a6-98459ba483c5`); folha `01a2b0f9-27c9-7187-b913-55314c1d3e2e` (cor `01a2b0fb-d568-758a-9a15-49ab02717ac2`); mãos `01a2b17f-0379-771f-9816-f7d645db2f22`; lampião `01a2b1b9-7f07-7241-b506-f314ad8da1c0` (cor `01a2b253-f74a-7529-9f51-6c0d49e474ee`).
+
+### O rádio e o fogareiro da vó (`src/radio.js`, `modelos/radio.glb`, `src/fogareiro.js`, `modelos/fogareiro.glb`)
+
+Entram no pedido dele de "objetos importantes": são os dois da última cena. A forma e o porquê são ideia da IA.
+
+**O rádio.** O que tinha era um rádio nosso, de caixa e dois botões, com uma mola de cobre por cima (teste da troca: tira o cobre e sobra um rádio de loja).
+
+1. **Pra que serve:** falar com quem tá longe, no escuro da casa, sem fio e sem tomada.
+2. **De que é feito:** um pote de barro deitado numa rodilha de palha, a boca virada pra quem ouve, com trama de algodão esticada. Em cima, um cristal de quartzo numa volta de cobre.
+3. **Quem fez:** a Oleira fez o pote; os três grampos de cobre na emenda são do Ferreiro, que já dizia: "Abri três vezes. Aquilo não fala mais."
+4. **Como ficou avançado do jeito deles:** o pote é a caixa de som, e o quartzo é quem escuta. Quando a voz chega, o cristal acende.
+5. **O que diz de quem usa:** a vó guardou uma coisa que todo mundo diz que morreu.
+
+**O fogareiro.** Pés curtos deixam o calor longe do assoalho, três dentes seguram a panela, e o bico é por onde se sopra sem queimar o rosto. Pedi três pés, o Meshy fez quatro, e ficou: assenta igual. A brasa, a panela, a água que muda de cor, a folha e a chama são de código, porque mudam com o sopro. O sopro agora é de joelho, na frente dele.
+
+- **O que o Meshy errou:** o copo e os grampos de cobre vieram cor de barro. `ferramentas/pintar_objeto.py` acerta pelo lugar da peça, sem crédito.
+- Sem os arquivos, entra a versão de código e a cena termina igual (testado).
+
+## Os mascarados: o tamanho e um corpo pra cada um (26/12)
+
+**O que o Juan disse, palavra por palavra:**
+
+- "Ó, tô vendo você trabalhando aqui. Pelo que eu estou vendo, parece que a raposa, os seguranças, eles estão gigantescos. Não sei se isso... Você confere, confirma e melhore."
+- "Eu tô vendo que o batedor, o trançado e o acendedor, eles estão com a mesma skin. Se você quiser modificar as skins deles, criando modelos 3D ou mexendo nelas mesmo, tanto faz. O que for ficar melhor."
+
+**Tudo daqui pra baixo é ideia da IA, sem o sim do Juan.** Está no ramo de trabalho, não publicado.
+
+### O tamanho
+
+Ele tinha razão. Eu nunca tinha posto os mascarados do lado dos moradores numa régua. Altura com orelha, em metros (os moradores vão de 1,27 a 1,59, e o olho de quem joga fica a 1,62):
+
+| | Antes | Agora |
+| --- | --- | --- |
+| Lança-breu | 1,86 | 1,77 |
+| Batedor | 2,11 | 1,91 |
+| Trançado | 2,70 | 2,07 |
+| Acendedor | 3,27 | 2,38 |
+
+Os golpes são os mesmos. Só o corpo ocupa menos espaço (o raio do Trançado foi de 60 pra 52 cm, e o do Acendedor de 95 pra 80), e a marca no chão acompanha, porque ela é a área exata.
+
+### Quem é quem
+
+A régua foi: cada um se veste do trabalho dele. Quem joga precisa saber quem vem antes de lembrar o nome.
+
+- **Batedor:** fica com o corpo de antes, o de couro escuro e fivela, que o Juan já tinha aprovado. É quem anda na frente e não pode ser visto.
+- **Trançado** (`modelos/trancado.glb`): veste um cesto. Fibra trançada grossa segura pancada de cobre e ele mesmo conserta. Uma rodilha de palha tira o peso do pescoço, e a canela e o braço vão enrolados pra passar em espinho.
+- **Lança-breu** (`modelos/lanca-breu.glb`): lida com breu quente, então o avental é de **barro seco, que não pega fogo**. Tá rachado de uso e escorrido de breu. Nas costas, dois cestos com pote; luva chamuscada e fuligem na cabeça.
+- **Acendedor** (`modelos/acendedor.glb`): é quem reacende tudo que o branco apagou, e anda coberto dos **pavios** que usa pra isso: algodão cru em cima, molhado de óleo no meio, queimado na ponta, alguns ainda em brasa. Na cintura, cabaças de óleo. A roupa é de anil com fio de cobre na barra, e a máscara é a única de cobre batido.
+
+### Onde o filtro pegou
+
+- **Trançado:** proteção em placas virava armadura japonesa. Ficou um cesto só.
+- **Lança-breu:** a primeira forma veio com casaco abotoado de lado. Trocar casaco por avental de barro resolveu.
+- **Acendedor:** a primeira forma veio de peito aberto e cabelo de estátua. Os pavios vieram vermelhos, com cara de cachecol; pintei de algodão queimado.
+- **Povo real:** máscara com franja de palha cobrindo o corpo todo parece roupa de ritual de povo que existe. O praiá, do povo Pankararu, é de fibra de caroá e deixa de fora só braço, pé e olho ([artigo da UNESP](https://periodicos.rc.biblioteca.unesp.br/index.php/olam/article/download/8064/5878/43738); achei por busca e li só o resumo dela). Por isso os fios do Acendedor são pavios de algodão queimado, coisa de trabalho, e a roupa aparece por baixo. **Vale um olhar de quem é indígena antes de vender.**
+- **Bicho ou gente:** o Meshy pintou olho e pelo de bicho vivo. A Vigília é gente de máscara, então o olho virou furo preto, e atrás da máscara tem capuz de pano.
+
+### Como foi feito
+
+1. A forma, a cor e o esqueleto vêm do Meshy.
+2. `ferramentas/pintar_mascarado.py` acerta a cor pelo lugar no corpo.
+3. `ferramentas/vestir_esqueleto.py` veste cada corpo no esqueleto que o jogo já usava. O osso muda de comprimento e guarda a rotação, então **os movimentos são os mesmos pros quatro**, inclusive as poses de luta. O que é duro (cesto, pote) gruda num osso só; o que pende (avental, pavio) segue as coxas.
+4. `carregarRoupa`, em `src/cacador.js`, troca a pele de cada um. Faltou o arquivo, ele fica com o corpo do Batedor.
+
+Cada corpo tem 12 mil triângulos e de 560 a 680 KB (o de antes tem 11 mil).
+
+### Defeitos antigos que apareceram olhando de perto
+
+- **Eles flutuavam.** Agachado pra atacar, o mascarado ficava de 15 a 26 cm acima do chão. Agora ele desce até o pé ou o joelho encostar, medido no osso.
+- **O bote não inclinava o corpo.** Um comentário meu tinha engolido o resto da linha em `src/luta.js`, e isso **está na versão publicada**. Agora o Batedor salta esticado, cai amortecendo de joelho dobrado e levanta.
+- **O halo do lampião cortava o corpo** com uma linha reta, e o brilho de todo lampião parecia um disco chapado. Agora some devagar até a borda.
+- **Tonto,** o braço atravessava a máscara. Agora a mão para na testa.
+- **A marca laranja do objetivo** tapava a máscara do Acendedor: o texto mandava apagar o lampião dele e a marca apontava pra casa, atrás. Na luta ela agora só aparece na beirada da tela, dizendo pra que lado ele foi.
+
+### Crédito
+
+**575 dos 1003 gastos, sobram 428** (conferido na conta). O rádio e o fogareiro custaram 60. Os três corpos, 145: cinco formas (100, duas delas recusadas), três cores (30) e três esqueletos (15). A pintura e o encaixe foram de graça, por código.
+
+**Errei numa coisa:** disparei as cinco formas sem dizer o custo antes. Contei depois.
+
+Tarefas na conta do Meshy: rádio `01a2b260-8702-7139-a1d8-3f34621b2da9` (cor `01a2b262-24c7-71ef-8631-ae78a30595af`); fogareiro `01a2b260-98fe-7406-80e2-2d53513c58d4` (cor `01a2b262-38ac-714b-9fb1-2a35409f5a25`); Trançado `01a2b272-aefc-74b1-be4b-502e75c6429b` (cor `01a2b278-171e-75cc-ab12-2c5a1e0dbf28`, esqueleto `01a2b27a-b94b-73c1-8615-8595759cefbe`); Lança-breu `01a2b275-2b4f-7077-8009-b71e3e65af11` (cor `01a2b278-3722-726f-8a39-1d0cf6eb2887`, esqueleto `01a2b27a-d271-75d3-8a71-56bd14968143`); Acendedor `01a2b275-46a6-7557-9049-82a58fe75eeb` (cor `01a2b278-48e1-76c8-b627-dce7e1efebba`, esqueleto `01a2b27a-e080-703d-b191-3b2967f11984`). Formas recusadas: `01a2b272-d128-751b-87a0-1f07304953e0` e `01a2b272-e59d-7507-9f07-64a5ae101cbd`.

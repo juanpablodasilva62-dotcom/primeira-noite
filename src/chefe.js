@@ -6,6 +6,7 @@ import * as som from './som.js';
 import { LUTA } from './luta.js';
 import { dentro } from './marcas.js';
 import { variosLampioes, MATERIAL, LAMPIAO } from './lampiao.js';
+import { carregarRoupa } from './cacador.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, $ = (i) => document.getElementById(i);
 
@@ -13,7 +14,8 @@ export function criarChefe(c) {
   const { K, tx, mundo, j, P, N, luta, dica, diz, noDedo, rumoDe, giro, dist, empurra, vai, atras } = c, C = LUTA.chefe, M = luta.M;
   const ux = (ALDEIA.x - LAR.x) / 16.5, uz = (ALDEIA.z - LAR.z) / 16.5, POSTO = V(LAR.x + ux * 9.2, 0, LAR.z + uz * 9.2), ARENA = V(LAR.x + ux * 14, 0, LAR.z + uz * 14);
   const causa = (g) => [`${g.oque} do Acendedor te pegou.`, g.saida];
-  // ---------- a figura: o mesmo corpo, o mais alto de todos, lampião grande e uma vara de lampiões apagados nas costas ----------
+  // ---------- a figura: coberto dos pavios com que ele reacende tudo, o mais alto de todos, lampião grande e uma vara de lampiões apagados nas costas ----------
+  carregarRoupa('chefe').then((r) => K.veste?.(r));
   Object.assign(K, { chefe: true, tam: C.tam, tipo: { nome: C.nome, raio: C.raio, pesado: true, chama: C.chamas[0], golpe: C.varrida }, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, est: 'posto', t: 0, fase2: false, chama: C.chamas[0], apagado: false, sus: 0 });
   K.o.scale.setScalar(C.tam); const lamp = K.halo.parent; lamp.scale.multiplyScalar(1.5); { const v = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (v) { v.material = v.material.clone(); K.vidro = v; } }
   const vara = new T.Group(); { const m = mundo.mat.madeira, l = [new T.CylinderGeometry(.022, .022, 1.5, 6).rotateZ(Math.PI / 2).translate(0, 1.42, -.2)], cs = []; for (const x of [-.66, -.36, .36, .66]) { l.push(new T.CylinderGeometry(.006, .006, .06, 4).translate(x, 1.39, -.2)); cs.push(new T.Matrix4().makeRotationY(x * 5).scale(V(.5, .5, .5)).setPosition(x, 1.36, -.2)); } vara.add(new T.Mesh(T.mergeGeometries(l), m), variosLampioes(cs, MATERIAL.apagado)); K.b.add(vara); }

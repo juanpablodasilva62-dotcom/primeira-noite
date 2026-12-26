@@ -14,6 +14,8 @@ const TIPO = { 5121: Uint8Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Flo
 const le = (i) => { const a = g.accessors[i], v = g.bufferViews[a.bufferView], C = TIPO[a.componentType], q = QTD[a.type], b = C.BYTES_PER_ELEMENT, passo = v.byteStride || b * q, ini = (v.byteOffset || 0) + (a.byteOffset || 0), r = new C(a.count * q);
   for (let k = 0; k < a.count; k++) for (let c = 0; c < q; c++) { const o = ini + k * passo + c * b; r[k * q + c] = C === Float32Array ? bin.readFloatLE(o) : C === Uint32Array ? bin.readUInt32LE(o) : C === Uint16Array ? bin.readUInt16LE(o) : bin[o]; } return r; };
 const p = g.meshes[0].primitives[0], P = le(p.attributes.POSITION), N = le(p.attributes.NORMAL), U = le(p.attributes.TEXCOORD_0), I = Uint32Array.from(le(p.indices)), nv = P.length / 3;
+// malha com esqueleto: o osso e o peso de cada ponto vão junto (o vestir_esqueleto.py usa)
+const OSSO = ['JOINTS_0', 'WEIGHTS_0'].filter((n) => n in p.attributes).map((n) => [n, g.accessors[p.attributes[n]], le(p.attributes[n])]);
 // o que não pode mudar muito: a direção da superfície e o lugar na pintura
 const extra = new Float32Array(nv * 5); for (let i = 0; i < nv; i++) { extra.set(N.subarray(i * 3, i * 3 + 3), i * 5); extra.set(U.subarray(i * 2, i * 2 + 2), i * 5 + 3); }
 const partes = [], views = [], acc = [], meshes = []; let tam = 0;
@@ -24,7 +26,7 @@ lista.split(',').map(Number).forEach((alvo, k) => {
   const novo = new Map(), idx = new Uint32Array(ni.length); ni.forEach((v, i) => { if (!novo.has(v)) novo.set(v, novo.size); idx[i] = novo.get(v); });
   const m = novo.size, pos = new Float32Array(m * 3), nor = new Float32Array(m * 3), uv = new Float32Array(m * 2);
   for (const [v, i] of novo) { pos.set(P.subarray(v * 3, v * 3 + 3), i * 3); nor.set(N.subarray(v * 3, v * 3 + 3), i * 3); uv.set(U.subarray(v * 2, v * 2 + 2), i * 2); }
-  meshes.push({ name: `nivel${k + 1}`, primitives: [{ attributes: { POSITION: guarda(pos, 'VEC3', 5126, 34962, true), NORMAL: guarda(nor, 'VEC3', 5126, 34962), TEXCOORD_0: guarda(uv, 'VEC2', 5126, 34962) }, indices: guarda(idx, 'SCALAR', 5125, 34963), material: p.material }] });
+  meshes.push({ name: `nivel${k + 1}`, primitives: [{ attributes: { POSITION: guarda(pos, 'VEC3', 5126, 34962, true), NORMAL: guarda(nor, 'VEC3', 5126, 34962), TEXCOORD_0: guarda(uv, 'VEC2', 5126, 34962), ...Object.fromEntries(OSSO.map(([n, a, d]) => { const r = new d.constructor(m * 4); for (const [v, i] of novo) r.set(d.subarray(v * 4, v * 4 + 4), i * 4); return [n, guarda(r, 'VEC4', a.componentType, 34962)]; })) }, indices: guarda(idx, 'SCALAR', 5125, 34963), material: p.material }] });
   console.log(`nivel${k + 1}: ${I.length / 3} -> ${idx.length / 3} triângulos, ${m} vértices, desvio ${(erro * 100).toFixed(2)}% do tamanho`);
 });
 g.images = (g.images || []).map((im) => { const v = g.bufferViews[im.bufferView]; return { ...im, bufferView: view(bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength)) }; });

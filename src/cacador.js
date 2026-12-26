@@ -11,11 +11,12 @@ export const RESERVA = { aviso: 'encarar', tonto: 'encarar', acordar: 'encarar',
 // ---------- POSES de luta feitas no código ----------
 // Enquanto o arquivo do corpo não traz esses movimentos, cada um é uma pose montada osso por osso por cima do "encarar".
 // Os ângulos são do ponto de vista do boneco: [x, y, z] em radianos. x positivo dobra pra frente (no braço, x negativo levanta pela frente);
-// y positivo gira pra esquerda dele; z positivo abre o braço esquerdo (negativo abre o direito, o do lampião). "desce" é quanto o corpo abaixa, em metros.
+// y positivo gira pra esquerda dele; z positivo abre o braço esquerdo (negativo abre o direito, o do lampião). Quanto o corpo abaixa sai sozinho: ele desce até o pé ou o joelho encostar no chão.
 const ORDEM = ['Waist', 'Spine01', 'Spine02', 'NeckTwist01', 'Head', 'R_Clavicle', 'R_Upperarm', 'R_Forearm', 'L_Clavicle', 'L_Upperarm', 'L_Forearm', 'R_Thigh', 'R_Calf', 'R_Foot', 'L_Thigh', 'L_Calf', 'L_Foot'];
-const PERNA = .43;  // comprimento da coxa e da canela, pra saber quanto o corpo desce quando o joelho dobra
-const agacha = (a) => ({ R_Thigh: [-a, 0, 0], L_Thigh: [-a, 0, 0], R_Calf: [2 * a, 0, 0], L_Calf: [2 * a, 0, 0], R_Foot: [-a, 0, 0], L_Foot: [-a, 0, 0], desce: 2 * PERNA * (1 - Math.cos(a)) });
-const vezes = (p, u) => { const o = {}; for (const n in p) o[n] = n === 'desce' ? p[n] * u : p[n].map((v) => v * u); return o; };
+// onde o corpo encosta no chão: o osso e a altura dele quando encosta (tornozelo, ponta do pé e, de joelho, a canela), no tamanho 1
+const APOIO = { L_Foot: .125, R_Foot: .125, L_ToeBase: .031, R_ToeBase: .031, L_Calf: .055, R_Calf: .055 };
+const agacha = (a) => ({ R_Thigh: [-a, 0, 0], L_Thigh: [-a, 0, 0], R_Calf: [2 * a, 0, 0], L_Calf: [2 * a, 0, 0], R_Foot: [-a, 0, 0], L_Foot: [-a, 0, 0] });
+const vezes = (p, u) => { const o = {}; for (const n in p) o[n] = p[n].map((v) => v * u); return o; };
 const ERGUE = { ...agacha(.22), Waist: [-.1, 0, 0], Spine01: [-.16, 0, 0], Spine02: [-.16, 0, 0], Head: [-.1, 0, 0], R_Upperarm: [-2.55, 0, -.2], R_Forearm: [-.25, 0, 0], L_Upperarm: [.3, 0, .55] };
 const AVISO = {
   batida: ERGUE,                                                                                                                   // ergue o lampião acima da cabeça
@@ -24,16 +25,18 @@ const AVISO = {
   varrida: { ...agacha(.3), Waist: [0, -.2, 0], Spine01: [0, -.45, 0], Spine02: [0, -.4, 0], Head: [0, .9, 0], R_Upperarm: [.2, -.3, -1.35], L_Upperarm: [0, 0, .5] },  // leva o lampião lá pra trás, de lado
   anel: { ...agacha(.2), Spine01: [-.15, 0, 0], Spine02: [-.15, 0, 0], Head: [-.25, 0, 0], R_Upperarm: [-2.6, 0, -.25], L_Upperarm: [-2.6, 0, .25] },                  // os dois braços pro alto
 };
+// a caída do bote: joelho dobrado, corpo pra frente e a mão livre quase no chão. ritmo: chega nela depressa, por segundo
+const POUSO = { ritmo: 17, ...agacha(.82), Waist: [.5, 0, 0], Spine01: [.3, 0, 0], Spine02: [.15, 0, 0], Head: [-.7, 0, 0], L_Upperarm: [-.75, 0, .15], L_Forearm: [.1, 0, 0], R_Upperarm: [.35, 0, -.55] };
 export const POSES = {
   aviso: (u, s, k) => vezes(AVISO[k.vem] || ERGUE, u),
   batida: () => ({ ...agacha(.6), Waist: [.35, 0, 0], Spine01: [.45, 0, 0], Spine02: [.4, 0, 0], Head: [-.45, 0, 0], R_Upperarm: [-1.95, 0, -.08], L_Upperarm: [.5, 0, .6] }),
-  bote: () => ({ Waist: [.5, 0, 0], Spine01: [.3, 0, 0], Spine02: [.2, 0, 0], Head: [-.9, 0, 0], R_Upperarm: [-2.95, 0, -.1], L_Upperarm: [-2.95, 0, .1], R_Thigh: [.5, 0, 0], L_Thigh: [.2, 0, 0], R_Calf: [.2, 0, 0], L_Calf: [.9, 0, 0], desce: .1 }),
+  bote: () => ({ voa: .34, Waist: [.12, 0, 0], Spine01: [.12, 0, 0], Spine02: [.1, 0, 0], Head: [-.8, 0, 0], R_Upperarm: [-2.6, 0, -.12], L_Upperarm: [-2.6, 0, .12], R_Thigh: [.55, 0, 0], L_Thigh: [.1, 0, 0], R_Calf: [.1, 0, 0], L_Calf: [.75, 0, 0], R_Foot: [.5, 0, 0], L_Foot: [.5, 0, 0] }), // esticado no ar: voa é quanto o pé pode ficar do chão, em metros
   lancar: () => ({ ...agacha(.3), Waist: [.25, -.15, 0], Spine01: [.1, -.35, 0], Spine02: [0, -.3, 0], Head: [-.2, .6, 0], L_Upperarm: [-1.7, 0, .1], L_Forearm: [-.2, 0, 0] }),
   varrida: () => ({ ...agacha(.42), Waist: [.15, .25, 0], Spine01: [0, .55, 0], Spine02: [0, .5, 0], Head: [0, -.85, 0], R_Upperarm: [0, 1.5, -1.35], L_Upperarm: [.3, 0, .7] }),
   anel: () => ({ ...agacha(.72), Waist: [.4, 0, 0], Spine01: [.45, 0, 0], Spine02: [.35, 0, 0], Head: [-.5, 0, 0], R_Upperarm: [-1.95, 0, -.1], L_Upperarm: [-1.95, 0, .1] }),
-  levantar: () => ({}),                                                                                                             // volta devagar da pose do golpe
-  tonto: (u, s) => ({ ...agacha(.2), Waist: [0, 0, .1 * Math.sin(s * 7)], Spine01: [-.14, .2, 0], Head: [.35, .5, 0], L_Upperarm: [-1.75, 0, -.55], L_Forearm: [-1.35, 0, 0], R_Upperarm: [.3, 0, -.3] }), // braço na frente da máscara
-  apagado: () => ({ R_Thigh: [-.15, 0, 0], L_Thigh: [-.15, 0, 0], R_Calf: [1.9, 0, 0], L_Calf: [1.9, 0, 0], R_Foot: [-.7, 0, 0], L_Foot: [-.7, 0, 0], desce: .47, Waist: [.2, 0, 0], Spine01: [.2, 0, 0], Spine02: [.15, 0, 0], Head: [.45, 0, 0], R_Upperarm: [.35, 0, 0], R_Forearm: [.3, 0, 0], L_Upperarm: [.1, 0, 0] }), // de joelhos, cabeça baixa
+  levantar: (u, s, k) => k.vem === 'bote' && s < .42 ? POUSO : {},                                                                    // volta devagar da pose do golpe; depois do bote, primeiro amortece agachado
+  tonto: (u, s) => ({ ...agacha(.2), Waist: [0, 0, .1 * Math.sin(s * 7)], Spine01: [-.14, .2, 0], Head: [.35, .5, 0], L_Upperarm: [-1.35, 0, -.45], L_Forearm: [-.95, .3, 0], R_Upperarm: [.3, 0, -.3] }), // mão na testa da máscara, sem atravessar
+  apagado: () => ({ R_Thigh: [-.15, 0, 0], L_Thigh: [-.15, 0, 0], R_Calf: [1.9, 0, 0], L_Calf: [1.9, 0, 0], R_Foot: [-.7, 0, 0], L_Foot: [-.7, 0, 0], Waist: [.2, 0, 0], Spine01: [.2, 0, 0], Spine02: [.15, 0, 0], Head: [.45, 0, 0], R_Upperarm: [.35, 0, 0], R_Forearm: [.3, 0, 0], L_Upperarm: [.1, 0, 0] }), // de joelhos, cabeça baixa
   quebrar: (u, s) => s < .9 ? { Head: [.2, 0, 0], R_Upperarm: [-1.5, 0, .3], R_Forearm: [-.9, 0, 0], L_Upperarm: [-1.3, 0, -.5], L_Forearm: [-1, 0, 0] }
     : { ...agacha(.25), Spine01: [-.3, 0, .04 * Math.sin(s * 31)], Spine02: [-.3, 0, 0], Head: [-.5, 0, 0], R_Upperarm: [-.3, 0, -1.5], L_Upperarm: [-.3, 0, 1.5] }, // segura o lampião com as duas mãos, quebra o vidro e abre os braços
   acordar: (u, s) => vezes({ Head: [-.3, 0, 0], Spine01: [-.1, 0, 0], R_Upperarm: [-.9, 0, 0], R_Forearm: [-.5, 0, 0] }, Math.min(1, s * 2)),
@@ -70,6 +73,13 @@ export async function carregarCorpos(quantos) {
   }
   return corpos;
 }
+// ---------- a roupa de cada um ----------
+// Todos têm o mesmo esqueleto e os mesmos movimentos; o que muda é o corpo vestido nele (ferramentas/vestir_esqueleto.py). O Batedor é o corpo de origem. Se faltar o arquivo, o mascarado fica com o corpo dele.
+export const ROUPA = { trancado: 'modelos/trancado.glb', breu: 'modelos/lanca-breu.glb', chefe: 'modelos/acendedor.glb' };
+const roupas = {};
+export const carregarRoupa = (nome) => roupas[nome] ||= !ROUPA[nome] ? Promise.resolve(null) : new T.GLTFLoader().loadAsync(ROUPA[nome]).then((g) => {
+  const m = g.scene.getObjectByProperty('isSkinnedMesh', true), im = m.material.map; im.anisotropy = 4; Object.assign(m.material, { emissive: new T.Color(0xffffff), emissiveMap: im, emissiveIntensity: CORPO.brilho, roughness: .9 }); return m;
+}).catch((e) => { console.warn('roupa do ' + nome + ': fica o corpo do Batedor.', e); return null; });
 // espera o modelo sem prender o jogo: deu erro ou demorou demais, devolve null e o boneco antigo entra
 export const corposOuNada = (promessa) => Promise.race([promessa, new Promise((ok) => setTimeout(ok, CORPO.espera, null))]).catch((e) => { console.warn('Caçador: usando o boneco antigo.', e); return null; });
 
@@ -85,7 +95,9 @@ export function criarCacadores(cena, quantos, tx, corpos) {
   const gFacho = (() => { const h = 7, g = new T.CylinderGeometry(.06, 2.1, h, 20, 6, true); g.translate(0, -h / 2, 0); g.rotateX(-Math.PI / 2); const p = g.attributes.position, c = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) c.set([1, 1, 1, Math.pow(Math.max(0, 1 - p.getZ(i) / h), 1.6)], i * 4); g.setAttribute('color', new T.BufferAttribute(c, 4)); return g; })();
   // junta as peças do mesmo material que se mexem juntas: menos ordem de desenho, mais leve no tablet
   const junta = (g) => { const l = new Map(); for (const o of g.children) if (o.isMesh && o.castShadow) l.set(o.material, [...(l.get(o.material) || []), o]); for (const [m, os] of l) { if (os.length < 2) continue; const q = new T.Mesh(mergeGeometries(os.map((o) => { o.updateMatrix(); const c = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); return c.applyMatrix4(o.matrix); })), m); q.castShadow = true; for (const o of os) g.remove(o); g.add(q); } };
-  const fazHalo = () => new T.Sprite(new T.SpriteMaterial({ map: tx.suave, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .7 }));
+  // o halo fica na profundidade de quem tá 70 cm mais perto de você: no lugar do lampião ele cortava o corpo no meio, com uma linha reta
+  const naFrente = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'vec4 perto = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + .7, -.12), 1.); gl_Position.z = perto.z / perto.w * gl_Position.w;\n#include <logdepthbuf_vertex>'); };
+  const fazHalo = () => { const m = new T.SpriteMaterial({ map: tx.halo, blending: T.AdditiveBlending, depthWrite: false, fog: false, opacity: .7 }); m.onBeforeCompile = naFrente; m.customProgramCacheKey = () => 'halo'; return new T.Sprite(m); };
   const fazFacho = () => new T.Mesh(gFacho, new T.MeshBasicMaterial({ vertexColors: true, color: 0xffc873, transparent: true, opacity: .1, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false }));
   // cipó que prende ele quando o branco pega
   const fazCipo = () => { const vin = new T.Group(), mv = mat(0xcfdad6, { emissive: 0x7f9296, emissiveIntensity: .8 }); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; vin.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.8, 0, 0], [.52, .5, .9], [.42, 1, 1.8], [.32, 1.45, 2.7]].map(([d, y, t]) => V(Math.cos(a + t) * d, y, Math.sin(a + t) * d))), 14, .032, 5), mv)); } vin.visible = false; return vin; };
@@ -103,9 +115,11 @@ export function criarCacadores(cena, quantos, tx, corpos) {
     const MOV = Object.fromEntries(Object.entries({ andar: ['andar'], correr: ['correr'], encarar: ['encarar'], farejar: ['farejar'], 'farejar-andando': ['pernas', 'tronco'], 'travar-esquerda': ['travar-esquerda'], 'travar-direita': ['travar-direita'] }).map(([n, l]) => [n, { l: l.map((x) => ac(clipes[x])), p: 0 }]));
     for (const n in RESERVA) if (clipes[n]) MOV[n] = { l: [ac(clipes[n])], p: 0 }; // movimento de luta que já veio no arquivo entra sozinho
     const q = new T.Quaternion(), q2 = new T.Quaternion(), p = V(0, 0, 0), eixo = V(0, 1, 0), LUZ = V(0, -LAMPIAO.luz, 0);
-    const OSSO = {}, agora = {}, salvo = {}; for (const n of ORDEM) { OSSO[n] = corpo.getObjectByName(n); agora[n] = [0, 0, 0]; salvo[n] = OSSO[n] ? OSSO[n].quaternion.clone() : null; }
-    const qb = new T.Quaternion(), qbi = new T.Quaternion(), qp = new T.Quaternion(), qd = new T.Quaternion(), qt = new T.Quaternion(), eu = new T.Euler(), VAZIA = {}; let poseQual = null, poseT = 0, desce = 0, mexida = false;
+    const OSSO = {}, agora = {}, salvo = {}, PES = Object.fromEntries(Object.keys(APOIO).map((n) => [n, corpo.getObjectByName(n)])); for (const n of ORDEM) { OSSO[n] = corpo.getObjectByName(n); agora[n] = [0, 0, 0]; salvo[n] = OSSO[n] ? OSSO[n].quaternion.clone() : null; }
+    const qb = new T.Quaternion(), qbi = new T.Quaternion(), qp = new T.Quaternion(), qd = new T.Quaternion(), qt = new T.Quaternion(), eu = new T.Euler(), VAZIA = {}; let poseQual = null, poseT = 0, desce = 0, voa = 0, mexida = false;
     const k = { o, b, malha, lamp, halo, facho, vin, fase: 0, ang: 0, vel: 0, modelo: true, qual: '', luz: V(0, 0, 0), MOV, osso: (n) => corpo.getObjectByName(n), desce: 0 };
+    // troca o corpo sem trocar o esqueleto: osso muda de comprimento (ombro largo é largo), a rotação e os movimentos ficam. O Hip é o único que os movimentos tiram do lugar
+    k.veste = (r) => { if (!r || !k.modelo) return; malha.geometry = r.geometry; malha.material = r.material; malha.skeleton.bones.forEach((os, i) => { if (os.name !== 'Hip') os.position.copy(r.skeleton.bones[i].position); }); malha.skeleton.boneInverses = r.skeleton.boneInverses; k.vestido = true; };
     k.naPassada = () => { const f = MOV.andar.l[0].time % CORPO.passada - CORPO.casa; return MOV.andar.p > .9 && f > -.03 && f < .06; };
     k.mexe = (dt) => {
       if (mexida) { for (const n of ORDEM) if (OSSO[n]) OSSO[n].quaternion.copy(salvo[n]); mexida = false; } // devolve os ossos como o movimento deixou, antes de ele andar mais um quadro
@@ -123,12 +137,13 @@ export function criarCacadores(cena, quantos, tx, corpos) {
       mx.update(dt);
       // a pose de luta entra por cima do movimento, osso por osso (só enquanto o arquivo não tiver o clipe com esse nome)
       o.rotation.y = k.ang; if (k.pose !== poseQual) { poseQual = k.pose; poseT = 0; } else poseT += dt;
-      const alvo = k.pose && !clipes[k.pose] && POSES[k.pose] ? POSES[k.pose](k.av || 0, poseT, k) : VAZIA, r = 1 - Math.exp(-dt * (RITMO[k.pose] || 7)), tranco = Math.min(1, k.pisca || 0) * (k.apagado ? 0 : 1); let mexe = 0;
+      const alvo = k.pose && !clipes[k.pose] && POSES[k.pose] ? POSES[k.pose](k.av || 0, poseT, k) : VAZIA, r = 1 - Math.exp(-dt * (alvo.ritmo || RITMO[k.pose] || 7)), tranco = Math.min(1, k.pisca || 0) * (k.apagado ? 0 : 1); let mexe = 0;
       for (const n of ORDEM) { const a = agora[n], t = alvo[n]; for (let i = 0; i < 3; i++) { a[i] += ((t ? t[i] : 0) - a[i]) * r; mexe += Math.abs(a[i]); } }
-      desce += ((alvo.desce || 0) - desce) * r; k.desce = desce; vira.position.y = -desce;
-      if (mexe > .004 || tranco > .01) { mexida = true; b.getWorldQuaternion(qb); qbi.copy(qb).invert();
+      let baixa = 0; if (mexe > .004 || tranco > .01) { mexida = true; b.getWorldQuaternion(qb); qbi.copy(qb).invert();
         for (const n of ORDEM) { const os = OSSO[n]; if (!os) continue; salvo[n].copy(os.quaternion); const a = agora[n], l = LEVAR[n], x = a[0] + (l ? l[0] * tranco : 0), y = a[1] + (l ? l[1] * tranco : 0), z = a[2] + (l ? l[2] * tranco : 0); if (Math.abs(x) + Math.abs(y) + Math.abs(z) < 1e-4) continue;
-          os.parent.getWorldQuaternion(qp); qd.setFromEuler(eu.set(x, y, z, 'YXZ')); os.quaternion.premultiply(qt.copy(qp).invert().multiply(qb).multiply(qd).multiply(qbi).multiply(qp)); } }
+          os.parent.getWorldQuaternion(qp); qd.setFromEuler(eu.set(x, y, z, 'YXZ')); os.quaternion.premultiply(qt.copy(qp).invert().multiply(qb).multiply(qd).multiply(qbi).multiply(qp)); }
+        baixa = 9; for (const n in PES) baixa = Math.min(baixa, (PES[n].getWorldPosition(p).y - o.position.y) / o.scale.y + desce - APOIO[n]); }
+      voa += ((alvo.voa || 0) - voa) * (alvo.voa ? r : 1 - Math.exp(-dt * 12)); desce = Math.min(.9, Math.max(0, baixa - voa)); k.desce = desce; vira.position.y = -desce; // sobe junto com a pose e cai logo: no pouso o pé chega antes de o corpo endireitar
       // o lampião fica pendurado reto, e o facho sai dele pra onde a cabeça olha
       o.rotation.y = k.ang; mao.updateWorldMatrix(true, false); mao.getWorldQuaternion(q); lamp.quaternion.copy(q.invert()).multiply(q2.setFromAxisAngle(eixo, k.ang)); lamp.updateWorldMatrix(false, false); p.copy(LUZ).applyMatrix4(lamp.matrixWorld); k.luz.copy(o.worldToLocal(p)); facho.position.copy(k.luz); facho.rotation.y = k.cabeca || 0;
     };

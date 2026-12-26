@@ -7,7 +7,7 @@ import { fazPlanta, fazFolha } from './planta.js';
 import { lampiao } from './lampiao.js';
 import { criarImagem } from './imagem.js';
 import { arbusto, roseta } from './mata.js';
-import { criarCacadores, carregarCorpos, corposOuNada } from './cacador.js';
+import { criarCacadores, carregarCorpos, corposOuNada, carregarRoupa, ROUPA } from './cacador.js';
 import { criarGente } from './gente.js';
 import { criarVeiculos } from './veiculos.js';
 import * as som from './som.js';
@@ -55,7 +55,7 @@ r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.62; r.shadowM
 const cena = new T.Scene(), cam = new T.PerspectiveCamera(70, 1, .09, 400); cam.rotation.order = 'YXZ'; cena.add(cam);
 let nitidez = Math.min(devicePixelRatio || 1, 1.25); const imagem = criarImagem(r);
 const ajustar = () => { r.setPixelRatio(nitidez); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 84 : 70; cam.updateProjectionMatrix(); imagem.ajustar(); arrumaFolhas(); };
-const vemCorpo = antigo || location.hash === '#teste-boneco' ? Promise.resolve(null) : carregarCorpos(4); vemCorpo.catch(() => {});
+const vemCorpo = antigo || location.hash === '#teste-boneco' ? Promise.resolve(null) : carregarCorpos(4); vemCorpo.catch(() => {}); const vemRoupa = Promise.all(antigo ? [] : Object.keys(ROUPA).map(carregarRoupa));
 let tx; try { tx = await carregarTexturas((k) => { $('jogar').textContent = `Carregando ${Math.round(k * 100)}%`; }); } catch (e) { $('jogar').textContent = 'Não carregou. Recarrega a página.'; throw e; }
 $('jogar').textContent = 'Plantando a mata…'; await new Promise((ok) => setTimeout(ok, 40));
 const mundo = criarMundo(cena, tx), mats = criarMateriais(tx); mundo.fogos[1].aceso = false; mundo.fogos[1].luz.visible = false;
@@ -125,7 +125,7 @@ function passoDele(k, d, i) {
 }
 
 // ---------- névoa branca ----------
-const nevoaT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), d = q.createRadialGradient(32, 32, 0, 32, 32, 32); d.addColorStop(0, '#fff'); d.addColorStop(.4, '#ffffff70'); d.addColorStop(1, '#fff0'); q.fillStyle = d; q.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+const nevoaT = tx.suave;
 const nevoa = Array.from({ length: 44 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: nevoaT, color: 0xdcebff, transparent: true, opacity: 0, depthWrite: false, fog: false })); s.v = V(0, 0, 0); s.k = 0; s.visible = false; cena.add(s); return s; }); let manchas = 0;
 // o cinza velho: uma mancha antiga na beira do caminho da folha. Quem passa por ela na ida já sabe o que é chão cinza quando o seu sopro sair branco
 const VELHO = { x: curva(-21) - 7.5, z: -21, r: 5.2 };
@@ -139,7 +139,7 @@ const VELHO = { x: curva(-21) - 7.5, z: -21, r: 5.2 };
 function cinza(x, z, raio) { const m = CINZA.value[manchas++ % CINZA.value.length]; m.set(x, z, .5, 1); m.alvo = raio; QUANTAS.value = Math.min(manchas, CINZA.value.length); }
 
 // ---------- caçadores ----------
-tx.suave = nevoaT; const corpos = await corposOuNada(vemCorpo), cacs = criarCacadores(cena, 3, tx, corpos && corpos.slice(0, 3)), chefeK = criarCacadores(cena, 1, tx, corpos && corpos.slice(3))[0]; // o quarto corpo é o do Acendedor
+const corpos = await corposOuNada(vemCorpo); await corposOuNada(vemRoupa); const cacs = criarCacadores(cena, 3, tx, corpos && corpos.slice(0, 3)), chefeK = criarCacadores(cena, 1, tx, corpos && corpos.slice(3))[0]; // o quarto corpo é o do Acendedor
 const luzes = [0, 1].map(() => { const l = new T.SpotLight(0xffb45e, 0, 20, .5, .7, 1.15); cena.add(l, l.target); return l; });
 const POSTO = [[...naEstrada(-13, 5.7)], [...naEstrada(-30, -5.6)], [16, -39.4]].map(([x, z]) => longeDeTudo(x, z, .5));
 const RONDA = [[[1, 2.5], [6.5, -7], naEstrada(-13, 2), naEstrada(-23, -2), naEstrada(-9, -2.5)], [[-5, -29], [3.5, -35.6], [12, -38.6], [20, -43.4], [8, -37], [-3, -33]], [[16, -35], [10, -25], [6, -15], [13, -11], [17.5, -25]]].map((l) => l.map(([x, z]) => longeDeTudo(x, z, .6)));
@@ -489,8 +489,8 @@ function atualizar(dt, meio = false) {
   { const e = $('olho'), on = f === 'volta'; if (e.hidden === on) e.hidden = !on; if (on) { let s = 0, viu = false; for (const k of cacs) { if (k.apagado) continue; if (['corre', 'avisa', 'golpe', 'recupera'].includes(k.est)) viu = true; s = Math.max(s, k.sus || 0); } const a = viu ? 2 : Math.round(Math.min(1, s) * 8) / 8; if (a !== j.olhoA) { j.olhoA = a; e.style.setProperty('--a', Math.min(1, a)); e.className = viu ? 'viu' : s > .12 ? 've' : ''; e.lastElementChild.textContent = viu ? 'te viu' : s > .12 ? 'te percebendo' : ''; } } }
   if (VILA.includes(f) || emCasa) { const t = j.escolhe ? '' : conversa ? 'Seguir' : f === 'remedio' && j.cena === 3 ? 'Soprar' : j.men === 5 && podeAr() ? 'Soprar ' : j.perto && j.perto.n < FALAS[j.perto.id].length ? 'Ouvir mais' : podeAr() ? 'Soprar ' : ''; if (t !== j.rot) { j.rot = t; $('sopra').hidden = $('carga').hidden = !t; $('sopra').textContent = t.trim(); $('sopra').disabled = false; $('carga').firstElementChild.textContent = t === 'Soprar ' ? 'Botão direito' : 'Clique'; $('carga').lastElementChild.textContent = t === 'Soprar ' ? 'sopra' : t === 'Soprar' ? 'e segura pra soprar a brasa' : t.toLowerCase(); $('carga').classList.remove('off'); } }
   else if (j.botao) { const R = luta.rotulo(), ch = R.t + R.d + j.fase; if (ch !== j.rot) { j.rot = ch; $('sopra').textContent = R.t; $('sopra').disabled = R.off; $('carga').firstElementChild.textContent = 'Botão direito'; $('carga').lastElementChild.textContent = R.d; $('carga').classList.toggle('off', R.off); } }
-  // marca laranja no rumo: em cima do lugar, ou grudada na beirada se tá fora da vista
-  let al = f === 'volta' ? CASA : f === 'vila' ? j.soube ? j.men < 7 ? MENINA.p : (dist(LARC, P) < 9 ? gente.vo.o.position : CASA) : j.treino === 1 ? treino.o.position : POVO[0].p : f === 'ida' ? CAMINHO[j.passoC] : depois.marca(); if (f === 'ida') for (let i = CAMINHO.length - 2; i >= j.passoC; i--) if (dist(CAMINHO[i], P) < 6) { j.passoC = i + 1; break; } if (al && al !== CASA && !emCasa && naToca(P) !== naToca(al)) al = naToca(P) ? SAIDA : dist(CASA, P) < 1.7 ? al : CASA; $('rumo').style.display = al ? '' : 'none'; if (al) { cam.updateMatrixWorld(); const a = rumoDe(al), meio = Math.atan(meiaAlt * cam.aspect); let x, y; if (Math.abs(a) < meio * .94) { tmp.set(al.x, pisoEm(al.x, al.z) + (al.alto ?? 2.6), al.z).project(cam); x = lim(tmp.x, -.94, .94); y = lim(tmp.y, -.8, .8); } else { x = a > 0 ? .95 : -.95; y = 0; } $('rumo').style.transform = `translate(${((x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - y) / 2 * innerHeight).toFixed(1)}px)`; }
+  // marca laranja no rumo: em cima do lugar, ou grudada na beirada se tá fora da vista. Lutando com o Acendedor, ela só diz pra que lado ele foi: na tua frente, some, pra não tapar a máscara
+  const duelo = f === 'volta' && chefe.ativo(); let al = duelo ? chefe.K.o.position : f === 'volta' ? CASA : f === 'vila' ? j.soube ? j.men < 7 ? MENINA.p : (dist(LARC, P) < 9 ? gente.vo.o.position : CASA) : j.treino === 1 ? treino.o.position : POVO[0].p : f === 'ida' ? CAMINHO[j.passoC] : depois.marca(); if (f === 'ida') for (let i = CAMINHO.length - 2; i >= j.passoC; i--) if (dist(CAMINHO[i], P) < 6) { j.passoC = i + 1; break; } if (al && al !== CASA && !duelo && !emCasa && naToca(P) !== naToca(al)) al = naToca(P) ? SAIDA : dist(CASA, P) < 1.7 ? al : CASA; $('rumo').style.display = al ? '' : 'none'; if (al) { cam.updateMatrixWorld(); const a = rumoDe(al), meio = Math.atan(meiaAlt * cam.aspect); let x, y; if (Math.abs(a) < meio * .94) { if (duelo) $('rumo').style.display = 'none'; tmp.set(al.x, pisoEm(al.x, al.z) + (al.alto ?? 2.6), al.z).project(cam); x = lim(tmp.x, -.94, .94); y = lim(tmp.y, -.8, .8); } else { x = a > 0 ? .95 : -.95; y = 0; } $('rumo').style.transform = `translate(${((x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - y) / 2 * innerHeight).toFixed(1)}px)`; }
 }
 
 // ---------- controles ----------
