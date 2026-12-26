@@ -1,4 +1,4 @@
-// A luta, que só existe na volta: bater, desviar, fôlego, moringa e descanso; os três tipos de mascarado; as ferramentas; o pouso.
+// A luta, que vale na volta (e no treino de dia, com o boneco do Ferreiro: treino.js): bater, desviar, fôlego, moringa e descanso; os três tipos de mascarado; as ferramentas; o pouso.
 // O chefão fica em chefe.js e as marcas do chão em marcas.js. Os números que mudam a sensação estão todos no quadro LUTA.
 import * as T from '../lib/three.js';
 import { altura, curva } from './mundo.js';
@@ -20,6 +20,7 @@ export const LUTA = {
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
   mica: { alcance: 9, abertura: .75, de: 0, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
   pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
+  treino: { chama: 60, piso: 40, raio: 2.5, preparo: 1.25, dano: 14, aberto: 2.4, desiste: 90 }, // o boneco do Ferreiro, de dia: quanto aguenta o lampião dele, o piso da sua vida (ninguém cai no treino), o círculo do saco de areia e depois de quantos segundos o Ferreiro te libera
   pouso: { catar: 3.2, raio: 5.5, clareira: 4 },                        // dentro dele nenhum mascarado entra nem te vê
   devagar: .4,                                 // o primeiro aviso da noite passa em câmera lenta
   // ---------- os mascarados: a "vida" é a chama do lampião ----------
@@ -27,7 +28,7 @@ export const LUTA = {
     golpe: { marca: 'faixa', preparo: .8, mira: .62, dura: .4, salto: 5.4, meia: .8, recupera: 1.3, dano: 24 },
     causa: ['O bote do Batedor te pegou.', 'Ele vem em linha reta. Quando o lampião crescer, sai pro lado e bate enquanto ele se levanta.'] },
   trancado: { nome: 'Trançado', tam: 1.28, chama: 64, raio: .6, vel: .72, alcance: 2.7, pesado: true,
-    guarda: 1.75,                              // meio-ângulo, na frente dele, em que o escudo segura a clava
+    guarda: 1.75,                              // meio-ângulo, na frente dele, em que o escudo segura o abafador
     golpe: { marca: 'circulo', preparo: 1, mira: .7, dura: .14, frente: 1.7, raio: 1.85, recupera: 1.7, dano: 30 },
     causa: ['O Trançado desceu o lampião em você.', 'Escudo abrindo é aviso: sai do círculo. Depois bate, que ele fica aberto.'] },
   breu: { nome: 'Lança-breu', tam: .88, chama: 36, raio: .42, vel: .9, alcance: 12, longe: 7.5, perto: 4.2,
@@ -56,7 +57,7 @@ export function criarLuta(c) {
   const alvos = [...cacs];                     // quem pode levar golpe (o chefão entra aqui depois)
   const cercas = [];                           // círculos onde mascarado comum não entra
   const ensina = (k, t, s = 5) => { if (L.ensinou[k]) return false; L.ensinou[k] = 1; dica(t, s); return true; };
-  const naVolta = () => j.fase === 'volta';
+  const naVolta = () => j.fase === 'volta', naLuta = () => naVolta() || j.treino === 1; // no treino da vila (treino.js) bater, desviar e apanhar valem como na volta
 
   // ---------- o pouso: brasa, pote d'água e pinhão no chão. Fica do outro lado da estrada, no meio do caminho ----------
   // fibra trançada pintada no código: tiras passando por cima e por baixo
@@ -82,16 +83,20 @@ export function criarLuta(c) {
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; if (Math.hypot(e[12] - POUSO.x, e[14] - POUSO.z) < R && alt * Math.hypot(e[4], e[5], e[6]) < 2.4) { m.makeScale(0, 0, 0); o.setMatrixAt(i, m); mudou = true; } } if (mudou) o.instanceMatrix.needsUpdate = true; }); }
   const noPouso = () => dist(P, POUSO) < B.pouso.raio, paz = () => naVolta() && cercas.some((q) => q.on() && dist(P, q) < q.r); // paz: você tá num chão onde mascarado comum não entra (o pouso, ou o terreiro com o Acendedor acordado)
 
-  // ---------- a clava na mão esquerda: cabo de madeira escura, cabeça de cobre batido em gota, com um colar de quartzo ----------
-  // (ideia da IA) ela não corta: o peso do cobre amassa o vidro e abafa a chama. E o cobre canta quando bate, por isso bater chama quem tá perto.
-  const bordao = new T.Group(); { const m = mundo.mat.madeira.clone(); m.color = new T.Color(0x8a6a4a); m.emissive = new T.Color(0x2a1a0c);
-    const cb = new T.MeshStandardMaterial({ color: 0xd08a4c, metalness: .75, roughness: .32, emissive: 0x5a2a0c, emissiveIntensity: .9 }), fio = new T.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 1, emissive: 0x4a4434 }), qz = new T.MeshStandardMaterial({ color: 0xf0b870, roughness: .25, emissive: 0xd07a28, emissiveIntensity: .8 });
-    const cabo = new T.Mesh(new T.CylinderGeometry(.017, .021, 1, 9).translate(0, .3, 0), m);
-    const perfil = [[.0, 0], [.02, 0], [.024, .02], [.03, .05], [.052, .1], [.066, .15], [.068, .19], [.058, .235], [.036, .27], [.012, .285], [0, .287]].map(([r, y]) => new T.Vector2(r, y));
-    const cabeca = new T.Mesh(T.mergeGeometries([new T.LatheGeometry(perfil, 14).translate(0, .74, 0), new T.TorusGeometry(.026, .008, 6, 14).rotateX(Math.PI / 2).translate(0, .745, 0), new T.CylinderGeometry(.024, .019, .05, 9).translate(0, -.2, 0), ...[.5, .56, .62].map((y) => new T.TorusGeometry(.019, .0035, 5, 12).rotateX(Math.PI / 2).translate(0, y, 0))]), cb);
+  // ---------- o abafador na mão esquerda: vara de nó de pinho com um sino de cobre na ponta, badalo de quartzo e gancho ----------
+  // (ideia da IA, sem o sim do Juan) é ferramenta, não arma: é com ele que se apaga lampião de manhã na vila, de boca pra baixo em cima da chama. O gancho levanta o vidro.
+  // Ele não corta nem quebra: tira a luz. E o sino canta quando bate, por isso bater chama quem tá perto.
+  const bordao = new T.Group(); { const m = mundo.mat.madeira.clone(); m.color = new T.Color(0x7a5a3e); m.emissive = new T.Color(0x24160a);
+    const cb = new T.MeshStandardMaterial({ color: 0xb5652e, metalness: .55, roughness: .42, emissive: 0x4a1e08, emissiveIntensity: .7 }), fio = new T.MeshStandardMaterial({ color: 0xe8dcc0, roughness: 1, emissive: 0x4a4434 }), qz = new T.MeshStandardMaterial({ color: 0xf0b870, roughness: .25, emissive: 0xd07a28, emissiveIntensity: 1.3 });
+    const no = (y, r) => new T.SphereGeometry(r, 8, 6).scale(1, .8, 1).translate(.004, y, 0);
+    const cabo = new T.Mesh(T.mergeGeometries([new T.CylinderGeometry(.016, .021, .96, 9).translate(0, .28, 0), no(.12, .024), no(.43, .022)]), m);
+    // o sino: perfil torneado com parede (por fora e por dentro), boca virada pra ponta
+    const perfil = [[.018, .7], [.04, .708], [.054, .728], [.061, .76], [.064, .81], [.067, .86], [.073, .9], [.084, .93], [.092, .942], [.092, .95], [.08, .94], [.066, .9], [.059, .86], [.056, .81], [.053, .765], [.044, .738], [0, .728]].map(([r, y]) => new T.Vector2(r, y));
+    const gancho = new T.TorusGeometry(.04, .006, 6, 14, 3.9).rotateZ(-1.2).translate(.058, .655, 0);
+    const sino = new T.Mesh(T.mergeGeometries([new T.LatheGeometry(perfil, 18), new T.TorusGeometry(.091, .007, 6, 22).rotateX(Math.PI / 2).translate(0, .947, 0), new T.CylinderGeometry(.025, .021, .06, 9).translate(0, .69, 0), gancho, new T.CylinderGeometry(.024, .019, .05, 9).translate(0, -.2, 0), ...[.6, .635].map((y) => new T.TorusGeometry(.02, .0035, 5, 12).rotateX(Math.PI / 2).translate(0, y, 0))]), cb);
     const punho = new T.Mesh(T.mergeGeometries([0, 1, 2, 3, 4, 5, 6].map((n) => new T.TorusGeometry(.021, .006, 5, 10).rotateX(Math.PI / 2).translate(0, -.1 + n * .028, 0))), fio);
-    const pedras = new T.Mesh(T.mergeGeometries([0, 1, 2, 3, 4, 5, 6].map((n) => new T.OctahedronGeometry(.0105).translate(Math.cos(n * .8976) * .068, .915, Math.sin(n * .8976) * .068))), qz);
-    bordao.add(cabo, cabeca, punho, pedras); bordao.rotation.order = 'YXZ'; bordao.visible = false; cam.add(bordao); }
+    const badalo = new T.Mesh(T.mergeGeometries([new T.OctahedronGeometry(.026).scale(1, 1.6, 1).translate(0, .925, 0), new T.CylinderGeometry(.003, .003, .16, 4).translate(0, .82, 0).toNonIndexed()]), qz);
+    bordao.add(cabo, sino, punho, badalo); bordao.badalo = badalo; bordao.rotation.order = 'YXZ'; bordao.visible = false; cam.add(bordao); }
   const clarao = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(3, 2.3, 1.1), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, fog: false, opacity: 0 })); clarao.position.set(.12, -.1, -.5); clarao.visible = false; cam.add(clarao);
   const semente = new T.Mesh(new T.SphereGeometry(.05, 6, 5), new T.MeshStandardMaterial({ color: 0x7a4a26, emissive: 0x3a2210 })); semente.visible = false; cena.add(semente); let voo = null;
 
@@ -118,7 +123,7 @@ export function criarLuta(c) {
   const sair = () => { if (P.esc) { som.folhagem(); P.esc = false; } P.parado = -.3; };
   const ocupado = () => L.bebeT >= 0 || L.descT >= 0 || P.trava > 0 || j.puxa > 0;
   function bater() {
-    if (!naVolta() || ocupado()) return; if (L.bateT >= 0 || L.desvT >= 0) { L.fila = true; return; } if (L.folego < 5) { som.nao(); return; }
+    if (!naLuta() || ocupado()) return; if (L.bateT >= 0 || L.desvT >= 0) { L.fila = true; return; } if (L.folego < 5) { som.nao(); return; }
     sair(); L.bateT = 0; L.feito = false; L.lance = L.combo % 3; L.combo++; gastar(B.bate.custo); som.golpe(L.lance);
   }
   function acertar() {
@@ -130,14 +135,15 @@ export function criarLuta(c) {
   // rebater: a bola de breu que chega durante o golpe volta pro dono
   function rebater() { for (const b of M.bolas) if (b.viva && !b.volta && Math.hypot(b.x - P.x, b.z - P.z) < B.bate.rebateAlcance && Math.abs(rumoDe(b)) < 1.2) { const o = b.dono.o.position, d = Math.hypot(o.x - b.x, o.z - b.z) || 1, v = b.voltaV || b.dono.tipo.golpe?.volta || 17; b.volta = true; b.vx = (o.x - b.x) / d * v; b.vz = (o.z - b.z) / d * v; b.t = 0; b.h.material.color.set(0xfff1c4); som.rebate(); M.faisca(6, b.x, altura(b.x, b.z) + b.y, b.z, 2); ensina('rebateu', 'Voltou pra ele!', 2); } }
   function desviar(mx, mz) {
-    if (!naVolta() || L.desvT >= 0 || L.bebeT >= 0 || P.trava > 0 || P.alto > 0) return false; if (L.folego < 5) { som.nao(); return true; }
+    if (!naLuta() || L.desvT >= 0 || L.bebeT >= 0 || P.trava > 0 || P.alto > 0) return false; if (L.folego < 5) { som.nao(); return true; }
     const m = Math.hypot(mx, mz) || 1, s = Math.sin(P.yaw), k = Math.cos(P.yaw); mx /= m; mz /= m; L.ddx = mx * k + mz * s; L.ddz = -mx * s + mz * k;
     sair(); L.desvT = 0; L.bateT = -1; L.fila = false; L.descT = -1; gastar(B.desvio.custo); P.ruido = .4; som.desvio(); return true;
   }
   // quem te acertou, com quanto e por quê. Devolve o que aconteceu
   function ferir(q, k, causa) {
-    if (!naVolta()) return 'nada'; if (L.desvT >= 0 && L.desvT < B.desvio.livre) { ensina('passou', 'Passou raspando. Agora bate.', 2.5); return 'desviou'; } if (L.folgaT > 0) return 'folga';
+    if (!naLuta()) return 'nada'; if (L.desvT >= 0 && L.desvT < B.desvio.livre) { ensina('passou', 'Passou raspando. Agora bate.', 2.5); return 'desviou'; } if (L.folgaT > 0) return 'folga';
     const o = k.o.position, d = dist(o, P) || 1; L.vida -= q; L.folgaT = B.folga; L.dor = 1; L.bebeT = -1; L.descT = -1; L.ex = (P.x - o.x) / d; L.ez = (P.z - o.z) / d; L.emp = 6; j.susto = .7; sair(); som.dano(); c.ladoDe(o, 0, 1, true); try { navigator.vibrate?.(60); } catch {}
+    if (j.treino === 1) { L.vida = Math.max(L.vida, B.treino.piso); return 'acertou'; }
     if (L.vida <= 0) { L.vida = 0; L.causa = causa; M.limpar(); c.pego(k); dica(causa[0]); document.body.classList.add('caiu'); } // no escuro da queda, a tela já diz o que te pegou else if (L.goles > 0) ensina('beber', noDedo('Doeu. Toca em Usar e bebe da moringa.', 'Doeu. E bebe da moringa.'), 3.5);
     return 'acertou';
   }
@@ -174,7 +180,7 @@ export function criarLuta(c) {
   function cantar(de, raio = B.canta) { for (const k of cacs) if (!k.apagado && k !== de && SOSSEGADO.has(k.est) && dist(k.o.position, P) < raio) Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); }
   function levar(k, dano, volta = false) {
     if (k.apagado) return 'nada'; const D = k.tipo, o = k.o.position, surpresa = SOSSEGADO.has(k.est), aberto = ['recupera', 'preso', 'tonto'].includes(k.est);
-    if (D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda) { k.pisca = .5; ensina('guarda', 'O escudo trançado segura a clava. Bate pelas costas, ou logo depois do golpe dele.', 5); return 'guarda'; }
+    if (D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda) { k.pisca = .5; ensina('guarda', 'O escudo trançado segura o abafador. Bate pelas costas, ou logo depois do golpe dele.', 5); return 'guarda'; }
     k.chama -= dano * (surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = 1; if (!D.pesado) { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.emp = 5; }
     if (k.chama <= 0) { apagar(k); return 'apagou'; }
     if (surpresa) { Object.assign(k, { est: 'corre', visto: V(P.x, 0, P.z), e: 0, sus: 1, pausa: .5 }); som.viu(); }
@@ -264,16 +270,16 @@ export function criarLuta(c) {
     POUSO.halo.material.opacity = .34 + .1 * Math.sin(j.t * 7) * Math.sin(j.t * 2.3);
     desenha(dt);
   }
-  // a clava e o que aparece na tela
+  // o abafador e o que aparece na tela
   let hudOn = null, vAnt = -1, fAnt = -1, gAnt = -1, eAnt = null;
   function desenha(dt) {
-    const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f); bordao.visible = tem;
+    const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f) || f === 'vila' && !!j.treino; bordao.visible = tem;
     if (tem) { const fxp = P.passo * Math.PI / 1.9, bal = P.bal || 0; let x = -.44, y = -.52 - (P.baixo || 0) * .2 - Math.abs(Math.sin(fxp)) * .012 * bal, z = -.66, rx = -.42, ry = 0, rz = .3;
       if (L.bateT >= 0) { const u = L.bateT / B.bate.dura, e = u < .36 ? u / .36 : 1, s = e * e * (3 - 2 * e), volta = u > .36 ? (u - .36) / .64 : 0, k = s * (1 - volta * volta);
         if (L.lance === 2) { rx = mix(-.42, -1.55, k) + (u < .12 ? .5 * u / .12 : 0); y += .1 * k; z -= .14 * k; x += .2 * k; } else { const lado = L.lance ? -1 : 1; x += (lado > 0 ? .5 : .25) * k; rz = mix(.3, lado > 0 ? -1.25 : 1.1, k); rx = mix(-.42, -1.2, k); ry = lado * .5 * k; z -= .1 * k; } }
       if (L.desvT >= 0) { y -= .08; rz += .3; } if (L.bebeT >= 0) { y -= .25; }
       bordao.position.set(x, y, z); bordao.rotation.set(rx, ry, rz); }
-    const on = f === 'volta' || f === 'pego'; if (on !== hudOn) { hudOn = on; $('luta').hidden = $('bater').hidden = !on; } { const t = !(on && L.tem.length > 1); if ($('trocar').hidden !== t) $('trocar').hidden = t; }
+    const on = f === 'volta' || f === 'pego' || j.treino === 1; if (on !== hudOn) { hudOn = on; $('luta').hidden = $('bater').hidden = !on; } { const t = !(on && L.tem.length > 1); if ($('trocar').hidden !== t) $('trocar').hidden = t; }
     if (!on) { if (eAnt) { eAnt = ''; $('usar').hidden = $('usarT').hidden = true; } $('perigo').style.opacity = 0; return; }
     const v = Math.round(L.vida), fo = Math.round(L.folego); if (v !== vAnt) { vAnt = v; $('vida').firstElementChild.style.width = `${v / B.vida * 100}%`; } if (fo !== fAnt) { fAnt = fo; $('folego').firstElementChild.style.width = `${fo}%`; $('folego').classList.toggle('pouco', fo < B.bate.custo); }
     if (L.goles !== gAnt) { gAnt = L.goles; $('goles').textContent = '●'.repeat(L.goles) + '○'.repeat(B.moringa.goles - L.goles); }
@@ -289,10 +295,10 @@ export function criarLuta(c) {
   // começa (ou recomeça, depois de cair) a volta: tudo cheio, lampiões acesos
   function volta(prim) {
     M.limpar(); Object.assign(L, { vida: B.vida, folego: B.folego, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false }); if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; for (const k of cacs) acender(k);
-    if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0; lembrar('bordao', noDedo('Agora eles caçam. O botão Bater usa a clava.', 'Agora eles caçam. Botão esquerdo bate com a clava; botão direito sopra.')); }
+    if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0;  }
     else if (L.causa) { dica(`${L.causa[0]} ${L.causa[1]}`, 8); L.causa = null; L.lerAte = j.t + 8; return true; } // a moita não apaga esse texto: é ele que diz por que você caiu
     return false;
   }
-  return { lendo: () => j.t < (L.lerAte || 0), L, M, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo,
+  return { lendo: () => j.t < (L.lerAte || 0), L, M, B, bordao, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo,
     preso: () => L.desvT >= 0, freio: () => L.bateT >= 0 ? B.bate.lento : L.bebeT >= 0 ? B.moringa.lento : 1, tempo: () => L.lento > 0 ? B.devagar : 1, causaAgora: () => L.causa };
 }

@@ -33,6 +33,7 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 #hud>*{position:fixed;pointer-events:none}
 #mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d890}
 #meta{left:calc(16px + var(--e));top:calc(14px + var(--c));font-weight:700;font-size:19px;text-shadow:0 1px 6px #000c}
+#olho{left:50%;top:calc(12px + var(--c));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000;--a:0}#olho svg{width:54px;height:32px;overflow:visible;filter:drop-shadow(0 1px 3px #000a)}#olho path{fill:#0006;stroke:#f3e6cf;stroke-width:1.6;transform:scaleY(calc(.16 + var(--a)*.84));transition:transform .15s}#olho circle{fill:#f2a044;opacity:var(--a);transition:opacity .15s}#olho.ve path{stroke:#f2a044}#olho.viu path{stroke:#ff5a34;fill:#5a0e0099}#olho.viu circle{fill:#ff5a34}#olho.viu{color:#ff9a7a}
 #rumo{width:26px;height:26px;margin:-13px;left:0;top:0;filter:drop-shadow(0 1px 3px #000a)}
 #dica{left:50%;bottom:17%;translate:-50% 0;width:max-content;max-width:min(calc(100% - 32px),620px);text-align:center;font-weight:700;font-size:23px;line-height:1.25;text-shadow:0 1px 3px #000,0 0 14px #000;text-wrap:balance}
 #dica b{color:var(--breu)}
@@ -69,6 +70,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
 <div class="lado"></div><div class="lado"></div><div class="lado"></div>
 <div id="hud" hidden>
   <div id="mira"></div><div id="meta"></div>
+  <div id="olho" hidden><svg viewBox="-20 -12 40 24" aria-hidden="true"><path d="M-18 0Q0-13 18 0Q0 13-18 0Z"/><circle r="5.5"/></svg><span></span></div>
   <svg id="rumo" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L10 0L0 10L-10 0Z" fill="#f2a044" stroke="#2a1206" stroke-width="2"/></svg>
   <div id="dica" role="status"></div>
   <div id="carga" class="tecla" hidden><kbd>Clique</kbd> <span></span></div>
@@ -84,7 +86,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
 <div class="cantos"><button id="som" class="claro canto">Som ligado</button><button id="cheia" class="claro canto" hidden>Tela cheia</button></div>
 <div id="preto"></div>
 <div class="tela" id="inicio"><div>
-  <section><h1>Pytuna</h1><p id="resumo">O remédio da avó acabou. Pergunta pela folha na vila antes de escurecer.</p><button id="jogar" disabled>Carregando…</button></section>
+  <section><h1>Pytuna</h1><p id="resumo">Você é o Potaba. Mora com a sua avó numa vila no meio do pinheiral.</p><p>Aqui todo mundo sopra luz: pede pra terra, acende e devolve. Você nunca aprendeu.</p><p>Hoje o remédio da avó acabou.</p><button id="jogar" disabled>Carregando…</button></section>
   <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar (ou setas)</dd><dt>Mouse</dt><dd>olhar</dd><dt>Clique ou <kbd>E</kbd></dt><dd>falar e usar</dd><dt>O resto</dt><dd>aparece na hora em que serve</dd></dl>
   <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Botão branco</dt><dd>falar, soprar</dd><dt>Soltar na moita</dt><dd>sumir</dd><dt>A luta</dt><dd>foi feita pra mouse e teclado. No toque tem os botões, mas é mais difícil</dd></dl>
 </div></div>

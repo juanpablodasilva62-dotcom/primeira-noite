@@ -24,9 +24,9 @@ export function criarGente(cena, tx) {
   // corpo de gente em pé: perna, tronco e braços. e = tamanho
   const pessoa = (pele, calca, roupa, e) => {
     const p = base(); p.b.scale.setScalar(e);
-    for (const s of [-1, 1]) { me(tubo(.095, .075, .8), calca, p.b, s * .12, .44); me(new T.BoxGeometry(.12, .08, .26), pele, p.b, s * .12, .04, .05); }
-    me(roda([[.02, .74], [.23, .76], [.21, 1], [.25, 1.3], [.16, 1.43], [.02, 1.46]]), roupa, p.b, 0, 0, 0, [1, 1, .72]); me(tubo(.06, .075, .14), pele, p.b, 0, 1.48);
-    const braco = (s) => { const g = grupo(p.b, s * .27, 1.36, 0); me(bola(.07), roupa, g); me(tubo(.066, .056, .32), roupa, g, 0, -.16); const c = grupo(g, 0, -.32, 0); me(tubo(.048, .038, .28), pele, c, 0, -.13); me(bola(.055), pele, c, 0, -.3); g.rotation.z = s * .12; c.rotation.x = -.35; junta(c); return [g, c]; };
+    for (const s of [-1, 1]) { me(roda([[.01, .86], [.1, .84], [.104, .68], [.08, .47], [.086, .36], [.066, .14], [.07, .07], [.01, .06]]), calca, p.b, s * .12, 0); me(bola(.072), pele, p.b, s * .12, .045, .06, [.82, .58, 1.85]); } // (a ordem destas peças importa: quem veste saia acha o pano do tronco pela posição)
+    me(roda([[.02, .74], [.215, .75], [.232, .86], [.2, 1.03], [.228, 1.2], [.252, 1.33], [.2, 1.42], [.09, 1.455], [.02, 1.46]]), roupa, p.b, 0, 0, 0, [1, 1, .72]); me(tubo(.058, .074, .14), pele, p.b, 0, 1.48);
+    const braco = (s) => { const g = grupo(p.b, s * .27, 1.36, 0); me(bola(.076), roupa, g, 0, 0, 0, [1, .9, 1]); me(tubo(.066, .053, .32), roupa, g, 0, -.16); me(bola(.053), pele, g, 0, -.32); const c = grupo(g, 0, -.32, 0); me(tubo(.05, .036, .27), pele, c, 0, -.13); me(bola(.05), pele, c, 0, -.3, .005, [.82, 1.2, .58]); me(bola(.02), pele, c, -s * .034, -.275, .022, [1, 1.5, 1]); g.rotation.z = s * .12; c.rotation.x = -.35; junta(c); return [g, c]; };
     [p.braco, p.ante] = braco(1); [p.outro, p.ante2] = braco(-1); p.cab = grupo(p.b, 0, 1.66, 0); return p;
   };
 
@@ -64,8 +64,9 @@ export function criarGente(cena, tx) {
 
   // Ferreiro: gente, avental de couro e martelo
   const ferreiro = (() => {
-    const pele = mat(0x7c4a2c), cabelo = mat(0x1d1512), p = pessoa(pele, pano(0x4a4438), pano(0xb08a5c), 1.03), couro = mat(0x5c3822), cab = p.cab;
-    me(new T.BoxGeometry(.36, .72, .03), couro, p.b, 0, .98, .185); me(new T.BoxGeometry(.4, .05, .33), couro, p.b, 0, .95, .02);
+    const pele = mat(0x7c4a2c), cabelo = mat(0x1d1512), p = pessoa(pele, pano(0x4a4438), pano(0xb08a5c), 1.03), couro = mat(0x7a4a2c, { side: T.DoubleSide, roughness: .75 }), cab = p.cab;
+    // avental de couro que abraça o corpo (era uma tábua reta), com a tira no pescoço e o cinto
+    me(new T.CylinderGeometry(.24, .275, .74, 14, 1, true, -1.05, 2.1), couro, p.b, 0, .93, 0, [1, 1, .8]); me(new T.CylinderGeometry(.2, .245, .2, 14, 1, true, -.7, 1.4), couro, p.b, 0, 1.36, 0, [1, 1, .78]); me(new T.TorusGeometry(.238, .022, 6, 20), mat(0x3a2416), p.b, 0, .97, 0, [1, 1, .78]).rotation.x = Math.PI / 2;
     cab.scale.setScalar(1.2); me(bola(.15), pele, cab, 0, .03, 0, [.9, 1.08, .95]); me(bola(.158), cabelo, cab, 0, .075, -.03, [.96, 1, .98]); me(bola(.032), pele, cab, 0, -.005, .148, [1, 1.25, 1]); for (const s of [-1, 1]) { me(bola(.03), branco, cab, s * .058, .04, .122, [1, .8, .6]); me(bola(.017), breu, cab, s * .056, .04, .136, [1, 1, .6]); me(bola(.006), branco, cab, s * .056 + .006, .047, .146); const q = me(new T.BoxGeometry(.066, .016, .024), cabelo, cab, s * .058, .088, .134); q.rotation.z = -s * .12; me(bola(.034), pele, cab, s * .135, .02, 0, [.5, 1, .8]); } rosto(p, cab, [.058, .04, .122, .03], pele, [0, -.076, .13, .03], -.75); me(new T.TorusGeometry(.142, .014, 6, 22), cobre, cab, 0, .1, 0).rotation.x = Math.PI / 2;
     const m = grupo(p.ante, 0, -.3, 0); me(tubo(.016, .018, .34), pau, m, 0, 0, .1).rotation.x = Math.PI / 2; me(new T.BoxGeometry(.075, .15, .075), breu, m, 0, 0, .27); junta(m); return fecha(p, cab);
   })();
@@ -83,11 +84,24 @@ export function criarGente(cena, tx) {
 
   // Menina-quati: focinho comprido, máscara no olho, rabo de anel sempre em pé
   const menina = (() => {
-    const pelo = mat(0xa8683c), claro = mat(0xead2a8), p = pessoa(pelo, pelo, pano(0xd8923a), .68), cab = p.cab, esc = mat(0x33211a);
+    const pelo = mat(0x7d5c44), claro = mat(0xefe2c4), p = pessoa(pelo, pelo, pano(0xdccfa6), .68), cab = p.cab, esc = mat(0x2a1c16); // pelo castanho-acinzentado e pano cru: laranja lia como raposa
     me(roda([[.33, .5], [.24, .8]]), p.b.children[4].material, p.b, 0, 0, 0, [1, 1, .85]);
-    cab.scale.setScalar(1.3); me(bola(.16), pelo, cab, 0, .03, 0, [1, .95, .95]); const fo = me(new T.CylinderGeometry(.035, .085, .27, 12), pelo, cab, 0, -.03, .22); fo.rotation.x = Math.PI / 2 - .12; me(bola(.032), breu, cab, 0, -.012, .36); for (const s of [-1, 1]) { me(bola(.06), esc, cab, s * .072, .045, .108, [1.15, .8, .6]); me(bola(.045), claro, cab, s * .085, -.05, .1, [1, .9, .7]); me(bola(.036), pelo, cab, s * .12, .15, -.02, [1, 1, .5]); me(bola(.022), claro, cab, s * .12, .15, 0, [1, 1, .5]); me(bola(.022), claro, cab, s * .075, .098, .125, [1.2, .5, .6]); } olhos(cab, .072, .052, .14, .033); rosto(p, cab, [.072, .052, .14, .033], esc, [0, -.085, .2, .03]);
-    const rabo = p.rabo = grupo(p.b, 0, .78, -.16); for (let i = 0; i < 9; i++) { const t = i / 8; me(bola(.095 - t * .035), i % 2 ? esc : claro, rabo, 0, t * 1.15, -.1 - Math.sin(t * 2.6) * .12, [1, .95, 1]); }
+    cab.scale.setScalar(1.3); me(bola(.16), pelo, cab, 0, .03, 0, [1, .95, .95]); const fo = me(new T.CylinderGeometry(.03, .084, .31, 12), pelo, cab, 0, -.035, .235); fo.rotation.x = Math.PI / 2 - .16; me(bola(.034), breu, cab, 0, .008, .39, [1, .9, 1]); /* focinho comprido e fino, de ponta arrebitada, com o risco escuro em cima e o branco dos lados */ { const r = me(new T.CylinderGeometry(.012, .022, .2, 8), esc, cab, 0, .03, .26, [1, 1, .35]); r.rotation.x = Math.PI / 2 - .16; for (const s of [-1, 1]) { const b = me(new T.CylinderGeometry(.01, .02, .15, 6), claro, cab, s * .04, -.03, .27, [.45, 1, 1]); b.rotation.x = Math.PI / 2 - .16; } } for (const s of [-1, 1]) { me(bola(.06), esc, cab, s * .072, .045, .108, [1.15, .8, .6]); me(bola(.045), claro, cab, s * .085, -.05, .1, [1, .9, .7]); me(bola(.032), pelo, cab, s * .13, .125, -.03, [1, .85, .5]); me(bola(.019), claro, cab, s * .13, .125, -.012, [1, .85, .5]); me(bola(.022), claro, cab, s * .075, .098, .125, [1.2, .5, .6]); } olhos(cab, .072, .052, .14, .033); rosto(p, cab, [.072, .052, .14, .033], esc, [0, -.085, .2, .03]);
+    const rabo = p.rabo = grupo(p.b, 0, .78, -.16); { const N = 13, z = (t) => -.08 - Math.sin(t * 2.2) * .1 + t * t * .16; for (let i = 0; i < N; i++) { const t = i / N, t1 = (i + 1) / N, r = (u) => .058 - u * .026, g = me(new T.CylinderGeometry(r(t1), r(t), .125, 10), i % 2 ? esc : pelo, rabo, 0, (t + t1) / 2 * 1.45, (z(t) + z(t1)) / 2); g.rotation.x = Math.atan2(z(t1) - z(t), 1.45 / N); } me(bola(.033), esc, rabo, 0, 1.46, z(1)); } // rabo de quati: fino, comprido e reto pra cima, de anel escuro (grosso e fofo lia como raposa)
     return fecha(p, cab, rabo);
   })();
-  return { vo, ferreiro, acaua, menina };
+  // Oleira: gente, mais velha. Pano de algodão cru enrolado até o pé, faixa tingida de urucum na cintura, colar de conta de barro, cabelo grisalho preso. Alisa um pote com a mão molhada.
+  // (ideia da IA, sem o sim do Juan) É ela quem diz a regra do sopro em voz alta: quem faz pote sabe o que é tirar barro e devolver.
+  const oleira = (() => {
+    const pele = mat(0x8c5a3a), cru = pano(0xdccfa8), urucum = pano(0xb4472c), cabelo = mat(0x9a948a), barro = mat(0xa8603c, { roughness: .7 }), p = pessoa(pele, cru, cru, .96), cab = p.cab;
+    me(roda([[.3, .08], [.27, .45], [.235, .78]]), cru, p.b, 0, 0, 0, [1, 1, .85]); me(new T.CylinderGeometry(.238, .245, .12, 18, 1, true), urucum, p.b, 0, .84, 0, [1, 1, .8]); me(new T.TorusGeometry(.105, .016, 6, 18), barro, p.b, 0, 1.43, .02, [1, 1, .9]).rotation.x = 1.25;
+    cab.scale.setScalar(1.16); me(bola(.15), pele, cab, 0, .03, 0, [.9, 1.06, .95]); me(bola(.157), cabelo, cab, 0, .07, -.035, [.97, 1, .98]); me(bola(.07), cabelo, cab, 0, .16, -.12); me(bola(.03), pele, cab, 0, -.005, .148, [1, 1.2, 1]);
+    for (const s of [-1, 1]) { me(bola(.028), branco, cab, s * .056, .038, .123, [1, .78, .6]); me(bola(.016), breu, cab, s * .054, .038, .136, [1, 1, .6]); me(bola(.006), branco, cab, s * .054 + .006, .045, .146); const q = me(new T.BoxGeometry(.06, .012, .02), cabelo, cab, s * .056, .082, .134); q.rotation.z = s * .1; me(bola(.032), pele, cab, s * .133, .02, 0, [.5, 1, .8]); me(bola(.014), barro, cab, s * .14, -.03, 0); }
+    rosto(p, cab, [.056, .038, .123, .028], pele, [0, -.074, .13, .028], -.6);
+    // o pote na frente do corpo, entre as duas mãos
+    me(roda([[.0, .9], [.07, .9], [.125, .96], [.14, 1.04], [.115, 1.12], [.08, 1.15], [.09, 1.18]]), barro, p.b, 0, -.02, .37);
+    for (const [b, a, s] of [[p.braco, p.ante, 1], [p.outro, p.ante2, -1]]) { b.rotation.set(-.42, 0, -s * .1); a.rotation.set(-1.0, 0, -s * .42); }
+    return fecha(p, cab);
+  })();
+  return { vo, ferreiro, acaua, menina, oleira };
 }
