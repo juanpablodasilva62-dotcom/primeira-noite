@@ -7,7 +7,7 @@ import { altura } from './mundo.js';
 import * as som from './som.js';
 import { dentro } from './marcas.js';
 import { fazLampiao, LAMPIAO } from './lampiao.js';
-import { MASCARADO } from './falas.js';
+import { MASCARADO, TREINO } from './falas.js';
 
 // o saco de areia (ideia da IA, sem o sim do Juan): algodão cru franzido no nó, a barriga caída pelo peso, um remendo e a barra suja de terra vermelha. Zero é o nó
 const lim = (v) => Math.min(1, Math.max(0, v)), passa = (a, b, v) => { v = lim((v - a) / (b - a)); return v * v * (3 - 2 * v); };
@@ -46,22 +46,22 @@ export function criarTreino(c) {
   mundo.solidos.push([onde.x, onde.z, .42]);
 
   const K = { o, tipo: { raio: .5, nome: 'Pião' }, tam: 1, apagado: true, est: 'posto', chama: B.chama, t: 0, w: 0, sus: 0, marca: null, pisca: 0 };
-  const bate = () => av(K.pediu ? 'piaoForte' : 'piao');
+  // três etapas, uma coisa por vez: acertar, sair da marca, golpe forte. O canto da tela diz em qual você tá, e o Ferreiro fala na virada de cada uma
+  const ordem = () => av(['piao', K.saiu ? 'piaoPassou' : 'piaoGira', 'piaoForte'][K.etapa - 1]);
   const solta = () => { if (K.marca) { K.marca.soltar(); K.marca = null; } };
   function acabar(apagou) { solta(); K.apagado = true; K.est = 'posto'; j.treino = 2; L.vida = luta.B.vida; L.folego = luta.B.folego; if (apagou) som.apagou(); c.fim(apagou); }
-  // a última chama pede o golpe forte: é a hora de aprender a segurar. Quem teima no comum apaga do mesmo jeito, só demora
+  function vira(n) { K.etapa = n; K.est = 'parado'; K.t = K.quieto = 0; K.saiu = 0; K.pediu = n === 3 ? 1 : 0; K.pisca = 1.6; solta(); som.pegar(); K.chama = B.chama * (4 - n) / 3; K.fala = B.fala; c.diz(TREINO.vira[n - 2], B.fala); }
   K.levar = (dano, volta, forte) => {
     if (K.apagado || j.treino !== 1) return 'nada'; K.pisca = 1; K.w += forte ? 7 : 3.2; K.quieto = 0;
-    if (K.pediu) { if (!forte && ++K.teima < B.teima) return 'acertou'; acabar(true); return 'apagou'; }
-    K.chama -= dano * (K.est === 'aberto' ? luta.B.bate.aberto : 1);
-    if (K.chama <= B.resta) { if (forte) { acabar(true); return 'apagou'; } K.chama = B.resta; K.pediu = 1; solta(); K.est = 'parado'; dica(bate()); return 'acertou'; }
-    if (K.est === 'parado') { K.est = 'aviso'; K.t = 0; K.marca = luta.M.marca('circulo', 0xff6a2a); som.aviso(B.preparo, 0);
-      if (!K.viu) { K.viu = 1; impacto.devagar('lentoAviso', B.preparo * .9); dica(av('piaoGira'), 8); } }
-    return 'acertou';
+    if (K.etapa === 1) { if (++K.certos >= B.golpes) vira(2); return 'acertou'; }
+    if (K.etapa === 2) { if (K.saiu) vira(3); return 'acertou'; } // só vale depois de sair da marca: primeiro ele, depois você
+    if (!forte && ++K.teima < B.teima) return 'acertou'; acabar(true); return 'apagou'; // quem teima no golpe comum apaga do mesmo jeito, só demora
   };
   luta.alvos.push(K);
 
-  function comecar() { j.treino = 1; Object.assign(K, { apagado: false, est: 'parado', chama: B.chama, t: 0, w: 0, tT: 0, viu: 0, quieto: 0, pediu: 0, teima: 0 }); vidro.material.color.set(0xfff1c4); L.vida = luta.B.vida; L.folego = luta.B.folego; dica(bate()); }
+  function comecar() { j.treino = 1; Object.assign(K, { apagado: false, est: 'parado', chama: B.chama, t: 0, w: 0, tT: 0, viu: 0, quieto: 0, pediu: 0, teima: 0, etapa: 1, certos: 0, saiu: 0, fala: 0 }); vidro.material.color.set(0xfff1c4); L.vida = luta.B.vida; L.folego = luta.B.folego; dica(ordem()); }
+  // o que o canto da tela diz
+  const rumo = () => ['treino' + K.etapa, K.etapa === 1 ? `${K.certos} de ${B.golpes}` : undefined];
   function zera() { solta(); j.treino = 0; Object.assign(K, { apagado: true, est: 'posto', chama: B.chama, w: 0, pisca: 0 }); gira.rotation.y = 0; vidro.material.color.set(0xfff1c4); }
   function passo(dt) {
     const aceso = j.treino < 2 && !['manha', 'fim'].includes(j.fase), vivo = j.treino === 1; K.pisca = Math.max(0, K.pisca - dt * 5);
@@ -72,14 +72,16 @@ export function criarTreino(c) {
     saco.rotation.z = mix(saco.rotation.z, -Math.min(1.15, K.w * K.w * .012), Math.min(1, dt * 8));
     lamp.rotation.z = mix(lamp.rotation.z, Math.min(.8, K.w * K.w * .008), Math.min(1, dt * 8)); lamp.acende(aceso); // o lampião também abre pra fora no giro
     if (!vivo) return; K.t += dt; K.tT += dt;
-    if (!L.feito) K.fez = 0; else if (!K.fez) { K.fez = 1; if (!(L.alvo === K && L.alvoT > 3.8) && K.est !== 'aviso' && !c.falando()) { K.quieto = 0; dica(av('piaoLonge'), 3); } } // bateu no ar
+    if (K.fala > 0) { K.t = K.quieto = 0; if ((K.fala -= dt) <= 0) dica(ordem(), 8); } // ele fala primeiro; depois a tela diz a tecla
+    if (K.etapa === 2 && !K.saiu && K.est === 'parado' && K.fala <= 0 && K.t > B.respiro) { K.est = 'aviso'; K.t = 0; K.marca = luta.M.marca('circulo', 0xff6a2a); som.aviso(B.preparo, 0); if (!K.viu) { K.viu = 1; impacto.devagar('lentoAviso', B.preparo * .9); } }
+    if (!L.feito) K.fez = 0; else if (!K.fez) { K.fez = 1; if (!(L.alvo === K && L.alvoT > 3.8) && K.est !== 'aviso' && K.fala <= 0 && !c.falando()) { K.quieto = 0; dica(av('piaoLonge'), 3); } } // bateu no ar
     if (K.tT > B.desiste && K.est !== 'aviso') return acabar(false);
     if (K.est === 'aviso') { K.marca.por(o.position.x, o.position.z, 0, B.raio, B.raio); K.marca.u.prog.value = Math.min(1, K.t / B.preparo);
-      if (K.t >= B.preparo) { som.soltaGolpe('circulo'); const pegou = dentro(K.marca, P.x, P.z), raspou = !pegou && luta.quase(K.marca); solta(); K.est = 'aberto'; K.t = 0;
+      if (K.t >= B.preparo) { som.soltaGolpe('circulo'); const pegou = dentro(K.marca, P.x, P.z), raspou = !pegou && luta.quase(K.marca); solta(); K.est = 'aberto'; K.t = 0; K.saiu = pegou ? 0 : 1;
         if (pegou) { if (luta.ferir(B.dano, K, MASCARADO.piao) === 'acertou') dica(av('piaoPegou'), 5); } else if (!raspou) dica(av('piaoPassou'), 4);
         lembrar('barras', av('barras'), 7, 40); } }
-    else if (K.est === 'aberto') { if (K.t > B.aberto) { K.est = 'parado'; K.quieto = 0; } }
-    else if ((K.quieto += dt) > 9 && !c.falando()) { K.quieto = 0; dica(bate(), 5); }
+    else if (K.est === 'aberto') { if (K.t > B.aberto) { K.est = 'parado'; K.t = K.quieto = 0; } }
+    else if ((K.quieto += dt) > 9 && !c.falando()) { K.quieto = 0; dica(ordem(), 5); }
   }
-  return { K, o, comecar, passo, zera };
+  return { K, o, comecar, passo, zera, rumo };
 }

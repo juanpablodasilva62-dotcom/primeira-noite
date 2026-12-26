@@ -21,9 +21,12 @@ const { chromium } = require('playwright'), { ajuda } = require('./robo.js'); co
     return L; });
   console.log(r2.join('\n')); await p.evaluate(() => { passo(30); J.ver(); }); await p.screenshot({ path: `${pre}-2-aviso.png` });
   const r3 = await p.evaluate(() => { const L = [], K = J.treino.K; let n = 0;
+    // etapa 1: mais dois golpes; aí o Ferreiro fala e o pião gira sozinho
+    const perto = () => { const o = K.o.position; J.P.x = o.x; J.P.z = o.z + 2; J.P.yaw = 0; };
+    for (let i = 0; i < 2; i++) { perto(); passo(20); J.esquerdo(); passo(20); } L.push('3 golpes: etapa=' + K.etapa + ' meta=' + meta() + ' dica=' + dica()); while (K.est !== 'aviso' && n++ < 600) passo(1); L.push('girou: ' + dica()); perto(); n = 0;
     // fica parado: leva o saco
     while (K.est === 'aviso' && n++ < 600) passo(1); L.push('ficou: est=' + K.est + ' vida=' + J.luta.L.vida + ' dica=' + dica());
-    passo(200); J.esquerdo(); passo(14); L.push('2 golpe: chama=' + K.chama + ' est=' + K.est);
+    perto(); J.esquerdo(); passo(20); L.push('bateu sem ter saído: etapa=' + K.etapa); n = 0; while (K.est !== 'aviso' && n++ < 600) passo(1);
     // desvia pra trás
     passo(20); J.tecla.KeyS = 1; J.pular(); J.tecla.KeyS = 0; n = 0; while (K.est === 'aviso' && n++ < 600) passo(1); L.push('desviou: est=' + K.est + ' vida=' + J.luta.L.vida + ' dist=' + J.dist(J.P, K.o.position).toFixed(2) + ' dica=' + dica());
     // volta e bate até ele pedir o golpe forte; aí segura e solta

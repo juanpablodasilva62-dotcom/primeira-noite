@@ -110,14 +110,20 @@ Ou: **Tchau.**
 - **Ferreiro:** Teu corta-pavio ficou pronto. Cabo novo, pra você apagar os lampiões da vila.
 - **Ferreiro:** Bate ali no pião. Quero ouvir o cobre cantar.
 
-> Objetivo: **Apaga o lampião do pião**. O Ferreiro quer testar o cabo novo.
+> Objetivo: **Treino 1 de 3: acerta o lampião do pião**
 
-- na tela: Botão esquerdo bate. Apaga o lampião do pião.
+- na tela: Chega perto e bate no lampião do pião: botão esquerdo.
 - na tela: Pegou no ar. Chega mais perto, de frente pro pião.
+- na tela: Ferreiro: Tá cantando. Agora ele responde: não fica na frente.
+> Objetivo: **Treino 2 de 3: sai da marca, depois bate**. O pião gira e o saco volta.
+
 - na tela: O pião gira e o saco volta. Sai da marca do chão: Espaço com A, S ou D desvia.
 - na tela: O saco te pegou. Quando a marca fechar, você já tem que ter saído.
 - na tela: Passou. Agora volta e bate: ele demora a girar de novo.
 - na tela: No canto: a barra vermelha é a sua vida, a clara é o fôlego de bater e desviar. As bolinhas são os goles da moringa.
+- na tela: Ferreiro: Isso. Sai primeiro, bate depois. Agora junta força.
+> Objetivo: **Treino 3 de 3: apaga com o golpe forte**. Segura, espera brilhar, solta.
+
 - na tela: Agora segura o botão esquerdo, espera a lâmina brilhar e solta.
 - **Ferreiro:** Cantou bonito. Amanhã cedo você apaga os da vila.
 

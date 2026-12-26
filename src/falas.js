@@ -93,6 +93,7 @@ export const PECA = {
   corda: ['a corda', 'A corda: algodão torcido com fio de cobre, do Acauã. É o que não deixa o cabo fugir da mão.'],
 };
 export const TREINO = {
+  vira: ['Tá cantando. Agora ele responde: não fica na frente.', 'Isso. Sai primeiro, bate depois. Agora junta força.'], // na virada de cada etapa, só na legenda (ideia da IA, sem o sim do Juan)
   cantou: [[FE, 'Cantou bonito. Amanhã cedo você apaga os da vila.']],
   chega: [[FE, 'Deixa, tá escurecendo. Amanhã você treina mais.']],
 };
@@ -119,7 +120,7 @@ export const AVISO = {
   oleo: 'O carrinho tá sem óleo. Hoje é a pé.', semPrancha: 'A prancha ficou em casa. Hoje é a pé.', prancha: 'Sua prancha. Faz barulho demais: hoje fica em casa.',
   moringa: 'Você ganhou a moringa da Oleira.', marca: 'Você marca o lugar da folha no mapa.',
   // o pião do Ferreiro
-  piao: { mouse: 'Botão esquerdo bate. Apaga o lampião do pião.', dedo: 'O botão Bater bate. Apaga o lampião do pião.' },
+  piao: { mouse: 'Chega perto e bate no lampião do pião: botão esquerdo.', dedo: 'Chega perto e bate no lampião do pião: botão Bater.' },
   piaoGira: { mouse: 'O pião gira e o saco volta. Sai da marca do chão: Espaço com A, S ou D desvia.', dedo: 'O pião gira e o saco volta. Sai da marca do chão: anda pro lado e aperta Pular.' },
   piaoLonge: 'Pegou no ar. Chega mais perto, de frente pro pião.', piaoPassou: 'Passou. Agora volta e bate: ele demora a girar de novo.', piaoPegou: 'O saco te pegou. Quando a marca fechar, você já tem que ter saído.',
   piaoForte: { mouse: 'Agora segura o botão esquerdo, espera a lâmina brilhar e solta.', dedo: 'Agora segura o Bater, espera a lâmina brilhar e solta.' },
@@ -193,7 +194,9 @@ export const RUMO = {
   vila: ['Pergunta da folha pra Oleira, pro Ferreiro e pro Acauã', 'Sem o chá, a vó não respira direito'],
   pecas: ['Busca as três peças do corta-pavio', 'O cabo, o olho e a corda'],
   montar: ['Leva as peças pro Ferreiro', 'Ele monta o corta-pavio na sua frente'],
-  treino: ['Apaga o lampião do pião', 'O Ferreiro quer testar o cabo novo'],
+  treino1: ['Treino 1 de 3: acerta o lampião do pião', ''],
+  treino2: ['Treino 2 de 3: sai da marca, depois bate', 'O pião gira e o saco volta'],
+  treino3: ['Treino 3 de 3: apaga com o golpe forte', 'Segura, espera brilhar, solta'],
   menina: ['Fala com a menina-quati', 'Ela tá te esperando perto da sua porta'],
   conta: ['Volta pra casa', 'Conta pra vó que ninguém tem a folha'],
   noite: ['Fica com a vó', ''],

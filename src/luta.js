@@ -54,7 +54,7 @@ export const LUTA = {
   some: [1.3, .7],                                   // mascarado apagado: depois de quantos segundos caído ele começa a sumir, e em quanto tempo some
   mica: { alcance: 9, abertura: .75, de: 0, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
   pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
-  treino: { chama: 60, resta: 20, teima: 4, piso: 40, raio: 2.5, preparo: 1.25, dano: 14, aberto: 2.4, desiste: 90 }, // o boneco do Ferreiro, de dia: quanto aguenta o lampião dele, a chama que só o golpe forte apaga (ou quatro teimosias do comum), o piso da sua vida (ninguém cai no treino), o círculo do saco de areia e depois de quantos segundos o Ferreiro te libera
+  treino: { chama: 60, golpes: 3, fala: 2.8, respiro: .9, teima: 4, piso: 40, raio: 2.5, preparo: 1.25, dano: 14, aberto: 2.4, desiste: 120 }, // o pião do Ferreiro, de dia: o brilho do lampião dele, quantos golpes na 1ª etapa, quanto dura a fala do Ferreiro na virada, a folga antes de o pião girar, quantas teimosias do golpe comum apagam na 3ª, o piso da sua vida (ninguém cai no treino), o círculo do saco de areia e depois de quantos segundos o Ferreiro te libera
   pouso: { catar: 3.2, raio: 5.5, clareira: 4 },                        // dentro dele nenhum mascarado entra nem te vê
 
   // ---------- os mascarados: a "vida" é a chama do lampião ----------

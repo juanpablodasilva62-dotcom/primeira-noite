@@ -731,3 +731,15 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - O gesto é o mesmo da cena da folha: quem tira, pede e devolve. Nenhuma fala mudou.
 - O aviso do mapa espera a cena acabar. No amanhecer, ela segura a luz com a mesma concha.
 - Os tempos ficam no quadro `EMP` (`jogo.js`). Tudo no código, sem gastar Meshy.
+
+### 9. O treino em três etapas
+
+- **O que ele disse:** "Esse treinamento tá muito merda." Ele não disse o quê.
+- **A minha leitura** (ideia da IA, sem o sim do Juan): o treino pedia tudo junto. No primeiro golpe o pião já girava e batia de volta, e nada dizia em que ponto você tava nem quanto faltava.
+- **Como ficou:** uma coisa por vez, com o número no canto da tela.
+  1. **Acerta o lampião:** três golpes, "1 de 3", "2 de 3". O pião só apanha.
+  2. **Sai da marca, depois bate:** o pião gira sozinho. O golpe só vale depois de você ter saído. Se o saco pega, ele gira de novo.
+  3. **Golpe forte:** segura, espera brilhar, solta. Apaga.
+- Na virada de cada etapa o lampião pisca e o Ferreiro fala uma frase curta, só na legenda, sem parar o treino: "Tá cantando. Agora ele responde: não fica na frente." e "Isso. Sai primeiro, bate depois. Agora junta força."
+- Continua sem morrer (a vida não desce de 40). O Ferreiro te libera depois de 120 s (era 90). Números em `LUTA.treino`.
+- Isto troca o "bateu no lampião, o pião gira" da seção "O pião do Ferreiro".
