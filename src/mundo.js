@@ -180,15 +180,35 @@ export function criarMundo(cena, tx) {
       const r = poe(uv(new T.TorusGeometry(.15, .035, 6, 18), 3, 1), mCorda, f, 2.1, 1.42, z - .03); r.scale.set(1, 1.25, 1); vara(f, mat.ouro, [2.1, 1.6, 1.62], [2.1, 1.63, z - .08], .012, .012, 5); }
     poe(new T.CylinderGeometry(.012, .012, 1.55, 5), mat.madeira, f, 0, 4.29, .1); if (k === 5) deMeshy(f, 0, 3.52, .1, 1.9, mi); else deCodigo(f, 0, 3.52, .1, 1.9, mi); // na sua casa você olha de perto: ali vai o lampião detalhado
   };
+  // (pedido do Juan) "o mapa tá uma bosta... as casas": eram cinco cópias da mesma casa. (ideia da IA, sem o sim do Juan) agora cada uma tem a cara de quem mora nela.
+  // cor da parede, cor da palha e quanto o telhado sobe. Na ordem da roda: o Acauã vigia do alto, a Oleira cobre de telha, a tecelã estende pano, o Ferreiro vive na fumaça, e a sua fica como sempre foi
+  const MORADAS = [{ de: 'acaua', parede: 0xfff4e0, palha: 0xffffff, sobe: 1 }, { de: 'oleira', parede: 0xf0a87c, palha: 0xe8784a, sobe: .97 }, { de: 'tecela', parede: 0xffd584, palha: 0xffe2a0, sobe: 1.2 }, { de: 'ferreiro', parede: 0xd6b4a0, palha: 0x8f8580, sobe: 1.08 }, { de: 'sua', sobe: 1 }];
+  const EXTRAS = {
+    // o posto do vigia: um assoalho com peitoril em cima do lanternim, um chapéu de palha e a escada deitada no telhado
+    acaua(f, c, palha) { poe(uv(new T.CylinderGeometry(2.95, 2.8, .14, 30), 3), mat.tabua, f, 0, 6.8); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; poe(new T.CylinderGeometry(.05, .06, .95, 6), mat.madeira, f, Math.cos(a) * 2.75, 7.3, Math.sin(a) * 2.75); }
+      for (const [y, e] of [[7.32, .03], [7.78, .05]]) poe(new T.TorusGeometry(2.75, e, 6, 44), mat.madeira, f, 0, y).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 4; i++) { const a = (i + .5) / 4 * 6.283; poe(new T.CylinderGeometry(.075, .09, 2.1, 7), mat.madeira, f, Math.cos(a) * 1.7, 7.85, Math.sin(a) * 1.7); } poe(perfil([[2.5, 8.72], [1.9, 9.0], [1.1, 9.6], [.4, 10.2], [.06, 10.6]]), palha, f); poe(gFranja(2.42), mFranja, f, 0, 8.78); poe(perfil([[0, 9.1], [2.4, 8.72]]), mat.madeira, f).castShadow = false; poe(new T.ConeGeometry(.1, .7, 8), mat.ouro, f, 0, 10.85);
+      const e = [[-1.75, 2.55, 6.7], [-1.75, 3.45, 5.15], [-1.75, 4.5, 3.75], [-1.6, 5.95, 2.6], [-1.3, 6.85, 2.45]]; for (const s of [0, .55]) for (let i = 1; i < e.length; i++) vara(f, mat.madeira, [e[i - 1][0] + s, e[i - 1][1] + .1, e[i - 1][2]], [e[i][0] + s, e[i][1] + .1, e[i][2]], .045, .045, 6); for (let i = 1; i < e.length; i++) for (const k of [.15, .5, .85]) { const q = [0, 1, 2].map((n) => e[i - 1][n] + (e[i][n] - e[i - 1][n]) * k); vara(f, mat.madeira, [q[0], q[1] + .1, q[2]], [q[0] + .55, q[1] + .1, q[2]], .032, .032, 5); } },
+    // a casa da Oleira: telha de barro no lugar da palha, e pote de todo tamanho encostado na parede da varanda
+    oleira(f) { [[-1.42, 1.5, 0], [-1.6, .95, 1], [-1.75, 1.25, 0], [-1.93, .8, 1], [1.38, 1.15, 1], [1.52, .7, 0], [.38, .75, 1], [-.36, .95, 0]].forEach(([a, e, b]) => poe(gPote, b ? mat.barro : mat.cer, f, Math.sin(a) * 5.36, .22, Math.cos(a) * 5.36).scale.setScalar(e)); },
+    // a casa de quem tece: varal de pano tingido no terreiro. Amarelo de casca, vermelho de semente, azul de folha
+    tecela(f, c) { const g = new T.Group(); g.position.set(-4.75, 0, 8.7); g.scale.set(1 / 1.12, 1, 1 / .92); f.add(g); const t = -c.a - Math.PI / 2, s = Math.sin(t), k = Math.cos(t);
+      for (const x of [-1.75, 0, 1.75]) { poe(new T.CylinderGeometry(.06, .08, 2.3, 7), mat.madeira, g, x, 1.1, 0); const u = -4.75 * 1.12 + x, w = 8.7 * .92; for (const d of [0, .9]) if (x + d < 1.8) solidos.push([c.x + (u + d) * k + w * s, c.z - (u + d) * s + w * k, .3]); } for (const y of [2.2, 1.5]) vara(g, mat.madeira, [-1.9, y, y > 2 ? 0 : .12], [1.9, y, y > 2 ? 0 : .12], .035, .035, 6);
+      [[-1.3, .72, 1.55, 0xe2a436], [-.48, .66, 1.25, 0xb23c26], [.42, .7, 1.6, 0x35598f], [1.28, .74, 1.3, 0xe8d9b8]].forEach(([x, l, a, cor], i) => { const p = new T.PlaneGeometry(l, a, 8, 8), q = p.attributes.position; for (let n = 0; n < q.count; n++) { const d = (a / 2 - q.getY(n)) / a; q.setZ(n, Math.sin(q.getX(n) * 13 + i * 2) * .045 * d + .05); } p.computeVertexNormals(); poe(uv(p, .1, .25), L({ map: tx.parede, color: cor, emissive: cor, emissiveIntensity: .1, side: T.DoubleSide }), g, x, 2.2 - a / 2, 0); }); },
+  };
+  const tinta = (m, c) => { if (!c) return m; const q = m.clone(); q.color.setHex(c); return q; };
   for (const c of CASAS) {
+    const mora = MORADAS[CASAS.indexOf(c)], mPar = tinta(mat.parede, mora.parede), mPal = tinta(mat.palha, mora.palha);
     const h = new T.Group(); h.position.set(c.x, altura(c.x, c.z), c.z); h.rotation.y = -c.a - Math.PI / 2; cena.add(h); // +z local aponta pro terreiro
     const f = new T.Group(); f.scale.set(1.12, 1, .92); h.add(f);
-    const mMi = mat.mica, mDe = mDentro, mMd = mMicaDentro;
-    poe(gPar, mat.parede, f, 0, 1.65); poe(gVerga, mat.parede, f, 0, 2.94); const di = poe(gPar, mDe, f, 0, 1.65); di.scale.set(.975, 1, .975); di.castShadow = false; poe(gVerga, mDe, f, 0, 2.94).scale.set(.975, 1, .975);
-    casas.push({ x: c.x, z: c.z, t: -c.a - Math.PI / 2 }); mobiliar(f, casas.length, mMi); poe(gPal, mat.palha, f); for (const [q, y] of [[7.02, 2.5], [6.72, 2.72], [6.3, 2.95]]) poe(gFranja(q), mFranja, f, 0, y); poe(gFranja(3.02), mFranja, f, 0, 6.66); poe(gFor, mat.madeira, f).castShadow = false; poe(gLan, mMi, f, 0, 6.36).castShadow = false; poe(gTopo, mat.palha, f); poe(gDeck, mat.tabua, f);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; poe(new T.BoxGeometry(.12, .8, .12), mat.madeira, f, Math.cos(a) * 2.36, 6.36, Math.sin(a) * 2.36).rotation.y = -a; }
-    for (const [r, y, e] of [[2.42, 6.03, .03], [2.42, 6.68, .03]]) { const a = poe(new T.TorusGeometry(r, e, 6, 60), mat.ouro, f, 0, y); a.rotation.x = Math.PI / 2; }
-    poe(new T.ConeGeometry(.12, .8, 8), mat.ouro, f, 0, 9.5);
+    const tt = new T.Group(); tt.scale.y = mora.sobe; tt.position.y = 2.5 * (1 - mora.sobe); f.add(tt); // o telhado inteiro, que cresce a partir da beira
+    const vigia = mora.de === 'acaua', mMi = mat.mica, mDe = mDentro, mMd = mMicaDentro;
+    poe(gPar, mPar, f, 0, 1.65); poe(gVerga, mPar, f, 0, 2.94); const di = poe(gPar, mDe, f, 0, 1.65); di.scale.set(.975, 1, .975); di.castShadow = false; poe(gVerga, mDe, f, 0, 2.94).scale.set(.975, 1, .975);
+    casas.push({ x: c.x, z: c.z, t: -c.a - Math.PI / 2 }); mobiliar(f, casas.length, mMi); poe(gPal, mPal, tt); for (const [q, y] of [[7.02, 2.5], [6.72, 2.72], [6.3, 2.95]]) poe(gFranja(q), mFranja, f, 0, y); poe(gFranja(3.02), mFranja, tt, 0, 6.66); poe(gFor, mat.madeira, f).castShadow = false; poe(gLan, mMi, tt, 0, 6.36).castShadow = false; if (!vigia) poe(gTopo, mPal, tt); poe(gDeck, mat.tabua, f);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; poe(new T.BoxGeometry(.12, .8, .12), mat.madeira, tt, Math.cos(a) * 2.36, 6.36, Math.sin(a) * 2.36).rotation.y = -a; }
+    for (const [r, y, e] of [[2.42, 6.03, .03], [2.42, 6.68, .03]]) { const a = poe(new T.TorusGeometry(r, e, 6, 60), mat.ouro, tt, 0, y); a.rotation.x = Math.PI / 2; }
+    if (mora.de === 'oleira') poe(gPote, mat.cer, tt, 0, 9.05).scale.setScalar(1.5); else if (!vigia) poe(new T.ConeGeometry(.12, .8, 8), mat.ouro, tt, 0, 9.5);
+    if (EXTRAS[mora.de]) EXTRAS[mora.de](f, c, mPal);
     for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * Math.PI * 2; if (Math.abs(Math.sin(a) - 1) < .06) continue; const e = poe(new T.CylinderGeometry(.13, .17, 2.75, 7), mat.madeira, f, Math.cos(a) * 6.25, 1.3, Math.sin(a) * 6.25); { const t = -c.a - Math.PI / 2, lx = Math.cos(a) * 7, lz = Math.sin(a) * 5.75; solidos.push([c.x + lx * Math.cos(t) + lz * Math.sin(t), c.z - lx * Math.sin(t) + lz * Math.cos(t), .16]); } e.rotation.set(Math.sin(a) * -.05, 0, Math.cos(a) * .05); for (const y of [.55, 2.2]) poe(new T.CylinderGeometry(.19, .19, .09, 10), mat.ouro, f, Math.cos(a) * 6.25, y, Math.sin(a) * 6.25); if (i % 3 === 1) deCodigo(f, Math.cos(a) * 5.75, 2.74, Math.sin(a) * 5.75, 1.15, mMi); }
     { const s = Math.sin(-c.a - Math.PI / 2), k = Math.cos(-c.a - Math.PI / 2); [[1.5, 5.15, 1], [1.95, 5.05, .7], [-1.6, 5.1, .85]].forEach(([u, w, e], i) => pote(c.x + u * k + w * s, altura(c.x, c.z) + .2, c.z - u * s + w * k, e, i % 2 ? mat.barro : mat.cer)); }
     // porta e janelas altas de mica

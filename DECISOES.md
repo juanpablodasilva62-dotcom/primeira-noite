@@ -811,3 +811,14 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - O pião do treino foi junto, pro chão batido na frente da casa. Oleira, Acauã, menina e carrinho ficaram onde estavam.
 - Medidas em `PUXADO` (`oficios.js`); o lugar em `CASA_FE` (`jogo.js`).
 - Os andarilhos acharam um vão atrás do varal onde o corpo ficava preso: fechei com dois potes e um monte de carvão. Em 600 sorteios, 599 chegam; o que falta encosta num esteio antigo da casa do fundo (-40, 8), porque a linha-guia agora sai pelo outro lado dela.
+
+### 18. Cada casa com a cara de quem mora nela
+
+- **O que ele disse:** o mapa incomoda no geral, "as casas, as florestas". Depois: "Ou só melhore e me entregue, sem me perguntar nada."
+- As cinco casas eram a mesma casa copiada. **Como ficou** (ideia da IA, sem o sim do Juan; tabela `MORADAS` e `EXTRAS` no `mundo.js`):
+  - **Acauã:** posto de vigia em cima do telhado, com peitoril, chapéu de palha e escada.
+  - **Oleira:** telha de barro, parede cor de barro, um pote no lugar da ponta de cobre e potes na varanda.
+  - **Quem tece** (ninguém aparece ainda): parede amarela, telhado mais alto e varal de pano tingido.
+  - **Ferreiro:** palha escura de fumaça, por cima do que já tinha.
+  - **A sua:** igual, porque a história toda passa por ela.
+- Por dentro e no tamanho do chão nada mudou: o corpo bate nos mesmos lugares, fora o varal.
