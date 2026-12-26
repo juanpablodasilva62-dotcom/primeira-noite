@@ -2,7 +2,8 @@
 // Fases, na ordem: remedio, bebe, quieto, radio, conta, manha. Aqui dentro ninguém perde.
 import * as T from '../lib/three.js';
 import { altura, LAR, ALDEIA } from './mundo.js';
-import { FALAS } from './falas.js';
+import { FALAS, ESCOLHA, FIM } from './falas.js';
+import { LEMBRA } from './lembrancas.js';
 import * as som from './som.js';
 import { fazRadio, POTE } from './radio.js';
 import { fazFogareiro } from './fogareiro.js';
@@ -23,7 +24,7 @@ const TEMPO = {
 };
 const V = (x, y, z) => new T.Vector3(x, y, z), $ = (i) => document.getElementById(i), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 
-export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo, poeVo, tecla, dica, conversar, escolher, noDedo, acabar }) {
+export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo, poeVo, tecla, dica, conversar, escolher, av, acabar }) {
   // ---------- o rádio: o pote que fala (radio.js), na prateleira do fundo ----------
   const radio = fazRadio(tx, mundo.mat); { const p = noChao(LARC, -.02, -4.02); radio.position.set(p.x, p.y - .22 + 1.385, p.z); radio.rotation.y = LARC.t; cena.add(radio); radio.updateMatrixWorld(true); }
   const luzRadio = radio.localToWorld(V(...POTE.luz)), ondeRadio = noChao(LARC, -.02, -3.3); ondeRadio.alto = 2;
@@ -50,13 +51,13 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
         j.cena = 1; mao.visible = false; fogo.visible = true; j.calor = .12; j.agua = 0; if (!VOVO.deitada) poeVo(true); VOVO.falha = 9;
         P.x = JOELHO.x; P.z = JOELHO.z; P.yaw = olhaPra(LF) - .06; P.pitch = -.57; P.esc = false; P.sentado = 1.5; P.anda = P.corre = 0; // 1.5: de joelho, mais baixo que sentado
       }
-      if (j.cena === 1 && t > 1.5) { j.cena = 2; escurece(false); conversar(FALAS.remedio, () => escolher('Quanto da folha vai pra panela?', [['A folha inteira', 'Ela fica bem por mais dias.'], ['Guardar um pedaço', 'Dá pra plantar depois.']], (n) => { j.guardou = n; j.cena = 3; som.folhagem(); $('fogo').hidden = false; j.fala = 0; $('faixa').style.left = `${BRASA.de * 100}%`; $('faixa').style.width = `${(BRASA.ate - BRASA.de) * 100}%`; dica(noDedo('Segura o botão pra soprar a brasa. Solta antes da chama subir.', 'Segura o clique pra soprar a brasa. Solta antes da chama subir.')); })); }
+      if (j.cena === 1 && t > 1.5) { j.cena = 2; escurece(false); conversar(FALAS.remedio, () => escolher(...ESCOLHA.panela, (n) => { j.guardou = n; j.cena = 3; som.folhagem(); $('fogo').hidden = false; j.fala = 0; $('faixa').style.left = `${BRASA.de * 100}%`; $('faixa').style.width = `${(BRASA.ate - BRASA.de) * 100}%`; dica(av('brasa')); })); }
       if (j.cena === 3) {
         const sopra = j.soprando = !!(tecla.KeyE || tecla.clique || tecla.sopra); j.sp = (j.sp || 0) - dt; if (sopra && j.sp <= 0) { j.sp = .42; som.assopra(); }
         j.calor = lim(j.calor + (sopra ? BRASA.sobe : -BRASA.desce) * dt, .05, 1); const boa = j.calor >= BRASA.de && j.calor <= BRASA.ate; if (boa) j.agua = Math.min(1, j.agua + dt / BRASA.ferve);
-        if (j.calor > BRASA.ate && !j.alta) { j.alta = 1; som.chama(); dica('A chama subiu. Solta e deixa baixar.', 2.5); } if (j.calor < BRASA.ate - .1) j.alta = 0;
-        if (j.agua > .12 && !j.fala) { j.fala = 1; dica('Isso. Segura o calor aí.', 3); }
-        if (j.agua >= 1) { j.cena = 4; j.tf = 0; j.soprando = false; $('fogo').hidden = true; dica('Ferveu.'); }
+        if (j.calor > BRASA.ate && !j.alta) { j.alta = 1; som.chama(); dica(av('chamaAlta'), 2.5); } if (j.calor < BRASA.ate - .1) j.alta = 0;
+        if (j.agua > .12 && !j.fala) { j.fala = 1; dica(av('isso'), 3); }
+        if (j.agua >= 1) { j.cena = 4; j.tf = 0; j.soprando = false; $('fogo').hidden = true; dica(av('ferveu')); }
       }
       if (j.agua > .35) { j.bo = (j.bo || 0) - dt; if (j.bo <= 0) { j.bo = .34 - j.agua * .24; som.borbulha(j.agua); } }
       if (j.cena === 4) { j.calor = mix(j.calor, .35, dt); if (t > 1.7) escurece(true); if (t > 2.4) { dica(''); passa('bebe'); doLado(); } }
@@ -64,18 +65,18 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
     }
     if (f === 'bebe') {
       if (j.cena === 0 && t > .8) { j.cena = 1; escurece(false); conversar([FALAS.bebe[0]], () => { j.cena = 2; j.tf = 0; som.gole(); }); }
-      if (j.cena === 2 && t > 1.9) { j.cena = 3; VOVO.falha = 0; som.alivio(); conversar([FALAS.bebe[1], ...FALAS.panela], () => { j.cena = 4; j.tf = 0; }); }
+      if (j.cena === 2 && t > 1.9) { j.cena = 3; VOVO.falha = 0; j.sei.cha = 1; som.alivio(); conversar([FALAS.bebe[1], ...FALAS.panela], () => { j.cena = 4; j.tf = 0; }); }
       if (j.cena === 4 && t > 1.3) { j.cena = 5; conversar(FALAS.bronca, () => passa('quieto')); }
     }
-    if (f === 'quieto' && t > TEMPO.silencio) { passa('radio'); j.aceso = 1; som.chiado(.05); P.sentado = 0; dica('O rádio acendeu sozinho.', 4); }
+    if (f === 'quieto' && t > TEMPO.silencio) { passa('radio'); j.aceso = 1; som.chiado(.05); P.sentado = 0; dica(av('radio'), 4); }
     if (f === 'radio') {
       const d = Math.hypot(P.x - radio.position.x, P.z - radio.position.z); if (j.aceso) som.chiado((j.cena === 1 ? .035 : .1) / (1 + d * .35));
       if (j.cena === 1 && t - j.ouviu < 1.6) { const k = Math.min(1, dt * 3); P.yaw += Math.atan2(Math.sin(olhaPra(radio.position) - P.yaw), Math.cos(olhaPra(radio.position) - P.yaw)) * k; P.pitch = mix(P.pitch, -.12, k); }
-      if (j.cena === 0 && (d < 1.9 || t > TEMPO.chama)) { j.cena = 1; j.ouviu = t; conversar(FALAS.radio, () => { j.cena = 2; escolher('', [['Responder', ''], ['Desligar', '']], (n) => { j.respondeu = n ? 0 : 1; j.cena = 3; if (n) { som.estalo(); apaga(); } conversar(n ? FALAS.desliga : FALAS.responde, () => { if (!n) { som.estalo(); apaga(); } passa('conta'); j.pronto = 0; conversar([FALAS.pergunta[n]], () => { j.pronto = 1; }); }); }); }); }
+      if (j.cena === 0 && (d < 1.9 || t > TEMPO.chama)) { j.cena = 1; j.ouviu = t; conversar(FALAS.radio, () => { j.cena = 2; escolher(...ESCOLHA.radio, (n) => { j.respondeu = n ? 0 : 1; j.sei.radio = 1; j.cena = 3; if (n) { som.estalo(); apaga(); } conversar(n ? FALAS.desliga : FALAS.responde, () => { if (!n) { som.estalo(); apaga(); } passa('conta'); j.pronto = 0; conversar([FALAS.pergunta[n]], () => { j.pronto = 1; }); }); }); }); }
     }
     if (f === 'conta') {
       const v = vo.o.position, d = Math.hypot(P.x - v.x, P.z - v.z);
-      if (j.cena === 0 && d < 2.6 && (j.pronto || t > 6)) { j.cena = 1; j.sentou = t; P.sentado = 1; P.anda = P.corre = 0; conversar([...FALAS.conta, ...(j.brancos > 1 ? FALAS.denovo : []), ...(j.chefeCaiu ? FALAS.porta : []), ...(j.apagou ? FALAS.outros : []), ...FALAS.quieta], () => { j.cena = 2; j.tf = 0; som.aperto(); }); }
+      if (j.cena === 0 && d < 2.6 && (j.pronto || t > 6)) { j.cena = 1; j.sentou = t; P.sentado = 1; P.anda = P.corre = 0; conversar([...FALAS.conta, ...(j.brancos > 1 ? FALAS.denovo : []), ...(j.devolveu ? FALAS.devolveu : []), ...(j.chefeCaiu ? FALAS.porta : []), ...(j.apagou ? FALAS.outros : []), ...FALAS.quieta], () => { j.cena = 2; j.tf = 0; som.aperto(); }); }
       if (j.cena >= 1) { const l = noChao(LARC, -.95, .3), kk = Math.min(1, dt * 2.4); P.x = mix(P.x, l.x, kk); P.z = mix(P.z, l.z, kk); P.pitch = mix(P.pitch, -.24, kk); const r = noChao(LARC, -2.55, -.35), k = Math.min(1, dt * 2.2); P.yaw += Math.atan2(Math.sin(olhaPra(r) - P.yaw), Math.cos(olhaPra(r) - P.yaw)) * k * (j.cena === 2 || t - j.sentou < 2.5 ? 1 : 0); }
       if (j.cena === 2 && t > TEMPO.aperto) { escurece(true); if (t > TEMPO.aperto + 1) passa('manha'); }
     }
@@ -115,8 +116,9 @@ export function criarDepois({ cena, mundo, tx, j, P, N, cacs, luz, mao, FOLHA, L
   function camera(c) { const T_ = j.cena === 1 ? TEMPO.rondando : j.cena >= 3 ? TEMPO.aula : TEMPO.cinza, u = lim(j.tf / T_, 0, 1); c.position.lerpVectors(cam.de, cam.ate, u); c.lookAt(cam.alvo); }
   const hora = () => ['manha', 'fim'].includes(j.fase) ? j.cena === 1 ? 1 : j.cena >= 3 ? .84 : mix(.98, .84, lim(j.tf / TEMPO.cinza, 0, 1)) : 1.18;
   const mostraCaca = () => j.fase === 'manha' && (j.cena === 1 || j.cena === 3 && (j.brancos > 1 || j.apagou > 0));
-  const META = { remedio: 'Ferve o remédio', bebe: 'Fica com a vó', quieto: 'Fica com a vó', radio: 'Chega perto do rádio', conta: 'Conta pra vó' };
+
   const marca = () => j.fase === 'radio' && j.cena === 0 ? ondeRadio : j.fase === 'conta' && j.cena === 0 ? vo.o.position : null;
-  function resumo() { return [j.respondeu ? 'Você respondeu a voz.' : 'Você desligou a voz.', j.guardou ? 'Sobrou um pedaço da folha, pra plantar onde a terra ficou cinza.' : 'A vó tomou a folha inteira. Fica bem por mais dias.', j.brancos > 1 ? 'E tem mascarado na vila, indo de porta em porta.' : j.apagou > 0 ? 'E tem mascarado de lampião apagado, parado, olhando as casas.' : ''].filter(Boolean).join(' '); }
-  return { chegar, zera, passo, camera, hora, mostraCaca, META, marca, resumo, RADIO, radio, fogo, pronto: Promise.all([radio.pronto, fogo.pronto]) };
+  // o fim conta o que você escolheu: a voz, a folha, o lume que voltou pra terra e o rastro que você deixou
+  function resumo() { return [FIM.abre, FIM.respondeu[j.respondeu ? 1 : 0], FIM.guardou[j.guardou ? 1 : 0], j.devolveu >= LEMBRA.tirou * j.brancos ? FIM.broto : '', j.brancos > 1 ? FIM.porta : j.apagou > 0 ? FIM.parado : ''].filter(Boolean).join(' '); }
+  return { chegar, zera, passo, camera, hora, mostraCaca, marca, resumo, RADIO, radio, fogo, pronto: Promise.all([radio.pronto, fogo.pronto]) };
 }

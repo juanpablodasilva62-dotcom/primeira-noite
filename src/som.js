@@ -130,3 +130,13 @@ export const vidro = () => { sopro(4200, .35, .3, 1.5, 'highpass'); for (let i =
 export const anel = () => { sopro(180, .7, .35, .6, 'lowpass'); nota(70, 110, .6, .2, 0, 'sine'); };
 export const venceu = () => { nota(196, 196, 1.2, .1, 0, 'sine'); nota(294, 294, 1.2, .08, .3, 'sine'); nota(392, 392, 1.6, .07, .6, 'sine'); };
 export const tombo = () => { nota(95, 42, .26, .4, 0, 'sine'); sopro(320, .16, .35, .8); };
+// ---------- peso da luta, lume e lembrança ----------
+// segurando o golpe forte: o cobre esquenta e sobe; pronto, dá um estalo claro
+export const carrega = (dur) => { if (!ac) return; pio(150, 330, dur, .07, 0, 0, 1400); pio(152, 334, dur, .05, 0, 0, 1400); };
+export const pronto = () => { nota(1320, 1330, .28, .07, 0, 'sine'); nota(1980, 1990, .2, .035, .02, 'sine'); };
+export const forte = () => { sopro(330, .28, .34, .6); sopro(900, .16, .16, .8); };
+export const quebra = () => { sopro(700, .3, .5, .7); for (let i = 0; i < 4; i++) sopro(1500 + i * 500, .07, .22, 3); nota(120, 46, .4, .42, 0, 'sine'); nota(620, 590, .5, .08, .02, 'sine'); };
+export const raspou = () => { soproEm(2600, 500, .38, .34, 0, 0, 1.4); nota(880, 1320, .22, .07, .04, 'sine'); };
+// cada lume é uma nota da mesma escala, subindo conforme junta
+export const lume = (n = 1) => { const f = 523 * 2 ** ([0, 2, 4, 7, 9][(n - 1) % 5] / 12 + Math.min(1, Math.floor((n - 1) / 5))); nota(f, f * 1.004, .3, .07, 0, 'sine'); nota(f * 2, f * 2.004, .18, .025, .02, 'sine'); };
+export const nivel = () => { [0, 4, 7, 12].forEach((s, i) => { const f = 294 * 2 ** (s / 12); nota(f, f, .9 - i * .1, .08, i * .13, 'sine'); nota(f * 2, f * 2, .5, .02, i * .13, 'sine'); }); soproEm(500, 1600, 1.1, .1, 0, .05, 1.4); };

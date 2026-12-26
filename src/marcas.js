@@ -55,7 +55,7 @@ export function criarMarcas(cena, tx) {
   const some = (b) => { b.viva = false; b.g.visible = false; b.m?.soltar(); b.m = null; };
 
   // ---------- faíscas: uma leva só de pontinhos ----------
-  const NF = 48, fp = new Float32Array(NF * 3).fill(-99), fv = Array.from({ length: NF }, () => ({ t: 9, vx: 0, vy: 0, vz: 0 })), gF = new T.BufferGeometry(); gF.setAttribute('position', new T.BufferAttribute(fp, 3)); let fi = 0;
+  const NF = 96, fp = new Float32Array(NF * 3).fill(-99), fv = Array.from({ length: NF }, () => ({ t: 9, vx: 0, vy: 0, vz: 0 })), gF = new T.BufferGeometry(); gF.setAttribute('position', new T.BufferAttribute(fp, 3)); let fi = 0;
   const pontos = new T.Points(gF, new T.PointsMaterial({ map: tx.brilho, color: new T.Color(2.6, 1.5, .5), size: .11, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false })); pontos.frustumCulled = false; pontos.visible = false; cena.add(pontos);
   function faisca(n, x, y, z, forca = 3) { for (let k = 0; k < n; k++) { const i = fi++ % NF, a = Math.random() * 6.283, h = Math.random() * forca; fp[i * 3] = x; fp[i * 3 + 1] = y; fp[i * 3 + 2] = z; Object.assign(fv[i], { t: 0, vx: Math.cos(a) * h, vy: 1 + Math.random() * forca * .7, vz: Math.sin(a) * h }); } pontos.visible = true; }
 

@@ -6,6 +6,8 @@ import * as som from './som.js';
 import { criarMarcas, dentro } from './marcas.js';
 import { criarArma } from './arma.js';
 import { carregarRoupa } from './cacador.js';
+import { MASCARADO } from './falas.js';
+import { LEMBRA } from './lembrancas.js';
 
 export const LUTA = {
   // ---------- você ----------
@@ -16,8 +18,19 @@ export const LUTA = {
     surpresa: 2,                               // quem não te viu leva o dobro
     aberto: 1.5,                               // quem tá se levantando, preso na raiz ou cego leva uma vez e meia
     lento: .62 },                              // você anda mais devagar batendo
+  // segurando o botão a lâmina arma, o olho de quartzo acende, e soltar dá o golpe forte
+  forte: { segura: .24, arma: .42, custo: 26, dura: .58, acerta: .17, alcance: 2.9, abertura: 1, dano: 34, rebateAte: .3, lento: .5, // segura: depois disso do clique começa a armar; arma: quanto leva pra ficar pronto
+    quebra: 2, meio: .5,                       // o escudo do Trançado abre por isso de segundos, e ele leva essa parte do golpe
+    tranco: .9 },                              // quem tava avisando (menos o Trançado e o Acendedor) perde o golpe e fica tonto por isso
+  raspa: { janela: .15, folego: 30, dura: 2.2, vale: 2 }, // desviar no último instante: quão em cima da hora, o fôlego que volta, e por quanto tempo o próximo golpe vale o dobro
+  avanca: { ate: .8, dura: .14, abertura: .6, fica: 1.35 }, // o passo que falta: quem tá quase no alcance e bem de frente, você alcança junto com o golpe
   // o corta-pavio na tela. Cada pose: [x, y, z, inclina pra frente, vira, tomba pro lado, giro da lâmina dentro do punho] (metros e radianos, vistos da câmera)
   arma: { parada: [-.36, -.33, -.62, -.4, .15, .1, .8], macio: 45, tam: .88, // tam: o tamanho da lâmina (1 = 82 cm da tampa à ponta)
+    armada: [-.28, -.3, -.6, .15, .1, .75, 1.25], // segurando o golpe forte: a lâmina recua de lado, com o olho de quartzo à vista
+    armadaEmPe: [-.06, -.28, -.62, .15, .1, .3, 1.25], // o mesmo com o celular em pé, que a tela é estreita
+    aura: { tam: .27, cor: [1, .62, .26] },    // o brilho em volta do olho quando ela tá pronta
+    golpeForte: [[.05, -.4, -.06, -.5, .6, 0, .35, 1.25], [.293, -.14, -.34, -.8, -1.4, 0, 0, 1.25], [.45, -.1, -.5, -.74, -1.75, 0, 0, 1.25]],
+    rastro: { dura: .11, fora: [.13, .7, 0], fio: [.1, .62, 0], dentro: [.05, .36, 0], cor: [.62, .34, .12], forte: [1.15, .62, .22], dia: .6 }, // a luz que o cobre deixa no ar: quanto fica, por onde passa (apaga dos dois lados do fio), a cor e o quanto sobra dela de dia
     // os três golpes: [quando (0 a 1 do golpe), ...pose]. O do meio de cada um é a hora em que acerta (acerta / dura). O fio vai sempre na frente
     golpes: [
       [[.14, -.42, -.27, -.56, -.9, 0, 1, .25], [.357, -.1, -.3, -.7, -1.2, 0, -.15, 0], [.5, 0, -.36, -.66, -1.25, 0, -1.05, 0]],              // de fora pra dentro, atravessado
@@ -34,44 +47,44 @@ export const LUTA = {
   canta: 16,                                   // o preço de bater: o cobre canta, e quem tá mais perto que isso vem ver
   mica: { alcance: 9, abertura: .75, de: 0, tonto: 2.2, tontoChefe: 1.3, recarga: 1.4, denuncia: 20 }, // de: a partir de que ponto do aviso ela funciona
   pinhao: { quantos: 5, voo: .7, de: 5, ate: 15, ouvem: 13 },
-  treino: { chama: 60, piso: 40, raio: 2.5, preparo: 1.25, dano: 14, aberto: 2.4, desiste: 90 }, // o boneco do Ferreiro, de dia: quanto aguenta o lampião dele, o piso da sua vida (ninguém cai no treino), o círculo do saco de areia e depois de quantos segundos o Ferreiro te libera
+  treino: { chama: 60, resta: 20, teima: 4, piso: 40, raio: 2.5, preparo: 1.25, dano: 14, aberto: 2.4, desiste: 90 }, // o boneco do Ferreiro, de dia: quanto aguenta o lampião dele, a chama que só o golpe forte apaga (ou quatro teimosias do comum), o piso da sua vida (ninguém cai no treino), o círculo do saco de areia e depois de quantos segundos o Ferreiro te libera
   pouso: { catar: 3.2, raio: 5.5, clareira: 4 },                        // dentro dele nenhum mascarado entra nem te vê
-  devagar: .4,                                 // o primeiro aviso da noite passa em câmera lenta
+
   // ---------- os mascarados: a "vida" é a chama do lampião ----------
   // tam: o tamanho do corpo. 1 dá 2,07 m do chão à ponta da orelha da máscara, com o olho a 1,81 (o seu fica a 1,62). (o Juan) "eles estão gigantescos": agora é tamanho de gente
   batedor: { nome: 'Batedor', tam: .9, chama: 40, raio: .45, vel: 1, alcance: 4.3,
     golpe: { marca: 'faixa', preparo: .8, mira: .62, dura: .4, salto: 5.4, meia: .8, recupera: 1.3, dano: 24 },
-    quem: 'O Batedor: o que corre na frente da Vigília. Ele dá o bote em linha reta.',
-    causa: ['O bote do Batedor te pegou.', 'Ele vem em linha reta. Quando o lampião crescer, sai pro lado e bate enquanto ele se levanta.'] },
+    ...MASCARADO.batedor },                    // quem é e o que a tela diz quando ele te derruba: falas.js
   trancado: { nome: 'Trançado', tam: .98, chama: 64, raio: .52, vel: .72, alcance: 2.7, pesado: true,
     guarda: 1.75,                              // meio-ângulo, na frente dele, em que o escudo segura o corta-pavio
     golpe: { marca: 'circulo', preparo: 1, mira: .7, dura: .14, frente: 1.7, raio: 1.85, recupera: 1.7, dano: 30 },
-    quem: 'O Trançado: o do escudo de fibra. De frente ele segura tudo; o golpe dele é um círculo no chão.',
-    causa: ['O Trançado desceu o lampião em você.', 'Escudo abrindo é aviso: sai do círculo. Depois bate, que ele fica aberto.'] },
+    ...MASCARADO.trancado },
   breu: { nome: 'Lança-breu', tam: .84, chama: 36, raio: .42, vel: .9, alcance: 12, longe: 7.5, perto: 4.2,
     golpe: { marca: 'bola', preparo: .95, mira: .9, dura: .12, recupera: 1.4, dano: 20, bola: 8.5, raio: .7, volta: 17, danoVolta: 40 },
-    quem: 'O Lança-breu: o da vara com o pote aceso. Fica longe e joga bola de breu.',
-    causa: ['A bola de breu te pegou.', 'Sai da faixa, ou bate na bola quando ela chegar: ela volta pra ele.'] },
+    ...MASCARADO.breu },
   // ---------- o chefão: duas chamas (vidro inteiro, depois vidro quebrado) ----------
   chefe: { nome: 'O Acendedor', tam: 1.1, raio: .8, chamas: [300, 340], vel: [2.4, 3.3],
     acorda: 11, larga: 27, arena: 13,          // de quão perto ele acorda; de quão longe ele desiste e volta pro terreiro; o chão onde os outros não entram
     pausa: [[.6, 1.1], [.3, .7]],              // respiro entre um golpe e outro, em cada fase
     pressa: .88,                               // na fase 2 o aviso dura isso do tempo normal
     preso: 2,                                  // o sopro segura ele só isso: a raiz arrebenta
-    varrida: { marca: 'leque', preparo: 1, mira: .75, dura: .16, raio: 4.4, meia: 1.15, recupera: 1.25, dano: 28, oque: 'A varrida', saida: 'O leque é na frente dele: desvia pra trás, ou passa pras costas.' },
-    batida: { marca: 'circulo', preparo: 1.2, mira: 0, dura: .16, raio: 3.4, recupera: 1.7, dano: 34, oque: 'A batida do lampião', saida: 'Quando ele ergue o lampião, sai do círculo. Depois volta e bate.' },
-    bote: { marca: 'faixa', preparo: .95, mira: .65, dura: .45, salto: 8.5, meia: 1.25, recupera: 1.5, dano: 30, segundo: .6, oque: 'O bote', saida: 'Ele vem em linha reta: sai pro lado. Com o vidro quebrado, ele dá dois seguidos.' },
-    anel: { marca: 'onda', preparo: 1.15, mira: 0, de: 1.6, velocidade: 8, ate: 15, larg: .55, pulo: .3, recupera: 1.5, dano: 26, oque: 'O anel de fogo', saida: 'O anel corre pelo chão: pula por cima dele.' },
-    breu: { marca: 'bola', preparo: .85, mira: .9, intervalo: .6, vezes: 3, alcance: 13, raio: .7, bola: 9, volta: 17, danoVolta: 26, recupera: 1.2, dano: 20, oque: 'A bola de breu', saida: 'São três. Sai da faixa, ou bate nelas: elas voltam pra ele.' } },
+    varrida: { marca: 'leque', preparo: 1, mira: .75, dura: .16, raio: 4.4, meia: 1.15, recupera: 1.25, dano: 28 },
+    batida: { marca: 'circulo', preparo: 1.2, mira: 0, dura: .16, raio: 3.4, recupera: 1.7, dano: 34 },
+    bote: { marca: 'faixa', preparo: .95, mira: .65, dura: .45, salto: 8.5, meia: 1.25, recupera: 1.5, dano: 30, segundo: .6 },
+    anel: { marca: 'onda', preparo: 1.15, mira: 0, de: 1.6, velocidade: 8, ate: 15, larg: .55, pulo: .3, recupera: 1.5, dano: 26 },
+    breu: { marca: 'bola', preparo: .85, mira: .9, intervalo: .6, vezes: 3, alcance: 13, raio: .7, bola: 9, volta: 17, danoVolta: 26, recupera: 1.2, dano: 20 },
+    fraqueja: .12, ate: 3 },                   // cada vez que ele te derruba, o seu golpe vale isso a mais contra ele (até três vezes)
 };
 const QUEM = ['trancado', 'batedor', 'breu'];   // o tipo de cada um dos três, na ordem dos postos
 const NA_LUTA = new Set(['avisa', 'golpe', 'recupera', 'tonto', 'apagado']), SOSSEGADO = new Set(['ronda', 'trava', 'procura', 'fareja', 'ouve', 'olha', 'cheira']);
 const V = (x, y, z) => new T.Vector3(x, y, z), lim = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k, $ = (i) => document.getElementById(i);
 
 export function criarLuta(c) {
-  const { cena, cam, tx, mundo, j, P, N, cacs, dica, lembrar, noDedo, rumoDe, giro, dist, empurra, vai, atras, longeDeTudo } = c;
-  const M = criarMarcas(cena, tx), B = LUTA;
-  const L = { vida: B.vida, folego: B.folego, espera: 0, goles: 0, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, lento: 0, causa: null, ex: 0, ez: 0, emp: 0, combo: 0, pausaCombo: 0 };
+  const { cena, cam, tx, mundo, j, P, N, cacs, dica, lembrar, av, noDedo, impacto, segura, lembrancas, rumoDe, giro, dist, empurra, vai, atras, longeDeTudo } = c;
+  const M = criarMarcas(cena, tx), B = LUTA, { S } = lembrancas; // S: os números já com as lembranças que você escolheu
+  const L = { vida: B.vida, folego: B.folego, espera: 0, goles: 0, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, causa: null, ex: 0, ez: 0, emp: 0, combo: 0, pausaCombo: 0,
+    carga: 0, pronto: false, forte: false, dobro: 0, raspouT: 0, avT: 0, alvo: null, alvoT: 0, dex: 0, dez: 0 }; // carga: há quanto tempo segura o golpe forte. dobro: segundos em que o próximo golpe vale mais. dex, dez: de onde saiu o último desvio
+  const SOLTA = { bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false, carga: 0, pronto: false, forte: false, dobro: 0, raspouT: 0, avT: 0, alvo: null, alvoT: 0 };
   const alvos = [...cacs];                     // quem pode levar golpe (o chefão entra aqui depois)
   const cercas = [];                           // círculos onde mascarado comum não entra
   const ensina = (k, t, s = 5) => { if (L.ensinou[k]) return false; L.ensinou[k] = 1; dica(t, s); return true; };
@@ -105,10 +118,25 @@ export function criarLuta(c) {
   // (ideia da IA, sem o sim do Juan) ele corta pavio, não gente: lampião de pavio cortado apaga. E o cobre canta quando bate, por isso bater chama quem tá perto.
   const lamina = criarArma({ cam, mats: c.mats, A: B.arma }), armaP = B.arma.parada.slice();
   // a pose da arma num ponto do golpe: passa pelos quadros do quadro LUTA.arma.golpes em curva, sem parar em cada um (só no começo e no fim, que são a pose parada)
-  const poseDe = (quadros, u) => { const R = B.arma.parada, K = [[0, ...R], ...quadros, [1, ...R]]; let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++;
+  const poseDe = (quadros, u, ini) => { const R = B.arma.parada, K = [[0, ...(ini || R)], ...quadros, [1, ...R]]; let i = 0; while (i < K.length - 2 && u > K[i + 1][0]) i++;
     const a = K[i], b = K[i + 1], h = b[0] - a[0], t = lim((u - a[0]) / h, 0, 1), t2 = t * t, t3 = t2 * t, ant = K[i - 1], dep = K[i + 2], r = [];
     for (let n = 1; n < a.length; n++) { const ma = ant ? (b[n] - ant[n]) / (b[0] - ant[0]) : 0, mb = dep ? (dep[n] - a[n]) / (dep[0] - a[0]) : 0; r.push((2 * t3 - 3 * t2 + 1) * a[n] + (t3 - 2 * t2 + t) * h * ma + (3 * t2 - 2 * t3) * b[n] + (t3 - t2) * h * mb); }
     return r; };
+  // o rastro: a fita de luz que o cobre deixa atrás do golpe. Mora na câmera, igual à lâmina
+  const RQ = 30, rPos = new Float32Array(RQ * 9), rCor = new Float32Array(RQ * 9), gR = new T.BufferGeometry(); gR.setAttribute('position', new T.BufferAttribute(rPos, 3)); gR.setAttribute('color', new T.BufferAttribute(rCor, 3));
+  { const ix = []; for (let i = 0; i < RQ - 1; i++) for (const k of [0, 1]) { const a = i * 3 + k; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } gR.setIndex(ix); }
+  const rastro = new T.Mesh(gR, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, depthTest: false, side: T.DoubleSide, fog: false })); rastro.frustumCulled = false; rastro.visible = false; rastro.renderOrder = 3; cam.add(rastro);
+  const aura = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(...B.arma.aura.cor).multiplyScalar(1.6), blending: T.AdditiveBlending, depthWrite: false, depthTest: false, fog: false, opacity: 0 })); aura.visible = false; aura.renderOrder = 4; aura.position.set(...B.arma.olho.onde); lamina.lam.add(aura);
+  const pts = [], mR = new T.Matrix4(), mL = new T.Matrix4(), eR = new T.Euler(), qR = new T.Quaternion(), um = V(1, 1, 1), vR = V(0, 0, 0);
+  function risca(dt, antes, agora, vivo) {
+    const A = B.arma.rastro; for (const q of pts) q.t += dt; while (pts.length && pts[0].t > A.dura) pts.shift();
+    if (vivo) for (let s = 1; s <= 4; s++) { // entre um quadro e outro a lâmina anda muito: quatro pontos no meio deixam a curva redonda
+      const p = antes.map((v, i) => mix(v, agora[i], s / 4)); mR.compose(vR.set(p[0], p[1], p[2]), qR.setFromEuler(eR.set(p[3], p[4], p[5])), um).multiply(mL.makeRotationY(p[6])).scale(um.setScalar(B.arma.tam)); um.setScalar(1);
+      pts.push({ t: dt * (1 - s / 4), p: [A.fora, A.fio, A.dentro].flatMap((q) => vR.set(...q).applyMatrix4(mR).toArray()) }); if (pts.length > RQ) pts.shift(); }
+    rastro.visible = pts.length > 1; if (!rastro.visible) return; const [cr, cg, cb] = L.forte ? A.forte : A.cor, luz = j.fase === 'vila' ? A.dia : 1;
+    for (let i = 0; i < RQ; i++) { const q = pts[Math.min(i, pts.length - 1)], k = luz * Math.max(0, 1 - q.t / A.dura) ** 1.6; rPos.set(q.p, i * 9); rCor.set([0, 0, 0, cr * k, cg * k, cb * k, 0, 0, 0], i * 9); }
+    gR.attributes.position.needsUpdate = gR.attributes.color.needsUpdate = true;
+  }
   const clarao = new T.Sprite(new T.SpriteMaterial({ map: tx.brilho, color: new T.Color(3, 2.3, 1.1), blending: T.AdditiveBlending, depthTest: false, depthWrite: false, fog: false, opacity: 0 })); clarao.position.set(.12, -.1, -.5); clarao.visible = false; cam.add(clarao);
   const semente = new T.Mesh(new T.SphereGeometry(.05, 6, 5), new T.MeshStandardMaterial({ color: 0x7a4a26, emissive: 0x3a2210 })); semente.visible = false; cena.add(semente); let voo = null;
 
@@ -116,7 +144,7 @@ export function criarLuta(c) {
   const corAviso = new T.Color(0xff3a1a), branco = new T.Color(0xffffff);
   function vestir(k, nome) {
     const D = B[nome]; Object.assign(k, { tipo: D, tam: D.tam, chama: D.chama, apagado: false, av: 0, incl: 0, emp: 0, pausa: 0, pisca: 0, foge: 0 }); k.o.scale.setScalar(D.tam);
-    k.levar = (dano, volta) => levar(k, dano, volta); carregarRoupa(nome).then((r) => k.veste?.(r)); // o corpo de cada um: cesto, barro ou o couro do Batedor
+    k.levar = (dano, volta, forte) => levar(k, dano, volta, forte); carregarRoupa(nome).then((r) => k.veste?.(r)); // o corpo de cada um: cesto, barro ou o couro do Batedor
     const lamp = k.halo.parent, vidro = lamp.children.find((o) => o.isMesh && o.material.isMeshBasicMaterial); if (vidro) { vidro.material = vidro.material.clone(); k.vidro = vidro; }
     if (nome === 'trancado') { // escudo de fibra trançada no braço esquerdo: abaulado, com aro e umbigo de cobre, e pequeno o bastante pra deixar a máscara e o lampião à vista
       const e = new T.Group(), fibra = new T.MeshStandardMaterial({ map: trama(), color: 0xc9a468, roughness: .95, side: T.DoubleSide, emissive: 0x5a4420, emissiveIntensity: .8 }); fibra.emissiveMap = fibra.map;
@@ -134,42 +162,61 @@ export function criarLuta(c) {
   const gastar = (q) => { L.folego = Math.max(0, L.folego - q); L.espera = B.folegoEspera; };
   const sair = () => { if (P.esc) { som.folhagem(); P.esc = false; } P.parado = -.3; };
   const ocupado = () => L.bebeT >= 0 || L.descT >= 0 || P.trava > 0 || j.puxa > 0;
+  const golpe = () => L.forte ? B.forte : B.bate;
   function bater() {
     if (!naLuta() || ocupado()) return; if (L.bateT >= 0 || L.desvT >= 0) { L.fila = true; return; } if (L.folego < 5) { som.nao(); return; }
-    sair(); L.bateT = 0; L.feito = false; L.lance = L.combo % 3; L.combo++; gastar(B.bate.custo); som.golpe(L.lance);
+    sair(); L.bateT = 0; L.feito = L.forte = L.pronto = false; L.carga = 0; L.lance = L.combo % 3; L.combo++; gastar(B.bate.custo); som.golpe(L.lance); avanca(B.bate.alcance);
+  }
+  // soltou o botão com a lâmina armada
+  function soltaForte() { L.carga = 0; L.pronto = L.fila = false; if (L.folego < 5) { som.nao(); return; } sair(); L.bateT = 0; L.feito = false; L.forte = true; L.lance = 2; L.combo = 0; gastar(B.forte.custo); som.forte(); avanca(B.forte.alcance); }
+  // o passo que falta pra alcançar quem tá quase perto. Andando pra trás, ele não puxa
+  function avanca(alcance) {
+    const A = B.avanca; let q = null, dq = alcance - .3 + A.ate; for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P) - k.tipo.raio; if (d < dq && Math.abs(rumoDe(o)) < A.abertura) { q = k; dq = d; } }
+    if (!q || dq < A.fica) return; const o = q.o.position, d = dist(o, P) || 1; L.avx = (o.x - P.x) / d; L.avz = (o.z - P.z) / d; if ((P.vx || 0) * L.avx + (P.vz || 0) * L.avz < -.5) return; L.avT = A.dura; L.avv = Math.min(A.ate, dq - A.fica) / A.dura;
   }
   function acertar() {
-    const G = B.bate, dano = G.dano[L.lance]; let melhor = null;
-    for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P) - k.tipo.raio; if (d > G.alcance - .3) continue; if (Math.abs(rumoDe(o)) > G.abertura && d > .3) continue; const r = k.levar(dano); if (!melhor || r !== 'guarda') melhor = [k, r]; }
-    if (!melhor) return; const [k, r] = melhor, o = k.o.position; if (r === 'guarda') { som.guarda(); M.faisca(3, o.x, o.y + 1.1 * k.tam, o.z, 1.5); return; }
-    som.acerto(L.lance, r === 'apagou'); M.faisca(r === 'apagou' ? 16 : 7, o.x, o.y + 1.1 * k.tam, o.z, r === 'apagou' ? 4 : 2.6); j.susto = Math.max(j.susto || 0, L.lance === 2 ? .3 : .16);
+    const G = golpe(), dano = (L.forte ? G.dano : G.dano[L.lance]) * S.forca() * (L.dobro > 0 ? B.raspa.vale : 1); let melhor = null;
+    for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P) - k.tipo.raio; if (d > G.alcance - .3) continue; if (Math.abs(rumoDe(o)) > G.abertura && d > .3) continue; const r = k.levar(dano, false, L.forte); if (r !== 'nada' && (!melhor || melhor[1] === 'guarda')) melhor = [k, r]; }
+    if (!melhor) return; const [k, r] = melhor, o = k.o.position, y = o.y + 1.1 * k.tam, lado = [1, -1, 0][L.lance]; if (r === 'guarda') { som.guarda(); impacto.bate('guarda', -lado, 0); M.faisca(4, o.x, y, o.z, 1.5); return; }
+    // o peso da pancada: congela um instante, a câmera vai junto com a lâmina e a faísca diz o tamanho
+    const caiu = r === 'apagou', forte = L.forte || L.dobro > 0; L.dobro = 0; som.acerto(L.lance, caiu); if (r === 'quebrou') som.quebra(); M.faisca(caiu ? 24 : r === 'quebrou' ? 20 : forte ? 14 : 7, o.x, y, o.z, caiu ? 4.4 : forte ? 3.8 : 2.6);
+    if (!(caiu && k.chefe)) { impacto.bate(caiu ? 'apaga' : r === 'quebrou' ? 'quebra' : forte ? 'forte' : L.lance === 2 ? 'terceiro' : 'bate', lado, L.lance === 2 ? .9 : .15); if (caiu) impacto.devagar('lentoApaga'); }
+    L.alvo = k; L.alvoT = caiu ? .5 : 4; if (forte) try { navigator.vibrate?.(35); } catch {}
   }
   // rebater: a bola de breu que chega durante o golpe volta pro dono
-  function rebater() { for (const b of M.bolas) if (b.viva && !b.volta && Math.hypot(b.x - P.x, b.z - P.z) < B.bate.rebateAlcance && Math.abs(rumoDe(b)) < 1.2) { const o = b.dono.o.position, d = Math.hypot(o.x - b.x, o.z - b.z) || 1, v = b.voltaV || b.dono.tipo.golpe?.volta || 17; b.volta = true; b.vx = (o.x - b.x) / d * v; b.vz = (o.z - b.z) / d * v; b.t = 0; b.h.material.color.set(0xfff1c4); som.rebate(); M.faisca(6, b.x, altura(b.x, b.z) + b.y, b.z, 2); ensina('rebateu', 'Voltou pra ele!', 2); } }
+  function rebater() { for (const b of M.bolas) if (b.viva && !b.volta && Math.hypot(b.x - P.x, b.z - P.z) < B.bate.rebateAlcance && Math.abs(rumoDe(b)) < 1.2) { const o = b.dono.o.position, d = Math.hypot(o.x - b.x, o.z - b.z) || 1, v = b.voltaV || b.dono.tipo.golpe?.volta || 17; b.volta = true; b.vx = (o.x - b.x) / d * v; b.vz = (o.z - b.z) / d * v; b.t = 0; b.h.material.color.set(0xfff1c4); som.rebate(); impacto.bate('rebate', 0, .2); M.faisca(9, b.x, altura(b.x, b.z) + b.y, b.z, 2.4); ensina('rebateu', av('voltou'), 2); } }
   function desviar(mx, mz) {
     if (!naLuta() || L.desvT >= 0 || L.bebeT >= 0 || P.trava > 0 || P.alto > 0) return false; if (L.folego < 5) { som.nao(); return true; }
     const m = Math.hypot(mx, mz) || 1, s = Math.sin(P.yaw), k = Math.cos(P.yaw); mx /= m; mz /= m; L.ddx = mx * k + mz * s; L.ddz = -mx * s + mz * k;
-    sair(); L.desvT = 0; L.bateT = -1; L.fila = false; L.descT = -1; gastar(B.desvio.custo); P.ruido = .4; som.desvio(); return true;
+    sair(); L.dex = P.x; L.dez = P.z; L.desvT = 0; L.bateT = -1; L.fila = L.forte = false; L.descT = -1; L.avT = 0; gastar(B.desvio.custo); P.ruido = .4; som.desvio(); return true;
   }
+  // desviou no último instante: o tempo atrasa, o fôlego volta e o próximo golpe vale o dobro
+  const janela = () => B.raspa.janela + S.raspa();
+  function raspou() { if (L.raspouT > 0) return; L.raspouT = .6; L.dobro = B.raspa.dura; L.folego = Math.min(B.folego, L.folego + B.raspa.folego); j.raspou = (j.raspou || 0) + 1; som.raspou(); impacto.bate('raspa'); impacto.devagar('lentoRaspa'); ensina('raspou', av('raspou'), 3.5); }
+  // o golpe caiu e você já tinha saído da marca: também é raspando, se o desvio começou dentro dela e em cima da hora
+  function quase(m) { const r = L.desvT >= 0 && L.desvT < janela() && dentro(m, L.dex, L.dez); if (r) raspou(); return r; }
   // quem te acertou, com quanto e por quê. Devolve o que aconteceu
   function ferir(q, k, causa) {
-    if (!naLuta()) return 'nada'; if (L.desvT >= 0 && L.desvT < B.desvio.livre) { ensina('passou', 'Passou raspando. Agora bate.', 2.5); return 'desviou'; } if (L.folgaT > 0) return 'folga';
-    const o = k.o.position, d = dist(o, P) || 1; L.vida -= q; L.folgaT = B.folga; L.dor = 1; L.bebeT = -1; L.descT = -1; L.ex = (P.x - o.x) / d; L.ez = (P.z - o.z) / d; L.emp = 6; j.susto = .7; sair(); som.dano(); c.ladoDe(o, 0, 1, true); try { navigator.vibrate?.(60); } catch {}
+    if (!naLuta()) return 'nada'; if (L.desvT >= 0 && L.desvT < B.desvio.livre) { if (L.desvT < janela()) raspou(); return 'desviou'; } if (L.folgaT > 0) return 'folga';
+    const o = k.o.position, d = dist(o, P) || 1; L.vida -= q; L.folgaT = B.folga; L.dor = 1; L.bebeT = -1; L.descT = -1; L.carga = 0; L.pronto = false; L.dobro = 0; L.ex = (P.x - o.x) / d; L.ez = (P.z - o.z) / d; L.emp = 6; impacto.bate('dor', -Math.sin(rumoDe(o)), -.7); sair(); som.dano(); c.ladoDe(o, 0, 1, true); try { navigator.vibrate?.(60); } catch {}
     if (j.treino === 1) { L.vida = Math.max(L.vida, B.treino.piso); return 'acertou'; }
-    if (L.vida <= 0) { L.vida = 0; L.causa = causa; M.limpar(); c.pego(k); dica(causa[0]); document.body.classList.add('caiu'); } // no escuro da queda, a tela já diz o que te pegou else if (L.goles > 0) ensina('beber', noDedo('Doeu. Toca em Usar e bebe da moringa.', 'Doeu. E bebe da moringa.'), 3.5);
+    if (L.vida <= 0) { L.vida = 0; L.causa = causa; M.limpar(); c.pego(k); dica(causa[0]); document.body.classList.add('caiu'); } // no escuro da queda, a tela já diz o que te pegou
+    else if (L.goles > 0) ensina('beber', av('beber'), 3.5);
     return 'acertou';
   }
   const calmo = () => !alvos.some((k) => !k.apagado && k.o.visible && dist(k.o.position, P) < B.perigoPerto && (k.sus > .3 || !SOSSEGADO.has(k.est) && k.est !== 'posto'));
   // o E: descansar na moita ou no pouso, catar pinhão, beber
-  function acaoE() { if (!naVolta()) return ''; if (noPouso() && dist(P, pinhaoNoChao) < B.pouso.catar && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < B.vida && L.bebeT < 0 ? `beber da moringa (${L.goles})` : ''; }
+  function acaoE() { if (!naVolta()) return ''; if (noPouso() && dist(P, pinhaoNoChao) < B.pouso.catar && L.pinhoes < B.pinhao.quantos) return 'catar pinhão'; if (P.esc || noPouso()) return L.descT >= 0 ? '' : 'descansar'; return L.goles > 0 && L.vida < S.vida(B.vida) && L.bebeT < 0 ? `beber da moringa (${L.goles})` : ''; }
   function usar() {
     if (!naVolta()) return false; const a = acaoE(); if (ocupado()) return true;
-    if (a === 'catar pinhão') { L.pinhoes = B.pinhao.quantos; if (!L.tem.includes('pinhao')) L.tem.push('pinhao'); L.sel = L.tem.indexOf('pinhao'); som.pegar(); dica(noDedo('Pinhão no bolso. O botão Trocar escolhe; o botão branco joga longe, e eles vão ouvir lá.', 'Pinhão no bolso. A rodinha troca; o botão direito joga longe, e eles vão ouvir lá.'), 6); return true; }
-    if (a === 'descansar') { if (!calmo()) { som.nao(); dica('Com mascarado alerta por perto não dá pra descansar.', 2.5); return true; } L.descT = 0; if (noPouso() && !P.esc) j.ultima = POUSO; dica('Descansando…'); return true; }
+    if (a === 'catar pinhão') { L.pinhoes = B.pinhao.quantos; if (!L.tem.includes('pinhao')) L.tem.push('pinhao'); L.sel = L.tem.indexOf('pinhao'); som.pegar(); dica(av('pinhao'), 6); return true; }
+    if (a === 'descansar') { if (!calmo()) { som.nao(); dica(av('alerta'), 2.5); return true; } L.descT = 0; if (noPouso() && !P.esc) j.ultima = POUSO; dica(av('descansa')); return true; }
     if (a) { L.bebeT = 0; L.bebeu = false; return true; }
-    if (L.vida < B.vida && !L.goles) { som.nao(); dica('A moringa secou. Enche descansando numa moita.', 2.5); return true; } return false;
+    if (L.vida < S.vida(B.vida) && !L.goles) { som.nao(); dica(av('secou'), 2.5); return true; } return false;
   }
-  function descansou() { L.vida = B.vida; L.goles = B.moringa.goles; L.folego = B.folego; if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; const n = cacs.filter((k) => k.apagado).length; c.espalha(false, (k) => k.apagado); for (const k of cacs) if (k.apagado) acender(k); c.aoDescansar?.(); som.descanso(); dica(n ? 'Descansou: a moringa encheu. E os lampiões apagados acenderam de novo.' : 'Descansou: a moringa encheu.', 4); }
+  function enche() { L.vida = S.vida(B.vida); L.goles = S.goles(B.moringa.goles); L.folego = B.folego; if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; }
+  // aoDescansar devolve true quando abriu a escolha da lembrança: aí o aviso espera a escolha
+  function descansou() { enche(); const n = cacs.filter((k) => k.apagado).length; c.espalha(false, (k) => k.apagado); for (const k of cacs) if (k.apagado) acender(k); som.descanso(); if (!c.aoDescansar?.()) dica(av(n ? 'descansou2' : 'descansou'), 4); else if (n) lembrar('acenderam', av('descansou2'), 4.5, 14); }
 
   // ---------- ferramentas e poder: a rodinha troca, o botão direito usa ----------
   const NOME = { sopro: 'Sopro', mica: 'Mica', pinhao: 'Pinhão' };
@@ -179,33 +226,36 @@ export function criarLuta(c) {
   function micar() {
     if (L.micaT > 0) return; L.micaT = B.mica.recarga; sair(); clarao.visible = true; clarao.k = 1; let n = 0;
     for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P); if (d < B.mica.alcance && Math.abs(rumoDe(o)) < B.mica.abertura && k.est === 'avisa' && k.t > k.golpeAgora.preparo * B.mica.de) { k.cegar(); n++; M.faisca(8, o.x, o.y + 1.5 * k.tam, o.z, 2); } }
-    som.mica(n > 0); if (n) ensina('cegou', 'Cegou! Bate enquanto ele não enxerga.', 3); else { for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && dist(k.o.position, P) < B.mica.denuncia && j.fase === 'volta') Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); ensina('micaErrou', 'Não cegou ninguém: a mica só devolve luz na hora do aviso, de frente. E o brilho foi visto.', 4.5); }
+    som.mica(n > 0); if (n) ensina('cegou', av('cegou'), 3); else { for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && dist(k.o.position, P) < B.mica.denuncia && j.fase === 'volta') Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); ensina('micaErrou', av('micaErrou'), 4.5); }
   }
   function jogar() {
-    if (voo) return; if (L.pinhoes < 1) { som.nao(); dica('Acabou o pinhão. Tem mais no pouso.', 2.5); return; } L.pinhoes--; j.rot = ''; sair();
+    if (voo) return; if (L.pinhoes < 1) { som.nao(); dica(av('semPinhao'), 2.5); return; } L.pinhoes--; j.rot = ''; sair();
     const al = lim(mix(B.pinhao.de, B.pinhao.ate, (P.pitch + .5) / .9), B.pinhao.de, B.pinhao.ate), ate = longeDeTudo(P.x - Math.sin(P.yaw) * al, P.z - Math.cos(P.yaw) * al, .3); voo = { t: 0, de: V(P.x, cam.position.y - .2, P.z), ate }; ate.y = altura(ate.x, ate.z); semente.visible = true; som.desvio();
   }
-  function caiu(p) { som.toc(dist(p, P), lim(Math.sin(rumoDe(p)), -.9, .9)); M.faisca(3, p.x, p.y + .1, p.z, 1); let n = 0; for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && k.est !== 'olha' && k.est !== 'cheira' && dist(k.o.position, p) < B.pinhao.ouvem) { Object.assign(k, { est: 'ouve', visto: V(p.x, 0, p.z), e: 0 }); n++; } if (n) ensina('ouviram', 'Ele foi ver o barulho. Passa, ou chega pelas costas.', 3.5); }
+  function caiu(p) { som.toc(dist(p, P), lim(Math.sin(rumoDe(p)), -.9, .9)); M.faisca(3, p.x, p.y + .1, p.z, 1); let n = 0; for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && k.est !== 'olha' && k.est !== 'cheira' && dist(k.o.position, p) < B.pinhao.ouvem) { Object.assign(k, { est: 'ouve', visto: V(p.x, 0, p.z), e: 0 }); n++; } if (n) ensina('ouviram', av('ouviram'), 3.5); }
 
   // ---------- os mascarados ----------
   // o cobre canta: quem tá sossegado por perto vem ver. É o preço de bater
   function cantar(de, raio = B.canta) { for (const k of cacs) if (!k.apagado && k !== de && SOSSEGADO.has(k.est) && dist(k.o.position, P) < raio) Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); }
-  function levar(k, dano, volta = false) {
+  function levar(k, dano, volta = false, forte = false) {
     if (k.apagado) return 'nada'; const D = k.tipo, o = k.o.position, surpresa = SOSSEGADO.has(k.est), aberto = ['recupera', 'preso', 'tonto'].includes(k.est);
-    if (D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda) { k.pisca = .5; ensina('guarda', 'O escudo trançado segura o corta-pavio. Bate pelas costas, ou logo depois do golpe dele.', 5); return 'guarda'; }
-    k.chama -= dano * (surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = 1; if (!D.pesado) { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.emp = 5; }
+    const tapa = D.guarda && !volta && !aberto && !surpresa && k.est !== 'golpe' && !(k.est === 'avisa' && k.t > D.golpe.preparo * .5) && Math.abs(giro(k.ang, atras(k))) < D.guarda;
+    if (tapa && !forte) { k.pisca = .5; if (ensina('guarda', av('guarda'), 5)) lembrar('forte', av('forte'), 5, 14); return 'guarda'; }
+    k.chama -= dano * (tapa ? B.forte.meio : surpresa ? B.bate.surpresa : aberto ? B.bate.aberto : 1); k.pisca = forte ? 1.7 : 1; { const d = dist(o, P) || 1; k.ex = (o.x - P.x) / d; k.ez = (o.z - P.z) / d; k.emp = (D.pesado ? 2.2 : 5) * (forte ? 1.7 : 1); }
     if (k.chama <= 0) { apagar(k); return 'apagou'; }
+    if (tapa) { cegar(k); k.tontoAte = B.forte.quebra; ensina('quebrou', av('quebrou'), 3); return 'quebrou'; }
+    if (forte && k.est === 'avisa' && !D.pesado) { cegar(k); k.tontoAte = B.forte.tranco; }
     if (surpresa) { Object.assign(k, { est: 'corre', visto: V(P.x, 0, P.z), e: 0, sus: 1, pausa: .5 }); som.viu(); }
     cantar(k); return 'acertou';
   }
   // lampião apagado: ele ajoelha no escuro e só olha. Ninguém morre
-  function apagar(k) { k.apagado = true; k.chama = 0; k.est = 'apagado'; k.t = 0; k.sus = 0; k.pose = 'apagado'; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0x3a2a1c); k.lamp?.acende(false); j.apagou = (j.apagou || 0) + 1; som.apagou(); cantar(k, 30); ensina('apagou', 'O lampião apagou. Sem luz, ele só olha. Mas o cobre cantou: os outros ouviram.', 5); }
-  function cegar(k) { k.est = 'tonto'; k.t = 0; k.pose = 'tonto'; if (k.marca) { k.marca.soltar(); k.marca = null; } }
+  function apagar(k) { k.apagado = true; k.chama = 0; k.est = 'apagado'; k.t = 0; k.sus = 0; k.pose = 'apagado'; if (k.marca) { k.marca.soltar(); k.marca = null; } if (k.vidro) k.vidro.material.color.set(0x3a2a1c); k.lamp?.acende(false); j.apagou = (j.apagou || 0) + 1; som.apagou(); cantar(k, 30); lembrancas.solta(k.o.position, k.deu ? LEMBRA.denovo : LEMBRA.lampiao, 1.1 * k.tam); k.deu = 1; ensina('apagou', av('apagou'), 5); }
+  function cegar(k) { k.est = 'tonto'; k.t = 0; k.pose = 'tonto'; k.tontoAte = 0; if (k.marca) { k.marca.soltar(); k.marca = null; } }
   for (const k of cacs) k.cegar = () => cegar(k);
   function comecar(k, d) {
     const G = k.tipo.golpe; k.est = 'avisa'; k.t = 0; k.feito = false; k.pose = 'aviso'; k.vem = G.marca === 'faixa' ? 'bote' : G.marca === 'bola' ? 'lancar' : 'batida'; k.golpeAgora = G; k.marca = M.marca(G.marca === 'bola' ? 'faixa' : G.marca, G.marca === 'bola' ? 0xffb03a : 0xff6a2a); som.aviso(G.preparo, lim(Math.sin(rumoDe(k.o.position)), -.9, .9));
-    if (!L.ensinou.aviso) { L.lento = G.preparo * .9; ensina('aviso', 'O lampião cresce: vem golpe. A marca no chão é a área dele. ' + noDedo('Sai dela.', 'Sai dela: Espaço com A ou D desvia.'), 6); }
-    else if (L.tem.includes('mica')) ensina('mica', noDedo('Troca pra mica: na hora do aviso, ela devolve a luz e cega ele.', 'A rodinha troca pra mica: botão direito na hora do aviso devolve a luz e cega ele.'), 6);
+    if (!L.ensinou.aviso) { impacto.devagar('lentoAviso', G.preparo * .9); ensina('aviso', av('golpe'), 6); } // o primeiro aviso da noite passa em câmera lenta
+    else if (L.tem.includes('mica') && j.apagou > 0) ensina('mica', av('usaMica'), 6);
   }
   function poeMarca(k) {
     const D = k.tipo, G = D.golpe, o = k.o.position, fx = Math.sin(k.ang), fz = Math.cos(k.ang), m = k.marca; if (!m) return; m.u.prog.value = Math.min(1, k.t / G.preparo);
@@ -232,18 +282,19 @@ export function criarLuta(c) {
       if (k.t < G.preparo * G.mira) k.ang += giro(k.ang, atras(k)) * Math.min(1, dt * 5); poeMarca(k);
       if (d < 18 && k.t > .15) c.ladoDe(o, cacs.indexOf(k), .9, true);
       if (k.t >= G.preparo) { k.est = 'golpe'; k.t = 0; k.feito = false; k.pose = G.marca === 'faixa' ? 'bote' : G.marca === 'bola' ? 'lancar' : 'batida'; som.soltaGolpe(G.marca);
-        if (G.marca === 'bola') { M.bola(o.x + fx * .6, 1.3, o.z + fz * .6, fx * G.bola, fz * G.bola, k, G.dano, G.raio, D.causa); k.marca.soltar(); k.marca = null; ensina('bola', noDedo('Bola de breu: sai da frente.', 'Bola de breu. Sai da faixa, ou bate nela na hora: ela volta.'), 4); } }
+        if (G.marca === 'faixa' && !dentro(k.marca, P.x, P.z)) quase(k.marca);
+        if (G.marca === 'bola') { M.bola(o.x + fx * .6, 1.3, o.z + fz * .6, fx * G.bola, fz * G.bola, k, G.dano, G.raio, D.causa); k.marca.soltar(); k.marca = null; ensina('bola', av('bola'), 4); } }
       return true;
     }
     if (k.est === 'golpe') {
       if (G.marca === 'faixa') { const v = G.salto / G.dura, q = { x: o.x + fx * v * dt, z: o.z + fz * v * dt, ang: k.ang }; empurra(q, .34, 7.4); o.x = q.x; o.z = q.z; k.vel = v;
         if (!k.feito && dist(o, P) < D.raio + .65 && dentro(k.marca, P.x, P.z)) { k.feito = true; if (ferir(G.dano, k, D.causa) === 'acertou') k.t = G.dura; } }
-      else if (G.marca === 'circulo' && !k.feito && k.t >= G.dura) { k.feito = true; const cx = o.x + fx * G.frente, cz = o.z + fz * G.frente; M.faisca(12, cx, altura(cx, cz) + .15, cz, 4); som.tombo(); if (dist(o, P) < 12) j.susto = Math.max(j.susto || 0, .35); if (dentro(k.marca, P.x, P.z)) ferir(G.dano, k, D.causa); }
+      else if (G.marca === 'circulo' && !k.feito && k.t >= G.dura) { k.feito = true; const cx = o.x + fx * G.frente, cz = o.z + fz * G.frente; M.faisca(12, cx, altura(cx, cz) + .15, cz, 4); som.tombo(); if (dist(o, P) < 12) j.susto = Math.max(j.susto || 0, .35); if (dentro(k.marca, P.x, P.z)) ferir(G.dano, k, D.causa); else quase(k.marca); }
       if (k.t >= G.dura) { if (k.marca) { k.marca.soltar(); k.marca = null; } k.est = 'recupera'; k.t = 0; k.pose = 'levantar'; if (G.marca === 'faixa') som.tombo(); }
       return true;
     }
     if (k.est === 'recupera') { k.abaixa = 1; if (k.t > G.recupera) { Object.assign(k, { est: 'corre', e: 0, pausa: .3, pose: null, visto: V(P.x, 0, P.z) }); } return true; }
-    if (k.est === 'tonto') { if (k.t > B.mica.tonto) Object.assign(k, { est: 'corre', e: 0, pausa: .4, pose: null, visto: V(P.x, 0, P.z) }); return true; }
+    if (k.est === 'tonto') { if (k.t > (k.tontoAte || B.mica.tonto)) Object.assign(k, { est: 'corre', e: 0, pausa: .4, pose: null, visto: V(P.x, 0, P.z) }); return true; }
     return false;
   }
   // depois do corpo: o que a luta muda na figura dele (aviso no lampião, escudo, pote de breu, recuo, cercas)
@@ -268,34 +319,45 @@ export function criarLuta(c) {
   // ---------- por quadro ----------
   function passo(dt) {
     M.passo(dt, P, mundo.solidos, (b) => ferir(b.dano, b.dono, b.causa), (b) => { b.dono.levar(b.dono.tipo.golpe?.danoVolta || b.dono.voltaDano || 30, true); });
-    if (L.lento > 0) L.lento -= dt / B.devagar; P.ruido = Math.max(0, (P.ruido || 0) - dt); L.folgaT = Math.max(0, L.folgaT - dt); L.dor = Math.max(0, L.dor - dt * 1.6); L.micaT = Math.max(0, L.micaT - dt);
+    L.dobro = Math.max(0, L.dobro - dt); L.raspouT = Math.max(0, L.raspouT - dt); P.ruido = Math.max(0, (P.ruido || 0) - dt); L.folgaT = Math.max(0, L.folgaT - dt); L.dor = Math.max(0, L.dor - dt * 1.6); L.micaT = Math.max(0, L.micaT - dt);
     if (L.espera > 0) L.espera -= dt; else L.folego = Math.min(B.folego, L.folego + B.folegoVolta * dt);
     if (L.emp > .1) { P.x += L.ex * L.emp * dt; P.z += L.ez * L.emp * dt; empurra(P, .32, 0); c.paredes(); L.emp *= Math.exp(-7 * dt); }
+    if (L.avT > 0) { const u = Math.min(dt, L.avT); L.avT -= dt; P.x += L.avx * L.avv * u; P.z += L.avz * L.avv * u; empurra(P, .32, 0); c.paredes(); }
+    // o botão continua apertado depois do golpe: a lâmina arma. Soltou pronta, sai o golpe forte
+    { const quer = segura(), pode = naLuta() && !ocupado() && L.desvT < 0; if (quer && pode && !L.fila && (L.bateT < 0 || L.bateT > B.forte.segura && !L.forte)) { if (!L.carga) som.carrega(B.forte.arma); L.carga += dt; if (!L.pronto && L.carga >= B.forte.arma) { L.pronto = true; som.pronto(); } } else if (L.pronto && !quer && pode) soltaForte(); else if (L.carga) { L.carga = 0; L.pronto = false; } }
     if (L.desvT >= 0) { L.desvT += dt; const k = L.desvT / B.desvio.dura, v = B.desvio.vel * (1 - k * .55); P.x += L.ddx * v * dt; P.z += L.ddz * v * dt; empurra(P, .32, 0); c.paredes(); P.parado = 0; if (k >= 1) L.desvT = -1; }
     if (naVolta() && L.desvT < 0) for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P), r = k.tipo.raio + .32; if (d < r && d > .01) { P.x += (P.x - o.x) / d * (r - d); P.z += (P.z - o.z) / d * (r - d); } } // ninguém atravessa ninguém
-    if (L.bateT >= 0) { L.bateT += dt; const G = B.bate; if (!L.feito && L.bateT >= G.acerta) { L.feito = true; acertar(); } if (L.bateT < G.rebateAte) rebater(); if (L.bateT >= G.dura) { L.bateT = -1; L.pausaCombo = .5; if (L.fila) { L.fila = false; bater(); } } } else { L.pausaCombo -= dt; if (L.pausaCombo <= 0) L.combo = 0; }
-    if (L.bebeT >= 0) { L.bebeT += dt; const m = B.moringa; if (!L.bebeu && L.bebeT > m.engole) { L.bebeu = true; L.goles--; L.vida = Math.min(B.vida, L.vida + m.cura); som.gole(); } if (L.bebeT > m.dura) L.bebeT = -1; }
+    if (L.bateT >= 0) { L.bateT += dt; const G = golpe(); if (!L.feito && L.bateT >= G.acerta) { L.feito = true; acertar(); } if (L.bateT < G.rebateAte) rebater(); if (L.bateT >= G.dura) { L.bateT = -1; L.forte = false; L.pausaCombo = .5; if (L.fila) { L.fila = false; bater(); } } } else { L.pausaCombo -= dt; if (L.pausaCombo <= 0) L.combo = 0; }
+    if (L.bebeT >= 0) { L.bebeT += dt; const m = B.moringa; if (!L.bebeu && L.bebeT > m.engole) { L.bebeu = true; L.goles--; L.vida = Math.min(S.vida(B.vida), L.vida + S.cura(m.cura)); som.gole(); } if (L.bebeT > m.dura) L.bebeT = -1; }
     if (L.descT >= 0) { if (P.anda || !(P.esc || noPouso())) { L.descT = -1; dica(''); } else if ((L.descT += dt) >= B.descanso) { L.descT = -1; descansou(); } }
     if (voo) { voo.t += dt; const u = Math.min(1, voo.t / B.pinhao.voo); semente.position.lerpVectors(voo.de, voo.ate, u); semente.position.y += Math.sin(u * Math.PI) * 2.2; if (u >= 1) { caiu(voo.ate); voo = null; semente.visible = false; } }
     if (clarao.visible) { clarao.k -= dt * 4; clarao.material.opacity = Math.max(0, clarao.k); clarao.scale.setScalar(.25 + (1 - clarao.k) * 1.1); if (clarao.k <= 0) clarao.visible = false; }
-    if (naVolta() && !L.ensinou.pouso && dist(P, POUSO) < 17) { L.ensinou.pouso = 1; lembrar('pouso', 'Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.'); }
-    if (naVolta() && noPouso()) ensina('noPouso', 'No pouso ninguém te vê. ' + noDedo('Usar descansa; tem pinhão no chão.', 'E descansa; tem pinhão no chão, do lado da brasa.'), 5);
+    if (naVolta() && !L.ensinou.pouso && dist(P, POUSO) < 17) { L.ensinou.pouso = j.sei.pouso = 1; lembrar('pouso', av('pouso'), 5, 14); }
+    if (naVolta() && noPouso()) ensina('noPouso', av('noPouso'), 5);
     POUSO.halo.material.opacity = .34 + .1 * Math.sin(j.t * 7) * Math.sin(j.t * 2.3);
     desenha(dt);
   }
   // o corta-pavio e o que aparece na tela
-  let hudOn = null, vAnt = -1, fAnt = -1, gAnt = -1, eAnt = null;
+  let hudOn = null, vAnt = -1, fAnt = -1, gAnt = '', eAnt = null, cAnt = -1, brilho = 0; const pAnt = B.arma.parada.slice(), vA = V(0, 0, 0);
   function desenha(dt) {
-    const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f) || f === 'vila' && !!j.treino; lamina.visible = tem;
-    if (!tem) { armaP.splice(0, 7, ...B.arma.parada); lamina.some(); }
-    if (tem) { const A = B.arma, fxp = P.passo * Math.PI / 1.9, bal = P.bal || 0, alvo = L.bateT >= 0 ? poseDe(A.golpes[L.lance], L.bateT / B.bate.dura) : A.parada.slice();
+    const f = j.fase, tem = ['ida', 'folha', 'vira', 'volta', 'pego'].includes(f) || f === 'noite' && j.cena >= 11 || f === 'vila' && !!j.treino; lamina.visible = tem;
+    if (!tem) { armaP.splice(0, 7, ...B.arma.parada); lamina.some(); rastro.visible = false; pts.length = 0; }
+    if (tem) { const A = B.arma, fxp = P.passo * Math.PI / 1.9, bal = P.bal || 0, arma = lim(L.carga / B.forte.arma, 0, 1), alvo = L.bateT >= 0 && !(L.carga && !L.forte) ? L.forte ? poseDe(A.golpeForte, L.bateT / B.forte.dura, A.armada) : poseDe(A.golpes[L.lance], L.bateT / B.bate.dura) : A.parada.map((v, i) => mix(v, (cam.aspect < 1 ? A.armadaEmPe : A.armada)[i], arma * (2 - arma)));
+      if (L.pronto) { alvo[0] += Math.sin(j.t * 41) * .003; alvo[1] += Math.sin(j.t * 53) * .003; } // pronta, a lâmina treme de vontade
+     
       alvo[1] -= (P.baixo || 0) * .2 + Math.abs(Math.sin(fxp)) * .012 * bal; if (L.desvT >= 0) { alvo[1] -= .08; alvo[5] += .3; } if (L.bebeT >= 0) alvo[1] -= .25;
       const k = Math.min(1, dt * A.macio); for (let i = 0; i < 7; i++) armaP[i] += (alvo[i] - armaP[i]) * k;               // um tico de atraso tira o tranco entre um golpe e outro
-      const p = armaP.slice(); p[0] *= lim(cam.aspect / 1.5, .6, 1); lamina.posa(p); lamina.dia(f === 'vila' ? 1 : 0); }  // com a tela em pé a arma vem mais pro meio, senão some
-    const on = f === 'volta' || f === 'pego' || j.treino === 1; if (on !== hudOn) { hudOn = on; $('luta').hidden = $('bater').hidden = !on; } { const t = !(on && L.tem.length > 1); if ($('trocar').hidden !== t) $('trocar').hidden = t; }
-    if (!on) { if (eAnt) { eAnt = ''; $('usar').hidden = $('usarT').hidden = true; } $('perigo').style.opacity = 0; return; }
-    const v = Math.round(L.vida), fo = Math.round(L.folego); if (v !== vAnt) { vAnt = v; $('vida').firstElementChild.style.width = `${v / B.vida * 100}%`; } if (fo !== fAnt) { fAnt = fo; $('folego').firstElementChild.style.width = `${fo}%`; $('folego').classList.toggle('pouco', fo < B.bate.custo); }
-    if (L.goles !== gAnt) { gAnt = L.goles; $('goles').textContent = '●'.repeat(L.goles) + '○'.repeat(B.moringa.goles - L.goles); }
+      const p = armaP.slice(); p[0] *= lim(cam.aspect / 1.5, .6, 1); lamina.posa(p); { const u = L.bateT / golpe().dura, q = L.forte ? A.golpeForte : A.golpes[L.lance]; risca(dt, pAnt, p, L.bateT >= 0 && !L.carga && u > q[0][0] + .02 && u < q[2][0] + .03); /* só no trecho em que o fio corta */ for (let i = 0; i < 7; i++) pAnt[i] = p[i]; }
+      // o olho de quartzo acende enquanto arma, e fica aceso enquanto o próximo golpe vale o dobro
+      brilho = mix(brilho, L.pronto ? 5 : L.dobro > 0 ? 4 : arma * 2.6, Math.min(1, dt * 14)); lamina.olho.material.emissiveIntensity = A.olho.brilho + brilho; aura.visible = brilho > .1; if (aura.visible) { const k = brilho / 5, m = L.pronto ? 1 + .16 * Math.sin(j.t * 22) : 1; aura.material.opacity = Math.min(1, k * m); aura.scale.setScalar(A.aura.tam * (.35 + .65 * k) * m); } lamina.dia(f === 'vila' ? 1 : 0); }  // com a tela em pé a arma vem mais pro meio, senão some
+    const on = f === 'volta' || f === 'pego' || j.treino === 1; if (on !== hudOn) { hudOn = on; $('luta').hidden = $('bater').hidden = !on; } { const t = !(on && L.tem.length > 1); if ($('trocar').hidden !== t) { $('trocar').hidden = t; document.body.classList.toggle('troca', !t); } }
+    if (!on) { if (eAnt) { eAnt = ''; $('usar').hidden = $('usarT').hidden = true; } $('perigo').style.opacity = 0; if (cAnt) { cAnt = 0; $('mira').style.setProperty('--k', 0); $('mira').classList.remove('pronta'); } if (L.alvo) { L.alvo = null; $('alvo').hidden = true; } return; }
+    { const q = Math.round(lim(L.carga / B.forte.arma, 0, 1) * 10) / 10; if (q !== cAnt) { cAnt = q; $('mira').style.setProperty('--k', q); $('mira').classList.toggle('pronta', q >= 1); } }
+    // a chama de quem você acertou por último, em cima da cabeça dele
+    L.alvoT -= dt; { const a = L.alvo, e = $('alvo'); let ver = !!a && L.alvoT > 0 && !a.chefe && a.o.visible && !j.escolhe; if (ver) { vA.set(a.o.position.x, a.o.position.y + (a.tipo.golpe ? 2.28 : 2.05) * a.tam, a.o.position.z).project(cam); ver = vA.z < 1 && Math.abs(vA.x) < 1; } if (e.hidden === ver) e.hidden = !ver;
+      if (ver) { e.style.transform = `translate(${((vA.x + 1) / 2 * innerWidth).toFixed(1)}px,${Math.max(innerWidth < 481 ? 168 : 80, (1 - vA.y) / 2 * innerHeight).toFixed(1)}px)`; e.firstElementChild.style.width = `${Math.max(0, a.apagado ? 0 : a.chama / (a.tipo.chama || B.treino.chama) * 100).toFixed(0)}%`; } }
+    const vm = S.vida(B.vida), v = Math.round(L.vida), fo = Math.round(L.folego); if (v + vm * 1e3 !== vAnt) { vAnt = v + vm * 1e3; $('vida').style.width = `${vm / B.vida * 100}%`; $('vida').firstElementChild.style.width = `${v / vm * 100}%`; } if (fo !== fAnt) { fAnt = fo; $('folego').firstElementChild.style.width = `${fo}%`; $('folego').classList.toggle('pouco', fo < B.bate.custo); }
+    const go = '●'.repeat(L.goles) + '○'.repeat(Math.max(0, S.goles(B.moringa.goles) - L.goles)); if (go !== gAnt) $('goles').textContent = gAnt = go;
     const e = j.escolhe ? '' : acaoE(); if (e !== eAnt) { eAnt = e; $('usar').hidden = $('usarT').hidden = !e; $('usar').lastElementChild.textContent = e; $('usarT').textContent = e ? e[0].toUpperCase() + e.slice(1).replace(/ \(.*/, '') : ''; }
     $('perigo').style.opacity = Math.max(M.perigo(P.x, P.z) * .9, L.dor * .7).toFixed(2); $('luta').classList.toggle('dor', L.dor > .5);
   }
@@ -304,14 +366,14 @@ export function criarLuta(c) {
     const t = L.tem[L.sel], mais = L.tem.length > 1 && naVolta() ? noDedo('', ' · rodinha troca') : ''; if (t === 'sopro' || !naVolta()) { const s = Math.ceil(j.rec); return { t: s ? String(s) : 'Soprar', off: !!s, d: (s ? `sopro volta em ${s}` : j.fase === 'folha' ? 'soprar' : 'soprar e prender quem tá perto') + mais }; }
     if (t === 'mica') return { t: 'Mica', off: false, d: 'mica: cega quem tá avisando' + mais }; return { t: `Pinhão ${L.pinhoes}`, off: !L.pinhoes, d: `pinhão (${L.pinhoes}): joga longe e eles vão ouvir` + mais };
   }
-  function zera() { M.limpar(); Object.assign(L, { lerAte: 0, vida: B.vida, folego: B.folego, espera: 0, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, lento: 0, causa: null, emp: 0, combo: 0, fila: false }); j.apagou = 0; voo = null; semente.visible = false; for (const k of cacs) acender(k); }
+  function zera() { M.limpar(); Object.assign(L, SOLTA, { lerAte: 0, vida: S.vida(B.vida), folego: B.folego, espera: 0, goles: S.goles(B.moringa.goles), dor: 0, sel: 0, tem: ['sopro'], pinhoes: 0, micaT: 0, ensinou: {}, causa: null, combo: 0 }); j.apagou = j.raspou = 0; voo = null; semente.visible = false; for (const k of cacs) { k.deu = 0; acender(k); } }
   // começa (ou recomeça, depois de cair) a volta: tudo cheio, lampiões acesos
   function volta(prim) {
-    M.limpar(); Object.assign(L, { vida: B.vida, folego: B.folego, goles: B.moringa.goles, bateT: -1, desvT: -1, bebeT: -1, descT: -1, folgaT: 0, emp: 0, fila: false }); if (L.tem.includes('pinhao')) L.pinhoes = B.pinhao.quantos; for (const k of cacs) acender(k);
+    M.limpar(); Object.assign(L, SOLTA); enche(); for (const k of cacs) acender(k);
     if (prim) { L.tem = ['sopro', 'mica']; L.sel = 0;  }
     else if (L.causa) { dica(`${L.causa[0]} ${L.causa[1]}`, 8); L.causa = null; L.lerAte = j.t + 8; return true; } // a moita não apaga esse texto: é ele que diz por que você caiu
     return false;
   }
-  return { lendo: () => j.t < (L.lerAte || 0), L, M, B, lamina, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo,
-    preso: () => L.desvT >= 0, freio: () => L.bateT >= 0 ? B.bate.lento : L.bebeT >= 0 ? B.moringa.lento : 1, tempo: () => L.lento > 0 ? B.devagar : 1, causaAgora: () => L.causa };
+  return { lendo: () => j.t < (L.lerAte || 0), L, M, B, lamina, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo, quase, enche,
+    preso: () => L.desvT >= 0, freio: () => L.carga > .06 ? B.forte.lento : L.bateT >= 0 ? golpe().lento : L.bebeT >= 0 ? B.moringa.lento : 1, causaAgora: () => L.causa };
 }

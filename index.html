@@ -21,7 +21,7 @@ button:focus-visible{outline:3px solid var(--osso);outline-offset:3px}button:dis
 .claro{background:#0b1030a0;color:var(--osso);border:2px solid #fff1d899}
 kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);color:#33170a;border-radius:4px;padding:1px 8px;display:inline-block;min-width:26px;text-align:center}
 [hidden]{display:none!important}
-.amanhece #hud>:not(#dica){display:none!important}
+.amanhece #hud>:not(#dica),.filme #hud>:not(#dica):not(#carga),.amanhece #mapaT,.filme #mapaT,#hud[hidden]~.cantos #mapaT,.pausado #hud,.pausado #mov,.pausado .cantos,.pausado #sopra,.pausado #usarT,.escolhe #mov,.escolhe #sopra,.escolhe #usarT,.parado #mov,#hud:not([hidden])~.cantos>:not(#mapaT),.amanhece #fim[hidden]~.cantos{display:none!important}
 #medo,#clarao,#preto,#ar,#bafo{position:fixed;inset:0;pointer-events:none}
 #medo{background:radial-gradient(ellipse at 50% 50%,#0000 40%,#010308 100%);opacity:.3}
 #ar{opacity:0;background:radial-gradient(ellipse at 50% 52%,#0000 30%,#dcebff2e 47%,#0a1424e8 74%,#02050c 100%);will-change:transform,opacity}
@@ -31,10 +31,10 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 .lado{position:fixed;width:34vmin;height:70vmin;margin:-35vmin -17vmin;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,#ffb04ac0,#f2902a50 45%,#0000)}
 .lado.mau{background:radial-gradient(closest-side,#ff5a34d0,#e03a1c55 45%,#0000)}
 #hud>*{position:fixed;pointer-events:none}
-#mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d890}
-#meta{left:calc(16px + var(--e));top:calc(14px + var(--c));font-weight:700;font-size:19px;text-shadow:0 1px 6px #000c}
+#mira{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff1d890;--k:0}#mira::after{content:'';position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--osso);opacity:calc(var(--k)*.7);scale:calc(2 - var(--k))}#mira.pronta::after{border-color:var(--breu);border-width:3px;opacity:1}
+#meta{left:calc(16px + var(--e));top:calc(12px + var(--c));max-width:min(420px,46vw);text-shadow:0 1px 4px #000,0 0 12px #000a}#meta b{display:block;font-weight:700;font-size:20px;line-height:1.2}#meta span{display:block;font-size:16px;line-height:1.25}#meta.novo{animation:chega .5s cubic-bezier(.2,.9,.3,1)}@keyframes chega{from{opacity:0;transform:translateX(-22px)}}
 #olho{left:50%;top:calc(12px + var(--c));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:15px;text-shadow:0 1px 4px #000;--a:0}#olho svg{width:54px;height:32px;overflow:visible;filter:drop-shadow(0 1px 3px #000a)}#olho path{fill:#0006;stroke:#f3e6cf;stroke-width:1.6;transform:scaleY(calc(.16 + var(--a)*.84));transition:transform .15s}#olho circle{fill:#f2a044;opacity:var(--a);transition:opacity .15s}#olho.ve path{stroke:#f2a044}#olho.viu path{stroke:#ff5a34;fill:#5a0e0099}#olho.viu circle{fill:#ff5a34}#olho.viu{color:#ff9a7a}
-#rumo{width:26px;height:26px;margin:-13px;left:0;top:0;filter:drop-shadow(0 1px 3px #000a)}
+#rumo{width:26px;height:26px;margin:-13px;left:0;top:0;filter:drop-shadow(0 1px 3px #000a)}#rumo svg{width:26px;height:26px;display:block}#rumo span{position:absolute;top:25px;left:50%;translate:-50% 0;font-weight:700;font-size:15px;white-space:nowrap;text-shadow:0 1px 3px #000}
 #dica{left:50%;bottom:17%;translate:-50% 0;width:max-content;max-width:min(calc(100% - 32px),620px);text-align:center;font-weight:700;font-size:23px;line-height:1.25;text-shadow:0 1px 3px #000,0 0 14px #000;text-wrap:balance}
 #dica b{color:var(--breu)}
 #carga{left:50%;bottom:calc(26px + var(--b));translate:-50% 0;font-weight:700;font-size:17px;text-shadow:0 1px 5px #000}#carga.off{opacity:.55}
@@ -44,24 +44,27 @@ kbd{font:700 15px 'Alegreya Sans',system-ui,sans-serif;background:var(--osso);co
 #fogo{left:50%;top:calc(58px + var(--c));translate:-50% 0;width:min(300px,56vw);text-align:center;font-weight:700;font-size:16px;text-shadow:0 1px 4px #000}
 .barra{position:relative;height:18px;border-radius:9px;background:#0b1030b0;border:2px solid #fff1d899;overflow:hidden}.barra.fina{height:10px;margin-top:8px}.barra i{position:absolute;top:0;bottom:0}
 #faixa{background:#f2a04470}#fogo.boa #faixa{background:#f2a044}#calor{width:6px;margin-left:-3px;background:var(--osso)}#agua{left:0;width:0;background:#9fc6dc}
-#luta{left:calc(16px + var(--e));top:calc(50px + var(--c));width:min(230px,42vw)}#luta .barra{height:14px}#luta .barra i{left:0;width:100%}#vida i{background:#d9583c}#folego{margin-top:6px;height:9px}#folego i{background:#cfe6f2}#folego.pouco i{background:#7f929c}#luta.dor #vida{border-color:#ff9a7a}
+#luta{left:calc(16px + var(--e));top:calc(66px + var(--c));width:min(230px,42vw)}#luta .barra{height:14px}#luta .barra i{left:0;width:100%}#vida i{background:#d9583c}#folego{margin-top:6px;height:9px}#folego i{background:#cfe6f2}#folego.pouco i{background:#7f929c}#luta.dor #vida{border-color:#ff9a7a}
 #goles{position:absolute;left:calc(100% + 10px);top:-7px;font-size:19px;letter-spacing:3px;color:#9fc6dc;white-space:nowrap;text-shadow:0 1px 4px #000}
+#lume{left:calc(16px + var(--e));top:calc(64px + var(--c));display:flex;align-items:center;gap:7px;font-weight:700;font-size:17px;color:#ffe2a0;text-shadow:0 1px 4px #000}#lume i{width:9px;height:9px;border-radius:50%;background:#ffd36b}#luta:not([hidden])~#lume{top:calc(104px + var(--c))}#lume.novo{animation:pula .45s cubic-bezier(.2,.9,.3,1.4)}@keyframes pula{40%{transform:scale(1.35)}}
+#alvo{left:0;top:0;width:84px;height:8px;margin:-4px -42px;border-radius:4px;background:#0b1030b0;border:1px solid #fff1d880;overflow:hidden}#alvo i{display:block;height:100%;background:#ffb14a}
 #usar{left:50%;bottom:calc(60px + var(--b));translate:-50% 0;font-weight:700;font-size:17px;text-shadow:0 1px 5px #000;white-space:nowrap}
 #chefe{left:50%;top:calc(56px + var(--c));translate:-50% 0;width:min(460px,64vw);text-align:center;font-weight:700;font-size:18px;text-shadow:0 1px 4px #000}#chefe .barra{height:12px;margin-top:4px}#chefe i{left:0;width:100%;background:var(--breu)}
 #perigo{position:fixed;left:0;right:0;bottom:0;height:36vh;pointer-events:none;opacity:0;background:linear-gradient(0deg,#ff5a22b8,#ff5a2200)}
 #bater{right:calc(max(24px,3vw) + 122px + var(--d));bottom:calc(124px + var(--b));background:#d9583c66!important}#trocar{right:calc(max(24px,3vw) + 17px + var(--d));bottom:calc(244px + var(--b));width:62px!important;height:62px!important;font-size:14px!important}
 #usarT{position:fixed;left:50%;bottom:calc(92px + var(--b));translate:-50% 0;min-height:46px;z-index:1}
-#escolha{position:fixed;left:50%;bottom:calc(8% + var(--b));translate:-50% 0;width:min(620px,calc(100% - 32px));display:flex;gap:14px;justify-content:center;z-index:1}#escolha button{flex:1 1 0;max-width:290px;min-height:64px;padding:10px 16px}#escolha small{display:block;font-weight:500;font-size:16px;line-height:1.2}
-.escolhe #dica{bottom:calc(8% + 116px + var(--b))}.cantos{position:fixed;right:calc(14px + var(--d));top:calc(12px + var(--c));display:flex;flex-direction:row-reverse;gap:10px;z-index:1}.canto{font-size:16px;min-height:44px;padding:6px 14px}
+#escolha{position:fixed;left:50%;bottom:calc(8% + var(--b));translate:-50% 0;width:min(820px,calc(100% - 32px));display:flex;flex-wrap:wrap;gap:12px;justify-content:center;z-index:1}#escolha button{flex:1 1 0;max-width:300px;min-height:64px;padding:10px 16px;line-height:1.2;background:#0b1030d8;color:var(--osso);border:2px solid #fff1d866}#escolha button.sel{background:var(--breu);color:#2a1206;border-color:var(--breu)}.dedo #escolha button{background:#0b1030d8;color:var(--osso);border-color:#fff1d899}#escolha small{display:block;font-weight:500;font-size:16px;line-height:1.2;margin-top:3px}#escolha.lista{flex-direction:column;align-items:center;gap:8px;width:min(520px,calc(100% - 32px))}#escolha.lista button{flex:none;width:100%;max-width:none;min-height:48px;text-align:left}#escolha p{flex:0 0 100%;max-width:none;margin:2px 0 0;text-align:center;font-size:15px;text-shadow:0 1px 4px #000}
+.escolhe #dica{bottom:calc(8% + 22px + var(--ea,110px) + var(--b))}.escolhe #carga,.escolhe #mira{display:none}.cantos{position:fixed;right:calc(14px + var(--d));top:calc(12px + var(--c));display:flex;flex-direction:row-reverse;gap:10px;z-index:1}.canto{font-size:16px;min-height:44px;padding:6px 14px}
 .tela{position:fixed;inset:0;overflow:auto;display:flex;padding:28px calc(max(28px,calc(50vw - 540px)) + var(--d)) calc(28px + var(--b)) calc(max(28px,calc(50vw - 540px)) + var(--e));align-items:flex-end;background:linear-gradient(0deg,#050819f2,#050819a0 45%,#05081900 85%)}
 .tela>div{width:100%;margin-top:auto;display:flex;flex-wrap:wrap;gap:20px 56px;align-items:flex-end;justify-content:space-between}
 .tela section{flex:1 1 320px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;margin:0;flex:0 1 380px}dt{white-space:nowrap}dd{margin:0}
 .dedo .tecla,body:not(.dedo) .toque{display:none!important}
-@media(max-width:700px){#chefe{top:calc(104px + var(--c))}}
-@media(max-width:480px){#luta{top:calc(98px + var(--c))}#chefe{top:calc(140px + var(--c))}#fogo{top:calc(100px + var(--c))}.canto{font-size:15px;padding:6px 11px}#meta{max-width:calc(100% - 32px);top:calc(64px + var(--c))}}
-@media(max-width:600px){#dica{bottom:max(33%,244px);font-size:21px}#meta{font-size:17px}}
-@media(max-height:480px){.escolhe #dica{bottom:calc(8% + 80px + var(--b))!important}.dedo #dica{max-width:max(240px,calc(100% - 460px))}h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:calc(18px + var(--b))}dl{font-size:15px;gap:4px 12px}}
+#pausa>div{align-items:center;gap:20px 48px;margin:auto 0}#mapa{position:static;flex:0 0 auto;width:min(480px,100%,76vh);height:auto;border-radius:4px}#pausa ul{margin:0 0 14px;padding:0;list-style:none}#pausa li{margin:0 0 6px}#pp{font-size:20px}#ajustes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#ajustes .canto{min-height:50px}
+@media(max-width:700px){#chefe{top:calc(122px + var(--c))}#escolha:not(.lista){flex-direction:column;align-items:center}#escolha:not(.lista) button{flex:none;width:100%;max-width:none;min-height:54px;padding:8px 14px}}
+@media(max-width:480px){#luta{top:calc(112px + var(--c))}#lume{top:calc(110px + var(--c))}#luta:not([hidden])~#lume{top:calc(150px + var(--c))}#chefe{top:calc(182px + var(--c))}#fogo{top:calc(118px + var(--c))}.canto{font-size:15px;padding:6px 11px}#meta{max-width:calc(100% - 32px);top:calc(62px + var(--c))}}
+@media(max-width:600px){#dica{bottom:max(33%,244px);font-size:21px}.dedo.troca #dica{bottom:calc(316px + var(--b));font-size:19px}#ajustes{position:sticky;bottom:-28px;margin:0 -28px;padding:12px 28px 28px;background:#070b1cf2}#mapa{width:min(100%,44vh)}#meta b{font-size:18px}#meta span{font-size:15px}}
+@media(max-height:480px){#pausa{padding-top:14px;padding-bottom:calc(14px + var(--b))}#pausa>div{gap:12px 26px;flex-wrap:nowrap}#pausa h2{font-size:27px;margin-bottom:2px}#pausa p,#pausa li{font-size:16px;line-height:1.28;margin-bottom:7px}#mapa{width:min(44vw,calc(100vh - 28px))}#ajustes .canto,#ajustes button{min-height:44px;padding:6px 14px;font-size:16px}#escolha.lista button{min-height:44px;padding:4px 14px}#escolha.lista{gap:5px;bottom:calc(4% + var(--b))}.dedo #dica{max-width:max(240px,calc(100% - 460px))}h1{font-size:40px}#dica{font-size:19px;bottom:14%}#sopra{width:92px;height:92px;bottom:calc(18px + var(--b))}#trocar{right:calc(max(24px,3vw) + 128px + var(--d));bottom:calc(206px + var(--b))}dl{font-size:15px;gap:4px 12px}}
 </style>
 </head>
 <body>
@@ -69,12 +72,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
 <div id="medo"></div><div id="perigo"></div><div id="ar"></div><div id="bafo"></div><div id="clarao"></div>
 <div class="lado"></div><div class="lado"></div><div class="lado"></div>
 <div id="hud" hidden>
-  <div id="mira"></div><div id="meta"></div>
+  <div id="mira"></div><div id="meta"><b></b><span></span></div>
   <div id="olho" hidden><svg viewBox="-20 -12 40 24" aria-hidden="true"><path d="M-18 0Q0-13 18 0Q0 13-18 0Z"/><circle r="5.5"/></svg><span></span></div>
-  <svg id="rumo" viewBox="-13 -13 26 26" aria-hidden="true"><path d="M0-10L10 0L0 10L-10 0Z" fill="#f2a044" stroke="#2a1206" stroke-width="2"/></svg>
+  <div id="rumo" aria-hidden="true"><svg viewBox="-13 -13 26 26"><path d="M0-10L10 0L0 10L-10 0Z" fill="#f2a044" stroke="#2a1206" stroke-width="2"/></svg><span></span></div>
+  <div id="alvo" hidden><i></i></div>
   <div id="dica" role="status"></div>
   <div id="carga" class="tecla" hidden><kbd>Clique</kbd> <span></span></div>
   <div id="luta" hidden><div id="vida" class="barra"><i></i></div><div id="folego" class="barra"><i></i></div><div id="goles"></div></div>
+  <div id="lume" hidden><i></i><span></span></div>
   <div id="usar" class="tecla" hidden><kbd>E</kbd> <span></span></div>
   <div id="chefe" hidden><span></span><div class="barra"><i></i></div></div>
   <div id="fogo" hidden><div class="barra"><i id="faixa"></i><i id="calor"></i></div><div class="barra fina"><i id="agua"></i></div><span>água</span></div>
@@ -83,15 +88,15 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center;m
 <button id="sopra" class="toque" hidden>Soprar</button><button id="usarT" class="toque claro" hidden></button>
 <div id="escolha" hidden></div>
 <div id="mov" class="toque" hidden><button id="correr">Correr</button><button id="pular">Pular</button><button id="bater" hidden>Bater</button><button id="trocar" hidden>Trocar</button></div>
-<div class="cantos"><button id="som" class="claro canto">Som ligado</button><button id="cheia" class="claro canto" hidden>Tela cheia</button></div>
 <div id="preto"></div>
 <div class="tela" id="inicio"><div>
-  <section><h1>Pytuna</h1><p id="resumo">Você é o Potaba. Mora com a sua avó numa vila no meio do pinheiral.</p><p>Aqui todo mundo sopra luz: pede pra terra, acende e devolve. Você nunca aprendeu.</p><p>Hoje o remédio da avó acabou.</p><button id="jogar" disabled>Carregando…</button></section>
-  <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar (ou setas)</dd><dt>Mouse</dt><dd>olhar</dd><dt>Clique ou <kbd>E</kbd></dt><dd>falar e usar</dd><dt>O resto</dt><dd>aparece na hora em que serve</dd></dl>
-  <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Botão branco</dt><dd>falar, soprar</dd><dt>Soltar na moita</dt><dd>sumir</dd><dt>A luta</dt><dd>foi feita pra mouse e teclado. No toque tem os botões, mas é mais difícil</dd></dl>
+  <section><h1>Pytuna</h1><p id="resumo">A sua avó não respira direito, e a folha do remédio acabou. Acha a folha na mata, de noite, e volta pra casa sem ser pego.</p><button id="jogar" disabled>Carregando…</button></section>
+  <dl class="tecla"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>andar (ou setas)</dd><dt>Mouse</dt><dd>olhar</dd><dt>Clique ou <kbd>E</kbd></dt><dd>falar e usar</dd><dt><kbd>P</kbd></dt><dd>mapa e pausa</dd><dt>O resto</dt><dd>aparece na hora em que serve</dd></dl>
+  <dl class="toque"><dt>Dedo esquerdo</dt><dd>andar</dd><dt>Dedo direito</dt><dd>olhar</dd><dt>Correr</dt><dd>eles ouvem</dd><dt>Botão branco</dt><dd>falar, soprar</dd><dt>Mapa</dt><dd>o caminho, e o que aconteceu até aqui</dd><dt>Soltar na moita</dt><dd>sumir</dd><dt>A luta</dt><dd>foi feita pra mouse e teclado. No toque tem os botões, mas é mais difícil</dd></dl>
 </div></div>
-<div class="tela" id="pausa" hidden><div><section><h2>Parado</h2><p>Eles também pararam.</p><button id="seguir">Continuar</button></section></div></div>
+<div class="tela" id="pausa" hidden><div><canvas id="mapa" width="720" height="720" role="img" aria-label="O mapa que a vó bordou por dentro da sua manga"></canvas><section><h2 id="pt">Parado</h2><p id="pp">Eles também pararam.</p><p id="pa"></p><ul id="pl"></ul><p id="pq" hidden></p><div id="ajustes"><button id="seguir">Continuar</button><button id="treme" class="claro canto">Tremor: normal</button></div></section></div></div>
 <div class="tela" id="fim" hidden><div><section><h2 id="ft">Em casa</h2><p id="fp"></p><p id="fn"></p><button id="denovo">De novo</button> <button id="sofuga" class="claro">Só a fuga</button></section></div></div>
+<div class="cantos"><button id="mapaT" class="toque claro canto">Mapa</button><button id="som" class="claro canto">Som ligado</button><button id="cheia" class="claro canto" hidden>Tela cheia</button></div>
 <script type="module" src="./src/jogo.js"></script>
 <script>/* abrir sem internet: liga depois que o jogo carregou, pra não disputar a rede com ele */ if ('serviceWorker' in navigator && !location.hash.includes('teste')) addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {}), 4000));</script>
 </body>

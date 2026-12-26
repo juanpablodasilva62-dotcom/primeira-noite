@@ -7,6 +7,7 @@ import { altura } from './mundo.js';
 import * as som from './som.js';
 import { dentro } from './marcas.js';
 import { fazLampiao, LAMPIAO } from './lampiao.js';
+import { MASCARADO } from './falas.js';
 
 // o saco de areia (ideia da IA, sem o sim do Juan): algodão cru franzido no nó, a barriga caída pelo peso, um remendo e a barra suja de terra vermelha. Zero é o nó
 const lim = (v) => Math.min(1, Math.max(0, v)), passa = (a, b, v) => { v = lim((v - a) / (b - a)); return v * v * (3 - 2 * v); };
@@ -25,7 +26,7 @@ function fazSaco() {
 }
 
 export function criarTreino(c) {
-  const { cena, mundo, tx, j, P, luta, dica, lembrar, noDedo, dist, onde } = c, B = luta.B.treino, L = luta.L, mix = T.MathUtils.lerp;
+  const { cena, mundo, tx, j, P, luta, impacto, dica, lembrar, av, dist, onde } = c, B = luta.B.treino, L = luta.L, mix = T.MathUtils.lerp;
   const o = new T.Group(), gira = new T.Group(), saco = new T.Group(); o.position.set(onde.x, altura(onde.x, onde.z), onde.z); cena.add(o); o.add(gira);
   const som_ = (m) => { m.castShadow = true; return m; };
   // o esteio fincado, com pedra no pé e um anel de cerâmica onde o cesto roda
@@ -45,20 +46,22 @@ export function criarTreino(c) {
   mundo.solidos.push([onde.x, onde.z, .42]);
 
   const K = { o, tipo: { raio: .5, nome: 'Pião' }, tam: 1, apagado: true, est: 'posto', chama: B.chama, t: 0, w: 0, sus: 0, marca: null, pisca: 0 };
-  const CAUSA = ['O saco de areia te pegou.', 'A marca no chão avisa: quando ela fechar, você já tem que ter saído.'];
-  const bate = () => noDedo('O botão Bater usa o corta-pavio. Apaga o lampião do pião.', 'Botão esquerdo bate com o corta-pavio. Apaga o lampião do pião.');
+  const bate = () => av(K.pediu ? 'piaoForte' : 'piao');
   const solta = () => { if (K.marca) { K.marca.soltar(); K.marca = null; } };
   function acabar(apagou) { solta(); K.apagado = true; K.est = 'posto'; j.treino = 2; L.vida = luta.B.vida; L.folego = luta.B.folego; if (apagou) som.apagou(); c.fim(apagou); }
-  K.levar = (dano) => {
-    if (K.apagado || j.treino !== 1) return 'nada'; K.chama -= dano * (K.est === 'aberto' ? luta.B.bate.aberto : 1); K.pisca = 1; K.w += 3.2; K.quieto = 0;
-    if (K.chama <= 0) { acabar(true); return 'apagou'; }
+  // a última chama pede o golpe forte: é a hora de aprender a segurar. Quem teima no comum apaga do mesmo jeito, só demora
+  K.levar = (dano, volta, forte) => {
+    if (K.apagado || j.treino !== 1) return 'nada'; K.pisca = 1; K.w += forte ? 7 : 3.2; K.quieto = 0;
+    if (K.pediu) { if (!forte && ++K.teima < B.teima) return 'acertou'; acabar(true); return 'apagou'; }
+    K.chama -= dano * (K.est === 'aberto' ? luta.B.bate.aberto : 1);
+    if (K.chama <= B.resta) { if (forte) { acabar(true); return 'apagou'; } K.chama = B.resta; K.pediu = 1; solta(); K.est = 'parado'; dica(bate()); return 'acertou'; }
     if (K.est === 'parado') { K.est = 'aviso'; K.t = 0; K.marca = luta.M.marca('circulo', 0xff6a2a); som.aviso(B.preparo, 0);
-      if (!K.viu) { K.viu = 1; L.lento = B.preparo * .9; dica('O pião gira e o saco de areia volta. A marca no chão é onde ele pega. ' + noDedo('Sai dela: Pular com o dedo esquerdo pro lado desvia.', 'Sai dela: Espaço com A, D ou S desvia.'), 8); } }
+      if (!K.viu) { K.viu = 1; impacto.devagar('lentoAviso', B.preparo * .9); dica(av('piaoGira'), 8); } }
     return 'acertou';
   };
   luta.alvos.push(K);
 
-  function comecar() { j.treino = 1; Object.assign(K, { apagado: false, est: 'parado', chama: B.chama, t: 0, w: 0, tT: 0, viu: 0, quieto: 0, saiu: 0 }); vidro.material.color.set(0xfff1c4); L.vida = luta.B.vida; L.folego = luta.B.folego; dica(bate()); }
+  function comecar() { j.treino = 1; Object.assign(K, { apagado: false, est: 'parado', chama: B.chama, t: 0, w: 0, tT: 0, viu: 0, quieto: 0, pediu: 0, teima: 0 }); vidro.material.color.set(0xfff1c4); L.vida = luta.B.vida; L.folego = luta.B.folego; dica(bate()); }
   function zera() { solta(); j.treino = 0; Object.assign(K, { apagado: true, est: 'posto', chama: B.chama, w: 0, pisca: 0 }); gira.rotation.y = 0; vidro.material.color.set(0xfff1c4); }
   function passo(dt) {
     const aceso = j.treino < 2 && !['manha', 'fim'].includes(j.fase), vivo = j.treino === 1; K.pisca = Math.max(0, K.pisca - dt * 5);
@@ -71,9 +74,9 @@ export function criarTreino(c) {
     if (!vivo) return; K.t += dt; K.tT += dt;
     if (K.tT > B.desiste && K.est !== 'aviso') return acabar(false);
     if (K.est === 'aviso') { K.marca.por(o.position.x, o.position.z, 0, B.raio, B.raio); K.marca.u.prog.value = Math.min(1, K.t / B.preparo);
-      if (K.t >= B.preparo) { som.soltaGolpe('circulo'); const pegou = dentro(K.marca, P.x, P.z); solta(); K.est = 'aberto'; K.t = 0;
-        if (pegou) { if (luta.ferir(B.dano, K, CAUSA) === 'acertou') dica(CAUSA.join(' '), 5); } else dica('Passou. Agora volta e bate: ele demora a girar de novo.', 4);
-        lembrar('barras', 'No canto: a barra de cima é a sua vida. A de baixo é o fôlego: bater e desviar gastam, e ele volta sozinho.', 7, 40); } }
+      if (K.t >= B.preparo) { som.soltaGolpe('circulo'); const pegou = dentro(K.marca, P.x, P.z), raspou = !pegou && luta.quase(K.marca); solta(); K.est = 'aberto'; K.t = 0;
+        if (pegou) { if (luta.ferir(B.dano, K, MASCARADO.piao) === 'acertou') dica(av('piaoPegou'), 5); } else if (!raspou) dica(av('piaoPassou'), 4);
+        lembrar('barras', av('barras'), 7, 40); } }
     else if (K.est === 'aberto') { if (K.t > B.aberto) { K.est = 'parado'; K.quieto = 0; } }
     else if ((K.quieto += dt) > 9 && !c.falando()) { K.quieto = 0; dica(bate(), 5); }
   }
