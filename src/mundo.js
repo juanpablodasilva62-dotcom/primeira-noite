@@ -231,8 +231,10 @@ export function criarMundo(cena, tx) {
   const livre = (x, z, folga) => Math.abs(x - curva(z)) > 5.6 + folga && Math.hypot(x - ALDEIA.x, z - ALDEIA.z) > 25 + folga && distTrilha(x, z) > 1.7 + folga && !(x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 5) && Object.values(LUGAR).every((l) => Math.hypot(x - l.x, z - l.z) > 3 + folga);
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S = V(1, 1, 1), cor = new T.Color();
   const rasteiros = [], troca = criarTroca(cena);
+  const LONGE_CHAO = 70; // a partir de quantos metros somem os trechos de planta do chão das listas pequenas (até 260)
   const instanciar = (lista, partes, tons) => partes.forEach(([g, m, sombra]) => {
-    if (lista.length > 260 && !lista.bloco) { // divide em trechos da estrada: só desenha o que aparece
+    if (!lista.bloco && !lista.arvore) { // divide em trechos da estrada: só desenha o que aparece
+      if (lista.length <= 260) { lista.longe ||= LONGE_CHAO; if (tons) for (const p of lista) p.c ||= um(tons); } // a cor sai no sorteio antes de dividir, na ordem de sempre: assim nenhuma planta muda de cor
       const bl = new Map(); for (const p of lista) { const k = Math.floor(p.z / 26); if (!bl.has(k)) bl.set(k, Object.assign([], { bloco: true, longe: lista.longe })); bl.get(k).push(p); }
       for (const b of bl.values()) instanciar(b, [[g, m, sombra]], tons); return; }
     const o = new T.InstancedMesh(g, m, lista.length); o.castShadow = sombra; o.receiveShadow = true; if (m.userData.vazada) o.customDepthMaterial = m.userData.vazada; o.frustumCulled = !!lista.bloco; if (lista.longe) rasteiros.push([o, lista[0].z, lista.longe]);
@@ -274,7 +276,7 @@ export function criarMundo(cena, tx) {
   { const m = cartao(tx.larga, .03), l = semear(120, -.5, .9, 1.5, 9); instanciar(l, [[(() => { const gs = []; for (let i = 0; i < 9; i++) { const g = fronde(1.5 * entre(.8, 1.1), .42, .75, entre(1.1, 1.42), 5); g.rotateY(i * 2.4); gs.push(g); } return mergeGeometries(gs); })(), m, true]], verdes); instanciar(l.filter((_, i) => i % 5 < 3), [[florHeliconia(), L({ color: 0xd8301c, emissive: 0x2a0602 }), false]]); instanciar(semear(190, -.9, .75, 1.5, 26), [[coroa(10, 1.15, .46, 1.05, .03, 5), m, true]], verdes); }
   const mFronde = ramo('jeriva', .01, 0, [1.35, 1.28, 1.15]);
   const palm = semear(62, .5, .8, 1.3, 48, { min: 3, raio: .3, outros: todas.concat(embs) });
-  instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(17, 3.7, 1.7, 1.5, 7.6), mFronde, true]], verdes);
+  palm.arvore = true; instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(17, 3.7, 1.7, 1.5, 7.6), mFronde, true]], verdes);
   instanciar(semear(560, -.8, .7, 1.5, 34), [[coroa(8, 1.1, .46, 1.1, .02, 3), ramo('jeriva', .05, 0, [1.3, 1.4, 1.1]), false]], verdes);
   const tufo = () => { const gs = []; for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1.25, .62); g.translate(0, .2, 0); g.rotateY(i * 1.05); const n = g.attributes.normal; for (let k = 0; k < 4; k++) n.setXYZ(k, 0, 1, 0); gs.push(g); } return mergeGeometries(gs); };
   const beira = []; for (let i = 0; i < 9500; i++) { const z = entre(-176, 40), l = rnd() < .5 ? -1 : 1, x = curva(z) + l * (4.5 + Math.pow(rnd(), 2.1) * 9); if (Math.hypot(x - ALDEIA.x, z - ALDEIA.z) < 17 || distTrilha(x, z) < 1 || (x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 4)) continue; if (casas.some((k) => Math.hypot(x - k.x, z - k.z) < 6.6)) continue; beira.push({ x, z, y: altura(x, z) - .02, r: rnd() * 6.3, s: entre(.45, 1.05) * (Math.abs(x - curva(z)) < 5.4 ? .6 : 1), i: entre(-.12, .12), j: entre(-.12, .12) }); }
