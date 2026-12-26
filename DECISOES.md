@@ -778,3 +778,15 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - Era pendência minha: na cena da costura o braço aparecia, mas a manga parecia um cano liso.
 - **Como ficou** (ideia da IA, sem o sim do Juan): algodão cru com trama à vista, dobra irregular, barra no punho e pano caindo embaixo do braço. Em volta do rasgo ele franze. Uma agulha de cobre entra, some e sai a cada ponto, puxando a linha vermelha.
 - A cena, as falas e o tempo dos pontos são os mesmos. Tudo no código (`MANGA`, `jogo.js`).
+
+### 14. A ferramenta agora aparece na mão
+
+- **O que ele disse:** "A ferramenta fora da mão dele."
+- **O que eu achei:** a rodinha trocava de sopro pra mica e pinhão, e a mão continuava só com a folha. A moringa também não aparecia na hora de beber. É um defeito de verdade e bate com a frase, mas **não dá pra garantir que foi isso que ele viu**.
+- **Como ficou** (ideia da IA, sem o sim do Juan):
+  - **Mica:** folhas finas de pedra com o pé enrolado em corda. No clarão, o braço estica e a chapa acende.
+  - **Pinhão:** um punhado saindo da mão fechada. A quantidade é a que você tem, e cada um jogado some do punhado.
+  - **Moringa:** barro escuro com faixa vermelha, da família dos potes da casa. Vem na boca quando você bebe.
+  - **A folha não some:** o talo vai pra debaixo da corda do pulso enquanto a mão tá ocupada.
+- Não mudou nada de regra: tempo, alcance e quantidade são os mesmos. Números em `NAMAO` (`namao.js`).
+- De tela em pé, a mão direita vem um pouco mais pro meio (antes ficava quase fora do quadro), e a dica do E subiu: ela ficava em cima da dica do botão direito.

@@ -252,12 +252,12 @@ export function criarLuta(c) {
   function poder() { if (!naVolta()) return c.soprar(); const t = L.tem[L.sel]; if (t === 'sopro') return c.soprar(); if (ocupado()) return; t === 'mica' ? micar() : jogar(); }
   // a mica devolve a luz do lampião na cara de quem tá avisando: cega, e o golpe não sai. Mas ela pisca longe
   function micar() {
-    if (L.micaT > 0) return; L.micaT = B.mica.recarga; sair(); clarao.visible = true; clarao.k = 1; let n = 0;
+    if (L.micaT > 0) return; L.micaT = B.mica.recarga; c.usouNaMao('mica'); sair(); clarao.visible = true; clarao.k = 1; let n = 0;
     for (const k of alvos) { if (k.apagado || !k.o.visible) continue; const o = k.o.position, d = dist(o, P); if (d < B.mica.alcance && Math.abs(rumoDe(o)) < B.mica.abertura && k.est === 'avisa' && k.t > k.golpeAgora.preparo * B.mica.de) { k.cegar(); n++; M.faisca(8, o.x, o.y + 1.5 * k.tam, o.z, 2); } }
     som.mica(n > 0); if (n) ensina('cegou', av('cegou'), 3); else { for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && dist(k.o.position, P) < B.mica.denuncia && j.fase === 'volta') Object.assign(k, { est: 'ouve', visto: longeDeTudo(P.x, P.z, .5), e: 0 }); ensina('micaErrou', av('micaErrou'), 4.5); }
   }
   function jogar() {
-    if (voo) return; if (L.pinhoes < 1) { som.nao(); dica(av('semPinhao'), 2.5); return; } L.pinhoes--; j.rot = ''; sair();
+    if (voo) return; if (L.pinhoes < 1) { som.nao(); dica(av('semPinhao'), 2.5); return; } L.pinhoes--; c.usouNaMao('pinhao'); j.rot = ''; sair();
     const al = lim(mix(B.pinhao.de, B.pinhao.ate, (P.pitch + .5) / .9), B.pinhao.de, B.pinhao.ate), ate = longeDeTudo(P.x - Math.sin(P.yaw) * al, P.z - Math.cos(P.yaw) * al, .3); voo = { t: 0, de: V(P.x, cam.position.y - .2, P.z), ate }; ate.y = altura(ate.x, ate.z); semente.visible = true; som.desvio();
   }
   function caiu(p) { som.toc(dist(p, P), lim(Math.sin(rumoDe(p)), -.9, .9)); M.faisca(3, p.x, p.y + .1, p.z, 1); let n = 0; for (const k of cacs) if (!k.apagado && SOSSEGADO.has(k.est) && k.est !== 'olha' && k.est !== 'cheira' && dist(k.o.position, p) < B.pinhao.ouvem) { Object.assign(k, { est: 'ouve', visto: V(p.x, 0, p.z), e: 0 }); n++; } if (n) ensina('ouviram', av('ouviram'), 3.5); }
@@ -418,5 +418,5 @@ export function criarLuta(c) {
     return false;
   }
   return { lendo: () => j.t < (L.lerAte || 0), L, M, B, lamina, POUSO, alvos, cercas, bater, desviar, usar, poder, troca, ferir, persegue, pensa, veste, passo, rotulo, zera, volta, paz, noPouso, acender, ensina, cantar, calmo, quase, enche,
-    corpo, preso: () => L.desvT >= 0, freio: () => L.carga > .06 ? B.forte.lento : L.bateT >= 0 ? golpe().lento : L.bebeT >= 0 ? B.moringa.lento : 1, causaAgora: () => L.causa };
+    corpo, LUTA_BEBE: B.moringa.dura, preso: () => L.desvT >= 0, freio: () => L.carga > .06 ? B.forte.lento : L.bateT >= 0 ? golpe().lento : L.bebeT >= 0 ? B.moringa.lento : 1, causaAgora: () => L.causa };
 }

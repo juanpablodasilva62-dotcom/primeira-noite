@@ -66,7 +66,8 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 13. **FEITO: roça de fumo, varal e cachimbo da vó** (`fumo.js`). O cachimbo emborca na hora do remédio. **Falta o Juan jogar.**
 14. **FEITO: mascarado que dá medo** (`VIGIA`, `vigia()` e `chamaOutros()` no `jogo.js`): na ida ele vem atrás quando você não olha, e na volta eles se respondem. **Falta o Juan jogar.**
 15. **COMEÇADO: NPCs com vida** (`VISITA`, `passeia()` no `jogo.js`): a Oleira visita o Ferreiro. Falta a menina e o Acauã. **Falta o Juan jogar.**
-16. De antes e ainda aberto: a conversa da vó como um todo, a "ferramenta fora da mão" (não reproduzi), vozes das falas novas (`node ferramentas/roteiro.mjs falta`, 2157 letras).
+16. **FEITO: ferramenta na mão** (`namao.js`): mica, pinhão e moringa não apareciam. Perguntar se era isso que ele via. **Falta o Juan jogar.**
+17. De antes e ainda aberto: a conversa da vó como um todo, vozes das falas novas (`node ferramentas/roteiro.mjs falta`, 2157 letras).
 
 **Cobrança que já fiz e vale repetir uma vez:** em poucos minutos ele abriu mais de quinze frentes. Fechar uma, ele joga, depois a próxima.
 
@@ -76,7 +77,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 - O que não faz sentido no sopro e na hora de aprender.
 - O mapa ruim é o desenho da tela de pausa ou o mundo, e o que nele incomoda.
 - Qual é "a fita das camas".
-- Onde ele viu a ferramenta fora da mão.
+- Se a ferramenta fora da mão era a mica, o pinhão e a moringa (não apareciam; agora aparecem).
 - O que incomodou no treino e na luta.
 - "Batalhas e guerras": a vila não tem guerra. Segui pelo ofício do corta-pavio. Confirmar.
 - Nome da planta. O ChatGPT sugeriu Folha-de-sopro, Mão-aberta e Solta-peito, e escolheria a primeira. A planta é cannabis por escolha do Juan e fica; "a folha" na boca do povo continua valendo.

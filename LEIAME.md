@@ -161,6 +161,7 @@ Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como a
 - **Raspando:** quem desvia no último instante ganha fôlego de volta, e o próximo golpe vale o dobro.
 - **Desvio** (Espaço com A, S ou D): pulo curto com um instante sem levar golpe. Gasta fôlego.
 - **Eles vigiam:** na ida, quem te farejou vem atrás, e só anda quando você não tá olhando. Na volta, quando um te vê, os outros respondem batendo no cobre do lampião: dá pra ouvir de que lado estão.
+- **O que você escolhe aparece na mão:** mica, pinhão ou moringa. A folha fica presa na corda do pulso (`src/namao.js`).
 - **O golpe deles avisa:** o lampião cresce e avermelha, toca um som e aparece a marca no chão. A marca é a área exata: fora dela, o golpe não pega.
 - **Lampião, não gente:** o corta-pavio apaga o lampião. Mascarado de lampião apagado ajoelha e só olha.
 - **Moringa** (E): três goles.
