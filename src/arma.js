@@ -56,6 +56,6 @@ export function criarArma({ cam, mats, A }) {
     h.copy(CABO).applyQuaternion(g.quaternion); punho.copy(g.position).addScaledVector(h, A.mao); cot.copy(cot0).addScaledVector(tmp.copy(punho).sub(p0), A.segue); e.copy(cot).sub(punho).normalize();
     if (base(e, h, M1)) mao.quaternion.setFromRotationMatrix(M1.multiply(M0)); mao.position.copy(punho); };
   g.some = () => { g.visible = mao.visible = false; };
-  g.dia = (k) => { const v = A.reflexo[0] + (A.reflexo[1] - A.reflexo[0]) * k, b = A.brilho[0] + (A.brilho[1] - A.brilho[0]) * k; for (const m of metal) { m.envMapIntensity = v; if (m.emissiveMap) m.emissiveIntensity = b; } };
+  g.dia = (k) => { const v = A.reflexo[0] + (A.reflexo[1] - A.reflexo[0]) * k, b = A.brilho[0] + (A.brilho[1] - A.brilho[0]) * k; for (const m of metal) { m.envMapIntensity = v; if (m.emissiveMap) m.emissiveIntensity = b; } mats.mao.emissiveIntensity = mats.pele.emissiveIntensity = (A.pele || 0) * k; };
   g.olho = olho; g.lam = lam; g.mao = mao; g.visible = false; cam.add(g); return g;
 }

@@ -40,6 +40,7 @@ export const LUTA = {
     ],
     olho: { onde: [.0633, .5287, .0022], raio: .0215, fundo: .0275, brilho: .75 }, // o olho de quartzo: onde fica na lâmina, o tamanho e o quanto acende
     tom: [.8, .56, .3],                        // o cobre do Meshy vem claro, quase rosa: isso puxa pro cobre queimado do resto do jogo
+    pele: .36,                                 // de dia: quanto a mão acende sozinha, pra não ficar preta contra o sol
     reflexo: [.45, .6], brilho: [.22, .05],    // de noite e de dia: quanto o cobre reflete, e quanto a pintura acende sozinha (de noite é o que deixa ver a lâmina)
     braco: 1.3, mao: 0, segue: .45 },          // o comprimento do antebraço, a altura da mão no cabo e o quanto o cotovelo acompanha a mão no golpe
   desvio: { custo: 22, dura: .3, vel: 11.5, livre: .28 }, // livre: segundos em que nada te acerta

@@ -77,6 +77,8 @@ export const fareja = (d, pan) => { const v = .75 / (1 + d * .3); [0, .27, .56].
 export const coracao = (v) => { nota(66, 42, .13, .1 + v * .4, 0, 'sine'); nota(58, 38, .12, .06 + v * .26, .2, 'sine'); };
 export const branco = () => { soproEm(700, 3200, 1, .6); nota(92, 36, .7, .6, 0, 'sine'); nota(1240, 880, 1.2, .05, 0, 'sine'); };
 export const folhagem = () => { soproEm(2400, 900, .5, .3); soproEm(1700, 600, .35, .22, 0, .12); };
+// a Vigília inteira avisa de uma vez: um berrante grave, comprido, com outro respondendo
+export const berrante = () => { nota(98, 92, 2.3, .34, 0, 'triangle'); nota(147, 139, 2.1, .13, .06, 'triangle'); nota(49, 46, 2.5, .5, 0, 'sine'); nota(110, 104, 1.8, .16, 1.15, 'triangle'); };
 export const viu = () => { nota(110, 250, .4, .28, 0, 'sawtooth'); };
 export const pegou = () => { nota(72, 30, 1, .7, 0, 'sawtooth'); soproEm(300, 2000, .6, .5); };
 export const alarme = () => { nota(62, 40, 1.1, .7, 0, 'sine'); nota(93, 88, 1.6, .16, .1); };

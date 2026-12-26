@@ -15,7 +15,7 @@ const escolha = (e) => { const [p, ops] = F.ESCOLHA[e]; L.push('', p ? `Escolha:
 const A = F.AVISO, por = (id) => `${Math.round(NUM[id] * (NUM[id] > 1 ? 1 : 100))}%`;
 
 L.push('# Roteiro', '', 'Tudo o que o jogo diz, na ordem em que acontece. Este arquivo é gerado: pra mudar um texto, mude em `src/falas.js` e rode `node ferramentas/roteiro.mjs`.', '', '"(voz)" quer dizer que a fala já foi gravada. As outras saem só na legenda. No toque, os avisos trocam o nome da tecla pelo do botão.');
-tit('Abertura'); nota('Quatro quadros, só com legenda: a vila de tarde, a Oleira soprando luz (o chão perde a cor e ganha de volta), a vó sentada em casa, o pote vazio.'); for (const t of F.ABRE) L.push(`- *${t}*`);
+tit('Abertura'); nota('Seis quadros, só com legenda: a vila de tarde, a Oleira soprando luz (o chão perde a cor e ganha de volta), o chão cinza da beira da estrada, um mascarado da Vigília de noite, a vó sentada em casa, o pote vazio.'); for (const t of F.ABRE) L.push(`- *${t}*`);
 tit('Em casa, de tarde'); objetivo('casa'); cena('casa');
 tit('A vila'); objetivo('vila'); aviso(A.anda); aviso(A.mapa); aviso(A.prancha); L.push('', 'Se você tenta sair da vila antes da hora:', ''); aviso(A.longe); aviso(A.longe2);
 sub('Oleira'); papo('oleira'); L.push(''); aviso(A.moringa);
@@ -26,7 +26,7 @@ tit('A menina para você no caminho'); objetivo('menina'); aviso(A.menina); cena
 tit('A noite em casa'); objetivo('conta'); cena('noite', 'falha'); escolha('sair'); L.push('Se você espera:', ''); cena('espera'); escolha('sair2');
 sub('Na porta: a primeira lembrança'); L.push(F.ESCOLHA.primeira, ''); for (const id of ['ferreiro', 'vo', 'menina']) L.push(`- **${F.LEMBRANCA[id].nome}**. ${F.LEMBRANCA[id].sente}`);
 tit('A ida: a estrada e a mata'); objetivo('ida'); for (const k of ['sai', 'vigilia', 'cheira', 'cheirou', 'casco', 'facho', 'oleo', 'semPrancha', 'lume', 'velho', 'fim']) aviso(A[k]);
-tit('A folha'); objetivo('folha'); aviso(A.fechada); aviso(A.volta); aviso(A.soAr); aviso(A.soAr2); aviso(A.puxa); nota('A luz sai branca. A folha abre, e o chão em volta fica cinza. Dessa vez a cor não volta.'); cena('saiu'); nota('Silêncio.'); cena('branca'); aviso(A.viraram);
+tit('A folha'); objetivo('folha'); aviso(A.fechada); aviso(A.volta); aviso(A.soAr1); aviso(A.soAr2); aviso(A.puxa); nota('A luz sai branca. A folha abre, e o chão em volta fica cinza. Dessa vez a cor não volta.'); cena('saiu'); nota('Silêncio.'); cena('branca'); aviso(A.viraram);
 tit('A volta: a Vigília caça você'); objetivo('volta'); for (const k of ['branco', 'corre', 'sopro', 'mica', 'percebeu', 'viu', 'moita', 'fareja', 'prendeu']) aviso(A[k]);
 sub('Quem te caça'); for (const id of ['batedor', 'trancado', 'breu']) L.push(`- ${F.MASCARADO[id].quem}`);
 sub('A luta'); for (const k of ['golpe', 'raspou', 'guarda', 'quebrou', 'apagou', 'bola', 'voltou', 'beber', 'secou', 'usaMica', 'cegou', 'micaErrou', 'naoPrendeu']) aviso(A[k]);

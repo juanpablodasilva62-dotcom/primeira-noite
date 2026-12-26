@@ -635,3 +635,21 @@ Por que não nível e ponto: subir de nível por derrotar gente diria que apagar
 - **Não testei:** tablet de verdade, nem se o peso a mais se sente nele.
 
 **Publicado em 26/12 com o sim do Juan ("PODE"):** a `main` foi de `4652abd` pra `34b0696`, avançando sem reescrever nada. Conferi no ar: a página serve a versão `8763faa8a4` do `sw.js`, com as casas novas e o andar novo. Trabalho novo depois disto precisa de novo ok pra ir pra `main`.
+
+## Depois que o Juan jogou a versão publicada (26/12, noite)
+
+**O que o Juan disse, por voz:** "A ferramenta fora da mão dele. O diálogo com a avó dele tá muito merda. Tá faltando uma introdução. Uma parte nova. O mapa tá muito pequeno. Você não fez a alteração no mapa que eu falei. Os bonecos não estão dando medo e a gente não sabe o que eles estão fazendo ali, quem são, por quê. Os NPC estão meio merda. Tá faltando bastante coisa na história, na gameplay. A luta também ficou meio merda." E: "Por que do nada eles não me atacam e daí eles estão atacando? Ah, mas daí o Falcão explica. Ah, foda-se o Falcão. Eu não entendi nada."
+
+**O que eu tirei disso:** explicar por conversa de vizinho não funciona com ele. A regra da Vigília tem que ser **vista**, e cedo. Tudo abaixo é **ideia da IA, sem o sim do Juan**.
+
+- **Abertura com seis quadros** (eram quatro). Entraram: o chão cinza da beira da estrada ("Quem puxa da terra e não devolve solta luz branca...") e um mascarado de noite na estrada ("Por isso existe a Vigília..."). O quadro do mascarado diz a regra inteira: quem não tem luz passa, quem solta branco é caçado.
+- **Noite sem lua é noite de Vigília.** É invenção minha pra responder "por que eles tão na estrada justo hoje": no escuro, luz branca aparece de longe. O último quadro virou "Hoje a folha acabou. E hoje não tem lua."
+- **A vó fala da Vigília** antes de você sair, em duas falas novas só com legenda. As falas com voz ficaram como eram.
+- **Corte de câmera quando a luz sai branca.** Por 2,6 segundos (`N.corte`) a câmera larga a sua mão e mostra o mascarado mais perto virando pra você, com lampião vermelho e um berrante. É a resposta visível pro "do nada eles atacam".
+- **Lampião de todos fica vermelho** enquanto o alarme toca.
+- **Mão de dia:** ela ficava quase preta contra o sol, e o corta-pavio parecia solto no ar. Ganhou luz própria só de dia (`LUTA.arma.pele`). É o mais perto que cheguei da "ferramenta fora da mão": **não reproduzi o erro que ele viu**, mesmo fotografando mão, mascarados e Ferreiro em várias poses.
+- **Mapa na tela** (tecla P) foi de 480 pra até 680 px. **O mundo não cresceu.** Não sei qual dos dois ele quis dizer; fica como pergunta.
+- **Trocas que vieram da leitura do ChatGPT** (ele leu o roteiro como quem nunca viu): o Ferreiro diz por que ninguém busca a folha de tarde; a escolha de sair diz que soprar é aposta, e a segunda opção deixou de prometer "esperar o dia clarear"; o primeiro sopro na folha manda clicar de novo; o pouso avisa que descansar reacende os lampiões apagados; a dica da mica diz quando usar; o Acendedor não fala mais em "chão morto pra trás" (você só soprou uma vez); o final não diz mais "lampião apagado" pro mascarado da manhã nem "chão que você matou".
+- **O que o ChatGPT apontou e já estava certo:** o objetivo da vila já diz com quem falta falar; a menina já não repete a conversa; o lampião do Acendedor não entra na conta dos apagados.
+- **O que ficou pro Juan decidir:** o nome da planta (ele sugeriu Folha-de-sopro) e cortar "Tinha a vó pra cuidar." de uma fala que tem voz.
+- **Robôs de teste foram pro repositório** (`ferramentas/robos/`), e a passagem pra próxima conversa tá em `PASSAGEM.md`.

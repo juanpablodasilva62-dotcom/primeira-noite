@@ -6,8 +6,9 @@ export function criarMateriais(tx) {
     pau: semNevoa(new T.MeshLambertMaterial({ map: tx.madeira, normalMap: tx.madeiraN })), corda: semNevoa(new T.MeshLambertMaterial({ map: tx.corda, normalMap: tx.cordaN })),
     // (pedido do Juan) "e das mãos dele também": a mão tem pintura própria (junta, unha, palma mais clara), feita no Meshy em cima do mapa de pintura que a mão já tinha.
     // O antebraço segue com a pele lisa, só puxada pro mesmo tom; a emenda fica debaixo da corda do pulso
-    mao: semNevoa(new T.MeshStandardMaterial({ map: tx.maoCor, normalMap: tx.peleN, normalScale: new T.Vector2(.35, .35), roughness: .62 })),
-    pele: semNevoa(new T.MeshStandardMaterial({ map: tx.pele, color: new T.Color(1, .93, .7), normalMap: tx.peleN, normalScale: new T.Vector2(.35, .35), roughness: .62 })), punho: assarMao(tx.mao),
+    // de dia, contra o sol, a mão ficava quase preta e o corta-pavio parecia solto no ar: ela ganha um mínimo de luz própria, que a arma liga só de dia (arma.js, dia)
+    mao: semNevoa(new T.MeshStandardMaterial({ map: tx.maoCor, normalMap: tx.peleN, normalScale: new T.Vector2(.35, .35), roughness: .62, emissive: new T.Color(1, 1, 1), emissiveMap: tx.maoCor, emissiveIntensity: 0 })),
+    pele: semNevoa(new T.MeshStandardMaterial({ map: tx.pele, color: new T.Color(1, .93, .7), normalMap: tx.peleN, normalScale: new T.Vector2(.35, .35), roughness: .62, emissive: new T.Color(1, .93, .7), emissiveMap: tx.pele, emissiveIntensity: 0 })), punho: assarMao(tx.mao),
   };
 }
 // Mão de verdade (modelo livre da WebXR), fechada em volta de um cabo vertical que passa na origem.

@@ -68,6 +68,7 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `ferramentas/preparar_objeto.py` | Põe um objeto do Meshy no tamanho e no eixo do jogo e reduz as imagens |
 | `ferramentas/simplificar.mjs` | Tira triângulo de um objeto ou de um corpo com esqueleto, sem desmanchar a pintura |
 | `ferramentas/enxugar.mjs` | Junta ponto repetido e tira triângulo de um objeto que já tá pronto, sem mexer no resto |
+| `ferramentas/robos/` | Os robôs que jogam e fotografam o jogo num navegador sem tela. `./confere.sh` confere a escrita; `./tudo.sh` roda as duas noites inteiras (lutando e só se escondendo) e os testes de tela; `./comsrv.sh node dedo2.js 240 360 740` joga a fuga só no toque; `./comsrv.sh node cena-nova.js` fotografa a abertura e a cena da luz branca. As fotos e os relatórios saem na própria pasta e não entram no repositório |
 | `ferramentas/pintar_objeto.py` | Acerta a cor do rádio e do fogareiro pelo lugar da peça |
 | `ferramentas/esculpir_menina.py` | Faz da forma que o gerador deu um quati de verdade: focinho, orelha e rabo |
 | `ferramentas/dar_rosto.py` | Dá boca que abre e acerta a pintura da Vó Randu e da Menina-quati |
