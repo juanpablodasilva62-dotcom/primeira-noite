@@ -62,6 +62,8 @@ Conferir os termos do plano antes de vender o jogo. (As primeiras, de 24/12, era
 Modelos 3D (pasta modelos/)
 Ferreiro, Oleira e Acauã: gerados no Meshy (meshy.ai) a partir de texto, na conta do Juan, com plano pago, em 26/12/2026.
 Esqueleto e movimentos (parado, anda, fala) também do Meshy. Conferir os termos do plano antes de vender o jogo.
+Vó Randu e Menina-quati: corpo, esqueleto e movimentos do Meshy, na mesma conta, em 26/12/2026. A forma da cabeça e do rabo da menina, a boca
+das duas e a pintura foram refeitas aqui (ferramentas/esculpir_menina.py e ferramentas/dar_rosto.py).
 Trançado, Lança-breu e Acendedor: corpo do Meshy, pintura refeita aqui (ferramentas/pintar_mascarado.py), vestido no esqueleto do
 cacador-vigilia-andando.glb, que tem outra origem (Tripo, pelo nome do material). Conferir as duas.
 Planta, folha, lâmina, lampião, rádio e fogareiro: gerados no Meshy a partir de texto, na mesma conta, em 26/12/2026.

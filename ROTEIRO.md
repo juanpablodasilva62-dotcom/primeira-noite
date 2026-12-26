@@ -273,7 +273,7 @@ _Silêncio._
 ### O pouso: descansar, devolver lume e lembrar
 
 - na tela: Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.
-- na tela: No pouso ninguém te vê. Aperta E pra descansar. Tem pinhão no chão, do lado da brasa.
+- na tela: No pouso ninguém te vê. Com E você descansa e cata o pinhão do lado da brasa.
 - na tela: Lume vira lembrança: devolve pra terra num pouso, onde tem brasa acesa.
 - na tela: Descansando…
 - na tela: Com mascarado alerta por perto não dá pra descansar.

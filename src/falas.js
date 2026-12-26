@@ -138,7 +138,7 @@ export const AVISO = {
   usaMica: { mouse: 'A mica cega quem tá pra bater: rodinha escolhe, botão direito usa, de frente pra ele.', dedo: 'A mica cega quem tá pra bater: Trocar escolhe, o botão branco usa, de frente pra ele.' }, cegou: 'Cegou! Bate enquanto ele não enxerga.', micaErrou: 'Não cegou ninguém: a mica só funciona na hora do aviso, de frente. E o brilho foi visto.',
   // descansar, lume e pouso
   pouso: 'Brasa acesa do outro lado da estrada: é um pouso. Lá mascarado não entra.',
-  noPouso: { mouse: 'No pouso ninguém te vê. Aperta E pra descansar. Tem pinhão no chão, do lado da brasa.', dedo: 'No pouso ninguém te vê. O botão de baixo descansa. Tem pinhão no chão.' },
+  noPouso: { mouse: 'No pouso ninguém te vê. Com E você descansa e cata o pinhão do lado da brasa.', dedo: 'No pouso ninguém te vê. O botão que aparece descansa ou cata pinhão.' },
   descansa: 'Descansando…', descansou: 'Descansou: a moringa encheu.', descansou2: 'Descansou: a moringa encheu. E os lampiões apagados acenderam de novo.', alerta: 'Com mascarado alerta por perto não dá pra descansar.',
   falta: (n) => `Falta${n > 1 ? 'm' : ''} ${n} de lume pra próxima lembrança.`,
   pinhao: { mouse: 'Pinhão no bolso. A rodinha escolhe, o botão direito joga longe: eles vão ouvir lá.', dedo: 'Pinhão no bolso. Trocar escolhe, o botão branco joga longe: eles vão ouvir lá.' }, semPinhao: 'Acabou o pinhão. Tem mais no pouso.', ouviram: 'Ele foi ver o barulho. Passa, ou chega pelas costas.',

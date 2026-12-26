@@ -34,16 +34,17 @@ Mouse e teclado primeiro. Cada tecla aparece na tela na hora em que serve.
 | Mouse | olhar |
 | Shift | correr (eles ouvem) |
 | Espaço | pular. Na volta, com A, S ou D junto, desvia pro lado ou pra trás |
-| Botão esquerdo | falar e seguir a conversa; na volta, bate com o corta-pavio (e no treino do pião, de dia) |
+| Botão esquerdo | falar e seguir a conversa; na volta, bate com o corta-pavio (e no treino do pião, de dia). **Segurar** arma o golpe forte; soltar com a lâmina brilhando dá o golpe |
 | Botão direito | a ferramenta da vez: sopro, mica ou pinhão |
 | Rodinha | troca a ferramenta |
 | E | falar e usar: beber da moringa, descansar na moita ou no pouso, catar pinhão |
-| 1 e 2 | escolhem |
-| M, P | som, pausa |
+| 1 a 4 | escolhem (ou mexe o mouse e clica) |
+| P ou Tab | o mapa, que também é a pausa: pra onde ir, por quê, o que já aconteceu e os ajustes (tremor da câmera, som, tela cheia) |
+| M | som |
 
 Ctrl não é usado em nada. O botão direito não abre o menu do navegador e a rodinha não rola a página.
 
-No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (vira a ferramenta da vez), Bater, Trocar e Usar. A luta foi feita pra mouse e teclado; no toque ela existe e os botões foram testados num tablet imitado pelo navegador, mas não em aparelho de verdade.
+No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (vira a ferramenta da vez), Bater (segurar dá o golpe forte), Trocar e Mapa, e um que aparece na hora de beber, descansar ou catar pinhão. Só no toque, com o celular em pé e deitado, um robô foi da porta de casa até o fim; em aparelho de verdade ninguém testou.
 
 ## Onde fica cada coisa
 
@@ -55,26 +56,35 @@ No toque: dedo esquerdo anda, dedo direito olha, botões Correr, Pular, Soprar (
 | `src/arma.js` | O corta-pavio na mão esquerda: a lâmina, o olho de quartzo, o reflexo do cobre e o braço que acompanha o golpe. Os números ficam em `LUTA.arma` |
 | `src/planta.js` | O pé de cannabis: fecha, abre no branco, acende e perde a folha colhida |
 | `src/lampiao.js` | O lampião, um só pro jogo inteiro: mascarados, pião, postes, varandas e sala. O quadro `LAMPIAO` tem tamanho, cor do vidro e brilho |
-| `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` diz quem usa modelo: hoje o Ferreiro, a Oleira e o Acauã. Tirar a linha de um deles devolve o boneco de código; abrir o jogo com `#bonecos` no fim do link devolve os três de uma vez, pra comparar. Também prende coisa na mão (`pega`: o martelo, o pote), faz piscar (`olhos`) e monta a pose de trabalho osso por osso (`oficio`), que o `src/jogo.js` chama pro Ferreiro e pra Oleira |
-| `modelos/` | O que veio do Meshy, já enxugado: três moradores (uns 800 KB cada, com os movimentos "parado", "anda" e "fala" dentro), os corpos do Trançado, do Lança-breu e do Acendedor, a planta, a folha, a lâmina, o lampião, o rádio e o fogareiro. Se um arquivo não carregar, entra a versão feita no código (no mascarado, o corpo do Batedor) |
+| `src/rumo.js` | Pra onde ir: o objetivo no canto, o fio que acende no chão e o mapa bordado (a pausa) |
+| `src/trilho.js` | O caminho a pé até um lugar, contornando casa, poste e bancada. É ele que o fio segue |
+| `src/abertura.js` | Os quatro quadros do começo |
+| `src/lembrancas.js` | O lume e as lembranças: a evolução do Potaba. Os números estão no quadro `LEMBRA` |
+| `src/impacto.js` | O peso dos golpes: congelada, câmera lenta e tremor. Os números estão no quadro `PESO` |
+| `src/avo.js` | Os gestos da Vó Randu: costurar, tossir, deitar na rede, segurar o casco |
+| `src/modelo.js` | O encaixe pra modelo 3D pronto (arquivo `.glb` com esqueleto e animação) no lugar do boneco de código. O quadro `MODELOS` diz quem usa modelo: hoje os cinco moradores. Tirar a linha de um deles devolve o boneco de código; abrir o jogo com `#bonecos` no fim do link devolve todos de uma vez, pra comparar. Também prende coisa na mão (`pega`: o martelo, o pote), faz piscar (`olhos`) e monta a pose de trabalho osso por osso (`oficio`), que o `src/jogo.js` chama pro Ferreiro e pra Oleira |
+| `modelos/` | O que veio do Meshy, já enxugado: os cinco moradores (de 860 KB a 1,3 MB cada, com os movimentos "parado", "anda" e "fala" dentro; a Vó Randu e a Menina-quati têm boca que abre), os corpos do Trançado, do Lança-breu e do Acendedor, a planta, a folha, a lâmina, o lampião, o rádio e o fogareiro. Se um arquivo não carregar, entra a versão feita no código (no mascarado, o corpo do Batedor) |
 | `ferramentas/juntar_modelo.py` | Junta o que o Meshy entrega (um arquivo pro corpo e um por animação, 3,7 MB cada) num arquivo só, com a imagem reduzida |
 | `ferramentas/preparar_objeto.py` | Põe um objeto do Meshy no tamanho e no eixo do jogo e reduz as imagens |
 | `ferramentas/simplificar.mjs` | Tira triângulo de um objeto ou de um corpo com esqueleto, sem desmanchar a pintura |
 | `ferramentas/enxugar.mjs` | Junta ponto repetido e tira triângulo de um objeto que já tá pronto, sem mexer no resto |
 | `ferramentas/pintar_objeto.py` | Acerta a cor do rádio e do fogareiro pelo lugar da peça |
+| `ferramentas/esculpir_menina.py` | Faz da forma que o gerador deu um quati de verdade: focinho, orelha e rabo |
+| `ferramentas/dar_rosto.py` | Dá boca que abre e acerta a pintura da Vó Randu e da Menina-quati |
+| `ferramentas/roteiro.mjs` | Escreve o `ROTEIRO.md`: todas as falas e avisos, na ordem, dizendo o que tem voz. Com `falta` no fim, lista o que falta gravar |
 | `ferramentas/pintar_mascarado.py` | Acerta a pintura do Trançado, do Lança-breu e do Acendedor pelo lugar no corpo: máscara com furo no olho, capuz, barro rachado, pavio queimado |
 | `ferramentas/vestir_esqueleto.py` | Veste um corpo do Meshy no esqueleto do Batedor, pra ele usar os mesmos movimentos |
 | `ferramentas/pintar_mao.py` | Acerta o tom da pintura da mão |
 | `src/oficios.js` | Os lugares de trabalho: a forja do Ferreiro (com sinos e lâminas esperando cabo no varal) e o canto da Oleira (forno, tábua com pote secando) |
 | `src/treino.js` | O pião do Ferreiro: o treino de dia, onde se aprende a bater, desviar e ler a marca no chão |
 | `src/marcas.js` | A marca de perigo no chão e a conta de quem tá dentro dela (`dentro`), as bolas de breu e as faíscas |
-| `src/falas.js` | Todas as falas do jogo |
+| `src/falas.js` | Todas as falas do jogo. Pra ler em ordem, abre o `ROTEIRO.md` |
 | `src/voz.js` | Toca a voz de cada fala; o quadro `FALA` tem volume, distância e pausa |
 | `vozes/` | Um mp3 por fala, e `lista.json`, que diz qual arquivo é de qual fala |
 | `src/depois.js` | De volta em casa: remédio, bronca, rádio, conversa e amanhecer |
 | `src/radio.js` | O rádio da vó: o pote de barro que fala, com o cristal que acende |
 | `src/fogareiro.js` | O fogareiro, a panela do remédio, a brasa que se sopra e a chama |
-| `src/gente.js` | Os bonecos feitos no código: Vó Randu e Menina-quati (em uso), e Ferreiro, Oleira e Acauã (de reserva, se o modelo não carregar) |
+| `src/gente.js` | Os bonecos feitos no código, de reserva: entram se o modelo 3D não carregar |
 | `src/cacador.js` | O corpo dos mascarados: o modelo 3D, a roupa de cada um (quadro `ROUPA`), os movimentos, as poses de luta e o boneco antigo de reserva (o jeito deles pensarem fica em `pensa`, em `src/jogo.js`) |
 | `arte/cacador-vigilia-andando.glb` | O corpo do Batedor, com o esqueleto e os seis movimentos que os quatro mascarados usam |
 | `src/mundo.js` | Relevo, chão, casas por dentro e por fora, carrinho, mata, céu, luz e terra cinza |
@@ -99,6 +109,7 @@ Ficam em `arte/`. Pra trocar uma, salve a imagem nova com o mesmo nome (ela prec
 | Mão | WebXR Input Profiles | MIT, precisa manter o crédito |
 | Caçador (`cacador-vigilia-andando.glb`) | o nome do material dentro do arquivo indica Tripo | conferir o plano da conta que gerou |
 | Ferreiro, Oleira e Acauã (`modelos/`) | gerados no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026 | conferir os termos do plano antes de vender |
+| Vó Randu e Menina-quati (`modelos/`) | corpo, esqueleto e movimentos gerados no Meshy, na mesma conta, em 26/12/2026; forma da menina, boca e pintura refeitas aqui | conferir os termos do plano antes de vender |
 | Planta, folha, lâmina, lampião, rádio e fogareiro (`modelos/`) | gerados no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026 | conferir os termos do plano antes de vender |
 | Trançado, Lança-breu e Acendedor (`modelos/`) | corpo gerado no Meshy por texto, na conta do Juan (plano pago), em 26/12/2026; pintura refeita aqui; esqueleto e movimentos são os do Caçador, da linha de cima | conferir os termos dos dois antes de vender |
 | Pintura da mão (`arte/mao_cor.jpg`) | feita no Meshy em cima da mão do WebXR Input Profiles | as duas de cima: MIT da mão e termos do Meshy |
@@ -115,19 +126,20 @@ Dá vontade de jogar de novo?
 
 As falas ficam em `src/falas.js`. Ninguém na vila diz que luz branca é coisa de gente de fora: isso entregaria o final.
 
-- **A abertura.** Antes de dizer que o pote secou, a avó chama, costura a sua manga e brinca que quem te ensinou remédio foi a panela queimada. Você chega perto dela sozinho. Ela tosse, e segue. A avó olha pra você quando você chega perto, pisca e mexe a boca quando fala; os moradores também (tudo em `src/gente.js`, com o movimento em `src/jogo.js`).
-- **A tela inicial** diz quem você é: o Potaba, que mora com a avó numa vila no meio do pinheiral, onde todo mundo sopra luz e ele nunca aprendeu.
-- **A Oleira** fica na beira do caminho entre a sua porta e o Ferreiro, na frente do forno e da tábua de potes dela, e fala sozinha quando você passa: "Sopro é troca, menino: pede, acende, devolve." É a regra da magia. Tocando de novo, ela diz o que é soltar branco e quem é o Acendedor.
+- **A abertura.** Antes de dizer que o pote secou, a avó chama, costura a sua manga e brinca que quem te ensinou remédio foi a panela queimada. Você chega perto dela sozinho. Ela tosse, e segue. A avó olha pra você quando você chega perto, pisca e mexe a boca quando fala.
+- **O começo.** Quatro quadros dentro do jogo dizem quem você é (o Potaba, que mora com a avó), o que é soprar luz, o que a vó tem e o que falta. Clique passa.
+- **A Oleira** fica na beira do caminho entre a sua porta e o Ferreiro, na frente do forno e da tábua de potes dela. Ela te dá a moringa e, se você perguntar, explica a magia: "É troca. Você pede pra terra, acende e devolve. Aí a luz sai amarela." E o que é a luz branca.
+- **As conversas têm pergunta.** Até três por vez, e "Tchau". Só o que faz a história andar é obrigatório.
 - **A forja** fica ao lado do Ferreiro: forno de barro com brasa, a pedra de bater num toco e um varal com sinos e lâminas de cobre esperando cabo. É de lá que sai o seu corta-pavio.
 - **O Ferreiro devolve o corta-pavio** (a ferramenta de apagar lampião, que é a sua arma) e manda testar no **pião**: um cesto que gira num esteio, com um lampião velho num braço e um saco de areia no outro. Bateu, o pião gira, aparece a marca no chão e o saco volta: quem não sai, leva. No treino ninguém cai (a vida não desce de 40), e depois de 90 segundos o Ferreiro libera quem não conseguiu. Tudo em `src/treino.js`; os números em `LUTA.treino`.
 - **O aviso do Acauã.** Depois da cena da menina, o Acauã canta do telhado as duas primeiras falas dele pra vila toda (a Vigília, e que sem luz eles só olham), e um mascarado já aparece parado na estrada.
 - **A vila.** O Ferreiro, o treino e a cena da menina são obrigatórios. Não existe governo neste mundo: existe um conselho dos mais velhos, que manda a Vigília, e o povo chama os mascarados de guarás. Quem conta é o Acauã; a última fala dele diz por que a Vigília caça luz branca.
 - **A menina mostra a luz.** Depois do Ferreiro, a Menina-quati sai da moita e espera no caminho de casa (a marca laranja aponta pra ela, e o objetivo vira "A menina quer te mostrar uma coisa"). Ela acende uma luz cor de breu na palma, e o chão não perde a cor. Na sua vez, o botão de soprar é o mesmo da folha (botão direito, E ou o botão Soprar no toque) e sai só ar: sem luz, sem cinza, sem chamar ninguém. Depois dela ir embora o botão continua, e soprar sozinho mostra "Nada. Só ar.". **A noite só cai depois dessa cena.** O estado da cena é `j.men`, explicado em `src/jogo.js`.
-- **A noite** cai quando Potaba volta pra casa. Depois que a respiração da avó falha, duas linhas dizem por que ele sai: "Amanhã pode ser tarde." e "Você pega o corta-pavio e sai sem fazer barulho."
+- **A noite** cai quando Potaba volta pra casa. A respiração da avó para, e volta curta. "Ela não aguenta até amanhã. E com a Vigília na estrada, ninguém mais sai de casa." Aí você escolhe: buscar a folha agora ou esperar clarear. Na porta, a primeira **lembrança** é de graça.
 
 ## A fuga
 
-Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam (a tela avisa antes: "Ele vem te cheirar. Você não soltou branco: deixa ele chegar."). Na beira do caminho tem o **cinza velho**: uma mancha antiga de chão sem cor, com troncos secos, que mostra o que o branco faz antes de acontecer com você. Na folha, a tela lembra da menina ("mão na terra, pede, e sopra"), e depois das cabeças virarem a mão desce e pega a folha. Na folha, a primeira magia tem dois tempos: "Saiu. Saiu!", um segundo de silêncio com o chão ficando cinza, "A da menina não era branca.", e só aí todas as cabeças viram. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem cai acorda na última moita. Encostar não pega mais: agora eles golpeiam, com aviso (ver "A luta").
+Correndo, os caçadores ouvem; andando, não. Na ida eles cheiram e largam (a tela avisa antes: "O mascarado vem ver se você tem cheiro de luz branca. Você não soltou: deixa ele chegar."). Na beira do caminho tem o **cinza velho**: uma mancha antiga de chão sem cor, com troncos secos, que mostra o que o branco faz antes de acontecer com você. Na folha, a tela diz por que é você ("Só abre com luz soprada, e aqui só tem você."), e depois das cabeças virarem a mão desce e pega a folha. Na folha, a primeira magia tem dois tempos: "Saiu. Saiu!", um segundo de silêncio com o chão ficando cinza, "A da menina não era branca.", e só aí todas as cabeças viram. Depois do branco, caçam. Parar numa moita esconde. Soprar prende por 5 segundos quem tá a menos de 10 metros, deixa o chão cinza e chama os outros. Quem cai acorda na última moita. Encostar não pega mais: agora eles golpeiam, com aviso (ver "A luta").
 
 ## A luta (só na volta)
 
@@ -137,6 +149,8 @@ Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como a
 - **Cada tipo se apresenta** na primeira vez que te vê (uma linha com o nome e o golpe).
 
 - **Corta-pavio** (botão esquerdo): lâmina larga de cobre batido, com um bico que engancha o vidro do lampião, três furos que assobiam e um olho de quartzo. Corta pavio, não gente. Três golpes em sequência. Gasta fôlego. O cobre canta quando bate e chama os outros.
+- **Golpe forte** (segura o botão esquerdo e solta): abre o escudo do Trançado e derruba quem tava preparando golpe.
+- **Raspando:** quem desvia no último instante ganha fôlego de volta, e o próximo golpe vale o dobro.
 - **Desvio** (Espaço com A, S ou D): pulo curto com um instante sem levar golpe. Gasta fôlego.
 - **O golpe deles avisa:** o lampião cresce e avermelha, toca um som e aparece a marca no chão. A marca é a área exata: fora dela, o golpe não pega.
 - **Lampião, não gente:** o corta-pavio apaga o lampião. Mascarado de lampião apagado ajoelha e só olha.
@@ -149,6 +163,7 @@ Depois do branco, os mascarados caçam. Dá pra passar de moita em moita, como a
 - **Pinhão:** joga longe e eles vão ver o barulho.
 - **O Acendedor:** o mais alto, coberto de pavios, de máscara de cobre. Fica no terreiro, procurando de casa em casa quem soltou o branco. Ele não sabe qual é a sua, e não dá pra passar escondido. Na luta, a marca laranja só aparece quando ele sai da tua vista. Quando o lampião dele apaga, ele fala uma vez (o motivo da Vigília, na boca de quem caça) e, no escuro, não vê em que porta você entra. Duas fases; na segunda ele quebra o vidro do lampião.
 - **O preço:** quem apagou lampião vê isso no amanhecer e na conversa com a vó.
+- **Lume e lembranças:** lampião apagado e vaga-lume soltam lume. Num pouso você devolve o lume pra terra e escolhe uma lembrança, que é o jeito de fazer de alguém da vila: golpe mais forte, mais vida, demoram mais pra te ver, corrida mais rápida e quieta, ou mais um gole na moringa.
 
 Os números ficam todos no quadro `LUTA`, no começo de `src/luta.js`.
 

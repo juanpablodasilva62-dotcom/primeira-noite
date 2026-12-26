@@ -61,7 +61,8 @@ Tudo aqui que fala do mundo (quem é quem, o que cada coisa quer dizer) é **ide
 ## Controle
 
 - Mouse: botão esquerdo bate (na casa e na vila, continua falando), botão direito usa a ferramenta da vez (sopro, mica ou pinhão), rodinha troca. O menu do botão direito tá bloqueado e a rodinha não rola a página (testado com evento de mouse de verdade).
-- Teclado: WASD e setas, Shift, Espaço, E. **Ctrl não é usado em nada.**
+- Teclado: WASD e setas, Shift, Espaço, E, P (ou Tab) pro mapa, que também é a pausa, e 1 a 4 nas escolhas. **Ctrl não é usado em nada.**
+- Segurar o botão esquerdo arma o golpe forte; soltar com a lâmina brilhando dá o golpe (26/12).
 - Cada tecla aparece quando serve: a tela inicial só mostra andar, olhar e falar. Correr e pular aparecem ao sair de casa; o botão direito, na folha; o bordão, quando eles começam a caçar; o desvio, no primeiro aviso de golpe; o E da moringa, na primeira pancada; a rodinha, no primeiro aviso com a mica no bolso; o pinhão, no pouso.
 - Toque: ganhou os botões Bater, Trocar e Usar, e o Pular com o dedo pro lado desvia. Testei num tablet imitado pelo navegador (1280x800, toque): os botões aparecem sem se atropelar e cada um faz o que diz. **Não testei em aparelho de verdade, com dedo**; a tela inicial avisa que a luta foi feita pra mouse e teclado.
 
@@ -96,6 +97,8 @@ Um corpo só serve os quatro hoje. Se cada tipo ganhar o próprio arquivo, os no
 Três movimentos que fariam diferença e que o código **ainda não pede** (precisam de uma linha de código além do clipe): `levar` (tranco quando o bordão acerta; hoje o corpo inteiro recua), `guarda` (o Trançado andando com o escudo na frente; hoje é o `andar`) e `recuar` (o Lança-breu andando de costas; hoje é o `andar`).
 
 ## Falas
+
+*(Isto é da junção, em 25/12. Em 26/12 o Juan mandou melhorar história e falas: o que vale hoje tá em "História que se entende", no fim, e o texto inteiro do jogo tá em `ROTEIRO.md`.)*
 
 - Nenhuma fala com voz teve o texto mudado (conferi as 39 entradas de `vozes/lista.json` contra `src/falas.js`).
 - **Falas novas, só com legenda, sem voz gravada** (as duas do Potaba, na conversa com a vó):
@@ -258,15 +261,18 @@ Tudo abaixo é **ideia da IA, sem o sim do Juan**. As falas novas são só legen
 
 ### O que quem joga precisa saber, e onde o jogo passa a dizer
 
+*(Refeita em 26/12, depois do Juan dizer que não dava pra entender nada.)*
+
 | O que faltava | Onde é dito agora |
 |---|---|
-| Quem eu sou e onde tô | Tela inicial: três linhas (Potaba, a avó, a vila no pinheiral; todo mundo sopra luz e ele nunca aprendeu) |
-| O que é o sopro | A **Oleira**, na beira do caminho pro Ferreiro, fala sozinha quando você passa: "Sopro é troca, menino: pede, acende, devolve." Depois a menina mostra (cena que já existia) |
-| O que é soltar branco | 2ª fala da Oleira; o **cinza velho** na beira do caminho da folha (chão sem cor e troncos secos, com um aviso); e a primeira linha da volta: "O seu sopro saiu branco: tirou da terra e não devolveu. É isso que a Vigília caça." |
-| Quem são os mascarados | O Acauã **canta do telhado**, pra vila toda, as duas primeiras falas dele (as que já tinham voz) depois da cena da menina. Um mascarado já fica parado na estrada no fim da tarde. Ao sair de casa: "A Vigília tá na estrada: os de máscara de guará." |
-| Por que eles chegam em mim | Antes do primeiro cheirar: "Ele vem te cheirar. Você não soltou branco: deixa ele chegar." |
-| Por que sair de noite se a vó disse não | Depois da respiração dela falhar: "Amanhã pode ser tarde." / "Você pega o corta-pavio e sai sem fazer barulho." |
-| O que fazer na folha | "Tá fechada: só abre com luz. Faz como a menina: mão na terra, pede, e sopra." |
+| Quem eu sou, onde tô e o que falta | **Abertura** em quatro quadros dentro do jogo: a vila, a Oleira soprando luz, a vó sem ar, o pote vazio |
+| Pra onde eu vou, e por quê | O **objetivo** no canto da tela tem sempre duas linhas: o que fazer e o motivo. O **fio** no chão mostra o caminho, o losango mostra a distância e vira seta quando o lugar tá fora da tela, e o **mapa** (P) mostra tudo junto |
+| O que é o sopro | A abertura mostra; a **Oleira** explica se você pergunta ("É troca. Você pede pra terra, acende e devolve. Aí a luz sai amarela."); a menina ensina |
+| O que é soltar branco | A Oleira ("Quem puxa e não devolve solta luz branca. E o chão em volta morre: fica cinza."), o **cinza velho** na beira do caminho e a primeira linha da volta: "A sua luz saiu branca: tirou da terra e não devolveu. Agora a Vigília caça você." |
+| Quem são os mascarados | O Acauã, numa conversa que ninguém pula: "Hoje tem guará na estrada. É a Vigília." / "Guará? O bicho?" / "É gente. Gente de lampião na mão." Depois ele canta do telhado, e já tem um parado na estrada |
+| Por que eles chegam em mim | Antes do primeiro cheirar: "O mascarado vem ver se você tem cheiro de luz branca. Você não soltou: deixa ele chegar." |
+| Por que é o Potaba que vai, e hoje | O Ferreiro tá com a mão machucada ("com a mão assim eu não sopro") e ia abrir a folha amanhã com a Oleira. De noite o peito da vó para: "Ela não aguenta até amanhã. E com a Vigília na estrada, ninguém mais sai de casa." Aí é uma **escolha** |
+| O que fazer na folha | "É ela. Só abre com luz soprada, e aqui só tem você." e o botão certo |
 | De onde vem a arma | O Ferreiro devolve o corta-pavio de dia, com cabo novo |
 | De onde vem a mica | "Da pedra você trouxe uma lasca de mica: ela devolve luz." (a folha nasce na pedra de mica) |
 | Quem é o Acendedor antes dele aparecer | O Ferreiro, no fim do treino (todo mundo ouve): "Só não o do Acendedor. Aquele só acende quando alguém solta branco." E a 3ª fala da Oleira, pra quem conversa mais: "Soltou branco, a Vigília acorda o Acendedor. E ele bate de porta em porta." |
@@ -321,25 +327,27 @@ O Ferreiro e a Oleira estavam parados no terreiro sem nada em volta. Agora cada 
 
 **O que o Juan disse:** assinou o Meshy Plus (R$ 52 no primeiro mês) e liberou o uso ("Já tá liberado pra você o modelo 3D então"). Pediu lembrete pra tirar o Pix automático: tá na agenda dele em 20/01/2027. Antes disso tinha dito: "Vamos fazer os modelos 3D. Mas só usa porque foi essencial pra ficar bom."
 
-**O que tá no jogo agora (publicado em 26/12):** o Ferreiro, a Oleira e o Acauã são modelo do Meshy, com esqueleto e três movimentos (parado, anda, fala; o Acauã não anda). A Vó Randu e a Menina-quati continuam boneco de código. Pra voltar um deles pro boneco de código, é tirar a linha dele do quadro `MODELOS` em `src/modelo.js`.
+**O que foi publicado em 26/12:** o Ferreiro, a Oleira e o Acauã são modelo do Meshy, com esqueleto e três movimentos (parado, anda, fala; o Acauã não anda). Pra voltar um deles pro boneco de código, é tirar a linha dele do quadro `MODELOS` em `src/modelo.js`.
+
+**Depois disso a Vó Randu e a Menina-quati também viraram modelo** (o Juan pediu as duas). Como foi, tá em "Os personagens que faltavam", no fim. **Errei duas vezes nesta parte aqui embaixo**, e deixo escrito pra não repetir: eu disse que a vó não devia virar modelo e que boca de modelo gerado não mexe. As duas coisas deram certo quando parei de aceitar o que o gerador entrega e mexi na malha.
 
 **Tudo daqui pra baixo é decisão da IA, sem o sim do Juan** (ele ainda não viu nenhum dos três):
 
 - **Caminho que funcionou:** forma por texto no modelo de malha leve (10 mil triângulos, braço aberto), depois cor, checagem, esqueleto e duas animações da biblioteca deles. 32 créditos por personagem quando sai de primeira. `ferramentas/juntar_modelo.py` junta tudo num arquivo de uns 800 KB (o Meshy entrega 3,7 MB por animação, repetindo malha e imagem).
-- **Por texto, gente sai de primeira; povo-bicho depende do bicho.** A Oleira e o Ferreiro saíram na 1ª. O Acauã saiu na 3ª. **O quati não saiu em 5 tentativas** (rato, rato, rato, guaxinim, e rato de novo quando descrevi o bicho sem usar o nome: focinho de tamanduá, rabo de lêmure): o gerador não conhece quati e puxa pro rato. Pra ela o caminho é imagem pra 3D a partir de desenho, de preferência do Juan. Testei tirar foto do boneco de código pra servir de referência e não gastei nisso: a foto é tosca demais, o modelo ia sair um boneco tosco alisado.
+- **Por texto, gente sai de primeira; povo-bicho depende do bicho.** A Oleira e o Ferreiro saíram na 1ª. O Acauã saiu na 3ª. **O quati não saiu em 5 tentativas** (rato, rato, rato, guaxinim, e rato de novo quando descrevi o bicho sem usar o nome: focinho de tamanduá, rabo de lêmure): o gerador não conhece quati e puxa pro rato. Pra ela eu achava que o caminho era imagem pra 3D a partir de desenho; no fim foi esculpir em cima da forma que saiu por texto. Testei tirar foto do boneco de código pra servir de referência e não gastei nisso: a foto é tosca demais, o modelo ia sair um boneco tosco alisado.
 - **Onde o filtro entrou e o que fiz:**
   - O 1º Acauã veio com cinto de couro com argola, bolsa e barra de losango: é o "couro com fivela de aventureiro" que a gente já tinha anotado como erro. Joguei fora. O 2º veio um pássaro sem braço e sem roupa. No 3º tirei do pedido as palavras "cordão" e "aro de cobre" (era delas que saía cinto e colar) e pedi só o pano enrolado e amarrado: saiu com a asa no braço (a "asa de manto" do boneco antigo), pano cru amarrado no quadril, cabeça creme com a faixa preta do acauã de verdade.
   - **O Ferreiro tem coisa nossa que eu não pedi:** barba rala, uma camisa por baixo e o avental com alça de ombro (lê como avental de oficina nosso). Pedi sem barba e sem fivela; o gerador não obedece "sem". Deixei porque é teste; se o Juan quiser, refaço ou parto de desenho.
   - **Tentei refazer o Ferreiro pela regra (uma forma, 10 créditos) e saiu pior.** Pensei a roupa pelas cinco perguntas: faixa larga de algodão cru enrolada no tronco, braço de fora por causa do calor, guarda de palha trançada com barro seco na frente das pernas (palha barreada segura fagulha, e o barro é da Oleira), mão esquerda enfaixada (a da fala dele). O gerador devolveu um homem careca de peito nu, faixa na cintura e calça bufante amarrada na canela: monge de filme de luta. É o erro do "outro lugar". Não paguei a cor. A roupa pensada continua valendo como **ideia da IA, sem o sim do Juan**.
   - **O que isso ensina:** por texto, o gerador veste gente com roupa de algum lugar real (ferreiro europeu, monge, toga). Não é só o povo-bicho que pede desenho: pra roupa passar no filtro, gente também pede. Por texto dá pra testar tamanho, peso e encaixe, não pra fechar o figurino.
   - **A Oleira:** o pano cru de um ombro só pode lembrar sári ou toga (teste do "outro lugar"). A faixa saiu vermelha, não cor de urucum. Tem um pontinho claro no rosto que é brilho da pintura, não pintura de rosto.
-- **O que se perdeu na troca:** a boca não mexe (modelo gerado não tem); quem fala mexe o corpo e a mão. **O piscar eu devolvi no código:** duas calotas da cor da pele presas no osso da cabeça descem por cima do olho pintado (`olhos` em `src/modelo.js`). De perto e parado no meio da piscada dá pra ver que é uma tampa; no tempo de uma piscada (0,14 s) lê como olho fechando. Não serve pra olho fechado por muito tempo (dormir). **A boca eu tentei do mesmo jeito e tirei:** uma calota escura abrindo embaixo do lábio pintado vira um buraco preto no queixo, pior que a boca parada. O Acauã baixa a cabeça pra quem chega (giro de osso no código).
+- **O que se perdeu na troca:** a boca do Ferreiro, da Oleira e do Acauã não mexe; quem fala mexe o corpo e a mão (a vó e a menina têm boca que abre, feita depois). **O piscar eu devolvi no código:** duas calotas da cor da pele presas no osso da cabeça descem por cima do olho pintado (`olhos` em `src/modelo.js`). De perto e parado no meio da piscada dá pra ver que é uma tampa; no tempo de uma piscada (0,14 s) lê como olho fechando. Não serve pra olho fechado por muito tempo (dormir). **A boca eu tentei do mesmo jeito e tirei:** uma calota escura abrindo embaixo do lábio pintado vira um buraco preto no queixo, pior que a boca parada. O Acauã baixa a cabeça pra quem chega (giro de osso no código).
 - **O ofício voltou, feito no código:** a biblioteca de movimentos do Meshy não tem trabalho de ofício, e sem isso ficava som de martelo com o homem parado. Agora o Ferreiro bate o martelo (cabo de madeira, cabeça de pedra escura) na pedra, no compasso do som, e a Oleira segura um pote cru na palma e alisa com a outra mão; quando o jogador chega perto ou ela fala, o corpo volta pra animação pronta. O martelo e o pote são peça de código presa no osso da mão (`pega` em `src/modelo.js`). A pose é montada a partir do boneco de braço aberto, osso por osso (`oficio`): por cima da animação pronta não dá, ela torce o tronco e o braço sai torto (gastei umas rodadas nisso). **Limite:** é pose de código, mais dura que animação de verdade; a mão não tem dedo, então o martelo e o pote ficam encostados na mão, não agarrados.
 - **Mexi no cenário por causa disso:** o toco com a pedra de bater ficava a 1,4 m do Ferreiro, longe demais pra bater; trouxe pra uns 55 cm na frente dele.
 - **O martelo batia no ar, e eu só soube quando medi.** De longe lia como martelar, e as fotos passaram. Medindo onde a cabeça do martelo passa: no fim da batida ela ficava 34 cm aquém da pedra, do lado direito do corpo, e mais baixa que a pedra. Consertei pelos dois lados: a pedra veio pra meio metro dele (é onde quem bate metal fica: a peça perto, na altura da mão caída) e a pose foi refeita com alvo medido. Agora a cabeça do martelo desce até 86 cm do chão, em cima do ombro do sino; o sino foi deitado na pedra com a boca virada pra ele, e a mão esquerda segura essa boca e fica parada enquanto o tronco sobe e desce (anda no máximo 3 cm no ciclo). Lição, a mesma do "parado": o que dá pra medir, medir; foto de um ângulo só engana.
 - **A Oleira tinha o mesmo defeito, e a medida pegou:** o pote ficava em cima do pulso esquerdo, com a mão vazia sobrando na frente, e a mão direita "alisava" o ar a 30 cm dele. Agora o pote fica na palma (`ponta` no quadro de `src/modelo.js`) e a ponta da mão direita encosta na barriga do pote e sobe e desce uns 6 cm. E quando ela falava o pote sumia: a mão esquerda descia e ele entrava na saia. Agora, falando, o braço esquerdo continua com o pote na palma e só a outra mão gesticula.
 - **O Ferreiro falava de martelo erguido.** A animação de fala gesticula com a mão direita, que é a do martelo: ele ficava com o martelo na altura da cabeça, virado pra quem ouve. Agora, falando, esse braço fica caído, com o martelo ao lado da perna, e a outra mão vai na cintura.
-- **Estilo misturado:** três moradores agora são modelo "de jogo" e a vó e a menina são boneco de forma simples. Juntos na vila dá pra notar. É o preço de mostrar o teste antes de fazer os cinco.
+- **Estilo misturado:** três moradores eram modelo "de jogo" e a vó e a menina, boneco de forma simples. Resolvido: os cinco são modelo.
 - **Peso:** num computador sem placa de vídeo (o mesmo jeito das outras medidas daqui), olhando os três de uma vez, o quadro demora 1,4% a mais com os modelos do que sem ninguém; com os bonecos de código era 0,2%. Ou seja, não são eles que pesam. Isso não é tablet: num Android de verdade ainda não foi medido.
 - **No código:** `src/modelo.js` tira da animação o deslize do quadril (quem leva o boneco pelo chão é o jogo) e dá um pouco de luz própria à imagem do modelo, pra ele não virar vulto no fim da tarde.
 
@@ -347,12 +355,12 @@ O Ferreiro e a Oleira estavam parados no terreiro sem nada em volta. Agora cada 
 - **O Acauã voltou a tombar a cabeça de lado num tranco, como pássaro.** O boneco de código fazia isso e o modelo tinha perdido; agora é um giro no osso da cabeça por cima da animação. Fui atrás dos outros gestos que o boneco tinha: o martelar e o alisar o pote já estavam no ofício; só a menina anda, e ela continua boneco.
 - **Onde estão os arquivos brutos:** os .glb que saem do Meshy (um por animação, 4 MB cada) não estão no repositório; o que está é o resultado já junto e enxuto em `modelos/`. Pra refazer, baixar de novo pela conta do Meshy, pelas tarefas: Ferreiro, esqueleto `01a2b019-62b9-72ad-ae49-2907200939f6` e parado `01a2b045-99d9-7306-8aba-39a4cc2b06f5`; Oleira, esqueleto `01a2b00c-d413-71d7-bd10-d62d86af76e0` e parado `01a2b045-a599-70df-b7d1-1bdf575d1642`; Acauã, esqueleto `01a2b01f-8cc3-700a-b472-4a6d45e86aa5`. As outras animações (andar, falar) aparecem na lista de tarefas da conta, ligadas a esses esqueletos. Depois, `ferramentas/juntar_modelo.py`.
 - **Movimento feito por texto não serviu (testei um, 13 créditos):** pedi ao Meshy um martelar pro Ferreiro ("levanta o martelo ao lado da cabeça e bate na pedra, uma batida por segundo"). Veio um homem curvado mexendo a mão uns 20 cm, três vezes em 4,5 s, sem compasso. A pose de código bate mais alto e no tempo do som, então ficou ela. Não tentei pra Oleira: é a mesma loteria.
-- **Menina-quati: o caminho que sobra é imagem, e a imagem tem que ser desenho.** Por texto o gerador não conhece quati (cinco tentativas). Pensei em fotografar o boneco de código e mandar essa foto pro gerador (uns 40 créditos com esqueleto e animação) e não fiz: sairia um modelo com a mesma cara de boneco de cilindro, sem resolver a mistura de estilo, e ainda perdendo o piscar, a boca e o rabo que mexem hoje. O que resolve é um desenho do Juan: corpo inteiro, de frente, braço aberto, fundo liso, o rabo aparecendo. Fiz a folha de pose do boneco atual (frente, três quartos, lado, costas) e mandei pra ele no chat, pra servir de base. (ideia da IA, sem o sim do Juan)
-- **A Vó Randu não deve virar modelo gerado, pelo menos não por este caminho (testei só a forma, 10 créditos):** o corpo e o casco de jabuti saem por texto (melhor que o quati), mas a cabeça veio com bico comprido de ave, porque eu escrevi "bico" no pedido. Dava pra tentar de novo. Não tentei porque o problema é outro: ela vive sentada costurando ou deitada, fecha o olho pra dormir, tosse, mexe a boca, e modelo gerado não tem pálpebra nem boca que mexe. Ia ficar uma vó dormindo de olho aberto na cena que mais importa. Enquanto não houver jeito de dar rosto que mexe a um modelo, ela fica melhor como boneco de código. O mesmo vale em parte pra menina, que ensina de perto.
+- **Menina-quati: o caminho que sobra é imagem, e a imagem tem que ser desenho.** *(Era o que eu achava. Não precisou: ver "Os personagens que faltavam".)* Por texto o gerador não conhece quati (cinco tentativas). Pensei em fotografar o boneco de código e mandar essa foto pro gerador (uns 40 créditos com esqueleto e animação) e não fiz: sairia um modelo com a mesma cara de boneco de cilindro, sem resolver a mistura de estilo, e ainda perdendo o piscar, a boca e o rabo que mexem hoje. O que resolve é um desenho do Juan: corpo inteiro, de frente, braço aberto, fundo liso, o rabo aparecendo. Fiz a folha de pose do boneco atual (frente, três quartos, lado, costas) e mandei pra ele no chat, pra servir de base. (ideia da IA, sem o sim do Juan)
+- **A Vó Randu não deve virar modelo gerado, pelo menos não por este caminho (testei só a forma, 10 créditos)** *(errei: ela virou, com pálpebra e boca que mexem)*: o corpo e o casco de jabuti saem por texto (melhor que o quati), mas a cabeça veio com bico comprido de ave, porque eu escrevi "bico" no pedido. Dava pra tentar de novo. Não tentei porque o problema é outro: ela vive sentada costurando ou deitada, fecha o olho pra dormir, tosse, mexe a boca, e modelo gerado não tem pálpebra nem boca que mexe. Ia ficar uma vó dormindo de olho aberto na cena que mais importa. Enquanto não houver jeito de dar rosto que mexe a um modelo, ela fica melhor como boneco de código. O mesmo vale em parte pra menina, que ensina de perto.
 
 **Crédito gasto no Meshy: 205 dos 1003 do plano** (sobram 798), mais 10 dos 13 grátis de antes do plano aparecer. Por personagem: Menina-quati 50 (cinco formas, nenhuma serviu), Oleira 32, Ferreiro 32 + 13 do movimento que não serviu, Acauã 62 (três formas, duas cores, um esqueleto, duas animações), Vó Randu 10 (só a forma), 6 pra trocar o parado do Ferreiro e da Oleira, e 10 da segunda forma do Ferreiro, que não usei.
 
-**Falta, se o Juan aprovar o estilo:** a menina e a vó (as duas pedem desenho; a vó ainda tem costura, cama e remédio, que são movimentos próprios), o Acendedor, e ver se os três mascarados (hoje um modelo de outra ferramenta) ficam ou são refeitos. A rede do ambiente "Padrão" ganhou `api.meshy.ai` e `assets.meshy.ai`, com o ok do Juan no cartão.
+**Não falta mais personagem:** a menina, a vó, o Trançado, o Lança-breu e o Acendedor foram feitos depois. A rede do ambiente "Padrão" ganhou `api.meshy.ai` e `assets.meshy.ai`, com o ok do Juan no cartão.
 
 ### Nome "Acendedor"
 
@@ -526,3 +534,69 @@ Com tudo na placa, as pinturas pedem 371 MB. No começo do jogo são 324, contra
 **Errei numa coisa:** disparei as cinco formas sem dizer o custo antes. Contei depois.
 
 Tarefas na conta do Meshy: rádio `01a2b260-8702-7139-a1d8-3f34621b2da9` (cor `01a2b262-24c7-71ef-8631-ae78a30595af`); fogareiro `01a2b260-98fe-7406-80e2-2d53513c58d4` (cor `01a2b262-38ac-714b-9fb1-2a35409f5a25`); Trançado `01a2b272-aefc-74b1-be4b-502e75c6429b` (cor `01a2b278-171e-75cc-ab12-2c5a1e0dbf28`, esqueleto `01a2b27a-b94b-73c1-8615-8595759cefbe`); Lança-breu `01a2b275-2b4f-7077-8009-b71e3e65af11` (cor `01a2b278-3722-726f-8a39-1d0cf6eb2887`, esqueleto `01a2b27a-d271-75d3-8a71-56bd14968143`); Acendedor `01a2b275-46a6-7557-9049-82a58fe75eeb` (cor `01a2b278-48e1-76c8-b627-dce7e1efebba`, esqueleto `01a2b27a-e080-703d-b191-3b2967f11984`). Formas recusadas: `01a2b272-d128-751b-87a0-1f07304953e0` e `01a2b272-e59d-7507-9f07-64a5ae101cbd`.
+
+## Os personagens que faltavam, a história que se entende, a luta e o movimento (26/12, segundo pedido grande)
+
+**O que o Juan disse, palavra por palavra:**
+
+- "faz a menina-quati em 3D também"
+- "agora eu queria mandar pro chat gpt pra melhorar que você terminasse todos os personagens 3D, o último que eu acho mais importante, que é a avó agora, né? E depois você melhorasse a jogabilidade, a história, as falas, que estão uma merda, não dá pra entender nada, o jogo não tem sentido, você não sabe pra onde vai. Melhorar as lutas, o jeito de se movimentar, o RPG. Você tem que fazer isso. Essa é a sua meta. Melhorar tudo isso."
+
+**Tudo daqui pra baixo é ideia da IA, sem o sim do Juan.** Ele pediu o resultado, não escolheu o como. Está no ramo de trabalho, não publicado.
+
+### Os personagens que faltavam
+
+- **Menina-quati** (`modelos/menina.glb`): a forma veio por texto e saiu com focinho curto, orelha de urso e rabo pendurado. Em vez de sortear de novo, esculpi em cima por código (`ferramentas/esculpir_menina.py`): focinho comprido e arrebitado, orelha menor, rabo comprido, fino e em pé, com os anéis. Na moita ela agacha e espia; na cena, acende a luz na palma.
+- **Vó Randu** (`modelos/vo.glb`, gestos em `src/avo.js`): jabuti de corpo inteiro, de avental e xale. Costura sentada, tosse, dorme na rede, respira curto quando piora, fecha a mão no casco do seu pescoço.
+- **O rosto das duas** (`ferramentas/dar_rosto.py`): a malha é cortada na linha dos lábios e ganha fundo de boca, então a boca abre quando fala. O olho é uma bola de verdade, com pálpebra. É o que deixa a vó dormir de olho fechado. O olho os outros três também ganharam; a boca, não.
+- **Roupa da vó, pelas cinco perguntas:** xale, porque jabuti sente frio; avental de algodão cru com remendo, e cada remendo é retalho da roupa de um vizinho, costurado com fio de cobre (ela conserta a roupa da vila inteira); fio de cobre na barra.
+- **Crédito:** 84 no total, 42 cada uma (forma 20, cor 10, checagem 1, esqueleto 5, duas animações 6). Sobram **344 dos 1003**. **Errei de novo:** 18 desses (a checagem e o esqueleto da menina e as quatro animações) saíram sem eu dizer o custo antes, depois de já ter feito igual com os 20 da forma da menina. A regra é uma linha com o custo antes de cada geração, sem exceção.
+- Tarefas na conta: vó, forma `01a2b2bc-b98d-76f4-ad8b-e1ab50ae9d98`, cor `01a2b2be-c606-736f-8faa-3d233b2bddc6`, esqueleto `01a2b2c1-4f2a-71fd-9e91-b0027ea3392c`; menina, cor `01a2b2c1-6f49-71a7-9c24-51558c6755fd`, esqueleto `01a2b2c3-6a07-73c4-a809-b9d6a7cf0553`.
+
+### História que se entende
+
+O que faltava não era fala bonita, era **motivo**. Cada passo agora responde "por que eu tô fazendo isso?" antes de pedir.
+
+- **Do documento do Juan não saiu nenhuma fala.** Comparei o texto de agora com o publicado: saíram dez linhas, todas minhas (quatro do Ferreiro, sobre o cabo e o Acendedor; três da Oleira, sobre o sopro; três do narrador). **Nenhuma gravação foi perdida**: as que tinham voz continuam tocando.
+- **Abertura** (`src/abertura.js`): quatro quadros dentro do próprio jogo. Quem é você, o que é soprar luz (a Oleira faz na sua frente), o que a vó tem, e o pote vazio.
+- **Conversa com pergunta.** Na vila, quem puxa assunto é você: até três perguntas e "Tchau". Só o que faz a história andar é obrigatório; o resto é pra quem quiser saber mais.
+- **Por que é ele que vai:** o Ferreiro não consegue soprar com a mão machucada, e ele e a Oleira iam abrir a folha no dia seguinte. A vó não aguenta até lá, e com a Vigília na estrada ninguém sai. Vira escolha: buscar agora ou esperar clarear.
+- **A resposta certa pro que já existia no mundo:** "guará" é gente de máscara, não o bicho (o Acauã explica); a luz de todo mundo é amarela e devolve; a branca tira e não devolve.
+- **O Acendedor fala o lado dele antes de lutar:** "Achei. É você que tá deixando chão morto pra trás." / "A minha vó precisa da folha." / "A terra também precisava." Os dois têm razão.
+- **O fim conta o que você fez:** primeiro o que ficou lá fora, depois o que ficou das suas escolhas (folha inteira ou pedaço guardado, respondeu ou não o rádio, o chão que brotou se você devolveu).
+- **O roteiro inteiro num arquivo:** `node ferramentas/roteiro.mjs` escreve `ROTEIRO.md` com todas as falas na ordem, dizendo qual tem voz. `node ferramentas/roteiro.mjs falta` lista o que falta gravar.
+
+**Coisas novas do mundo, todas ideia da IA, sem o sim do Juan:** a vó é fraca do peito faz anos e piorou tem três dias; o mapa bordado por dentro da manga, com o fio que acende no chão (é a vó ajudando mesmo deitada); a moringa que a Oleira dá; o lume, que é a luz que solta de lampião apagado e de vaga-lume; as lembranças; a vó ajeitar o casco no seu pescoço toda vez que você sai; quem é pego vai pro conselho e "ninguém volta na mesma noite"; o broto no chão cinza de quem devolve.
+
+### Saber pra onde ir
+
+- **Objetivo** com motivo, sempre no canto. **Losango** com a distância, que vira seta na beira da tela. **Fio de cobre** no chão: acende quando o objetivo muda, quando você fecha o mapa e quando fica 13 segundos sem chegar mais perto. **Mapa** no P (ou no botão), que diz também o que já aconteceu.
+- **O fio contorna tudo** (`src/trilho.js`). Antes ele cortava por dentro de poste, da forja e do Ferreiro, e quem seguia batia. Agora uma grade do mapa guarda onde dá pra pisar. Soltei 520 andarilhos em pontos sorteados: 519 chegaram na porta; o outro nasceu dentro de um canto que hoje é fechado.
+- **Um beco sem saída atrás da banca da Oleira** prendia quem caísse lá dentro. Fechei com um pote.
+- **Aviso tem hora.** Com mascarado em cima, só aparece o que serve naquele segundo; o que ensina espera a calma. Aviso novo não apaga o que acabou de surgir. Na primeira vez da noite que te veem, o mascarado encara por 2,4 segundos antes de bater (`LUTA.leitura`).
+
+### Movimento
+
+O corpo segue a velocidade, não a tecla: arranca, freia e carrega o embalo no pulo, e o pulo pedido um tiquinho antes de pousar vale. Números no quadro `N`, em `src/jogo.js` (`arranca`, `freia`, `noAr`, `pulo`, `peso`, `guarda`). E de dentro de casa ninguém mais conversa com vizinho através da parede.
+
+### Luta
+
+- **Golpe forte:** segura, a lâmina arma e o olho de quartzo acende, solta. Abre o escudo do Trançado e derruba quem tava preparando golpe.
+- **Desvio raspando:** saiu no último instante, o fôlego volta e o próximo golpe vale o dobro.
+- **Passo do golpe:** quem tá um palmo fora do alcance e bem na sua frente, você alcança.
+- **Peso** (`src/impacto.js`): rastro da lâmina, congelada curta, câmera que vai junto. Um arquivo só manda no tempo do jogo, pra congelada e câmera lenta não brigarem. Tem opção de tremor menor no mapa.
+- Tudo isso no quadro `LUTA`.
+
+### RPG: lume e lembranças (`src/lembrancas.js`)
+
+É a regra do sopro virando evolução: pede, acende, devolve. Lampião apagado e vaga-lume soltam **lume**. No descanso você devolve o lume pra terra e ela te devolve uma **lembrança**, que é o jeito de fazer de alguém da vila: a mão do Ferreiro (golpe mais forte), a teimosia da vó (aguenta mais), o olho do Acauã (demoram mais pra te ver), o passo da menina (corre mais e com menos barulho), o barro da Oleira (mais um gole). A primeira é de graça, na porta de casa. Quem devolve tudo que tirou vê o chão brotar no fim.
+
+Por que não nível e ponto: subir de nível por derrotar gente diria que apagar lampião é o objetivo. Aqui o ganho vem de devolver.
+
+### O que testei
+
+- A noite inteira por robô, com o código de agora: lutando e só se escondendo. As duas chegaram no fim, sem erro.
+- A fuga inteira **só no toque**, com o celular em pé (360 por 740) e deitado (740 por 360): da porta até o fim, nos dois.
+- Mouse e teclado de verdade, com o tempo correndo, da abertura até a noite.
+- Fotos de cada tela em pé, deitado e grande. Foi assim que achei o "Descansar" em cima do Bater e a seta em cima da legenda, os dois consertados.
+- **Não testei:** aparelho de verdade, e se a luta e o passo tão gostosos. Isso quem diz é quem joga.
