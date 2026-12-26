@@ -810,3 +810,4 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Como ficou** (o lugar e o desenho são ideia da IA, sem o sim do Juan): a casa dele é uma das cinco da roda, a do lado da sua. Dá pra entrar. A palha do telhado desce num puxado, e a forja trabalha ali embaixo, com chaminé de barro que sai por cima. Sinos prontos pendurados na beira do telhado, lenha rachada na varanda.
 - O pião do treino foi junto, pro chão batido na frente da casa. Oleira, Acauã, menina e carrinho ficaram onde estavam.
 - Medidas em `PUXADO` (`oficios.js`); o lugar em `CASA_FE` (`jogo.js`).
+- Os andarilhos acharam um vão atrás do varal onde o corpo ficava preso: fechei com dois potes e um monte de carvão. Em 600 sorteios, 599 chegam; o que falta encosta num esteio antigo da casa do fundo (-40, 8), porque a linha-guia agora sai pelo outro lado dela.
