@@ -1,4 +1,4 @@
-// (ideia da IA, sem o sim do Juan) O que faz a vila e o céu parecerem vivos sem custar nada: fumaça subindo das casas, bando de pássaro voltando pro pouso no fim da tarde e pétala caindo dos ipês.
+// (ideia da IA, sem o sim do Juan) O que faz a vila e o céu parecerem vivos sem custar nada: fumaça subindo das casas, bando de pássaro voltando pro pouso no fim da tarde pétala caindo dos ipês e faísca na forja.
 // Tudo anda dentro da placa de vídeo: o jogo só avisa a hora. Nada aqui tem corpo, então não muda por onde se anda nem o que o caçador vê.
 import * as T from '../lib/three.js';
 import { altura } from './mundo.js';
@@ -6,13 +6,14 @@ import { altura } from './mundo.js';
 export const VIDA = {
   fumaca: { tufos: 9, sobe: 6, leva: 11, vento: [2.2, .8], abre: [.7, 2.9], forca: .24 }, // tufos por casa, quanto sobe (m), em quantos segundos, pra onde o vento leva (m), do tamanho que nasce ao que morre, e o quanto tapa
   bandos: [{ aves: 9, raio: 62, alto: 30, volta: 80, meio: [-12, -30] }, { aves: 6, raio: 36, alto: 22, volta: -60, meio: [-26, 2] }], // quantas aves, o raio da volta (m), a altura, em quantos segundos dá a volta, e o meio dela
+  faiscas: { quantas: 14, compasso: 1.15, bate: 0, voa: .75, tam: .011 }, // faíscas por martelada, batidas por segundo e em que ponto da batida o martelo cai (os mesmos do braço do Ferreiro no jogo.js), até onde voam (m) e o tamanho
   petalas: { porIpe: 9, cai: 9, roda: 3.4, tam: .095, some: 46 }, // pétalas no ar por ipê, em quantos segundos caem, até que distância do tronco (m), o tamanho e a partir de quantos metros não se vê
   asa: 1.5, bate: 7,                          // o tamanho de cada asa (m) e quantas batidas em 2π segundos
 };
 const sorte = (() => { let s = 4211; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(); // sempre igual, e sem gastar o sorteio do mundo
 
-export function criarVida({ cena, saidas, ipes = [] }) {
-  const u = { uT: { value: 0 }, uCor: { value: new T.Color() }, uForca: { value: 0 }, uDia: { value: 1 } };
+export function criarVida({ cena, saidas, ipes = [], pedra }) {
+  const u = { uFerro: { value: 0 }, uT: { value: 0 }, uCor: { value: new T.Color() }, uForca: { value: 0 }, uDia: { value: 1 } };
   // fumaça: cada tufo é um quadrado virado pra câmera, que nasce pequeno na saída, sobe, abre e some
   { const F = VIDA.fumaca, p = [], o = [], f = [], ix = [];
     saidas.forEach(([x, y, z, r, k = 1]) => { for (let i = 0; i < F.tufos; i++) { const a = sorte() * 6.283, n = p.length / 3, fase = (i + sorte() * .6) / F.tufos; for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(cx, cy, k); o.push(x + Math.cos(a) * r, y, z + Math.sin(a) * r); f.push(fase, sorte()); } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); } });
@@ -52,7 +53,18 @@ export function criarVida({ cena, saidas, ipes = [] }) {
             vec4 mv = viewMatrix * vec4(q, 1.); vA = smoothstep(0., .06, v) * smoothstep(1., .9, v) * smoothstep(${Q.some.toFixed(1)}, ${(Q.some * .6).toFixed(1)}, -mv.z); gl_Position = projectionMatrix * mv; }`,
         fragmentShader: 'uniform float uDia; varying float vA; varying vec2 vQ; void main() { if (vA < .02 || dot(vQ, vQ) > 1.) discard; gl_FragColor = vec4(vec3(.92, .5, .05) * (.04 + .96 * uDia), vA * (.25 + .75 * uDia)); }' });
       const o2 = new T.Mesh(g, m); o2.frustumCulled = false; o2.renderOrder = 2; cena.add(o2); } }
+  // faísca da forja: salta do sino na hora em que o martelo cai, sobe um palmo e apaga caindo
+  if (pedra) { const Q = VIDA.faiscas, p = [], f = [], ix = [];
+    for (let i = 0; i < Q.quantas; i++) { const a = sorte() * 6.283, n = p.length / 3, d = [Math.cos(a) * (.3 + sorte() * .7), .5 + sorte() * .9, Math.sin(a) * (.3 + sorte() * .7), .6 + sorte() * .4]; for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(cx, cy, 0); f.push(...d); } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aVai', new T.Float32BufferAttribute(f, 4)); g.setIndex(ix);
+    const m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending,
+      vertexShader: `attribute vec4 aVai; uniform float uT; varying float vA; varying vec2 vQ;
+        void main() { float v = fract(uT * ${Q.compasso.toFixed(2)} - ${Q.bate.toFixed(2)}) / (.3 * aVai.w); vQ = position.xy; vA = step(v, 1.) * (1. - v);
+          vec3 c = vec3(${pedra.x.toFixed(3)}, ${pedra.y.toFixed(3)}, ${pedra.z.toFixed(3)}) + aVai.xyz * v * ${Q.voa.toFixed(2)} - vec3(0., 1.6 * v * v, 0.);
+          vec4 mv = viewMatrix * vec4(c, 1.); mv.xy += position.xy * ${Q.tam.toFixed(3)} * (1. + vA); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: 'uniform float uFerro; varying float vA; varying vec2 vQ; void main() { float a = vA * uFerro * smoothstep(1., .2, dot(vQ, vQ)); if (a < .01) discard; gl_FragColor = vec4(vec3(1., .5, .14) * a * 1.6, a); }' });
+    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 4; cena.add(o); }
   const cor = new T.Color();
-  // t: o relógio do jogo. noite: 0 de tarde, 1 de noite fechada. nevoa: a cor do ar agora
-  return { passo(t, noite, nevoa) { u.uT.value = t; u.uForca.value = VIDA.fumaca.forca * (1 - .45 * noite); u.uCor.value.copy(cor.setRGB(.74, .68, .64)).lerp(nevoa, .35 + .4 * noite); u.uDia.value = 1 - noite; aves.visible = noite < .98; } };
+  // t: o relógio do jogo. noite: 0 de tarde, 1 de noite fechada. nevoa: a cor do ar agora. ferro: 1 com o Ferreiro batendo, 0 parado
+  return { passo(t, noite, nevoa, ferro = 0) { u.uFerro.value = ferro; u.uT.value = t; u.uForca.value = VIDA.fumaca.forca * (1 - .45 * noite); u.uCor.value.copy(cor.setRGB(.74, .68, .64)).lerp(nevoa, .35 + .4 * noite); u.uDia.value = 1 - noite; aves.visible = noite < .98; } };
 }
