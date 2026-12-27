@@ -840,3 +840,4 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Peso medido** (robô, sem placa de vídeo; tablet real não testado): girando no meio da vila, 399 chamadas e 1,20 milhão de triângulos. Antes desta hora eram 397 e 1,42 milhão: o que entrou de novo coube no que as plantas sem sombra economizaram.
 - **Faísca na forja** (ideia da IA, sem o sim do Juan; `VIDA.faiscas`): salta do sino na hora em que o martelo do Ferreiro cai, no mesmo compasso do braço e do som. Para quando ele vira pra falar com você.
 - **Tentei e tirei:** grimpa e folha seca no chão das matas. A planta baixa cobre o chão inteiro, não aparecia e custava desenho.
+- **Tear na casa de quem tece** (ideia da IA, sem o sim do Juan): tear de pé encostado na parede da varanda, com o pano começado nas cores do varal e três novelos no chão. Fica dentro da faixa onde o corpo já não passava.
