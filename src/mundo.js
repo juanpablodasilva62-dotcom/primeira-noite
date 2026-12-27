@@ -295,11 +295,13 @@ export function criarMundo(cena, tx) {
   const livre = (x, z, folga) => Math.abs(x - curva(z)) > 5.6 + folga && Math.hypot(x - ALDEIA.x, z - ALDEIA.z) > 25 + folga && distTrilha(x, z) > 1.7 + folga && !(x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 5) && Object.values(LUGAR).every((l) => Math.hypot(x - l.x, z - l.z) > 3 + folga);
   const M = new T.Matrix4(), Q = new T.Quaternion(), E = new T.Euler(), S = V(1, 1, 1), cor = new T.Color();
   const rasteiros = [], troca = criarTroca(cena);
+  const LONGE_CHAO = 70; // a partir de quantos metros somem os trechos de planta do chão das listas pequenas (até 260)
   const instanciadas = [], instanciar = (lista, partes, tons) => partes.forEach(([g, m, sombra]) => {
-    if (lista.length > 260 && !lista.bloco) { // divide em trechos da estrada: só desenha o que aparece
+    if (!lista.bloco && !lista.arvore) { // divide em trechos da estrada: só desenha o que aparece
+      if (lista.length <= 260) { lista.longe ||= LONGE_CHAO; if (tons) for (const p of lista) p.c ||= um(tons); } // a cor sai no sorteio antes de dividir, na ordem de sempre: assim nenhuma planta muda de cor
       const bl = new Map(); for (const p of lista) { const k = Math.floor(p.z / 26); if (!bl.has(k)) bl.set(k, Object.assign([], { bloco: true, longe: lista.longe })); bl.get(k).push(p); }
       for (const b of bl.values()) instanciar(b, [[g, m, sombra]], tons); return; }
-    const o = new T.InstancedMesh(g, m, lista.length); o.castShadow = sombra; o.receiveShadow = true; if (m.userData.vazada) o.customDepthMaterial = m.userData.vazada; o.frustumCulled = !!lista.bloco; if (lista.longe) rasteiros.push([o, lista[0].z, lista.longe]);
+    const o = new T.InstancedMesh(g, m, lista.length); o.castShadow = sombra && !!lista.arvore; /* planta do chão só recebe sombra: quem faz é árvore */ o.receiveShadow = true; if (m.userData.vazada) o.customDepthMaterial = m.userData.vazada; o.frustumCulled = !!lista.bloco; if (lista.longe) rasteiros.push([o, lista[0].z, lista.longe]);
     lista.forEach((p, i) => { M.compose(V(p.x, p.y, p.z), Q.setFromEuler(E.set(p.i || 0, p.r, p.j || 0)), S.set(p.s * (p.l || 1), p.s, p.s * (p.l || 1))); o.setMatrixAt(i, M); if (tons) o.setColorAt(i, cor.set(p.c || (p.c = um(tons)))); }); if (lista.bloco) { o.computeBoundingSphere(); o.boundingSphere.radius += 1; } cena.add(o); instanciadas.push(o);
   });
   const tronco = (h, r) => { const g = new T.CylinderGeometry(r * .5, r, h, 13, 9), p = g.attributes.position; g.translate(0, h / 2 - .3, 0); for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + Math.max(0, 1.4 - y) * .5 * (1 + .7 * Math.cos(a * 4)); p.setX(i, p.getX(i) * k + Math.sin(y * .5) * .12); p.setZ(i, p.getZ(i) * k + Math.cos(y * .4) * .1); } g.computeVertexNormals(); return g; };
@@ -348,7 +350,7 @@ export function criarMundo(cena, tx) {
   { const m = cartao(tx.larga, .03), l = semear(120, -.5, .9, 1.5, 9); instanciar(l, [[(() => { const gs = []; for (let i = 0; i < 9; i++) { const g = fronde(1.5 * entre(.8, 1.1), .42, .75, entre(1.1, 1.42), 5); g.rotateY(i * 2.4); gs.push(g); } return mergeGeometries(gs); })(), m, true]], verdes); instanciar(l.filter((_, i) => i % 5 < 3), [[florHeliconia(), L({ color: 0xd8301c, emissive: 0x2a0602 }), false]]); instanciar(semear(190, -.9, .75, 1.5, 26), [[coroa(10, 1.15, .46, 1.05, .03, 5), m, true]], verdes); }
   const mFronde = ramo('jeriva', .01, 0, [1.35, 1.28, 1.15]);
   const palm = semear(62, .5, .8, 1.3, 48, { min: 3, raio: .3, outros: todas.concat(embs) });
-  instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(17, 3.7, 1.7, 1.5, 7.6), mFronde, true]], verdes);
+  palm.arvore = true; instanciar(palm, [[tronco(8, .19), mat.cascaB, true], [coroa(17, 3.7, 1.7, 1.5, 7.6), mFronde, true]], verdes);
   instanciar(semear(560, -.8, .7, 1.5, 34), [[coroa(8, 1.1, .46, 1.1, .02, 3), ramo('jeriva', .05, 0, [1.3, 1.4, 1.1]), false]], verdes);
   const tufo = () => { const gs = []; for (let i = 0; i < 3; i++) { const g = new T.PlaneGeometry(1.25, .62); g.translate(0, .2, 0); g.rotateY(i * 1.05); const n = g.attributes.normal; for (let k = 0; k < 4; k++) n.setXYZ(k, 0, 1, 0); gs.push(g); } return mergeGeometries(gs); };
   const beira = []; for (let i = 0; i < 9500; i++) { const z = entre(-176, 40), l = rnd() < .5 ? -1 : 1, x = curva(z) + l * (4.5 + Math.pow(rnd(), 2.1) * 9); if (Math.hypot(x - ALDEIA.x, z - ALDEIA.z) < 17 || distTrilha(x, z) < 1 || (x > ALDEIA.x && x < 0 && Math.abs(z - ALDEIA.z) < 4)) continue; if (casas.some((k) => Math.hypot(x - k.x, z - k.z) < 6.6)) continue; beira.push({ x, z, y: altura(x, z) - .02, r: rnd() * 6.3, s: entre(.45, 1.05) * (Math.abs(x - curva(z)) < 5.4 ? .6 : 1), i: entre(-.12, .12), j: entre(-.12, .12) }); }
@@ -407,7 +409,12 @@ export function criarMundo(cena, tx) {
         float nu = smoothstep(.52,.8, n(pl*vec2(.9,1.7)+uT*.006) *.6 + n(pl*vec2(2.6,5.)+3.) *.28 + n(pl*vec2(8.,13.)) *.12) * smoothstep(.02,.2,al);
         c = mix(c, mix(base*.62 + topo*.35 + brasa * pow(s, 3.) * 1.5, topo*1.9, noite), nu * mix(.72, .42, noite));
         vec3 g = v*64.; vec3 gi = floor(g); float e = h(gi.xy + gi.z*17.3); vec3 q = fract(g)-.5;
-        c += step(.982,e) * smoothstep(.24,.0,length(q)) * noite * smoothstep(.05,.3,al) * .9;
+        // (ideia da IA, sem o sim do Juan) noite sem lua, longe de cidade: a faixa clara do céu aparece inteira, as estrelas têm tamanho e cor diferentes e piscam devagar
+        float fx = dot(v, normalize(vec3(.42, .5, -.76))), faixa = exp(-fx * fx * 16.), nv = n(v.xy * 5. + v.z * 3.) * .6 + n(v.zy * 13. + v.x * 7.) * .4, alto = noite * smoothstep(.03, .3, al);
+        c += vec3(.36, .44, .7) * faixa * smoothstep(.2, .8, nv) * .34 * alto * (1. - nu); c *= 1. - faixa * smoothstep(.6, .4, n(v.xy * 9. + v.z * 4. + 3.)) * .25 * alto;
+        float pisca = .72 + .28 * sin(uT * (1.5 + e * 40.) + e * 700.), tam = mix(.12, .3, fract(e * 91.));
+        c += step(.982, e) * smoothstep(tam, .0, length(q)) * mix(vec3(1., .82, .62), vec3(.8, .9, 1.), fract(e * 37.)) * (.5 + fract(e * 57.) * .9) * pisca * alto;
+        { vec3 g2 = v * 150.; vec3 i2 = floor(g2); float e2 = h(i2.xy + i2.z * 11.7); c += step(.992 - faixa * .035, e2) * smoothstep(.22, .0, length(fract(g2) - .5)) * (.25 + faixa * .3) * alto * (1. - nu * .8); }
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

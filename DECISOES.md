@@ -828,3 +828,9 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - Todas as espécies iam misturadas por igual do começo ao fim, então todo lugar parecia o mesmo.
 - **Como ficou** (ideia da IA, sem o sim do Juan; `TRECHOS` no `mundo.js`): ipê em flor perto da vila, com pétala no chão; araucária na estrada; embaúba fina e alta na trilha da folha.
 - As 401 árvores estão no mesmo lugar e do mesmo tamanho: só trocaram de espécie. Moita, caminho e ronda não mudaram.
+
+### 20. Uma hora livre: "pode mexer em tudo que você quiser, só não peça a minha autorização"
+
+- **O que ele disse:** "Dá uma hora para melhorar tudo. Você pode mexer em tudo que você quiser, só não peça a minha autorização."
+- **Plantas do chão** (os dois pedidos dele no ramo `primeira-noite-historia`, que eu decidi manter): vieram pra `main`. Planta do chão é desenhada por trecho de 26 m, some a mais de 70 m e não faz sombra; árvore, palmeira, moita, casa e gente continuam fazendo.
+- **Céu da noite** (ideia da IA, sem o sim do Juan): a história diz "hoje não tem lua", então não entrou lua. Entraram estrelas de tamanho e cor diferentes, que piscam devagar, e a faixa clara do céu.
