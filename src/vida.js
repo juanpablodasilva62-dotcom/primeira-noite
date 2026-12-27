@@ -13,7 +13,7 @@ export const VIDA = {
 };
 const sorte = (() => { let s = 4211; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(); // sempre igual, e sem gastar o sorteio do mundo
 
-export function criarVida({ cena, saidas, ipes = [], pedra }) {
+export function criarVida({ cena, saidas, ipes = [], pedra, casas = [] }) {
   const u = { uFerro: { value: 0 }, uT: { value: 0 }, uCor: { value: new T.Color() }, uForca: { value: 0 }, uDia: { value: 1 }, uBruma: { value: 0 }, uAr: { value: new T.Color() } };
   // fumaça: cada tufo é um quadrado virado pra câmera, que nasce pequeno na saída, sobe, abre e some
   { const F = VIDA.fumaca, p = [], o = [], f = [], ix = [];
@@ -68,7 +68,7 @@ export function criarVida({ cena, saidas, ipes = [], pedra }) {
   const cor = new T.Color();
   // bruma: panos largos e baixos, virados pra câmera, parados na beira da estrada. Somem antes de encostar em você, pra nunca virar uma parede na cara
   { const B = VIDA.bruma, p = [], o = [], f = [], ix = [], en = (q) => q[0] + sorte() * (q[1] - q[0]);
-    for (let i = 0; i < B.panos; i++) { const z = B.de + (B.ate - B.de) * (i + sorte() * .7) / B.panos, x = curva(z) + (i % 2 ? 1 : -1) * en(B.beira), n = p.length / 3, d = [en(B.larga) / 2, en(B.alta) / 2, sorte() * 6.283];
+    for (let i = 0; i < B.panos; i++) { const z = B.de + (B.ate - B.de) * (i + sorte() * .7) / B.panos, x = curva(z) + (i % 2 ? 1 : -1) * en(B.beira), n = p.length / 3, d = [en(B.larga) / 2, en(B.alta) / 2, sorte() * 6.283]; if (casas.some((k) => Math.hypot(k.x - x, k.z - z) < 13)) continue; // perto de casa, não: o pano é largo e entrava pela parede
       for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(cx, cy, 0); o.push(x, altura(x, z) + d[1] * .8, z); f.push(...d); } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aOnde', new T.Float32BufferAttribute(o, 3)); g.setAttribute('aFase', new T.Float32BufferAttribute(f, 3)); g.setIndex(ix);
     const m = new T.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, fog: false,
