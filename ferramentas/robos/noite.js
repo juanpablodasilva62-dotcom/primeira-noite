@@ -71,7 +71,7 @@ const pedido = process.argv[2] || 'luta', SOPRA = pedido === 'sopro', modo = SOP
       if (d2(alvo, P) > .5) { vai(alvo, false); B.espera = 0; return; }
       B.espera++; if (L.descT < 0 && P.esc && L.vida < 100 && J.luta.calmo() && B.espera % 60 === 0) { J.usar(); B.descansos++; }
       if (P.esc && B.espera > 150 && !susto && !pertoDemais && L.descT < 0) { // próxima moita mais perto de casa
-        let m = -1, md = d2(alvo, alvoCasa) - 1.5; ms.forEach((q, n) => { const dq = d2(q, P); if (n !== B.moita && dq < 17 && d2(q, alvoCasa) < md && (m < 0 || dq < d2(ms[m], P))) m = n; }); if (m < 0) { B.moita = 0; vai(alvoCasa, 0); B.fez.semMoita = 1; } else B.moita = m; B.espera = 0; }
+        let m = -1, md = d2(alvo, alvoCasa) - 1.5; ms.forEach((q, n) => { const dq = d2(q, P); if (n !== B.moita && dq < 17 && d2(q, alvoCasa) < md && (m < 0 || dq < d2(ms[m], P))) m = n; }); if (m < 0) { B.fez.final = 1; B.wf = 0; B.fez.semMoita = 1; } /* não tem moita mais perto: vai. Antes ele voltava pra moita 0 e ficava rodando entre três moitas pra sempre */ else B.moita = m; B.espera = 0; }
     }
     modo === 'luta' ? J.comecarDaAbertura() : J.comecar();
   }, modo);
