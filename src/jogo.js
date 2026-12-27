@@ -796,7 +796,7 @@ if (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').
 const NIVEIS = [[1.25, 2048, 1, 0, 1, .1, 150], [1, 2048, 1, 0, 1, .16, 150], [1, 1024, .6, 0, 1, .35, 125], [.95, 1024, .6, 1, 1, .5, 110], [.8, 1024, .6, 1, 1, .8, 100], [.8, 1024, .6, 1, 0, 1.2, 90], [.62, 1024, .5, 1, 0, 2, 80], [.5, 512, .35, 1, 0, 6, 65]]; let nivel = 0, somb = 2048, alc = '';
 addEventListener('resize', ajustar); ajustar(); imagem.testar();
 function aplicar(n) {
-  nivel = lim(n, 0, NIVEIS.length - 1); const [ni, so, al, le, ac, ri, fu] = NIVEIS[nivel]; nitidez = Math.min(devicePixelRatio || 1, ni); if (so !== somb) mundo.sombra(somb = so); if (`${al} ${fu}` !== alc) { alc = `${al} ${fu}`; mundo.alcance(al, fu); } mundo.ritmo(ri); imagem.leve(!!le); imagem.simples(!ac);
+  nivel = lim(n, 0, NIVEIS.length - 1); const [ni, so, al, le, ac, ri, fu] = NIVEIS[nivel]; nitidez = Math.min(devicePixelRatio || 1, ni); if (so !== somb) mundo.sombra(somb = so); if (`${al} ${fu}` !== alc) { alc = `${al} ${fu}`; mundo.alcance(al, fu); } mundo.ritmo(ri); imagem.leve(!!le); imagem.simples(!ac); vida.leve(nivel >= 5);
   for (const k of [...cacs, chefe.K]) k.o.traverse((o) => { if (o.isMesh) { o.userData.fazS ??= o.castShadow; o.castShadow = o.userData.fazS && nivel < 2; } }); ajustar(); // com a sombra lenta, a do caçador andaria aos pulos
 }
 // mede em blocos de um segundo e pouco. Tranco feio (mais de 70 ms) desce dois de uma vez, sem esperar

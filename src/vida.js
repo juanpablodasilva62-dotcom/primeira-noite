@@ -66,6 +66,7 @@ export function criarVida({ cena, saidas, ipes = [], pedra, casas = [] }) {
       fragmentShader: 'uniform float uFerro; varying float vA; varying vec2 vQ; void main() { float a = vA * uFerro * smoothstep(1., .2, dot(vQ, vQ)); if (a < .01) discard; gl_FragColor = vec4(vec3(1., .5, .14) * a * 1.6, a); }' });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 4; cena.add(o); }
   const cor = new T.Color();
+  let bruma;
   // bruma: panos largos e baixos, virados pra câmera, parados na beira da estrada. Somem antes de encostar em você, pra nunca virar uma parede na cara
   { const B = VIDA.bruma, p = [], o = [], f = [], ix = [], en = (q) => q[0] + sorte() * (q[1] - q[0]);
     for (let i = 0; i < B.panos; i++) { const z = B.de + (B.ate - B.de) * (i + sorte() * .7) / B.panos, x = curva(z) + (i % 2 ? 1 : -1) * en(B.beira), n = p.length / 3, d = [en(B.larga) / 2, en(B.alta) / 2, sorte() * 6.283]; if (casas.some((k) => Math.hypot(k.x - x, k.z - z) < 13)) continue; // perto de casa, não: o pano é largo e entrava pela parede
@@ -77,7 +78,8 @@ export function criarVida({ cena, saidas, ipes = [], pedra, casas = [] }) {
           vA = smoothstep(${B.perto[0].toFixed(1)}, ${B.perto[1].toFixed(1)}, -mv.z) * smoothstep(${B.longe[1].toFixed(1)}, ${B.longe[0].toFixed(1)}, -mv.z); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `uniform vec3 uAr; uniform float uBruma; varying vec2 vQ; varying float vA;
         void main() { float e = smoothstep(1., 0., dot(vQ, vQ)), a = e * e * e * vA * uBruma * ${B.forca.toFixed(2)}; if (a < .004) discard; gl_FragColor = vec4(uAr, a); }` });
-    const o2 = new T.Mesh(g, m); o2.frustumCulled = false; o2.renderOrder = 3; cena.add(o2); }
+    bruma = new T.Mesh(g, m); bruma.frustumCulled = false; bruma.renderOrder = 3; cena.add(bruma); }
   // t: o relógio do jogo. noite: 0 de tarde, 1 de noite fechada. nevoa: a cor do ar agora. ferro: 1 com o Ferreiro batendo, 0 parado
-  return { passo(t, noite, nevoa, ferro = 0, bruma = noite) { u.uBruma.value = bruma; u.uAr.value.copy(nevoa).multiplyScalar(1.3 + .9 * noite); /* de noite um pouco mais clara que o ar, senão não aparece; a cor é a do ar */ u.uFerro.value = ferro; u.uT.value = t; u.uForca.value = VIDA.fumaca.forca * (1 - .45 * noite); u.uCor.value.copy(cor.setRGB(.74, .68, .64)).lerp(nevoa, .35 + .4 * noite); u.uDia.value = 1 - noite; aves.visible = noite < .98; } };
+  // leve: o aparelho tá sofrendo (o jogo.js avisa quando baixa a qualidade): a neblina é a primeira a sair, porque é a que mais pinta por cima
+  return { leve(v) { bruma.visible = !v; }, passo(t, noite, nevoa, ferro = 0, quanta = noite) { u.uBruma.value = quanta; u.uAr.value.copy(nevoa).multiplyScalar(1.3 + .9 * noite); /* de noite um pouco mais clara que o ar, senão não aparece; a cor é a do ar */ u.uFerro.value = ferro; u.uT.value = t; u.uForca.value = VIDA.fumaca.forca * (1 - .45 * noite); u.uCor.value.copy(cor.setRGB(.74, .68, .64)).lerp(nevoa, .35 + .4 * noite); u.uDia.value = 1 - noite; aves.visible = noite < .98; } };
 }
