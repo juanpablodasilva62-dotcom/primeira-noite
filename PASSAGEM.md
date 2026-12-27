@@ -62,6 +62,7 @@ Na ordem em que eu faria. As propostas são **ideia da IA, sem o sim do Juan**. 
 9. **FEITO: o treino em três etapas**, com o número no canto e o Ferreiro falando na virada (`treino.js`, `LUTA.treino`). Ele não disse o que era ruim: se continuar ruim, perguntar o quê. **Falta o Juan jogar.**
 10. **Mapa. Casas e matas refeitas, falta o Juan jogar** (DECISOES, itens 18 e 19)**:** é o mundo inteiro, não só o desenho do P: "As casas, as florestas."
 10b. **Casa do Ferreiro: feita e publicada com o ok do Juan, falta ele jogar** (DECISOES, rodada nova, item 17). "Quando eu falei pra você fazer uma casa pro ferreiro, era uma casa real, em volta da vila. Não na frente da vila, ficou uma bosta." Casa inteira, na roda das outras; tirar o galpão da frente.
+10c. **Feito na hora livre de 27/12, falta o Juan jogar** (DECISOES, item 20): plantas do chão por trecho e sem sombra na `main`, céu de noite sem lua, fumaça nas casas, pássaros de tarde (`vida.js`) e o mapa bordado com as três matas e a marca de cada casa.
 11. **Gráficos.** "E foca em melhorar os gráficos também." Sem alvo dito. Perguntar o que ele olhou e achou feio antes de sair mexendo em tudo.
 12. **"Essa fita das camas."** Não entendi qual é. Perguntar (palpite: a faixa vermelha das redes ou das esteiras dentro de casa).
 13. **FEITO: roça de fumo, varal e cachimbo da vó** (`fumo.js`). O cachimbo emborca na hora do remédio. **Falta o Juan jogar.**
