@@ -1,4 +1,4 @@
-// (ideia da IA, sem o sim do Juan) O que faz a vila e o céu parecerem vivos sem custar nada: fumaça subindo das casas e bando de pássaro voltando pro pouso no fim da tarde.
+// (ideia da IA, sem o sim do Juan) O que faz a vila e o céu parecerem vivos sem custar nada: fumaça subindo das casas, bando de pássaro voltando pro pouso no fim da tarde e pétala caindo dos ipês.
 // Tudo anda dentro da placa de vídeo: o jogo só avisa a hora. Nada aqui tem corpo, então não muda por onde se anda nem o que o caçador vê.
 import * as T from '../lib/three.js';
 import { altura } from './mundo.js';
@@ -6,11 +6,12 @@ import { altura } from './mundo.js';
 export const VIDA = {
   fumaca: { tufos: 9, sobe: 6, leva: 11, vento: [2.2, .8], abre: [.7, 2.9], forca: .24 }, // tufos por casa, quanto sobe (m), em quantos segundos, pra onde o vento leva (m), do tamanho que nasce ao que morre, e o quanto tapa
   bandos: [{ aves: 9, raio: 62, alto: 30, volta: 80, meio: [-12, -30] }, { aves: 6, raio: 36, alto: 22, volta: -60, meio: [-26, 2] }], // quantas aves, o raio da volta (m), a altura, em quantos segundos dá a volta, e o meio dela
+  petalas: { porIpe: 9, cai: 9, roda: 3.4, tam: .095, some: 46 }, // pétalas no ar por ipê, em quantos segundos caem, até que distância do tronco (m), o tamanho e a partir de quantos metros não se vê
   asa: 1.5, bate: 7,                          // o tamanho de cada asa (m) e quantas batidas em 2π segundos
 };
 const sorte = (() => { let s = 4211; return () => (s = (s * 16807) % 2147483647) / 2147483647; })(); // sempre igual, e sem gastar o sorteio do mundo
 
-export function criarVida({ cena, saidas }) {
+export function criarVida({ cena, saidas, ipes = [] }) {
   const u = { uT: { value: 0 }, uCor: { value: new T.Color() }, uForca: { value: 0 }, uDia: { value: 1 } };
   // fumaça: cada tufo é um quadrado virado pra câmera, que nasce pequeno na saída, sobe, abre e some
   { const F = VIDA.fumaca, p = [], o = [], f = [], ix = [];
@@ -39,6 +40,18 @@ export function criarVida({ cena, saidas }) {
           gl_Position = projectionMatrix * viewMatrix * vec4(q, 1.); }`,
       fragmentShader: 'uniform float uDia; void main() { if (uDia < .02) discard; gl_FragColor = vec4(.09, .06, .08, uDia * .9); }' });
     const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 2; aves.add(o); }
+  // pétala de ipê: cai da copa girando, e some de longe. De noite quase não se vê
+  { const Q = VIDA.petalas, p = [], o = [], f = [], ix = [];
+    for (const t of ipes) for (let i = 0; i < Q.porIpe; i++) { const a = sorte() * 6.283, r = Math.sqrt(sorte()) * Q.roda * t.s, n = p.length / 3, d = [(i + sorte()) / Q.porIpe, sorte() * 6.283, (5 + sorte() * 3) * t.s]; for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { p.push(cx, cy, 0); o.push(t.x + Math.cos(a) * r, t.y, t.z + Math.sin(a) * r); f.push(...d); } ix.push(n, n + 1, n + 2, n, n + 2, n + 3); }
+    if (p.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aOnde', new T.Float32BufferAttribute(o, 3)); g.setAttribute('aFase', new T.Float32BufferAttribute(f, 3)); g.setIndex(ix);
+      const m = new T.ShaderMaterial({ uniforms: u, side: T.DoubleSide, transparent: true, depthWrite: false, fog: false,
+        vertexShader: `attribute vec3 aOnde, aFase; uniform float uT; varying float vA; varying vec2 vQ;
+          void main() { vQ = position.xy; float v = fract(uT / ${Q.cai.toFixed(1)} + aFase.x), g = uT * 2.3 + aFase.y;
+            vec3 c = aOnde + vec3(sin(g * .6) * .5 + v * .8, aFase.z * (1. - v), cos(g * .5) * .5);
+            vec3 q = c + (vec3(cos(g), sin(g) * .6, sin(g)) * position.x + vec3(-sin(g) * .4, .5, cos(g) * .7) * position.y) * ${Q.tam.toFixed(3)};
+            vec4 mv = viewMatrix * vec4(q, 1.); vA = smoothstep(0., .06, v) * smoothstep(1., .9, v) * smoothstep(${Q.some.toFixed(1)}, ${(Q.some * .6).toFixed(1)}, -mv.z); gl_Position = projectionMatrix * mv; }`,
+        fragmentShader: 'uniform float uDia; varying float vA; varying vec2 vQ; void main() { if (vA < .02 || dot(vQ, vQ) > 1.) discard; gl_FragColor = vec4(vec3(.92, .5, .05) * (.04 + .96 * uDia), vA * (.25 + .75 * uDia)); }' });
+      const o2 = new T.Mesh(g, m); o2.frustumCulled = false; o2.renderOrder = 2; cena.add(o2); } }
   const cor = new T.Color();
   // t: o relógio do jogo. noite: 0 de tarde, 1 de noite fechada. nevoa: a cor do ar agora
   return { passo(t, noite, nevoa) { u.uT.value = t; u.uForca.value = VIDA.fumaca.forca * (1 - .45 * noite); u.uCor.value.copy(cor.setRGB(.74, .68, .64)).lerp(nevoa, .35 + .4 * noite); u.uDia.value = 1 - noite; aves.visible = noite < .98; } };

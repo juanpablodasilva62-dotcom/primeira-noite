@@ -443,7 +443,7 @@ const SAIDAS = mundo.casas.slice(1).map((c, i) => [c.x, altura(c.x, c.z) + [8.7,
 { const f = POVO[0].p, o = POVO[3].p, fj = lote(-4.5, 7), fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };
   const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); SAIDAS.push([fj.x, altura(fj.x, fj.z) + 4.25, fj.z, .08, .55]); criarOficios({ cena, mundo, tx, casa: CASA_FE, forja: { x: fj.x, z: fj.z, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
   POVO[0].ang = virado(f, { x: fj.x - 2.5 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 2.5 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater, que fica a meio metro dele: é onde o martelo cai
-const vida = criarVida({ cena, saidas: SAIDAS }); // fumaça nas casas e pássaros no fim da tarde (vida.js)
+const vida = criarVida({ cena, saidas: SAIDAS, ipes: mundo.ipes }); // fumaça nas casas, pássaros no fim da tarde e pétala caindo dos ipês (vida.js)
 // ---------- (pedido do Juan) "ele tem que montar sua arma": as três peças do corta-pavio ficam pela vila, cada uma numa esteirinha com um brilho. Quem vai usar é que busca ----------
 const PECAS = (() => { const lugar = (x, z) => { const q = longeDeTudo(x, z, .7); return V(q.x, altura(q.x, q.z), q.z); }, un = (dx, dz) => { const d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };
   const [nx, nz] = un(CASA.x - LARC.x, CASA.z - LARC.z), o = POVO[3].p, c0 = mundo.casas[0], [mx, mz] = un(ALDEIA.x - c0.x, ALDEIA.z - c0.z);
