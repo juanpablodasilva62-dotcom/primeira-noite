@@ -30,6 +30,7 @@ import { criarFumo } from './fumo.js';
 import { criarVisao, VISAO } from './visao.js';
 import { criarLembrancas } from './lembrancas.js';
 import { criarImpacto } from './impacto.js';
+import { criarVida } from './vida.js';
 
 const N = {
   anda: 3.4, foge: 5.9,          // você: andando (quieto) e correndo (faz barulho), em metros por segundo
@@ -436,10 +437,13 @@ const LARGOU = ['bebe', 'quieto', 'radio', 'conta', 'manha', 'fim']; // daqui em
 const fumo = criarFumo({ cena, mundo, tx, noChao, casa: LARC }); // a roça de fumo da vó, o varal e o cachimbo
 const semente = criarSemente({ cena, cam, mats, tx, P, FOLHA }); // a semente que ele planta no lugar da folha
 const depois = criarDepois({ semente,  cena, mundo, tx, j, P, N, cacs, luz: luzFolha, mao, FOLHA, LARC, noChao, naCasa, VOVO, vo: gente.vo, poeVo, tecla, dica, conversar, escolher, av, acabar: () => acabar(), camera: cam, mats, poeiraT: nevoaT });
+// por onde sai fumaça: a ponta do telhado de cada casa, onde a palha deixa vazar (menos a do vigia, que tem o posto em cima) e a chaminé da forja. [x, y, z, raio da boca, tamanho]
+const SAIDAS = mundo.casas.slice(1).map((c, i) => [c.x, altura(c.x, c.z) + [8.7, 10.2, 9.4, 8.9][i], c.z, .4]);
 // o pião do Ferreiro fica no chão batido na frente da casa dele, longe da fogueira
 { const f = POVO[0].p, o = POVO[3].p, fj = lote(-4.5, 7), fo = { x: o.x - o.lado.x * 2.9, z: o.z - o.lado.z * 2.9 };
-  const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); criarOficios({ cena, mundo, tx, casa: CASA_FE, forja: { x: fj.x, z: fj.z, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
+  const th = Math.atan2(f.z - fj.z, -(f.x - fj.x)); SAIDAS.push([fj.x, altura(fj.x, fj.z) + 4.25, fj.z, .08, .55]); criarOficios({ cena, mundo, tx, casa: CASA_FE, forja: { x: fj.x, z: fj.z, ang: th }, oleira: { ...fo, ang: Math.atan2(o.lado.z, -o.lado.x) } });
   POVO[0].ang = virado(f, { x: fj.x - 2.5 * Math.cos(th) + .25 * Math.sin(th), z: fj.z + 2.5 * Math.sin(th) + .25 * Math.cos(th) }); } // o Ferreiro trabalha virado pra pedra de bater, que fica a meio metro dele: é onde o martelo cai
+const vida = criarVida({ cena, saidas: SAIDAS }); // fumaça nas casas e pássaros no fim da tarde (vida.js)
 // ---------- (pedido do Juan) "ele tem que montar sua arma": as três peças do corta-pavio ficam pela vila, cada uma numa esteirinha com um brilho. Quem vai usar é que busca ----------
 const PECAS = (() => { const lugar = (x, z) => { const q = longeDeTudo(x, z, .7); return V(q.x, altura(q.x, q.z), q.z); }, un = (dx, dz) => { const d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; };
   const [nx, nz] = un(CASA.x - LARC.x, CASA.z - LARC.z), o = POVO[3].p, c0 = mundo.casas[0], [mx, mz] = un(ALDEIA.x - c0.x, ALDEIA.z - c0.z);
@@ -697,7 +701,7 @@ function atualizar(dt, meio = false) {
     if (f === 'pego') { j.tf += dt; if (j.tf > .75) $('preto').classList.add('on'); if (j.tf > 1.9) { comecaVolta(false); $('preto').classList.remove('on'); } }
     if (f === 'volta' && dist(CASA, P) < 2 && chefe.livre()) j.so ? acabar() : depois.chegar(); if (f === 'volta' && !chefe.K.apagado && dist(CASA, P) < 4) lembrar('portaAcesa', av('portaAcesa'), 5, 14);
   } else { cacs.forEach((k, i) => { k.o.visible = f === 'inicio' || !!j.so; corpo(k, dt, dist(k.o.position, P), i); }); chefe.passo(dt); }
-  if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); visao.passo(dt); { const larga = LARGOU.includes(f); if (larga !== fumo.sim) fumo.largou(fumo.sim = larga); } planta.abre(j.abriu || 0); planta.rotation.z = Math.sin(j.t * 1.1) * .012; plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
+  if (j.aula && (f === 'manha' || f === 'fim')) aula(dt); mexeGente(dt); visao.passo(dt); vida.passo(j.t, mundo.noite(), cena.fog.color); { const larga = LARGOU.includes(f); if (larga !== fumo.sim) fumo.largou(fumo.sim = larga); } planta.abre(j.abriu || 0); planta.rotation.z = Math.sin(j.t * 1.1) * .012; plHalo.material.opacity = .4 + .15 * Math.sin(j.t * 2) + (j.abriu || 0) * .3; 
   for (const m of CINZA.value) if (m.w && m.z < m.alvo) m.z = Math.min(m.alvo, m.z + dt * 7);
   for (const s of nevoa) if (s.k > 0) { s.k -= dt * .55; s.position.addScaledVector(s.v, dt); s.v.multiplyScalar(Math.exp(-1.5 * dt)); s.scale.setScalar(.8 + (1 - s.k) * 3.2); s.material.opacity = Math.max(0, s.k) * .34; if (s.k <= 0) s.visible = false; }
   for (const s of PASSOS) { s.k = Math.max(0, s.k - dt * .55); s.material.opacity = s.k * s.k * lim(fechou * 2 - 1, 0, 1); s.visible = s.material.opacity > .01; }
