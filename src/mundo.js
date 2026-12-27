@@ -435,6 +435,8 @@ export function criarMundo(cena, tx) {
     [.86, 0x26407c, 0xd9854f, 0xf0702c, 0xff9a58, 3.6, 0x9298cc, 1.5, .0125],
     [1, 0x141d52, 0x6d4152, 0xe2521f, 0x9a4a40, .35, 0x5b62a0, .85, .016],
     [1.18, 0x060c2a, 0x1b2c5e, 0x7a2c18, 0x7f9fe8, .6, 0x4a60ac, .95, .0185]];
+  // a manhã: cada linha é [no lusco-fusco, com o sol de pé]. Céu no alto, céu na beira, clarão do sol, cor e força do sol, cor e força do ar
+  const AURORA = { topo: [0x2c416e, 0x4a8ad6], base: [0x9aa6b8, 0xf0d6a4], brasa: [0xd9a276, 0xffdc98], sol: [0xc8d2ec, 0xffe9c4], forca: [.5, 4.2], hemi: [0x8492b8, 0xbcd0ec], ar: [1.1, 2] }; let aur = 0;
   const ca = new T.Color(), cb = new T.Color(), mix = (a, b, f, alvo) => alvo.copy(ca.set(a)).lerp(cb.set(b), f);
   const luzCasa = new T.PointLight(0xffab5c, 0, 9, 1.3); cena.add(luzCasa);
   let sEm = 0, sP = V(1e9, 0, 0), sH = 0, ritmo = .1, pen = 0, esc = 0; // a sombra é a parte mais cara do quadro: refaz de tempo em tempo, ou quando você andou ou o sol mexeu
@@ -443,9 +445,12 @@ export function criarMundo(cena, tx) {
     h = Math.min(1.18, h); let i = 0; while (i < fases.length - 2 && h > fases[i + 1][0]) i++;
     const a = fases[i], b = fases[i + 1], f = (h - a[0]) / (b[0] - a[0]), n = (q) => a[q] + (b[q] - a[q]) * f;
     mix(a[1], b[1], f, ceu.topo.value); mix(a[2], b[2], f, ceu.base.value); mix(a[3], b[3], f, ceu.brasa.value); mix(a[4], b[4], f, sol.color); sol.intensity = n(5); mix(a[6], b[6], f, hemi.color); hemi.intensity = n(7);
-    mix(0x8a7c5a, 0x1b2448, Math.min(1, h), hemi.groundColor); cena.fog.density = n(8); cena.fog.color.copy(ceu.base.value).lerp(ceu.topo.value, .22);
+    if (aur > 0) { const k = suave(1, .84, h); // de manhã (ideia da IA, sem o sim do Juan): a mesma conta da tarde, puxada pra luz fria e clara de quem amanhece. k: 0 no lusco-fusco, 1 com o sol de pé
+      const puxa = (alvo, cedo, dia) => alvo.lerp(ca.set(cedo).lerp(cb.set(dia), k), aur); puxa(ceu.topo.value, AURORA.topo[0], AURORA.topo[1]); puxa(ceu.base.value, AURORA.base[0], AURORA.base[1]); puxa(ceu.brasa.value, AURORA.brasa[0], AURORA.brasa[1]); puxa(sol.color, AURORA.sol[0], AURORA.sol[1]); puxa(hemi.color, AURORA.hemi[0], AURORA.hemi[1]);
+      sol.intensity += (AURORA.forca[0] + (AURORA.forca[1] - AURORA.forca[0]) * k - sol.intensity) * aur; hemi.intensity += (AURORA.ar[0] + (AURORA.ar[1] - AURORA.ar[0]) * k - hemi.intensity) * aur; }
+    mix(0x8a7c5a, 0x1b2448, Math.min(1, h), hemi.groundColor); cena.fog.density = n(8) * (1 + .15 * aur); cena.fog.color.copy(ceu.base.value).lerp(ceu.topo.value, .22);
     for (const [m, c, q] of serras) { m.position.set(p.x, 0, p.z); m.material.color.copy(c).multiplyScalar(1 - .86 * Math.min(1, h * .95)).lerp(cena.fog.color, q); }
-    troca.atualiza(p); const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2, 0, -1).normalize(); for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
+    troca.atualiza(p); const noite = ceu.noite.value = suave(.98, 1.18, h), el = .4 * (1 - h) + .012, dir = V(-.2 + .75 * aur, 0, -1 + 1.75 * aur).normalize(); /* de manhã o sol nasce do outro lado */ for (const [o, z, q] of rasteiros) o.visible = Math.abs(z - p.z) < q + 26;
     ceu.sol.value.set(dir.x * Math.cos(el), Math.sin(el), dir.z * Math.cos(el));
     { let m = null, md = 1e9; for (const c of casas) { const q = Math.hypot(c.x - p.x, c.z - p.z); if (q < md) { md = q; m = c; } } luzCasa.position.set(m.x, 2.7, m.z); luzCasa.intensity = (7 + 4 * suave(.6, 1, h)) * (1 - suave(7.6, 9.6, md)) * (1 - pen * .82) * (1 - esc * .8); }
     const d = (h > 1.02 ? V(.4, .8, .35) : V(dir.x, Math.max(.16, Math.sin(el)), dir.z)).normalize();
@@ -465,5 +470,5 @@ export function criarMundo(cena, tx) {
   cena.add(variosLampioes(detalhados));
   contato();
   juntar(cena, new Set([carro.g, domo, ...serras.map((q) => q[0]), ...fogos.map((f) => f.g)]));
-  return { ramo, tx, mat, trechos, ipes: tIpes.flatMap((e) => e.lista), franja: mFranja, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, ritmo: (v) => { ritmo = v; }, refaz: () => { sEm = -1e9; sol.shadow.needsUpdate = true; }, penumbra: (v) => { pen = v; }, escurece: (v) => { esc = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
+  return { ramo, tx, mat, trechos, ipes: tIpes.flatMap((e) => e.lista), franja: mFranja, solidos, alcance: troca.alcance, troca, sol: ceu.sol.value, casas, carro, sombra: (n) => { sol.shadow.mapSize.set(n, n); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }, bancada, porta, redes, fogos, luz, ritmo: (v) => { ritmo = v; }, refaz: () => { sEm = -1e9; sol.shadow.needsUpdate = true; }, penumbra: (v) => { pen = v; }, aurora: (v) => { aur = v; }, escurece: (v) => { esc = v; }, anima, noite: () => ceu.noite.value, claridade: () => Math.min(1.25, .16 + hemi.intensity * .3 + sol.intensity * .07) , poe };
 }

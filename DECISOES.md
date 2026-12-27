@@ -841,3 +841,7 @@ O Juan deu quatro horas e a ordem da lista. Cada item saiu testado e publicado a
 - **Faísca na forja** (ideia da IA, sem o sim do Juan; `VIDA.faiscas`): salta do sino na hora em que o martelo do Ferreiro cai, no mesmo compasso do braço e do som. Para quando ele vira pra falar com você.
 - **Tentei e tirei:** grimpa e folha seca no chão das matas. A planta baixa cobre o chão inteiro, não aparecia e custava desenho.
 - **Tear na casa de quem tece** (ideia da IA, sem o sim do Juan): tear de pé encostado na parede da varanda, com o pano começado nas cores do varal e três novelos no chão. Fica dentro da faixa onde o corpo já não passava.
+
+### 21. Duas horas livres (27/12): "vc tem 2 horas pra melhorar tudo"
+
+- **A manhã parecia fim de tarde** (achado olhando as fotos que o robô tira do jogo inteiro): o "Amanheceu" usava a mesma luz rosa da tarde. **Como ficou** (ideia da IA, sem o sim do Juan; quadro `AURORA` e `mundo.aurora()` no `mundo.js`): começa frio e cinza-azulado, com neblina, e abre pra um céu azul claro com sol dourado nascendo do lado oposto ao da tarde. Só vale nas fases `manha` e `fim` da história inteira.
