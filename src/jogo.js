@@ -708,7 +708,7 @@ function atualizar(dt, meio = false) {
   for (const s of nevoa) if (s.k > 0) { s.k -= dt * .55; s.position.addScaledVector(s.v, dt); s.v.multiplyScalar(Math.exp(-1.5 * dt)); s.scale.setScalar(.8 + (1 - s.k) * 3.2); s.material.opacity = Math.max(0, s.k) * .34; if (s.k <= 0) s.visible = false; }
   for (const s of PASSOS) { s.k = Math.max(0, s.k - dt * .55); s.material.opacity = s.k * s.k * lim(fechou * 2 - 1, 0, 1); s.visible = s.material.opacity > .01; }
   for (const L of LADOS) { L.k = Math.max(0, L.k - dt * 1.5); L.e.style.opacity = L.k.toFixed(2); }
-  pingos.material.opacity = (.62 + .25 * Math.sin(j.t * 2.4)) * (1 - fechou);
+  pingos.material.opacity = (f === 'manha' || f === 'fim') && !j.so ? 0 : (.62 + .25 * Math.sin(j.t * 2.4)) * (1 - fechou); // de manhã ninguém precisa se esconder: o brilho das moitas apaga
   // câmera de gente: respira, balança andando, abaixa na moita
   P.y = mix(P.y, pisoEm(P.x, P.z), Math.min(1, 12 * dt)); P.baixo = mix(P.baixo, P.esc ? 1 : j.fase === 'vira' ? .45 : .5 * (P.sentado || 0), 1 - Math.exp(-7 * dt)); P.bal = mix(P.bal || 0, P.anda, Math.min(1, 8 * dt)); j.sopro = Math.max(0, (j.sopro || 0) - dt * 1.6);
   const fx = P.passo * Math.PI / 1.9; cam.position.set(P.x + Math.cos(fx) * .025 * P.bal, P.y + 1.62 + (P.alto || 0) - (P.baque || 0) - P.baixo * .72 + Math.abs(Math.sin(fx)) * .055 * P.bal, P.z); const ar = j.puxa > 0 ? 1 - j.puxa / j.puxaT : 0, so = j.sopro || 0; j.ar = mix(j.ar || 0, ar, Math.min(1, dt * 14)); const tr = j.ar * j.ar * .011 + so * so * .03; cam.position.y += j.ar * .07 - so * .05;
