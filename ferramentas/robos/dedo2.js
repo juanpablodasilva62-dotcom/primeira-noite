@@ -21,5 +21,8 @@ const { chromium } = require('playwright'), { ARGS } = require('./robo.js'); con
     if (s.f === 'volta' && s.l && s.l.d < 5.5) { await vira(s.l.a); if (s.l.e === 'avisa' || /aviso|golpe/.test(s.l.e)) { await stick(1, .1); await toca('#pular'); await dorme(60); continue; } if (s.l.d > 2.2) { await stick(0, -1); await dorme(50); if (s.l.d < 3.4) { await toca('#bater', 420); if (!globalThis.fotoF) { globalThis.fotoF = 1; await ver('forte'); } } continue; } await solta(); await toca('#bater', 50); await dorme(90); continue; }
     await vira(s.a); await stick(0, -1); await dorme(70);
   }
-  const s = await le(); console.log('FIM', JSON.stringify({ f: s.f, vida: s.vida, ap: s.ap, C: s.C, pegos: await p.evaluate(() => J.j.pegos) })); await ver('fim'); console.log('ERROS', erros.slice(0, 3)); await b.close();
+  const s = await le(); console.log('FIM', JSON.stringify({ f: s.f, vida: s.vida, ap: s.ap, C: s.C, pegos: await p.evaluate(() => J.j.pegos) })); await ver('fim');
+  // na tela do fim não pode sobrar botão de toque do jogo por cima (já sobrou o de beber da moringa)
+  const sobra = await p.evaluate(() => document.getElementById('fim').hidden ? [] : [...document.querySelectorAll('button.toque, #mov button')].filter((e) => !e.closest('#fim, .cantos') && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => e.id || e.textContent)); if (sobra.length) erros.push('botao de toque sobrando na tela do fim: ' + sobra.join(', '));
+  console.log('ERROS', erros.slice(0, 3)); await b.close();
 })();
